@@ -2,10 +2,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › DP-8
 
- DISPLAY PART  DP-8
-   Label     none, [Enter] adds one     shown on the display when you identify the displays
-
- CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one
+ DISPLAY PART DP-8
+   Label
+             shown on the display when you identify the displays
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest; [Enter] picks one
    ○ All displays   every display, connected now or later
    ○ DP-8           by its connector
    ○ HDMI-A-2       by its connector
@@ -29,4 +29,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                                            [q] Quit
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                             [q] Quit

@@ -1,0 +1,44 @@
+kind how-do-i
+title How do I give a new look a name another look has?
+intro Two looks cannot share a name. When you type the name of a look you have already, vtium-config says so and keeps the name line open, so you can type another name.
+see looks/create-a-new-look
+
+Given
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New look.
+3. Type big.
+4. Press Enter.
+note Another look is named big, so the new look keeps its name new-look, and the name line stays open on big.
+Then
+at the name another look has
+check screen shows "Another look is named big."
+check field "Name" shows "big"
+check draft has "[look new-look]"
+check the screen matches its baseline
+look-for The message row says that another look is named big, and the name line stays open for another name.
+
+When
+5. Type bigger.
+6. Press Enter.
+Then
+at the look renamed
+check field "Name" shows "bigger"
+check draft has "[look bigger]"
+check draft lacks "[look new-look]"
+check draft look big font-name mono

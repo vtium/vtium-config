@@ -1,0 +1,35 @@
+# Each form of vtium-config's top row as its frame draws it, one row a line
+# after whether changes wait, `wait` or `none`, and a tab. The test
+# the_reader_reads_every_form_of_the_top_row_the_frame_draws in tests/reads.rs
+# writes it with VTIUM_CONFIG_BLESS=1, and tier 3's tests
+# (tools/tier3/test_t3.py) read each row with tier 3's runner.
+none	 File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+none	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     LIVE · 1 problem
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help      LIVE ● 3, 1 problem
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help    LIVE ● 35, 3 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE ● 1284, 57 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help       LIVE ● 99999, 9999
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help ● 99999999, 99999999
+none	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE · 99999999 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE ● 99999999, 99999999
+none	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE · 1 problem
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE 3 not saved, 1 problem
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE ● 99999, 9999 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 1 not saved
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE 35 not saved, 3 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE 1284 not saved, 57 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help LIVE ● 3 not saved · 1 problem
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE ● 99999999, 99999999 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE 99999 not saved, 9999 problems
+none	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE · 99999999 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help LIVE ● 35 not saved · 3 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help LIVE ● 1284 not saved · 57 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 3 not saved · 1 problem
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help LIVE ● 99999 not saved · 9999 problems
+wait	 File  Actions │ Fonts Effects Looks Flow Settings Help LIVE 99999999 not saved, 99999999 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 35 not saved · 3 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 1284 not saved · 57 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 99999 not saved · 9999 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help LIVE ● 99999999 not saved · 99999999 problems
+wait	 File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help mine · LIVE ● 99999999 not saved · 99999999 problems

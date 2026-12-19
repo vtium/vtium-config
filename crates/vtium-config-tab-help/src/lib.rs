@@ -52,7 +52,7 @@ use vtium_config_terminal::probe::Level;
 use vtium_config_widgets::input::{Button, Key as InputKey};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
 
 use page::{Kept, Layout, Look, Page, View};
 use topics::{ABOUT, Entry, Item, Kind, TOPICS};
@@ -332,6 +332,14 @@ impl Tab<Shared, Action, Command> for HelpTab {
 
     fn node(&self) -> &'static str {
         "help"
+    }
+
+    /// The list of topics and the topic's page of text hold no field.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        Reading {
+            lists: vec![area],
+            ..Reading::default()
+        }
     }
 
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {

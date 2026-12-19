@@ -37,10 +37,10 @@ pub fn needs_paths(command: &str) -> String {
 }
 
 /// `--dry-run` and `--install` given together.
-pub const DRY_RUN_OR_INSTALL: &str = "--dry-run and --install cannot be used together";
+pub const DRY_RUN_OR_INSTALL: &str = "give --dry-run or --install, not both";
 
 /// `active` given an argument.
-pub const ACTIVE_TAKES_NONE: &str = "active takes no argument";
+pub const ACTIVE_TAKES_NONE: &str = "active takes no arguments";
 
 /// The state of the built-in font, in `active`'s third column and the tabs.
 pub const ALWAYS_ACTIVE: &str = "always active";
@@ -96,56 +96,56 @@ pub const CANNOT_ACTIVATE: &str = "cannot activate";
 /// vtium reads.
 pub fn list_full(kib: usize, change: &str, kind: &str) -> String {
     format!(
-        "The list of active resources is full. vtium reads at most {kib} KiB of the list, about a thousand paths, so vtium-config did not {change} this {kind}. Deactivate resources you do not use to make room."
+        "vtium-config did not {change} this {kind}, because the list of active resources is full. vtium reads at most {kib} KiB of that list, about a thousand paths. Deactivate resources that you do not use to make room."
     )
 }
 
 /// `deactivate` of a resource that is not active.
 pub fn not_active_nothing_to_deactivate(path: &str) -> String {
-    format!("{path} is not active, so there is nothing to deactivate.")
+    format!("Nothing to deactivate: {path} is not active.")
 }
 
 /// Changes refused because the batch file they make is longer than vtium
 /// reads.
 pub fn too_long(kib: usize, len: usize) -> String {
     format!(
-        "These changes would make the list of active resources too long. vtium reads at most {kib} KiB of the list, about a thousand paths, and these changes make it {len} bytes. Activate fewer resources, or deactivate resources you do not use."
+        "These changes would make the list of active resources too long. vtium reads at most {kib} KiB of the list, about a thousand paths. With these changes, the list is {len} bytes. Activate fewer resources, or deactivate resources that you do not use."
     )
 }
 
 /// The line after the reasons a change was refused.
 pub fn nothing_changed(name: &str) -> String {
-    format!("Nothing was changed: draft {name} keeps the active resources it had.")
+    format!("No changes made. The same resources are active in draft {name}.")
 }
 
 /// The last line of `activate` or `deactivate` with `--dry-run`.
-pub const DRY_RUN_SAVED_NOTHING: &str = "nothing was saved (--dry-run)";
+pub const DRY_RUN_SAVED_NOTHING: &str = "Dry run only. vtium-config made no changes (--dry-run).";
 
 /// `activate` of the built-in font.
 pub const BUILT_IN_ALWAYS_ACTIVE: &str = "The built-in font is always active.";
 
 /// `deactivate` of the built-in font, which it refuses.
 pub const BUILT_IN_CANNOT_DEACTIVATE: &str =
-    "The built-in font is always active, so it cannot be deactivated.";
+    "The built-in font is always active. You cannot deactivate the built-in font.";
 
 /// A word given to `activate` or `deactivate` that is not a plain absolute
 /// path.
 pub fn not_a_path(word: &str) -> String {
     format!(
-        "{word} is not the path of a resource. Give its absolute path, with no .. in it, such as /usr/share/fonts/TTF/Hack-Regular.ttf."
+        "{word} is not the path of a resource. Give the absolute path of the resource, with no .., such as /usr/share/fonts/TTF/Hack-Regular.ttf."
     )
 }
 
 /// `active`'s last line when there is no batch file.
 pub fn no_batch_file(file: &str) -> String {
-    format!("{file} does not exist, so vtium uses the resources of a fresh install.")
+    format!("vtium uses the resources of a fresh install, because {file} does not exist.")
 }
 
 /// A line of the batch file that is not UTF-8, which vtium-config cannot
 /// keep in the file it writes.
 pub fn not_utf8(file: &str, line: usize) -> String {
     format!(
-        "{file}:{line}: this line is not UTF-8 text. vtium ignores the line, and vtium-config cannot keep it in the file it writes. Fix the line or remove it as root, then install again."
+        "{file}:{line}: this line is not UTF-8 text. vtium ignores the line. vtium-config cannot keep the line in the file that vtium-config writes. As root, fix or remove the line, then install again."
     )
 }
 
@@ -187,25 +187,25 @@ pub fn not_active_from(from: &str) -> String {
 
 /// Where the activation of a resource that batch.conf lists comes from,
 /// in its detail line and on its own in the Fonts tab's From fact.
-pub const BATCH_FILE_LISTS: &str = "batch.conf lists it.";
+pub const BATCH_FILE_LISTS: &str = "batch.conf lists this resource.";
 
 /// Where the activation of a resource that the list of a fresh install
 /// activates comes from, in its detail line and on its own in the Fonts
 /// tab's From fact.
-pub const FRESH_INSTALL_ACTIVATES: &str = "the list of a fresh install activates it.";
+pub const FRESH_INSTALL_ACTIVATES: &str = "the list of a fresh install activates this resource.";
 
 /// Where the activation of a resource that a package's list activates
 /// comes from, in its detail line and on its own in the Fonts tab's From
 /// fact.
 pub fn package_activates(name: &str) -> String {
-    format!("the {name} package activates it.")
+    format!("the {name} package activates this resource.")
 }
 
 /// Where the activation of a resource that one of root's lists activates
 /// comes from, in its detail line and on its own in the Fonts tab's From
 /// fact.
 pub fn root_list_activates(name: &str) -> String {
-    format!("root's list {name} in /etc/vtium/batch.d activates it.")
+    format!("root's list {name} in /etc/vtium/batch.d activates this resource.")
 }
 
 /// Why a resource that a list activates is not active, because a line of
@@ -217,20 +217,20 @@ pub fn batch_file_turns_off_over(list: &str) -> String {
 
 /// Why a resource is not active, because a line of batch.conf turns it
 /// off, in its detail line and on its own in the Fonts tab's From fact.
-pub const BATCH_FILE_TURNS_OFF: &str = "a line of batch.conf turns it off.";
+pub const BATCH_FILE_TURNS_OFF: &str = "a line of batch.conf turns off this resource.";
 
 /// A resource vtium-config cannot judge, because it cannot read the mount
 /// table.
 pub fn no_mount_table(path: &str, e: &dyn std::fmt::Display) -> String {
     format!(
-        "{path}: vtium-config cannot check this file, because it cannot read the mount table: {e}."
+        "{path}: vtium-config cannot check this file because it cannot read the mount table: {e}."
     )
 }
 
 /// A folder given as a pointer theme that holds no pictures.
 pub fn not_a_pointer_theme(path: &str) -> String {
     format!(
-        "{path}: this folder holds no cursors folder with pictures in it, so it is not a pointer theme."
+        "{path}: this folder is not a pointer theme. A pointer theme holds a cursors folder with pictures."
     )
 }
 
@@ -238,9 +238,9 @@ pub fn not_a_pointer_theme(path: &str) -> String {
 /// top level, or the look `look`, names.
 pub fn deactivate_pointer_theme(look: Option<&str>) -> String {
     match look {
-        None => "vtium.conf's pointer-theme names this pointer theme. Once the change is installed, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place.".to_owned(),
+        None => "vtium.conf's pointer-theme names this pointer theme. After the install, each look with no pointer theme of its own shows vtium's own pointer pictures instead.".to_owned(),
         Some(look) => format!(
-            "Look {look} uses this pointer theme. Once the change is installed, look {look} shows vtium's own pointer pictures in its place."
+            "Look {look} uses this pointer theme. After the install, look {look} shows vtium's own pointer pictures instead."
         ),
     }
 }
@@ -250,10 +250,10 @@ pub fn deactivate_pointer_theme(look: Option<&str>) -> String {
 pub fn deactivate_font(look: Option<&str>, set: &str) -> String {
     match look {
         None => format!(
-            "The top level of vtium.conf uses this font through the font set {set}. Once the change is installed, each head that uses the top level renders without it."
+            "vtium.conf's top level uses this font through the font set {set}. After the install, each display group that uses the top level draws text without this font."
         ),
         Some(look) => format!(
-            "Look {look} uses this font through the font set {set}. Once the change is installed, look {look} renders without it."
+            "Look {look} uses this font through the font set {set}. After the install, look {look} draws text without this font."
         ),
     }
 }
@@ -262,9 +262,9 @@ pub fn deactivate_font(look: Option<&str>, set: &str) -> String {
 /// level, or the look `look`, uses.
 pub fn deactivate_palette(look: Option<&str>) -> String {
     match look {
-        None => "The top level of vtium.conf uses this color scheme. Once the change is installed, each head that uses the top level renders without it.".to_owned(),
+        None => "vtium.conf's top level uses this color scheme. After the install, each display group that uses the top level draws without this color scheme.".to_owned(),
         Some(look) => format!(
-            "Look {look} uses this color scheme. Once the change is installed, look {look} renders without it."
+            "Look {look} uses this color scheme. After the install, look {look} draws without this color scheme."
         ),
     }
 }
@@ -274,21 +274,21 @@ pub fn deactivate_palette(look: Option<&str>) -> String {
 pub fn deactivate_through_vtlook(look: Option<&str>, kind: &str, vtlook: &str) -> String {
     match look {
         None => format!(
-            "The top level of vtium.conf uses this {kind} through the vtlook {vtlook}. Once the change is installed, each head that uses the top level renders with no filter."
+            "vtium.conf's top level uses this {kind} through the vtlook {vtlook}. After the install, each display group that uses the top level draws with no effects."
         ),
         Some(look) => format!(
-            "Look {look} uses this {kind} through the vtlook {vtlook}. Once the change is installed, look {look} renders with no filter."
+            "Look {look} uses this {kind} through the vtlook {vtlook}. After the install, look {look} draws with no effects."
         ),
     }
 }
 
 /// `activate-shipped` given an argument, which it does not take.
 pub fn shipped_takes_none(arg: &str) -> String {
-    format!("activate-shipped takes no argument, and was given {arg}")
+    format!("activate-shipped takes no argument, but got {arg}")
 }
 
 /// `activate-shipped` run by a user other than root.
-pub const SHIPPED_AS_ROOT: &str = "activate-shipped changes the list of active resources that root keeps, so it runs as root: sudo vtium-config activate-shipped";
+pub const SHIPPED_AS_ROOT: &str = "activate-shipped changes root's list of active resources. Run the command as root: sudo vtium-config activate-shipped";
 
 /// What `activate-shipped` prints after it added `n` resources the package
 /// newly ships to the batch file `file`, keeping the earlier file as
@@ -296,10 +296,10 @@ pub const SHIPPED_AS_ROOT: &str = "activate-shipped changes the list of active r
 pub fn shipped_added(n: usize, file: &str, backup: &str) -> String {
     match n {
         1 => format!(
-            "This vtium ships 1 new resource, so vtium-config activated it in {file}. The earlier file is kept as {backup}; copy it back over {file} to undo the change."
+            "This vtium ships 1 new resource. vtium-config activated the resource in {file}. vtium-config keeps the earlier file as {backup}. To put back the earlier file, copy {backup} over {file}."
         ),
         _ => format!(
-            "This vtium ships {n} new resources, so vtium-config activated them in {file}. The earlier file is kept as {backup}; copy it back over {file} to undo the change."
+            "This vtium ships {n} new resources. vtium-config activated the resources in {file}. vtium-config keeps the earlier file as {backup}. To put back the earlier file, copy {backup} over {file}."
         ),
     }
 }
@@ -313,7 +313,7 @@ pub fn shipped_line(kind: &str, path: &str) -> String {
 /// What `activate-shipped` prints when vtium refuses the batch file, after
 /// the refusal `why`, which names the file and the reason.
 pub fn shipped_refused(why: &str) -> String {
-    format!("{why} So activate-shipped leaves the file as it is.")
+    format!("{why} activate-shipped leaves the file unchanged.")
 }
 
 /// `activate-shipped`'s failure when the batch file `file` with the lines
@@ -322,10 +322,10 @@ pub fn shipped_refused(why: &str) -> String {
 pub fn shipped_too_long(file: &str, n: usize, len: usize, max: usize) -> String {
     match n {
         1 => format!(
-            "{file} would be {len} bytes with the line for 1 new resource, longer than the {max} bytes vtium reads, so activate-shipped left it as it is. Remove lines the file does not need, then run sudo vtium-config activate-shipped again."
+            "activate-shipped left {file} unchanged. With the line for 1 new resource, {file} would be {len} bytes, longer than the {max} bytes that vtium reads. Remove lines that the file does not need, then run sudo vtium-config activate-shipped again."
         ),
         _ => format!(
-            "{file} would be {len} bytes with the lines for {n} new resources, longer than the {max} bytes vtium reads, so activate-shipped left it as it is. Remove lines the file does not need, then run sudo vtium-config activate-shipped again."
+            "activate-shipped left {file} unchanged. With the lines for {n} new resources, {file} would be {len} bytes, longer than the {max} bytes that vtium reads. Remove lines that the file does not need, then run sudo vtium-config activate-shipped again."
         ),
     }
 }
@@ -334,6 +334,6 @@ pub fn shipped_too_long(file: &str, n: usize, len: usize, max: usize) -> String 
 /// record beside it, failed with the error `error`.
 pub fn shipped_not_written(file: &str, error: &str) -> String {
     format!(
-        "activate-shipped could not write {file} or the record of the files vtium ships: {error}. The batch file is the earlier one or the new one, never half of each."
+        "activate-shipped could not write {file} or the record of the files that vtium ships: {error}. The batch file is the earlier one or the new one, never half of each."
     )
 }

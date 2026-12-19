@@ -1,22 +1,22 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › desk
 
- TERMINAL desk · every VT
+ DISPLAY GROUP desk · every VT
    Name                           desk_
    Look                           big
    VTs                            every VT
    Consoles                       1
    Login                          Default: /bin/login -p
-   When its screen is unplugged   keep the sessions running
+   If its display is unplugged    keep the sessions
    Switch on Enter                off
+   Pixel density (DPI)            96 (inherited)
 
-   What a path joins changes only when you revise it: [e].
+   Press [e] to edit this route.
 
- WHAT THIS TERMINAL DRAWS
-   Font set proof  →  look big  →  All displays
+ WHAT THIS DISPLAY GROUP DRAWS
+   proof → big → All displays
    Effects: No filter, the built-in vtlook, which changes no color.
-
 
 
 

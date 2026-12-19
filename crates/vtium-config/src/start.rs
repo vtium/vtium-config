@@ -37,14 +37,14 @@ pub enum Start {
 
 /// The six tabs in the top row's order, drawn in color where `color`
 /// holds, with the Looks tab's new font set form open where `start`
-/// asks for it.
+/// asks for it, its default name free among the font sets `shared` has.
 ///
 /// References:
 /// - ADR-1403 D11, "Alt letters": Fonts, Effects, Looks, Flow, Settings and Help.
-pub fn tabs(color: bool, start: Start) -> Vec<BoxTab> {
+pub fn tabs(color: bool, start: Start, shared: &Shared) -> Vec<BoxTab> {
     let mut looks = vtium_config_tab_looks::Looks::new(color);
     if start == Start::NewFrit {
-        looks.open_new_frit();
+        looks.open_new_frit(shared);
     }
     vec![
         Box::new(vtium_config_tab_fonts::Fonts::new(color)),
@@ -157,7 +157,7 @@ pub fn ready(
     }
     let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
     Ok(Ready {
-        tabs: tabs(color, start),
+        tabs: tabs(color, start, &shared),
         first: first_tab(start),
         shared,
         color,
@@ -251,13 +251,17 @@ mod tests {
     /// open.
     #[test]
     fn the_tabs_come_in_the_bar_s_order_and_new_frit_opens_its_form() {
-        let names: Vec<&str> = tabs(false, Start::Tabs).iter().map(|t| t.node()).collect();
+        let shared = vtium_config_core::fixture::padnoir::shared();
+        let names: Vec<&str> = tabs(false, Start::Tabs, &shared)
+            .iter()
+            .map(|t| t.node())
+            .collect();
         assert_eq!(
             names,
             ["fonts", "effects", "looks", "flow", "settings", "help"]
         );
         assert_eq!(first_tab(Start::Tabs), None);
-        let new = tabs(false, Start::NewFrit);
+        let new = tabs(false, Start::NewFrit, &shared);
         let looks = first_tab(Start::NewFrit)
             .and_then(|i| new.get(i))
             .map(|t| t.node());

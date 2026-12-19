@@ -3,8 +3,8 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium was not restarted. What waits applies at its next start.                                  │
-│  History keeps the file this save replaced.                                                      │
+│  vtium did not restart. The other changes apply when vtium next starts.                          │
+│  The previous version of the file is available in History.                                       │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
 │                                                                                                  │
@@ -61,12 +61,12 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == map machine, 80×25: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
-│  vtium was not restarted. What waits applies at its next start.              │
-│  History keeps the file this save replaced.                                  │
+│  vtium did not restart. The other changes apply when vtium next starts.      │
+│  The previous version of the file is available in History.                   │
 │                                                                              │
 │  [o] shows everything the save printed.                                      │
 │                                                                              │
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Done  [o] Output  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................
@@ -117,8 +117,8 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium was not restarted. What waits applies at its next start.                                  │
-│  History keeps the file this save replaced.                                                      │
+│  vtium did not restart. The other changes apply when vtium next starts.                          │
+│  The previous version of the file is available in History.                                       │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
 │                                                                                                  │
@@ -175,12 +175,12 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == large machine, 80×25: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
-│  vtium was not restarted. What waits applies at its next start.              │
-│  History keeps the file this save replaced.                                  │
+│  vtium did not restart. The other changes apply when vtium next starts.      │
+│  The previous version of the file is available in History.                   │
 │                                                                              │
 │  [o] shows everything the save printed.                                      │
 │                                                                              │
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Done  [o] Output  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................

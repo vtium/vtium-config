@@ -1,22 +1,22 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   default · built in             │ Pointer theme vtium's own pictures                              
-   vt-console · built in          │                                                                 
-   builtin · built in             │ File      /usr/share/vtium/pointers.svg                         
-   big · 1 font missing           │ State     ● active · trusted                                    
+     12 pt terminus, built in     │ Pointer theme vtium's own pictures                              
+   builtin               built in │                                                                 
+     12 pt vtium-builtin, built … │ File      /usr/share/vtium/pointers.svg                         
+ ▾ Font sets and pointer themes   │ State     ● active · trusted                                    
  Font sets                        │ Used by   no look                                               
    broken                         │                                                                 
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof · 1 font missing         │                                                                 
+   proof           1 font missing │                                                                 
    tiny5                          │                                                                 
- Color schemes                    │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+ Color schemes                    │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    legacy                         │ │ arrow   the usual pointer                                   │ 
-   vga                            │ │ text    over text you can select                            │ 
+   vga                            │ │ text    over text that you can select                       │ 
    nord                           │ │ hand    over a link or a button                             │ 
    solarized                      │ │ wait    while a program is busy                             │ 
-   solarized-black                │ │ resize  over an edge you can drag sideways                  │ 
+   solarized-black                │ │ resize  over an edge that you can drag sideways             │ 
    solarized-white                │ │                                                             │ 
    soft-black                     │ │                                                             │ 
    base16-dark                    │ │                                                             │ 
@@ -35,7 +35,7 @@
 ....................................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -61,35 +61,35 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-   broken                 │ Pointer theme vtium's own pictures                  
-   latin1                 │                                                     
-   minspec-16             │ File      /usr/share/vtium/pointers.svg             
-   proof · 1 font missing │ State     ● active · trusted                        
-   tiny5                  │ Used by   no look                                   
- Color schemes            │                                                     
-   legacy                 │                                                     
-   vga                    │                                                     
-   nord                   │                                                     
-   solarized              │                                                     
-   solarized-black        │ ┌ its pointers at 16 px ──────────────────────────┐ 
-   solarized-white        │ │ arrow   the usual pointer                       │ 
-   soft-black             │ │ text    over text you can select                │ 
-   base16-dark            │ │ hand    over a link or a button                 │ 
-   base16-light           │ │ wait    while a program is busy                 │ 
-   paper                  │ │ resize  over an edge you can drag sideways      │ 
-   dusk                   │ │                                                 │ 
-   loose                  │ │                                                 │ 
-   broken                 │ │                                                 │ 
- Pointer themes           │ └─────────────────────────────────────────────────┘ 
-   vtium's own pictures   │                                                     
+   broken                       │ Pointer theme vtium's own pictures            
+   latin1                       │                                               
+   minspec-16                   │ File      /usr/share/vtium/pointers.svg       
+   proof         1 font missing │ State     ● active · trusted                  
+   tiny5                        │ Used by   no look                             
+ Color schemes                  │                                               
+   legacy                       │                                               
+   vga                          │                                               
+   nord                         │                                               
+   solarized                    │                                               
+   solarized-black              │ ┌ pointer sample · 16 px on the console ────┐ 
+   solarized-white              │ │ arrow   the usual pointer                 │ 
+   soft-black                   │ │ text    over text that you can select     │ 
+   base16-dark                  │ │ hand    over a link or a button           │ 
+   base16-light                 │ │ wait    while a program is busy           │ 
+   paper                        │ │ resize  over an edge that you can drag sid│ 
+   dusk                         │ │                                           │ 
+   loose                        │ │                                           │ 
+   broken                       │ │                                           │ 
+ Pointer themes                 │ └───────────────────────────────────────────┘ 
+   vtium's own pictures         │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-............................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................
+..................................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............
 ................................................................................
 ................................................................................
 ................................................................................
@@ -109,7 +109,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbbb.................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
@@ -118,19 +118,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    scheme-06                      │ Pointer theme Theme-00                                          
    own-07                         │                                                                 
    own-08                         │ Folder    /usr/share/icons/Theme-00                             
-   own-09                         │           every file in it is active while the folder is        
-   own-10                         │ State     ● active · trusted                                    
-   own-11                         │ Used by   no look                                               
-   scheme-12                      │                                                                 
+   own-09                         │           each file in the folder is active while the folder is 
+   own-10                         │           active                                                
+   own-11                         │ State     ● active · trusted                                    
+   scheme-12                      │ Used by   no look                                               
    own-13                         │                                                                 
    own-14                         │                                                                 
    own-15                         │                                                                 
-   own-16                         │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   own-16                         │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    own-17                         │ │ arrow   the usual pointer                                   │ 
-   scheme-18                      │ │ text    over text you can select                            │ 
+   scheme-18                      │ │ text    over text that you can select                       │ 
    own-19                         │ │ hand    over a link or a button                             │ 
    own-20                         │ │ wait    while a program is busy                             │ 
-   own-21                         │ │ resize  over an edge you can drag sideways                  │ 
+   own-21                         │ │ resize  over an edge that you can drag sideways             │ 
    own-22                         │ │                                                             │ 
    own-23                         │ │                                                             │ 
    scheme-24                      │ │                                                             │ 
@@ -175,35 +175,35 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-   own-11                 │ Pointer theme Theme-00                              
-   scheme-12              │                                                     
-   own-13                 │ Folder    /usr/share/icons/Theme-00                 
-   own-14                 │           every file in it is active while the fol… 
-   own-15                 │ State     ● active · trusted                        
-   own-16                 │ Used by   no look                                   
-   own-17                 │                                                     
-   scheme-18              │                                                     
-   own-19                 │                                                     
-   own-20                 │                                                     
-   own-21                 │ ┌ its pointers at 16 px ──────────────────────────┐ 
-   own-22                 │ │ arrow   the usual pointer                       │ 
-   own-23                 │ │ text    over text you can select                │ 
-   scheme-24              │ │ hand    over a link or a button                 │ 
-   own-25                 │ │ wait    while a program is busy                 │ 
-   own-26                 │ │ resize  over an edge you can drag sideways      │ 
-   own-27                 │ │                                                 │ 
-   own-28                 │ │                                                 │ 
-   own-29                 │ │                                                 │ 
- Pointer themes           │ └─────────────────────────────────────────────────┘ 
-   Theme-00               │                                                     
+   own-11                       │ Pointer theme Theme-00                        
+   scheme-12                    │                                               
+   own-13                       │ Folder    /usr/share/icons/Theme-00           
+   own-14                       │           each file in the folder is active   
+   own-15                       │           while the folder is active          
+   own-16                       │ State     ● active · trusted                  
+   own-17                       │ Used by   no look                             
+   scheme-18                    │                                               
+   own-19                       │                                               
+   own-20                       │                                               
+   own-21                       │ ┌ pointer sample · 16 px on the console ────┐ 
+   own-22                       │ │ arrow   the usual pointer                 │ 
+   own-23                       │ │ text    over text that you can select     │ 
+   scheme-24                    │ │ hand    over a link or a button           │ 
+   own-25                       │ │ wait    while a program is busy           │ 
+   own-26                       │ │ resize  over an edge that you can drag sid│ 
+   own-27                       │ │                                           │ 
+   own-28                       │ │                                           │ 
+   own-29                       │ │                                           │ 
+ Pointer themes                 │ └───────────────────────────────────────────┘ 
+   Theme-00                     │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-............................bbbbbbbbbbbbbbbbbbbbbb..............................
+..................................bbbbbbbbbbbbbbbbbbbbbb........................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -223,6 +223,6 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbbb.................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

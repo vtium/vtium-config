@@ -30,28 +30,20 @@ pub enum Command {
 pub enum Effect {
     /// Bytes to write to the terminal.
     Write(Vec<u8>),
-    /// Use's switch of the console to the look's font, in the console's
-    /// trial form: `bytes` to write to the terminal, as [`Effect::Write`]
-    /// writes them. During a macro's live run, the loop logs `command`,
-    /// the line that says what the switch does, before the bytes go. Where
-    /// the line cannot be logged, the bytes do not go, and the loop tells
-    /// the TUI so.
+    /// Use's request for the trial of a look, in OSC 50's trial form:
+    /// `bytes` to write to the terminal, as [`Effect::Write`] writes them.
+    /// During a macro's live run, the loop logs `command`, the line that
+    /// says what the request does, before the bytes go. Where the line
+    /// cannot be logged, the bytes do not go, and the loop tells the TUI
+    /// so.
     ///
     /// References:
-    /// - ADR-1208 D5, "A live run says what it does": Use's switch is one
+    /// - ADR-1208 D5, "A live run says what it does": Use's request is one
     ///   of a live run's real commands, each logged before it runs.
     Trial { command: String, bytes: Vec<u8> },
     /// Starts a wait, which ends in a timeout unless another wait replaces
     /// it.
     Wait(Duration),
-    /// Runs the privileged step that asks root to let the console try the
-    /// font `font`, as OSC 50 names it, with the font files `paths` that
-    /// the batch does not make active: Use of a look whose fonts only the
-    /// draft activates.
-    ///
-    /// References:
-    /// - ADR-1205 D4, its note of 2026-11-30: Use asks root for a grant through the root step Save uses.
-    Grant { font: String, paths: Vec<PathBuf> },
     /// Runs the privileged step that installs the plan: Save.
     Install(crate::draft::Plan),
     /// Runs the privileged step that asks a running vtium to preview
@@ -69,11 +61,16 @@ pub enum Effect {
         height: u32,
         max: (u32, u32),
         display: (u32, u32),
+        extra: String,
         cards: Vec<crate::specimen::CardAsk>,
     },
     /// Asks the font helper for the font set `font`'s character cell at
     /// `height` pixels.
-    Cell { font: String, height: u32 },
+    Cell {
+        font: String,
+        draft: Option<std::sync::Arc<str>>,
+        height: u32,
+    },
     /// Draws the picture of the console the shot names.
     Picture(crate::specimen::Shot),
     /// Draws the TUI's own screen at another size into the shot, then the
@@ -84,8 +81,8 @@ pub enum Effect {
     /// for a terminal that shows no pictures.
     Summary { font: String, height: u32 },
     /// Draws the card of the pointer theme at `theme`, an SVG pointer
-    /// file or a cursor theme's folder: its pointers at `size` pixels, in
-    /// at most `max` pixels.
+    /// file or a cursor theme's folder. The console size and the space
+    /// inside the frame determine how the five shapes wrap.
     Pointers {
         theme: PathBuf,
         size: u32,
@@ -109,11 +106,14 @@ pub enum Effect {
 /// change does through the one change function.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Op {
+    /// Forget the current terminal's sudo authorization.
+    ForgetSudo,
     /// Checks the open document with `vtium check-config` and lists what
     /// fails.
     Check,
-    /// Readies a save: the plan the privileged step installs, or why the
-    /// document cannot be saved.
+    /// Reads the installed files again: for Save's review, which counts
+    /// what saving changes against them, and for Quit and discard, which
+    /// drops the changes against them.
     Prepare,
     /// Reads the devices present again, and the connected displays'
     /// densities.
@@ -136,6 +136,8 @@ pub enum Change {
     /// A change to the open document, which the one change function makes,
     /// writes into the draft and records as one step of the undo history.
     Document(document::Change),
+    /// Hides or shows a font family in this user's Fonts list.
+    FontHidden { name: String, hidden: bool },
     /// Takes the last change to the document back.
     Undo,
     /// Makes again the change the last undo took back.
@@ -144,12 +146,15 @@ pub enum Change {
     Say(super::Message),
     /// Clears the message line.
     Quiet,
-    /// Uses the look of this name on the live console at once, its font
-    /// set at its size, and asks whether to keep it while a countdown
-    /// runs.
+    /// Asks vtium, through the terminal, for the trial of the look of this
+    /// name on the live console: vtium draws the whole look, shows its
+    /// banner and counts down, and `k` in the banner keeps the look for
+    /// the session. The console's display group gets the look as one
+    /// change that is not saved, which goes back when vtium reports that
+    /// the trial went back or timed out.
     ///
     /// References:
-    /// - ADR-1201 D4, its note of 2026-11-29: Use, its countdown, and Keep, which makes the look the configuration's and opens Save.
+    /// - The UI spec's rules on every screen, rules 4 and 5 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks vtium for the trial, vtium's banner confirms it, and the change goes back when the trial does.
     Use(String),
 }
 

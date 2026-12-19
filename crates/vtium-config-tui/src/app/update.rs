@@ -16,11 +16,13 @@
 //! menu's item for that row then stops being greyed out.
 //!
 //! A reply, the end of a wait and the first resize go to the live
-//! console's module, [`crate::live`]. While Use's question counts down, it
-//! takes every key and click before the navigation module does. `q` asks
-//! first while changes are not saved (`app/keep.rs`). Quitting gives the
-//! console its start font back first, and from then on only the replies
-//! due, the end of the wait and a signal still count.
+//! console's module, [`crate::live`]. While vtium's banner asks whether to
+//! keep a look that Use tries, vtium reads the keys itself: a key or a
+//! click that still reaches vtium-config does nothing, apart from Ctrl-C.
+//! `q` asks first while changes are not saved (`app/keep.rs`), and Ctrl-C
+//! stops at once wherever the person is, a question included. Quitting
+//! gives the console nothing back, and from then on only the replies due,
+//! the end of the wait and a signal still count.
 //!
 //! References:
 //! - ADR-1206 D2: update hands a key to the navigation module, routes the
@@ -32,8 +34,13 @@
 //! - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of
 //!   2026-11-29: `q` and File › Quit ask first while changes are not
 //!   saved, and Ctrl-C and the signals quit without asking.
-//! - ADR-1201 D4, "Giving the console back": the start font goes back as
-//!   the TUI leaves.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
+//!   10: the question's Quit and discard drops every change not saved,
+//!   and Ctrl+C stops at once at a question too, the draft keeping every
+//!   change.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 4 and
+//!   10: vtium's banner answers Use, and leaving gives the console
+//!   nothing back.
 
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
 
@@ -46,7 +53,6 @@ use crate::save::{self, Press};
 use crate::sheets::{self, Act, Sheet};
 use crate::view;
 use vtium_config_core::fixes::{Fix, Kind};
-use vtium_config_core::versions::merge::Side;
 use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
 
@@ -73,12 +79,16 @@ pub enum Route {
     Undo,
     /// The shell redoes the change the last undo took back.
     Redo,
-    /// `q` or File › Quit: the shell quits, giving the console its start
-    /// font back first, and asks first while changes are not saved.
+    /// `q` or File › Quit: the shell quits, and asks first while changes
+    /// are not saved.
     Quit,
-    /// Ctrl-C, or `[q]` on the quit question: the shell quits without
-    /// asking.
-    QuitNow,
+    /// Ctrl-C, wherever the person is, a question included: the shell
+    /// stops at once and asks nothing, as on SIGINT, and the draft keeps
+    /// every change.
+    Stop,
+    /// `[q]` on the quit question, Quit and discard: the shell drops every
+    /// change not saved, as Revert to saved does, and quits.
+    Discard,
     /// `u` on the screen below the minimum size: the console gets back the
     /// font and size it had when vtium-config started or last saved.
     GiveBack,
@@ -88,6 +98,8 @@ pub enum Route {
     /// Actions › Read devices again: the loop reads the devices and the
     /// resources again.
     Devices,
+    /// Actions › Forget sudo authorization.
+    ForgetSudo,
     /// `[F5]` on the Fonts tab: the shell reads the font folders again,
     /// and the font helper describes the new and changed font files.
     ReadFonts,
@@ -101,7 +113,7 @@ pub enum Route {
     /// Enter on the question before Use of a look whose font set lacks a
     /// font: Use goes on.
     UseAnyway,
-    /// `[f]` on that question: the fix of the set's missing font plays.
+    /// `[f]` on that question: open the set on the missing role.
     GoToSet,
     /// F1: help for what is highlighted.
     About,
@@ -109,6 +121,12 @@ pub enum Route {
     Find,
     /// Alt+P, or a click on the problems count: the Problems list.
     Problems,
+    /// `[p]` on Save anyway's question: the Problems list under the
+    /// question, which Esc there asks again.
+    AnywayProblems,
+    /// `[e]` on Save anyway's question: the loop runs the person's editor,
+    /// and its return asks the question again or goes on with the save.
+    AnywayEdit,
     /// `[f] Fix` on a screen that shows a problem: the fix the open tab
     /// answers for it plays.
     Fix,
@@ -119,14 +137,13 @@ pub enum Route {
     /// A yes to the Manage sheet's question: deletes the configuration it
     /// named.
     Delete,
-    /// Save's keys: the review, the screen for a file changed on disk, and
-    /// settling the lines both sides changed.
+    /// Save's keys: the review, the restart question and the last screen.
     Save(crate::save::Press),
     /// File › Show changes, or a click on the count not saved; carrying a
     /// line of vtium.conf, the whole file at it.
     Changes,
-    /// File › Edit as text…, `e` in Show changes, or a yes to edit again:
-    /// the loop runs the person's editor.
+    /// File › Edit as text… or `e` in Show changes: the loop runs the
+    /// person's editor.
     Edit,
     /// File › Revert to saved…: asks first.
     Revert,
@@ -136,7 +153,7 @@ pub enum Route {
     Version,
     /// View changes on the version's sheet.
     ViewVersion,
-    /// Use this version on the version's sheet.
+    /// Use this snapshot on the version's sheet.
     UseVersion,
     /// The row is the shell's, and does nothing where it acts, as Ctrl+Z
     /// while a value is typed.
@@ -155,10 +172,12 @@ pub fn route(id: &str) -> Route {
         "ctrl-z.view" | "ctrl-z.layer" => Route::Undo,
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
         "q.view" | "q.layer" | "q.too-small" => Route::Quit,
-        "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        "ctrl-c.any" | "ctrl-c.too-small" | "ctrl-c.question" => Route::Stop,
+        super::keep::DISCARD => Route::Discard,
         "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
+        actions::FORGET_SUDO => Route::ForgetSudo,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
         live::USE_ANYWAY => Route::UseAnyway,
@@ -173,7 +192,9 @@ pub fn route(id: &str) -> Route {
         crate::history::PICK => Route::Version,
         crate::history::VIEW => Route::ViewVersion,
         crate::history::USE => Route::UseVersion,
-        "e.layer.changes" | crate::editor::AGAIN => Route::Edit,
+        "e.layer.changes" => Route::Edit,
+        save::PROBLEMS => Route::AnywayProblems,
+        save::EDIT => Route::AnywayEdit,
         "enter.layer.menu.open" => Route::Open,
         "alt-p.view" => Route::Problems,
         _ if vtium_config_widgets::tab::FIX_ROWS.contains(&id) => Route::Fix,
@@ -181,12 +202,6 @@ pub fn route(id: &str) -> Route {
         "q.typing" => Route::Tab,
         "ctrl-s.layer.save" => Route::Save(Press::Save),
         save::ANYWAY => Route::Save(Press::Anyway),
-        "u.layer.save-changed" => Route::Save(Press::Update),
-        "o.layer.save-changed" => Route::Save(Press::Overwrite),
-        "r.layer.save-changed" => Route::Save(Press::Revert),
-        save::REVERTED => Route::Save(Press::Reverted),
-        "m.layer.save-settle" => Route::Save(Press::Settle(Side::Mine)),
-        "i.layer.save-settle" => Route::Save(Press::Settle(Side::Installed)),
         "y.layer.save-restart" => Route::Save(Press::Restart(true)),
         "n.layer.save-restart" => Route::Save(Press::Restart(false)),
         "enter.layer.save-done" => Route::Save(Press::Done),
@@ -203,6 +218,10 @@ pub fn route(id: &str) -> Route {
         _ => Route::Tab,
     }
 }
+
+/// The exit status of a process that SIGINT stopped: 128 and the
+/// signal's number, 2.
+const SIGINT_STATUS: u8 = 130;
 
 /// The rows that are the shell's, by the start of their ids: the keys
 /// that are the same everywhere, and the top row's, the menus' and the
@@ -289,6 +308,10 @@ impl App {
             };
         }
         match event {
+            Event::Sudo(available) => {
+                self.shared.sudo_available = available;
+                Vec::new()
+            }
             Event::Key(key) => {
                 // the message says what the last key did, until the next,
                 // and F1 opens the rest of a message that has more
@@ -300,8 +323,11 @@ impl App {
                 if !(more && key == Key::plain(Code::F(1))) {
                     self.shared.message = None;
                 }
-                if self.live.using.is_some() {
+                if self.live.trying.is_some() {
                     return self.use_key(&key);
+                }
+                if self.take_up_draft() {
+                    return Vec::new();
                 }
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
                 self.follow(step)
@@ -311,10 +337,18 @@ impl App {
                     return Vec::new();
                 };
                 self.shared.message = None;
-                // a click while Use's question counts down puts the
-                // console back and does nothing else
-                if self.live.using.is_some() {
-                    return using::put_back(&mut self.shared, &mut self.live);
+                // a click while vtium's banner asks does nothing
+                if self.live.trying.is_some() {
+                    return Vec::new();
+                }
+                if self.take_up_draft() {
+                    return Vec::new();
+                }
+                if self.nav.menu().is_none()
+                    && let Some(area) = crate::view::sudo_badge(self)
+                    && area.contains(at)
+                {
+                    return vec![Effect::Desk(Op::ForgetSudo)];
                 }
                 let step = self.navigate(|nav, here, shown| {
                     nav.click(
@@ -330,15 +364,17 @@ impl App {
             Event::Resize(size) => {
                 self.size = size;
                 let grid = (usize::from(size.cols), usize::from(size.rows));
-                // a look that leaves the console below the minimum size
-                // still counts down: the screen below the minimum asks
-                // whether to keep it, with the grid it gives
                 live::resized(&mut self.shared, &mut self.live, grid)
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
             Event::Reply(reply) => {
                 let asking = self.shared.console.live == Live::Asking;
+                let stamp = self.shared.documents.stamp();
                 let mut out = live::reply(&mut self.shared, &mut self.live, reply);
+                // a trial that went back took Use's change back
+                if self.shared.documents.stamp() != stamp {
+                    self.refresh();
+                }
                 if asking && self.shared.console.live != Live::Asking {
                     out.extend(self.started());
                 }
@@ -360,9 +396,6 @@ impl App {
                 self.font_ready(ready);
                 Vec::new()
             }
-            Event::Granted { font, done } => {
-                using::granted(&mut self.shared, &mut self.live, &font, done)
-            }
             // the Flow tab, which asked for the preview, adds the path
             // where k kept it
             Event::Previewed(done) => self.request(Request::Hand {
@@ -372,38 +405,37 @@ impl App {
                     carries: vtium_config_core::ui::Carries::Previewed(done),
                 },
             }),
+            // the read of the installed files that Quit and discard asked
+            // for
+            Event::Save(crate::save::Came::Read(read)) if self.discarding => {
+                self.discarding = false;
+                self.discard_read(read)
+            }
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
-                let mut out = save::came(
-                    came,
-                    &mut self.shared,
-                    &mut self.nav,
-                    &mut self.live,
-                    scratch,
-                );
+                let mut out = save::came(came, &mut self.shared, &mut self.nav, scratch);
                 // the fonts a save installed as system fonts are described
                 out.extend(self.describe_found());
                 out
             }
             Event::UseUnlogged(why) => {
                 using::unlogged(&mut self.shared, &mut self.live, why);
+                self.refresh();
                 Vec::new()
             }
             Event::Said(said) => {
                 self.shared.message = Some(said);
                 Vec::new()
             }
-            Event::Edited(done) => {
-                self.edited(done);
-                Vec::new()
-            }
+            Event::Edited(done) => self.edited(done),
             Event::Checked { document, found } => {
                 if let Ok((checked, shown)) = found
                     && &document == self.shared.document()
                 {
                     self.shared.checked(checked, shown);
                     save::checked(&self.shared, &mut self.nav);
+                    self.refresh_problems();
                 }
                 self.checked = Some(document);
                 Vec::new()
@@ -447,19 +479,22 @@ impl App {
         self.handed = now.map(|s| (tab, s.clone()));
     }
 
-    /// A key while Use's question counts down: Enter keeps the look and
-    /// opens Save, Ctrl+C quits, and any other key puts the console back
-    /// and does nothing else.
-    fn use_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
-        match using::key(&mut self.shared, &mut self.live, key) {
-            using::Keyed::Kept(mut effects, kept) => {
-                effects.extend(self.keep(kept));
-                effects
-            }
-            using::Keyed::Waits => Vec::new(),
-            using::Keyed::PutBack(effects) => effects,
-            using::Keyed::Quit => self.quit(0),
+    /// A key while vtium's banner asks whether to keep a look that Use
+    /// tries. vtium reads the keys of the console itself, so a key that
+    /// still reaches vtium-config does nothing, and the message row keeps
+    /// saying where to answer. Ctrl+C stops vtium-config at once: the
+    /// trial goes on in vtium's banner, and the draft keeps the change.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10: Ctrl+C stops vtium-config at once, and a trial that runs goes on in vtium's banner.
+    fn use_key(&mut self, key: &Key) -> Vec<Effect> {
+        if *key == Key::ctrl('c') {
+            return self.stop();
         }
+        if let Some(t) = &self.live.trying {
+            self.shared.message = Some(live::words::trying(&t.look));
+        }
+        Vec::new()
     }
 
     /// Lays the screen out as the view draws it, then hands the navigation
@@ -497,25 +532,41 @@ impl App {
             Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
                 self.shell(action)
             }
-            Step::Tab(action) => {
-                let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
-                    return Vec::new();
-                };
-                let commands = tab.update(&self.shared, action);
-                // a pick that shows another list, as another group in the
-                // Effects tab, leaves the search nothing to filter, so it
-                // closes, and the tab lists every item of the new list
-                let list = tab.searchable().map(|l| l.count());
-                if let (Some(search), Some(count)) = (self.nav.search(), list)
-                    && search.count() != count
-                {
-                    self.nav.close_search();
-                }
-                self.apply(commands)
-            }
+            Step::Tab(action) => self.tab_acts(action),
             Step::Shell(action) => self.shell(action),
             Step::Sheet(act) => self.sheet(act),
         }
+    }
+
+    /// Hands `action`, from a key, a click or a menu, to the open tab, and
+    /// gives the effects of what it returns. Where the tab says that the
+    /// action acted on the highlighted line of its list (`Tab::act`), a
+    /// search's filter kept over the list closes, and the tab lists every
+    /// item again with the highlight still on that line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn tab_acts(&mut self, action: Action) -> Vec<Effect> {
+        let kept = self.nav.search().is_some_and(|s| !s.typing());
+        let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
+            return Vec::new();
+        };
+        let acted = tab.act(&self.shared, action);
+        // a pick that shows another list, as another group in the
+        // Effects tab, leaves the search nothing to filter, so it
+        // closes, and the tab lists every item of the new list
+        let list = tab.searchable().map(|l| l.count());
+        if let (Some(search), Some(count)) = (self.nav.search(), list)
+            && search.count() != count
+        {
+            self.nav.close_search();
+        }
+        let out = self.apply(acted.commands);
+        if kept && acted.on_line && self.nav.search().is_some_and(|s| !s.typing()) {
+            self.nav.close_search();
+        }
+        out
     }
 
     /// The shell's own handler of an action.
@@ -524,10 +575,12 @@ impl App {
             Route::Undo => self.apply(vec![Command::Change(Change::Undo)]),
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
             Route::Quit => self.ask_quit(),
-            Route::QuitNow => self.quit(0),
-            Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
+            Route::Stop => self.stop(),
+            Route::Discard => self.discard(),
+            Route::GiveBack => crate::live::leave::give_back(&mut self.shared),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
+            Route::ForgetSudo => vec![Effect::Desk(Op::ForgetSudo)],
             Route::ReadFonts => self.read_fonts(),
             Route::SystemFont => {
                 let own = self
@@ -562,7 +615,11 @@ impl App {
             }
             Route::Fix => self.fix_shown(),
             Route::UseAnyway => match self.live.lacking.take() {
-                Some((look, _)) => using::use_look(&mut self.shared, &mut self.live, &look),
+                Some((look, _)) => {
+                    let out = using::use_look(&mut self.shared, &mut self.live, &look);
+                    self.refresh();
+                    out
+                }
                 None => Vec::new(),
             },
             Route::GoToSet => match self.live.lacking.take() {
@@ -592,11 +649,21 @@ impl App {
                 Vec::new()
             }
             Route::Edit => {
-                let document = self.shared.document();
-                vec![Effect::Editor {
-                    name: document.name().to_owned(),
-                    text: document.text().to_owned(),
-                }]
+                self.anyway = None;
+                self.editor()
+            }
+            Route::AnywayProblems => {
+                let list = sheets::Problems::of(&self.shared);
+                let list = match self.nav.take_parked() {
+                    Some(question) => list.under(question),
+                    None => list,
+                };
+                self.nav.open_sheet(Sheet::Problems(list));
+                Vec::new()
+            }
+            Route::AnywayEdit => {
+                self.anyway = self.nav.take_parked();
+                self.editor()
             }
             Route::Revert => {
                 match crate::revert::ask(self.shared.document()) {
@@ -642,7 +709,7 @@ impl App {
     /// Applies `commands`: every change to the shared state first, in the
     /// one place, then every request to the navigation module; and returns
     /// the effects for the loop.
-    fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
+    pub(super) fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
         let mut effects = Vec::new();
         let mut requests = Vec::new();
         for command in commands {
@@ -661,13 +728,19 @@ impl App {
     /// The one place a change reaches the shared state. A change to the
     /// document goes through its one change function, which writes the
     /// draft and records one step of the undo history; a refusal goes on
-    /// the message line. Use changes the console's state, never the
-    /// document, and returns the switch for the loop to write.
+    /// the message line. Use gives the look to the console's display group
+    /// through the same function, and returns its request for the loop to
+    /// write.
     fn change(&mut self, change: Change) -> Vec<Effect> {
         match change {
             Change::Document(change) => {
                 let _ = self.shared.change(change);
                 self.refresh();
+            }
+            Change::FontHidden { name, hidden } => {
+                if let Err(why) = self.shared.documents.set_font_hidden(&name, hidden) {
+                    self.shared.say(why);
+                }
             }
             Change::Undo => {
                 self.shared.undo();
@@ -693,7 +766,11 @@ impl App {
                             Action::of(live::GO_TO_SET),
                         );
                     }
-                    None => return using::use_look(&mut self.shared, &mut self.live, &look),
+                    None => {
+                        let out = using::use_look(&mut self.shared, &mut self.live, &look);
+                        self.refresh();
+                        return out;
+                    }
                 }
             }
         }
@@ -733,7 +810,7 @@ impl App {
     /// The tab whose own node is `tab`, such as `looks`, whatever level is
     /// open in it or whichever node it is on now, such as
     /// `looks-resources`.
-    fn tab_at(&self, tab: &str) -> Option<usize> {
+    pub(super) fn tab_at(&self, tab: &str) -> Option<usize> {
         self.tabs.iter().position(|t| tab_of(t.node()) == tab)
     }
 
@@ -741,6 +818,22 @@ impl App {
     /// Use changed the console's font and no save made it the
     /// configuration's, the console gets its start font back first, and
     /// the TUI leaves once the console answers or the wait ends.
+    /// Ctrl-C, the key: vtium-config stops as SIGINT stops it, with
+    /// SIGINT's exit status, 130. A macro's run exits only 0, 1 or 2, so
+    /// there the key exits 0, and the macro's outcome decides the status.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+    ///   vtium-config treats the key Ctrl+C and the signal SIGINT alike.
+    /// - ADR-1208 D4: a macro's run exits 0, 1 or 2.
+    fn stop(&mut self) -> Vec<Effect> {
+        if self.macro_mode.is_some() {
+            self.quit(0)
+        } else {
+            self.quit(SIGINT_STATUS)
+        }
+    }
+
     pub(super) fn quit(&mut self, status: u8) -> Vec<Effect> {
         self.leaving = Some(status);
         leave::leave(&mut self.shared, &mut self.live, status)
@@ -840,7 +933,7 @@ impl App {
         } else if let Some(sheet) = top {
             match sheet.full_text() {
                 Some((title, text)) => sheets::About::text(title, &text, cols),
-                None => sheets::About::keys(&sheet.title(), under, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols, &|row| sheet.means(row)),
             }
         } else {
             let name = tab.map_or("", |t| t.name());
@@ -849,7 +942,7 @@ impl App {
                 Some(text) => sheets::About::text(name, &text, cols),
                 None => match topic() {
                     Some(lines) => sheets::About::topic(name, lines),
-                    None => sheets::About::keys(name, under, cols),
+                    None => sheets::About::keys(name, under, cols, &|_| None),
                 },
             }
         };
@@ -951,6 +1044,11 @@ impl App {
                 self.nav.ask(question, then);
                 Vec::new()
             }
+            Act::Again(question) => {
+                self.nav.close_sheet();
+                self.nav.ask_again(question);
+                Vec::new()
+            }
             Act::Shell(action) => self.shell(action),
             Act::Fix(fix) => self.fix(fix),
             Act::Open(name) => {
@@ -994,6 +1092,67 @@ impl App {
 impl App {
     /// Reads every open Show changes again after a change to the document,
     /// so its diff follows each change, undo and redo.
+    /// Takes in what a command did to the open document's draft since
+    /// vtium-config last read or wrote it, before a key or a click acts
+    /// ([`vtium_config_core::document::Documents::read_again`]):
+    /// the draft comes into the document, as the command's own undo step
+    /// where it kept one, or else as one change that Ctrl+Z takes back.
+    /// The screen then shows the draft as the command left it, and the
+    /// message line names the change. Returns whether the draft came in,
+    /// in which case the key or the click does nothing else, since the
+    /// person pressed it at a screen that no longer held. A quit question
+    /// that is open asks again and names the changes as they are now, and
+    /// closes where none is left.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the commands change the same draft, and each sees what the other did.
+    fn take_up_draft(&mut self) -> bool {
+        let before = self.shared.documents.stamp();
+        if let Some(draft) = self.shared.documents.read_again() {
+            let change = vtium_config_core::document::Change::new(
+                save::words::DRAFT_READ,
+                vtium_config_core::document::Edit::Draft(Box::new(draft)),
+            );
+            if self.shared.change(change).is_err() {
+                return false;
+            }
+        }
+        if self.shared.documents.stamp() == before {
+            return false;
+        }
+        self.shared.refresh_fonts();
+        self.refresh();
+        self.refresh_problems();
+        let step = self
+            .shared
+            .documents
+            .history()
+            .to_undo()
+            .map(|s| s.name.clone())
+            .unwrap_or_default();
+        if self.nav.question().map(|q| q.node) == Some(super::keep::QUIT_QUESTION) {
+            self.nav.drop_question();
+            if self.shared.document().count() > 0 {
+                let _ = self.ask_quit();
+            }
+        }
+        let said = if step == save::words::DRAFT_READ {
+            words::DRAFT_TAKEN.to_owned()
+        } else {
+            words::draft_taken(&step)
+        };
+        self.shared.say(said);
+        true
+    }
+
+    fn refresh_problems(&mut self) {
+        for sheet in self.nav.sheets_mut() {
+            if let Sheet::Problems(list) = sheet {
+                list.refresh(&self.shared);
+            }
+        }
+    }
+
     pub(super) fn refresh(&mut self) {
         crate::changes::refresh(self.nav.sheets_mut(), &self.shared);
     }
@@ -1009,7 +1168,7 @@ impl App {
 
     /// Opens Show changes over what is open, or, for `action` carrying a
     /// line of vtium.conf, its whole file at that line.
-    fn show_changes(&mut self, action: &Action) {
+    pub(super) fn show_changes(&mut self, action: &Action) {
         let changes = crate::changes::Changes::of_document(&self.shared);
         let changes = match action.carries {
             vtium_config_core::ui::Carries::Item(line) => changes.at_line(line),
@@ -1018,23 +1177,48 @@ impl App {
         self.nav.open_sheet(Sheet::Changes(changes));
     }
 
+    /// The effect that runs the person's editor on the open document.
+    fn editor(&self) -> Vec<Effect> {
+        let document = self.shared.document();
+        vec![Effect::Editor {
+            name: document.name().to_owned(),
+            text: document.text().to_owned(),
+        }]
+    }
+
     /// The editor exited: the text goes into the document as one change,
-    /// and a failed check asks whether to edit again.
-    fn edited(&mut self, done: Result<crate::editor::Edited, String>) {
+    /// and where the check found problems, Save anyway's question asks
+    /// with their count. Where `[e]` on that question ran the editor, the
+    /// save goes on once no problem is left, and the question asks again
+    /// where the editor changed nothing.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+    ///   the check on the editor's exit asks again with the new count, or
+    ///   goes on when no problem is left.
+    fn edited(&mut self, done: Result<crate::editor::Edited, String>) -> Vec<Effect> {
+        let asked = self.anyway.take();
         match crate::editor::back(self.shared.document(), done) {
-            crate::editor::Back::Say(said) => self.shared.say(said),
+            crate::editor::Back::Say(said) => {
+                self.shared.say(said);
+                if let Some(question) = asked {
+                    self.nav.ask_again(question);
+                }
+                Vec::new()
+            }
             crate::editor::Back::Change {
                 change,
                 said,
-                again,
+                problems,
             } => {
                 self.document_change(change, said);
-                if let Some(question) = again {
-                    self.nav.ask_on(
-                        crate::editor::QUESTION,
-                        question,
-                        Action::of(crate::editor::AGAIN),
-                    );
+                if problems > 0 {
+                    save::ask_anyway(&mut self.nav, problems);
+                    Vec::new()
+                } else if asked.is_some() {
+                    save::go_on(&mut self.shared, &mut self.nav)
+                } else {
+                    Vec::new()
                 }
             }
         }

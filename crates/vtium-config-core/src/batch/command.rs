@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::batch::{Batch, Entry};
 
-use crate::drafts::{Checked, Session, Unrouted};
+use crate::drafts::{Checked, Session};
 use crate::outcome::Fail;
 use crate::places::Paths;
 use crate::store::Store;
@@ -440,9 +440,15 @@ fn change(
         }
     }
     if asked.install {
-        crate::flowcli::live::installing(&mut *out, |run, out| {
-            session.install(name, &resources.text, Unrouted::Refuse, run, None, out)
-        })?;
+        crate::flowcli::install_asking(
+            session,
+            name,
+            &resources.text,
+            false,
+            crate::drafts::Over::Refuse,
+            false,
+            &mut *out,
+        )?;
     }
     Ok(())
 }

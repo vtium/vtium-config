@@ -1,0 +1,39 @@
+kind how-do-i
+title How do I give a display a label of my own?
+intro A label is a name you give a display or an input device, which the Flow tab shows in place of its connector or its device name. The label waits for Save like any other change.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
+
+When
+1. Go to the Flow tab.
+2. Choose HDMI-A-1.
+Then
+at the display part's card
+check field "Label" shows ""
+check screen shows "[Enter] Label"
+
+When
+3. Choose Label.
+4. Type Left screen.
+5. Press Enter.
+Then
+at the label
+check screen lacks "wrote it to the draft"
+check screen shows "The label is now “Left screen”."
+check field "Label" shows "Left screen"
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
+check draft has "Left screen"

@@ -1,7 +1,8 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
+ 2 displays are in no route yet.                                                
  ────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     This path is complete: [a] adds it.                               
+ NEW ROUTE    This route is complete. Press [a] to add it.                      
  ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐       ┏┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┓         ╔═════════╗    
  ┆ All displays ┆┅┅┅┅┅┅▶┇ desk                         ┇         ║ Input   ║    
  ┆ every displ… ┆       ┇ look big · every VT          ┇         ║ [Enter] ║    
@@ -11,15 +12,14 @@
  PARTS                                                                          
  DISPLAYS                                                                       
  ╔════════════════════════════════════╗  ┌────────────────────────────────────┐ 
- ║ Display                            ║  │ DP-8                               │ 
- ║ Add display… [Enter]               ║  │ in no path · LARGE00001            │ 
+ ║ Add display                        ║  │ DP-8                               │ 
+ ║ Choose… [Enter]                    ║  │ in no route · LARGE00001           │ 
  ╚════════════════════════════════════╝  └────────────────────────────────────┘ 
  ┌────────────────────────────────────┐  ┌────────────────────────────────────┐ 
  │ HDMI-A-2                           │  │ ✓ All displays                     │ 
- │ in no path · SMALL00001            │  │ every display, connected now or l… │ 
+ │ in no route · SMALL00001           │  │ every display                      │ 
  └────────────────────────────────────┘  └────────────────────────────────────┘ 
                                                                                 
- TERMINALS                                                                      
- Revising desk's path: change a part, then [a] adds it back.                    
+ Change desk's route in NEW ROUTE. Press [a] to add it back.                    
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

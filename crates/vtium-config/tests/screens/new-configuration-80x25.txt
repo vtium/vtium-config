@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- C┌ New configuration ──────────────────────────────────────────────────── × ┐…
- D│ Name    north_                                                           │
- ┏│                                                                          │
- ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      │s
- ┃│         ○ from vtium's defaults: every setting at its default and one l… │
- ┗│                                                                          │
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.   │
-  └──────────────────────────────────────────────────────────────────────────┘┐
+  ┌ New configuration ──────────────────────────────────────────────────── × ┐
+  │ Name    north_                                                           │
+  │                                                                          │
+  │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │
+  │         ○ from vtium's defaults, with all settings reset and one look    │
+  │           named default                                                  │
+  │                                                                          │
+  │ Reopen workstation with 1 unsaved change from File › Open.               │
+  └──────────────────────────────────────────────────────────────────────────┘
                         │ panel                        │◄─┬──────│ pci-0:3.3  │
                         │ default look · every VT      │  ┆      │ not conne… │
                         └──────────────────────────────┘  ┆      └────────────┘
                                                           └┄┄┄┄┄┄roaming inputs
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
+
  ↓ more below ─────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║
- ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
+ ║ Display ║            ║ Display group                ║         ║ Input   ║
+ ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                           [Ctrl+C] Quit
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save            [Ctrl+C] Quit

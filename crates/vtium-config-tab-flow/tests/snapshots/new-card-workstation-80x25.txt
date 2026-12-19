@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Flow › NEW PATH                                                                
+ Flow › NEW ROUTE                                                               
                                                                                 
- THE NEW PATH'S TERMINAL · every VT                                             
-   Name                           terminal-1  [Enter] types a new name          
+ NEW ROUTE'S DISPLAY GROUP · every VT                                           
+   Name                           display-group-1  [Enter] types a new name     
    Look                           default look                                  
    VTs                            every VT                                      
    Consoles                       1                                             
    Login                          Default: /bin/login -p                        
-   When its screen is unplugged   keep the sessions running                     
+   If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
                                                                                 
-   [Space] on a part in PARTS joins it; [Enter] on a part here takes it out.    
-                                                                                
- WHAT THIS TERMINAL DRAWS                                                       
-   Font set from vtium.conf  →  default look  →  no display                     
+   Press [Space] in PARTS to add a part or [Enter] here to remove the selected  
+   part.                                                                        
+ WHAT THIS DISPLAY GROUP DRAWS                                                  
+   cullet-mono → default look → no display                                      
    Effects: No filter, the built-in vtlook, which changes no color.             
                                                                                 
                                                                                 
                                                                                 
                                                                                 
- Picked terminal-1 into NEW PATH.                                               
+ Picked display-group-1 into NEW ROUTE.                                         
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Set  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More       [q] Quit 

@@ -17,7 +17,7 @@
 //! the fonts on this machine, in the console's own sentences, and adds the
 //! caller's extra problems.
 //!
-//! The same machine also stands in for the screen goldens' fixtures, so a
+//! The same machine also stands in for the screen baselines' fixtures, so a
 //! macro can play on any of them.
 
 use std::cell::RefCell;
@@ -63,6 +63,11 @@ pub const ON_DISK_CONF: &str = include_str!("../book/04-on-disk.conf");
 /// The installed file from chapter 5 on: chapter 4's save, My-Look at
 /// 12 pt beside root's `osd = full`.
 pub const LOOKS_CONF: &str = include_str!("../book/05-looks.conf");
+
+/// Chapter 5 added Evening. Chapter 6 assigns it to the new work group.
+const EVENING_CONF: &str = include_str!("../book/06-flow.conf");
+const WORK_CONF: &str = include_str!("../book/07-work.conf");
+const DEJAVU: &str = include_str!("../book/dejavu-sans-mono.vtfrit");
 
 /// 2026-11-28 at `hour`:`minute` UTC, in seconds since 1970, as the book
 /// names the time of each save.
@@ -130,43 +135,56 @@ impl Setup {
     /// what History lists and when the chapter's save happens. `None` for
     /// a chapter that no macro draws.
     pub fn chapter(n: u8) -> Option<Setup> {
-        let one = Setup::chapter_one();
-        let version = |number: u32, when: u64, text: &str| Version {
-            draft: one.name.clone(),
-            number,
-            when,
-            text: text.to_owned(),
-        };
-        let looks = |save_at: u64| Setup {
-            conf: LOOKS_CONF.to_owned(),
-            installed: LOOKS_CONF.to_owned(),
-            save_at,
-            ..Setup::chapter_one()
+        let installed = |text: &str, history: usize, save_at: u64| {
+            let mut setup = Setup::chapter_one();
+            setup.conf = text.to_owned();
+            setup.installed = text.to_owned();
+            setup.save_at = save_at;
+            // Each save records the file it replaced. History opens at the newest.
+            setup.versions = [
+                (at(9, 40), PADNOIR_CONF),
+                (at(10, 20), ON_DISK_CONF),
+                (at(11, 0), LOOKS_CONF),
+                (at(11, 30), EVENING_CONF),
+            ]
+            .into_iter()
+            .take(history)
+            .enumerate()
+            .rev()
+            .map(|(index, (when, text))| Version {
+                draft: setup.name.clone(),
+                number: index as u32 + 1,
+                when,
+                text: text.to_owned(),
+            })
+            .collect();
+            setup
         };
         Some(match n {
-            1 | 2 => one,
+            1 | 2 => Setup::chapter_one(),
             3 => Setup {
                 conf: SAVING_CONF.to_owned(),
                 save_at: at(9, 40),
-                ..one
+                ..Setup::chapter_one()
             },
             4 => Setup {
-                conf: SAVING_CONF.to_owned(),
-                installed: SAVING_CONF.to_owned(),
                 on_disk: Some(ON_DISK_CONF.to_owned()),
-                versions: vec![version(1, at(9, 40), PADNOIR_CONF)],
-                save_at: at(10, 20),
-                ..one
+                ..installed(SAVING_CONF, 1, at(10, 20))
             },
-            5 => Setup {
-                versions: vec![
-                    version(2, at(10, 20), ON_DISK_CONF),
-                    version(1, at(9, 40), PADNOIR_CONF),
-                ],
-                ..looks(at(11, 0))
-            },
-            10 => looks(at(12, 10)),
-            11 => looks(at(12, 21)),
+            5 => installed(LOOKS_CONF, 2, at(11, 0)),
+            6..=9 => {
+                let mut setup = if n == 6 {
+                    installed(EVENING_CONF, 3, at(11, 30))
+                } else {
+                    installed(WORK_CONF, 4, at(12, 0))
+                };
+                setup
+                    .frits
+                    .push(("dejavu-sans-mono".to_owned(), DEJAVU.to_owned()));
+                setup
+            }
+            10 => installed(LOOKS_CONF, 0, at(12, 10)),
+            11 => installed(LOOKS_CONF, 0, at(12, 21)),
             _ => return None,
         })
     }
@@ -367,7 +385,7 @@ fn check(
     let used = reads.walk(&document, &found.fonts);
     let batch = vtium_settings::batch::BATCH_FILE;
     let activate = format!(
-        "A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change."
+        "A font is active while {batch} lists the path of the font file. To activate the font, press [Space] on it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then install the change."
     );
     let mut problems = Vec::new();
     for font in &used.fonts {
@@ -378,11 +396,11 @@ fn check(
         let family = font.named.strip_prefix("font:");
         match (&font.state, &font.path, family) {
             (State::NotActive, Some(path), Some(family)) => problems.push(format!(
-                "Font set {set} needs the font {family}, and its file {} is not active, so vtium treats the font as missing and draws its characters from the next font in the set. {activate}",
+                "Font set {set} needs the font {family}, and the font file {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. {activate}",
                 path.display()
             )),
             (State::NotActive, Some(path), None) => problems.push(format!(
-                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active, so vtium treats it as missing and draws its characters from the next font in the set. {activate}",
+                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. {activate}",
                 path.display()
             )),
             (State::Missing, None, Some(family)) => {
@@ -414,7 +432,7 @@ enum Checks {
         found: Box<Found>,
         extra: Vec<String>,
     },
-    /// It gives the check its fixture holds, as a goldens' fixture does.
+    /// It gives the check its fixture holds, as a baselines' fixture does.
     Fixed(Option<(Checked, PathBuf)>),
 }
 
@@ -481,6 +499,11 @@ pub fn book(setup: Setup) -> (Shared, Book) {
         Documents::new(document, Box::new(desk.clone())),
         present.clone(),
     );
+    // the book's person works at padnoir's console, so Save tries the
+    // configuration there, wherever the book's test runs
+    shared.installs.away = false;
+    shared.installs.euid = fixture::USER;
+    fixture::HOSTNAME.clone_into(&mut shared.hostname);
     shared.found = fixture::found::padnoir();
     install_schemes(&mut shared);
     let reads = reads(&shared.found);
@@ -510,9 +533,9 @@ pub fn book(setup: Setup) -> (Shared, Book) {
     (shared, book)
 }
 
-/// One of the screen goldens' fixtures, which a macro can play on too.
+/// One of the screen baselines' fixtures, which a macro can play on too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Golden {
+pub enum Fixture {
     /// The screen map's machine.
     ScreenMap,
     /// The large machine.
@@ -521,21 +544,21 @@ pub enum Golden {
     Fresh,
 }
 
-/// The shared state of a goldens' fixture, with what `vtium check-config`
+/// The shared state of a baselines' fixture, with what `vtium check-config`
 /// finds in its open configuration, and a machine that saves nothing.
-pub fn golden(which: Golden, on_disk: Option<String>) -> (Shared, Book) {
+pub fn on_fixture(which: Fixture, on_disk: Option<String>) -> (Shared, Book) {
     let mut shared = match which {
-        Golden::ScreenMap => fixture::padnoir::shared(),
-        Golden::Large => fixture::large::shared(),
-        Golden::Fresh => fixture::fresh::shared(),
+        Fixture::ScreenMap => fixture::padnoir::shared(),
+        Fixture::Large => fixture::large::shared(),
+        Fixture::Fresh => fixture::fresh::shared(),
     };
     match which {
-        Golden::ScreenMap => fixture::padnoir::checked(&mut shared),
-        Golden::Large => fixture::large::checked(&mut shared),
-        Golden::Fresh => fixture::fresh::checked(&mut shared),
+        Fixture::ScreenMap => fixture::padnoir::checked(&mut shared),
+        Fixture::Large => fixture::large::checked(&mut shared),
+        Fixture::Fresh => fixture::fresh::checked(&mut shared),
     }
     let reads = match which {
-        Golden::Fresh => fixture::fresh::reads(),
+        Fixture::Fresh => fixture::fresh::reads(),
         _ => reads(&shared.found),
     };
     let shown = fixture::shown(shared.document().name());
@@ -652,7 +675,7 @@ impl Machine for Book {
         let tried = [
             "trial wait 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
             "trial shown 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
-            vtium_config_core::apply::words::trial_shown(1, vts::TRIAL_COUNT.as_secs()),
+            vtium_config_core::apply::words::trial_shown(1),
             "trial kept 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
             vtium_config_core::words::trial_said(1, &Answer::Kept),
         ]

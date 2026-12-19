@@ -1,13 +1,13 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- NotoColorEmoji.ttf  Noto Color Emoji Regular, version 2.37
+ NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37
 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder
    Kind        OpenType, outline, proportional · belongs to color emoji
-               Proportional: the console draws each character in its grid cell,
-               so text in this font looks uneven.
+               Proportional: text in this font looks uneven because the console
+               draws each character in its own grid cell.
    Covers      3000 characters, and no script in full
-   Sizes       any size, since it has outlines
+   Sizes       any size because the font has outlines
    State       ○ not active · fails trust
    Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file
                belongs to user 1000, and only root may own it.
@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit

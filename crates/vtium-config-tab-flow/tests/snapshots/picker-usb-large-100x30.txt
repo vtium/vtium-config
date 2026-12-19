@@ -1,20 +1,20 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › Input                                                                                       
+ Flow › Add input                                                                                   
                                                                                                     
- ADD AN INPUT   Which inputs should this include?                                                   
+ ADD AN INPUT Which input devices should this route include?                                        
    ○ No input                 display only, no keyboard or mouse                                    
    ○ All keyboards            every keyboard, connected now or later                                
    ○ All mice and touchpads   mice, touchpads, trackballs                                           
    ○ All input devices        keyboards, pointers and every other input                             
    OR CHOOSE BY                                                                                     
    ○ USB port                 each port lists what is plugged into it now                           
-   ○ This one device        ┌───────────────────────────────┐, in any port                          
-   ○ Model                  │ ○ path:pci-0000:40:00.0-usb-0 │del                                    
-   ○ Bluetooth device       │     Keyboard 00               │                                       
-   ○ Device name            │     Keyboard 01               │e                                      
-   ○ Device type            │     Keyboard 02               │s and other kinds                      
-   ○ udev property          │     Keyboard 03               │rty (advanced)                         
+                            ┌───────────────────────────────┐                                       
+                            │ ○ path:pci-0000:40:00.0-usb-0 │                                       
+                            │     Keyboard 00               │                                       
+                            │     Keyboard 01               │                                       
+                            │     Keyboard 02               │                                       
+                            │     Keyboard 03               │                                       
                             │     Keyboard 04               │                                       
                             │     Keyboard 05               │                                       
                             │     Keyboard 06               │                                       

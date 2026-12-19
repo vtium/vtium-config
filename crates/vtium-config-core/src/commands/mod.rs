@@ -291,14 +291,39 @@ pub fn left_out_text(left: &[crate::serve::LeftOut]) -> String {
         .join(", ")
 }
 
-/// `check FILE`: a frit, a file named `*.vtfrit`, read strictly by the
-/// helper's frit reader, and any other file as vtium.conf, judged by the
-/// console's own `vtium check-config`, both its parts in one run
-/// (ADR-1403 D3), each problem named with FILE and its line. Writes
-/// nothing.
+/// `check [--verbose] FILE`: a frit, a file named `*.vtfrit`, read
+/// strictly by the helper's frit reader, and any other file as vtium.conf,
+/// judged by the console's own `vtium check-config`, both its parts in one
+/// run (ADR-1403 D3). Each problem prints on a line of its own, named with
+/// FILE and its line, with what fixes it, and one summary line follows: a
+/// file with no problem prints `ok FILE`, and any other `FILE: N
+/// problems.`. The notes and the warnings that need no action wait for
+/// `--verbose`. `check --all` checks every font set on the machine
+/// instead, each with its file and line. Writes nothing. `check --fix` fixes the
+/// current draft's problems instead ([`crate::fixes::command`]).
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 11 and "The screens": a command prints its problems and one summary line, `--verbose` the rest, and `check --all` checks every font set.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 20: enough to decide, details on request.
 pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    let [file] = words else {
-        return usage(err, words::CHECK_TAKES);
+    if words == ["--fix"] {
+        return crate::fixes::command::run(paths, out, err);
+    }
+    let mut verbose = false;
+    let mut all = false;
+    let mut files = Vec::new();
+    for word in words {
+        match word.as_str() {
+            VERBOSE => verbose = true,
+            ALL => all = true,
+            w if w.starts_with("--") => return usage(err, words::CHECK_TAKES),
+            w => files.push(w),
+        }
+    }
+    let file = match (all, files.as_slice()) {
+        (true, []) => return check_all(paths, verbose, out, err),
+        (false, [file]) => *file,
+        _ => return usage(err, words::CHECK_TAKES),
     };
     let path = Path::new(file);
     if path.extension().is_some_and(|e| e == "vtfrit") {
@@ -310,16 +335,24 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             .unwrap_or_else(|_| path.parent().unwrap_or(Path::new("/")).to_owned());
         return match Frit::load_in(path, &frits.join(layer::DIR)) {
             Ok(frit) => {
-                for warning in &frit.warnings {
-                    let _ = writeln!(out, "warning\t{warning}");
+                let unknown = frit_warnings(&frit, verbose, out);
+                if verbose {
+                    for note in script_notes(&frit, paths) {
+                        let _ = writeln!(out, "note\t{file}:{note}");
+                    }
                 }
-                for note in script_notes(&frit, paths) {
-                    let _ = writeln!(out, "note\t{file}:{note}");
+                if unknown == 0 {
+                    let _ = writeln!(out, "ok\t{file}");
+                } else {
+                    let _ = writeln!(out, "{}", words::problems(file, unknown));
                 }
-                let _ = writeln!(out, "ok\t{file}");
                 0
             }
-            Err(e) => failed(err, &e.to_string()),
+            Err(e) => {
+                let _ = writeln!(out, "{e}");
+                let _ = writeln!(out, "{}", words::problems(file, 1));
+                1
+            }
         };
     }
     let text = match crate::places::read_conf(path) {
@@ -332,7 +365,104 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
         Err(why) => return failed(err, &why),
     };
     let copied = copy.path.to_string_lossy().into_owned();
-    console_check(paths, &copy.path, Some(&copied), file, out, err)
+    console_check(paths, &copy.path, Some(&copied), file, verbose, out, err)
+}
+
+/// `check`'s option that also prints the notes and the warnings that need
+/// no action.
+const VERBOSE: &str = "--verbose";
+
+/// `check`'s option that checks every font set on the machine.
+const ALL: &str = "--all";
+
+/// `check --all`: every font set in the font sets' directory and its
+/// category folders, each read strictly as `check NAME.vtfrit` reads it.
+/// Each problem prints on a line of its own, with its file and line, then
+/// one summary line names the directory: `ok DIR`, or `DIR: N problems.`.
+/// A key vtium does not read is a problem, and the other warnings, which
+/// need no action, wait for `--verbose`. It exits 1 when a font set does
+/// not read, and 0 otherwise, as `check NAME.vtfrit` does.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": the check of every font set on the machine waits for `check --all`.
+fn check_all(paths: &Paths, verbose: bool, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
+    let frits = match &paths.frits {
+        Ok(frits) => frits,
+        Err(why) => return failed(err, why),
+    };
+    let layers = frits.join(layer::DIR);
+    let mut problems = 0;
+    let mut refused = false;
+    for font in crate::fontlist::fonts(frits) {
+        if font.state == FontState::BuiltIn {
+            continue;
+        }
+        let path = crate::switch::frit_file(frits, &font.name)
+            .unwrap_or_else(|| frits.join(format!("{}.vtfrit", font.name)));
+        match (Frit::load_in(&path, &layers), &font.state) {
+            (Err(e), _) => {
+                let _ = writeln!(out, "{e}");
+                problems += 1;
+                refused = true;
+            }
+            // the list refused what the strict read takes: its reason is
+            // the problem
+            (Ok(_), FontState::Refused(why)) => {
+                let _ = writeln!(out, "{}: {why}", path.display());
+                problems += 1;
+                refused = true;
+            }
+            (Ok(frit), _) => problems += frit_warnings(&frit, verbose, out),
+        }
+    }
+    let dir = frits.display().to_string();
+    if problems == 0 {
+        let _ = writeln!(out, "ok\t{dir}");
+    } else {
+        let _ = writeln!(out, "{}", words::problems(&dir, problems));
+    }
+    u8::from(refused)
+}
+
+/// Prints the warnings of the font set `frit` that reads: each key vtium
+/// does not read, as a problem, since a misspelt key does nothing, and
+/// with `verbose` the warnings that need no action. Returns the count of
+/// keys vtium does not read.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens": the check prints each problem with what fixes it, and `--verbose` the warnings that need no action.
+fn frit_warnings(frit: &Frit, verbose: bool, out: &mut dyn Write) -> usize {
+    let mut unknown = 0;
+    for warning in &frit.warnings {
+        match unknown_key(warning) {
+            Some(key) => {
+                let meant = vtium_settings::near::nearest(key, &crate::frit::KEYS);
+                let line = FritError {
+                    why: words::not_a_key(key, meant),
+                    ..warning.clone()
+                };
+                let _ = writeln!(out, "{line}");
+                unknown += 1;
+            }
+            None if verbose => {
+                let _ = writeln!(out, "warning\t{warning}");
+            }
+            None => {}
+        }
+    }
+    unknown
+}
+
+/// The key that the font set's `warning` says vtium does not know, which
+/// the reader ignores with its line; `None` for any other warning.
+fn unknown_key(warning: &FritError) -> Option<&str> {
+    let (key, _) = warning.why.split_once('=')?;
+    let says = format!(
+        "{} {}",
+        vtium_font_helper::words::key_key_vtium_knows(key),
+        vtium_font_helper::words::VTIUM_IGNORES_LINE
+    );
+    (warning.why == says).then_some(key)
 }
 
 /// The notes the glyph helper gives on `frit`'s `script-source=` lines
@@ -373,16 +503,23 @@ fn script_notes(frit: &Frit, paths: &Paths) -> Vec<String> {
 
 /// Runs the console's `vtium check-config` on the vtium.conf `candidate`,
 /// against the configuration directory, and prints each problem it
-/// reports, `copied`'s path named as `file`, then `ok FILE` when it found
-/// none. It exits as the check does: 0 when it found no problem,
-/// [`vtium_settings::CHECK_MISSING_FONTS`] when it found only missing
-/// fonts, and 1 otherwise, so that a script reads the same status from
-/// both tools.
+/// reports, `copied`'s path named as `file`, with the package that makes
+/// a missing font available where vtium knows it. Then one summary line:
+/// `ok FILE` when it found none, else `FILE: N problems.`. The lines that
+/// say what an error drops, and the notes the check writes outside its
+/// status, print only with `verbose`. It exits as the check does: 0 when
+/// it found no problem, [`vtium_settings::CHECK_MISSING_FONTS`] when it
+/// found only missing fonts, and 1 otherwise, so that a script reads the
+/// same status from both tools.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 11: a command prints its problems and one summary line, and `--verbose` the rest.
 fn console_check(
     paths: &Paths,
     candidate: &Path,
     copied: Option<&str>,
     file: &str,
+    verbose: bool,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> u8 {
@@ -401,23 +538,70 @@ fn console_check(
             return failed(err, &format!("{}: {e}", paths.vtium.to_string_lossy()));
         }
     };
-    for line in String::from_utf8_lossy(&ran.stderr).lines() {
-        let line = match copied {
-            Some(copied) => line.replace(copied, file),
-            None => line.to_owned(),
-        };
-        let _ = writeln!(out, "{line}");
-    }
-    match ran.status.code() {
-        Some(0) => {
-            let _ = writeln!(out, "ok\t{file}");
-            0
+    let named = |bytes: &[u8]| -> Vec<String> {
+        String::from_utf8_lossy(bytes)
+            .lines()
+            .map(|line| match copied {
+                Some(copied) => line.replace(copied, file),
+                None => line.to_owned(),
+            })
+            .collect()
+    };
+    let verdict = crate::drafts::Verdict::of(ran.status);
+    let checked = crate::drafts::Checked::of(verdict, named(&ran.stderr), named(&ran.stdout));
+    for line in &checked.problems {
+        if crate::drafts::drops(line) {
+            if verbose {
+                let _ = writeln!(out, "{line}");
+            }
+            continue;
         }
-        Some(code) if code == i32::from(vtium_settings::CHECK_MISSING_FONTS) => {
-            vtium_settings::CHECK_MISSING_FONTS
+        match fix_of(line) {
+            Some(fix) => {
+                let _ = writeln!(out, "{line} {fix}");
+            }
+            None => {
+                let _ = writeln!(out, "{line}");
+            }
         }
-        _ => 1,
     }
+    if verbose {
+        for note in &checked.notes {
+            let _ = writeln!(out, "{note}");
+        }
+    }
+    let count = checked.count();
+    if verdict == crate::drafts::Verdict::Passed {
+        let _ = writeln!(out, "ok\t{file}");
+    } else {
+        // a check that ends without naming a problem, as one killed by a
+        // signal, still has one: what happened to it
+        if count == 0 {
+            let _ = writeln!(
+                out,
+                "{}",
+                words::check_stopped(file, &ran.status.to_string())
+            );
+        }
+        let _ = writeln!(out, "{}", words::problems(file, count.max(1)));
+    }
+    match verdict {
+        crate::drafts::Verdict::Passed => 0,
+        crate::drafts::Verdict::MissingFonts => vtium_settings::CHECK_MISSING_FONTS,
+        crate::drafts::Verdict::Failed => 1,
+    }
+}
+
+/// What fixes the check's problem `line`, where its own words do not say:
+/// a font that a font set needs and this machine lacks is made available
+/// by the package vtium's catalog names, as the TUI's Problems screen
+/// says. The check writes the problem after its file and line, each
+/// followed by `: `.
+fn fix_of(line: &str) -> Option<String> {
+    line.match_indices(": ").find_map(|(at, sep)| {
+        let text = line.get(at + sep.len()..)?;
+        crate::fixes::missing_font(text).map(crate::packages::advice)
+    })
 }
 
 /// A key's default, as `get KEY` prints it.
@@ -985,10 +1169,13 @@ pub fn new(
             (a.name.clone().unwrap_or(named), text)
         }
         (None, false) => {
-            let name = a
-                .name
-                .clone()
-                .unwrap_or_else(|| a.fonts.first().map(|f| name_from(f)).unwrap_or_default());
+            let name = match a.name.clone() {
+                Some(name) => name,
+                None => match crate::fontset::change::new_name_in_draft(paths) {
+                    Ok(name) => name,
+                    Err(why) => return failed(err, &why),
+                },
+            };
             let layers = match &paths.frits {
                 _ if a.layers.is_empty() => Ok(Vec::new()),
                 Ok(frits) => layer_order(frits, &a.layers),
@@ -1148,7 +1335,7 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
             &words::not_a_font(&shown_path(&font.source), &text(why)),
         );
     }
-    let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
+    let terminal = crate::vts::at_terminal();
     match placement {
         Placement::Identical => {
             discard();
@@ -1312,22 +1499,18 @@ mod tests {
         std::fs::create_dir_all(dir.join("console")).expect("the folder");
         std::fs::write(dir.join("console/terminus.vtfrit"), "source=kbd:x\n").expect("the set");
         let why = crate::switch::unheld(&dir, "terminus").expect_err("held");
-        assert!(
-            why.starts_with("The font set terminus is already installed as "),
-            "{why}"
-        );
-        assert!(
-            why.contains(&dir.join("console/terminus.vtfrit").display().to_string()),
-            "{why}"
+        assert_eq!(
+            why,
+            crate::words::in_catalog("terminus", dir.join("console/terminus.vtfrit").display())
         );
         assert_eq!(crate::switch::unheld(&dir, "mine"), Ok(()));
         // a link at the name holds it, wherever the link points
         std::os::unix::fs::symlink(dir.join("missing"), dir.join("console/dangling.vtfrit"))
             .expect("the link");
         let why = crate::switch::unheld(&dir, "dangling").expect_err("held");
-        assert!(
-            why.starts_with("The font set dangling is already installed as "),
-            "{why}"
+        assert_eq!(
+            why,
+            crate::words::in_catalog("dangling", dir.join("console/dangling.vtfrit").display())
         );
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1349,7 +1532,7 @@ mod tests {
         assert_eq!(value_text(paste, None), ("<Shift>Insert".to_owned(), false));
         assert_eq!(
             conf_key("grab-paste").err().as_deref(),
-            Some("grab-paste is now called key-paste. Use key-paste instead.")
+            Some(words::renamed("grab-paste", "key-paste").as_str())
         );
     }
 

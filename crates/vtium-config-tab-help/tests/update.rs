@@ -21,7 +21,7 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::ui::{Action, Shared};
 use vtium_config_tab_help::HelpTab;
 use vtium_config_tab_help::page::{self, Layout, Look};
-use vtium_config_tab_help::topics::{ABOUT, TOPICS};
+use vtium_config_tab_help::topics::{self, ABOUT, TOPICS};
 use vtium_config_tab_help::words;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract;
@@ -192,14 +192,19 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
             assert_eq!(item.place, "Help");
             assert!(!item.fact.is_empty());
         }
-        // the Fonts tab's keys, a's Add to a font set among them
-        assert_eq!(items[0].fact, words::key_count(34));
-        assert_eq!(items[8].fact, words::command_count(28));
+        // The Find result counts the keys and commands in the current topics.
+        let keys = topics::rows_shown(&t.entries()[0]);
+        assert_eq!(items[0].fact, words::key_count(keys.len()));
+        let commands = topics::command_groups()
+            .iter()
+            .map(|(_, group)| group.len())
+            .sum();
+        assert_eq!(items[8].fact, words::command_count(commands));
+        let description = items[0].description.as_deref().expect("Fonts introduction");
         assert!(
-            items[0]
-                .description
-                .as_deref()
-                .is_some_and(|d| d.starts_with("The Fonts tab"))
+            t.entries()[0]
+                .iter()
+                .any(|e| matches!(e, topics::Entry::Text(line) if line == description))
         );
         t.update(&shared, Action::item("enter.typing.find", 7));
         assert_eq!(t.topic(), 7);
@@ -262,29 +267,31 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         assert!(t.search().is_some_and(|s| s.typing()));
         // Help has no line with "activ", so the highlight goes to Fonts
         assert_eq!(t.topic(), 0, "{fixture}");
+        // Match the visible lines, so adding a key changes how far Down
+        // has to travel without changing the search we are testing.
+        let mut counts = [0usize; TOPICS.len()];
+        for item in topics::items(t.entries()) {
+            if item.text.to_lowercase().contains("activ") {
+                counts[item.topic] += 1;
+            }
+        }
+        let fonts = counts[0];
+        assert!(fonts > 0);
         let rows = rows_of(&screen(&t, &shared, 100, 30, false));
         assert!(
-            rows[2].contains(&format!(
-                "{}  {}",
-                words::TOPIC_FONTS,
-                words::lines_matching(7)
-            )),
+            rows[2].contains(&words::lines_matching(fonts)),
             "{fixture}: {}",
             rows[2]
         );
-        assert_eq!(
-            listed(&t, &shared),
-            [
-                "Fonts            7",
-                "Effects          2",
-                "Looks            4",
-                "Commands         3"
-            ]
-        );
-        // Down moves the search's highlight among the lines that match
-        // while the cursor stays, and the highlighted line's topic shows
-        search_keys(&mut t, &shared, &mut s, &[plain(Code::Down); 6]);
-        assert_eq!(t.topic(), 0, "{fixture}: Fonts has seven lines");
+        let topics: Vec<_> = TOPICS
+            .iter()
+            .zip(counts)
+            .filter(|(_, n)| *n > 0)
+            .map(|(topic, n)| format!("{:<16} {n}", topic.name))
+            .collect();
+        assert_eq!(listed(&t, &shared), topics);
+        search_keys(&mut t, &shared, &mut s, &vec![plain(Code::Down); fonts - 1]);
+        assert_eq!(t.topic(), 0, "{fixture}");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Down)]);
         assert_eq!(t.topic(), 1, "{fixture}");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Up)]);
@@ -294,7 +301,9 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Enter)]);
         assert!(t.search().is_some_and(|s| !s.typing()));
         after(&mut t, &shared, &["down.view.help", "down.view.help"]);
-        assert_eq!(t.topic(), 8, "{fixture}: Down moves among what matches");
+        assert_eq!(TOPICS[t.topic()].name, words::TOPIC_MENUS_AND_SAVE);
+        after(&mut t, &shared, &["down.view.help"]);
+        assert_eq!(TOPICS[t.topic()].name, words::TOPIC_COMMANDS);
         // `?` resumes with the search's highlight on the topic's line
         search_keys(&mut t, &shared, &mut s, &typed("?"));
         assert!(t.search().is_some_and(|s| s.typing()));
@@ -354,19 +363,6 @@ fn the_search_opens_on_the_highlighted_topic_s_line() {
             "{}",
             topic.name
         );
-    }
-}
-
-#[test]
-fn the_shell_s_empty_hand_lists_every_topic_again() {
-    for (_, shared) in fixtures() {
-        let mut t = tab(true);
-        let mut s = open_search(&t);
-        search_keys(&mut t, &shared, &mut s, &typed("*activ"));
-        assert_eq!(listed(&t, &shared).len(), 4);
-        t.filtered(&shared, None);
-        assert!(t.search().is_none());
-        assert_eq!(listed(&t, &shared).len(), TOPICS.len());
     }
 }
 

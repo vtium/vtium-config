@@ -1,32 +1,32 @@
-== map machine, 100×30: looks.look.typing (keys: 3 c)
+== map machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big-copy                                                                       used by no terminal 
-                                                                                                    
-   Name           big-copy                                                                          
-   Font set       proof                                                                             
-   Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
-                                                                                                    
- Fonts by role                                                                     ○ not all active 
-   Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
- Copied the look big into big-copy. Type its name, then press [Enter].                              
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
+   Name           new-look                                                                          
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
+   Size           same as every look: 12 pt                                                         
+   Color scheme   same as every look: legacy                                                        
+   Effects        No filter                                                                         
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                                        │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │ 
+ │user@desk:~/notes$ colors                                                                       │ 
+ │red green yellow magenta cyan white                                                             │ 
+ │grey red green yellow magenta cyan white                                                        │ 
+ │Bold text and italic text beside plain text.                                                    │ 
+ │┌──────────┬──────────┐                                                                         │ 
+ ││ name     │ size     │                                                                         │ 
+ │├──────────┼──────────┤                                                                         │ 
+ ││ plan.txt │ 1.8 KiB  │                                                                         │ 
+ │└──────────┴──────────┘                                                                         │ 
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
+ New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -43,7 +43,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -60,34 +60,34 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.look.typing (keys: 3 c)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+== map machine, 80×25: looks.look.typing (keys: 3 n)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big-copy                                                   used by no terminal 
-                                                                                
-   Name           big-copy                                                      
-   Font set       proof                                                         
-   Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
-                                                                                
- Fonts by role                                                 ○ not all active 
-   Text           JetBrains Mono                   ✗ missing  [Enter] says why  
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
- Copied the look big into big-copy. Type its name, then press [Enter].          
+ new-look · [u] Try it now                                                      
+   Used by        no display group  [Enter] Make it the console's look          
+   Name           new-look                                                      
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
+   Size           same as every look: 12 pt                                     
+   Color scheme   same as every look: legacy                                    
+   Effects        No filter                                                     
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
+ │user@desk:~/notes$ colors                                                   │ 
+ │red green yellow magenta cyan white                                         │ 
+ │grey red green yellow magenta cyan white                                    │ 
+ │Bold text and italic text beside plain text.                                │ 
+ └────────────────────────────────────────────────────────────────────────────┘ 
+ New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbb.......................................................................
 ................................................................................
@@ -100,7 +100,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -112,41 +112,41 @@
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
-== large machine, 100×30: looks.look.typing (keys: 3 c)
+== large machine, 100×30: looks.look.typing (keys: 3 n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                                     used by no terminal 
-                                                                                                    
-   Name           card0-copy                                                                        
-   Font set       proof                                                                             
-   Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-   vtlook         No filter                                                                         
-   Pointer theme  vtium's own pictures, from vtium.conf                                             
-   Smallest cell  any                                                                               
- Saving applies a size to the consoles at once.                                                     
-                                                                                                    
- Fonts by role                                                                     ○ not all active 
-   Text           proof                                          ✗ missing  [Enter] says why        
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
- Copied the look card0 into card0-copy. Type its name, then press [Enter].                          
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
+   Name           new-look                                                                          
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
+   Size           same as every look: 12 pt                                                         
+   Color scheme   same as every look: legacy                                                        
+   Effects        No filter                                                                         
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                                        │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │ 
+ │user@desk:~/notes$ colors                                                                       │ 
+ │red green yellow magenta cyan white                                                             │ 
+ │grey red green yellow magenta cyan white                                                        │ 
+ │Bold text and italic text beside plain text.                                                    │ 
+ │┌──────────┬──────────┐                                                                         │ 
+ ││ name     │ size     │                                                                         │ 
+ │├──────────┼──────────┤                                                                         │ 
+ ││ plan.txt │ 1.8 KiB  │                                                                         │ 
+ │└──────────┴──────────┘                                                                         │ 
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
+ New look new-look. Type a name in its place, or press [Enter] to keep it.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbb.........................................................................................
+.bbbbbbbb...........................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -157,7 +157,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -174,36 +174,36 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 80×25: looks.look.typing (keys: 3 c)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+== large machine, 80×25: looks.look.typing (keys: 3 n)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0-copy                                                 used by no terminal 
-                                                                                
-   Name           card0-copy                                                    
-   Font set       proof                                                         
-   Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-   vtlook         No filter                                                     
-   Pointer theme  vtium's own pictures, from vtium.conf                         
-   Smallest cell  any                                                           
- Saving applies a size to the consoles at once.                                 
-                                                                                
- Fonts by role                                                 ○ not all active 
-   Text           proof                            ✗ missing  [Enter] says why  
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
- Copied the look card0 into card0-copy. Type its name, then press [Enter].      
+ new-look · [u] Try it now                                                      
+   Used by        no display group  [Enter] Make it the console's look          
+   Name           new-look                                                      
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
+   Size           same as every look: 12 pt                                     
+   Color scheme   same as every look: legacy                                    
+   Effects        No filter                                                     
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │ 
+ │user@desk:~/notes$ colors                                                   │ 
+ │red green yellow magenta cyan white                                         │ 
+ │grey red green yellow magenta cyan white                                    │ 
+ │Bold text and italic text beside plain text.                                │ 
+ └────────────────────────────────────────────────────────────────────────────┘ 
+ New look new-look. Type a name in its place, or press [Enter] to keep it.      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbb.....................................................................
+.bbbbbbbb.......................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
@@ -214,7 +214,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

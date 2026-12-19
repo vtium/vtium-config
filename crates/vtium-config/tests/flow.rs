@@ -9,12 +9,24 @@
 mod checker;
 #[path = "common/home.rs"]
 mod home;
+#[path = "common/pty.rs"]
+mod pty;
+use vtium_config_core::flowcli::words as fw;
+use vtium_config_core::words as cw;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// The start of the note on a look that no display shows, whichever look
+/// it names.
+fn unused_look_note() -> String {
+    let note = cw::no_head_uses("\0", None);
+    let (start, _) = note.split_once('\0').expect("the look's place");
+    start.to_owned()
+}
 
 /// The stand-in console: [`checker::CHECKER`], which reads its
 /// arguments as `vtium check-config` does and prints `FILE:N: BAD is not a
@@ -30,12 +42,13 @@ fn stand_in() -> String {
     checker::CHECKER.replace(
         says,
         &format!(
-            "{says}    echo \"$file:$n: Because of this error, vtium ignores this line.\" >&2\n"
+            "{says}    echo \"$file:$n: {}\" >&2\n",
+            vtium_settings::Drops::Line
         ),
     )
 }
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 struct Fixture {
     root: PathBuf,
@@ -154,7 +167,7 @@ fn a_rule_without_before_goes_before_the_first_wider_rule() {
     );
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput path:pci-0000:15:00.0-usb-0:3.3 -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput path:pci-0000:15:00.0-usb-0:3.3 -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(f.installed(), INSTALLED, "nothing is installed");
 }
@@ -238,36 +251,163 @@ fn rule_add_takes_a_match_key_as_flow_prints_it() {
     );
 }
 
+/// `route add` makes the display group and a rule for each part it
+/// names in one change, as the Flow tab's `a` does, and says the Flow
+/// tab's sentence; `route rm` takes them out again. A part no connected
+/// device has, and a route the draft lacks, are refused, exit 2, and the
+/// draft stays as it was.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9
+///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): the command
+///   runs the TUI's code and says the same words.
+#[test]
+fn route_add_makes_a_display_group_and_its_rules_and_route_rm_takes_them_out() {
+    use vtium_config_core::route::words;
+    let f = fixture("route-add");
+    card(&f);
+    f.desk();
+    let added = f.run(&["route", "add", "--display", "DP-1", "--name", "side"]);
+    assert_eq!(added.status, 0, "{}{}", added.out, added.err);
+    assert!(
+        added
+            .out
+            .starts_with(&format!("{}\n", words::path_added("side"))),
+        "{}",
+        added.out
+    );
+    let draft = f.draft();
+    assert!(draft.contains("[display-group side]\n"), "{draft}");
+    assert!(
+        draft.contains("display edid:AAA:0x0001:LARGE00001 -> side\n"),
+        "{draft}"
+    );
+    let unknown = f.run(&["route", "add", "--display", "VGA-9"]);
+    assert_eq!(
+        (unknown.status, unknown.err.lines().next()),
+        (
+            2,
+            Some(format!("vtium-config: {}", words::no_display("VGA-9")).as_str())
+        )
+    );
+    let missing = f.run(&["route", "rm", "nowhere"]);
+    assert_eq!(missing.status, 2, "{}", missing.err);
+    assert_eq!(f.draft(), draft, "a refusal writes nothing");
+    let removed = f.run(&["route", "rm", "side"]);
+    assert_eq!(removed.status, 0, "{}{}", removed.out, removed.err);
+    assert!(
+        removed.out.starts_with(&format!(
+            "{}\n",
+            words::path_removed("side", &words::lose_terminal(&["DP-1".to_owned()]))
+        )),
+        "{}",
+        removed.out
+    );
+    assert!(!f.draft().contains("side"), "{}", f.draft());
+}
+
+/// A live trial installs nothing, and the console draws only installed
+/// font sets. So `route use` on a draft that adds a font set the system
+/// lacks says, in the Flow tab's words, that Save installs it first, runs
+/// nothing as root, writes nothing, and exits 1.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+/// - The UI spec's rules on every screen, rule 9: the command says the TUI's words.
+#[test]
+fn route_use_on_a_draft_that_adds_a_font_set_says_save_installs_it_first() {
+    use vtium_config_core::route::words;
+    let f = fixture("route-use-font-set");
+    card(&f);
+    f.desk();
+    let held = f.path("home/config/vtium/drafts/desk.frits");
+    std::fs::create_dir_all(&held).expect("the draft's font sets");
+    std::fs::write(held.join("draftset.vtfrit"), "source=builtin:unifont\n").expect("a font set");
+    let draft = f.draft();
+    let sudo = f.path("sudo");
+    script::executable(&sudo, "#!/bin/sh\ntouch \"$0.ran\"\nexit 1\n");
+    let sudo_arg = sudo.to_str().expect("a path");
+    let ran = f.run(&["--sudo", sudo_arg, "route", "use", "--display", "DP-1"]);
+    let offer = words::trial_after_save_font_set("draftset");
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    let said = format!("{}{}", ran.out, ran.err);
+    assert!(said.contains(&offer.line), "{said}");
+    assert!(!f.path("sudo.ran").exists(), "nothing ran as root");
+    assert!(!f.path("etc/fonts/draftset.vtfrit").exists(), "{said}");
+    assert_eq!(f.draft(), draft, "the draft is as it was");
+}
+
+/// `label` gives a part a label through the code the Flow tab's label
+/// runs, and refuses a label that holds a control character, so a new
+/// line in the label never writes a section of its own into the draft.
+#[test]
+fn label_refuses_a_label_that_holds_a_new_line() {
+    use vtium_config_core::route::words;
+    let f = fixture("label-control");
+    card(&f);
+    f.desk();
+    let before = f.draft();
+    for typed in [
+        "Left\n[display-group x]\nvt = 2",
+        "Left\rRight",
+        "Left\u{7f}",
+    ] {
+        let refused = f.run(&["label", "--display", "DP-1", typed]);
+        assert_eq!(
+            (refused.status, refused.err.lines().next()),
+            (
+                2,
+                Some(format!("vtium-config: {}", words::LABEL_CONTROL).as_str())
+            ),
+            "{typed:?}: {}",
+            refused.out
+        );
+        assert_eq!(f.draft(), before, "{typed:?}: a refusal writes nothing");
+    }
+    let given = f.run(&["label", "--display", "DP-1", "Left screen"]);
+    assert_eq!(given.status, 0, "{}{}", given.out, given.err);
+    assert!(
+        f.draft()
+            .contains("display edid:AAA:0x0001:LARGE00001 = Left screen\n"),
+        "{}",
+        f.draft()
+    );
+}
+
 #[test]
 fn an_unfinished_draft_is_written_and_the_command_exits_0() {
     let f = fixture("unfinished");
     f.desk();
     let ran = f.run(&["set", "font-name", "BAD"]);
     assert_eq!(
-        (ran.status, ran.out.as_str()),
+        (ran.status, ran.out),
         (
             0,
-            "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:3: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:3: Because of this error, vtium ignores this line.\ndraft desk: 1 line added · 1 problem\n"
+            format!(
+                "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:3: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:3: {}\ndraft desk: 1 line added · 1 problem\n",
+                vtium_settings::Drops::Line
+            )
         )
     );
     // the line editor adds a new key after the last top-level line
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\nfont-name=BAD\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\nfont-name=BAD\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     // flow --json counts the problem as the state line does
     let json = f.run(&["flow", "--json"]);
     assert!(
-        json.out.starts_with(r#"{"version":1,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":1},"#),
+        json.out.starts_with(r#"{"version":2,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":1},"#),
         "{}",
         json.out
     );
-    // installing it fails the check, exit 1, and the draft keeps the change
+    // installing it with no terminal fails the check, exit 1, names
+    // --force, and the draft keeps the change
     let install = f.run(&["install"]);
     assert_eq!(install.status, 1, "{}{}", install.out, install.err);
     assert_eq!(
         install.err,
-        "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+        format!("vtium-config: {}\n", cw::problems_force("desk"))
     );
     assert_eq!(f.installed(), INSTALLED);
     assert!(f.draft().contains("font-name=BAD"));
@@ -286,7 +426,7 @@ fn set_writes_vtiums_own_keys_as_a_person_writes_them() {
     assert_eq!(f.run(&["set", "key-reset", ""]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\nkey-scroll-up=<Alt>k\nkey-reset=\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\nkey-scroll-up=<Alt>k\nkey-reset=\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(
         f.run(&["get", "key-scroll-up"]).out,
@@ -305,7 +445,8 @@ fn set_writes_vtiums_own_keys_as_a_person_writes_them() {
 #[test]
 fn set_moves_a_key_binding_from_its_old_name() {
     let f = fixture("old-name");
-    let alpha6 = "grab-paste=<Alt>p\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\n";
+    let alpha6 =
+        "grab-paste=<Alt>p\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\n";
     std::fs::write(f.path("etc/vtium.conf"), alpha6).expect("vtium.conf");
     f.desk();
     assert_eq!(
@@ -315,7 +456,7 @@ fn set_moves_a_key_binding_from_its_old_name() {
     assert_eq!(f.run(&["set", "key-paste", "<Alt>n"]).status, 0);
     assert_eq!(
         f.draft(),
-        "#grab-paste=<Alt>p\nversion = 1\nkey-paste=<Alt>n\n[head desk]\n[rules]\ndisplay * -> desk\n"
+        "#grab-paste=<Alt>p\nversion = 1\nkey-paste=<Alt>n\n[display-group desk]\n[rules]\ndisplay * -> desk\n"
     );
 }
 
@@ -331,7 +472,7 @@ fn set_policy_writes_the_policy_and_get_reads_it() {
     assert_eq!(f.run(&["set", "policy", "closed"]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\npolicy=closed\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\npolicy=closed\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
     assert_eq!(f.run(&["set", "policy", "open"]).status, 0);
@@ -350,8 +491,7 @@ fn set_policy_writes_the_policy_and_get_reads_it() {
 #[test]
 fn set_policy_open_leaves_no_line_that_closes_the_file() {
     let f = fixture("policy-twice");
-    let twice =
-        "policy = closed\nversion = 1\npolicy = closed\n[head desk]\n[rules]\ndisplay * -> desk\n";
+    let twice = "policy = closed\nversion = 1\npolicy = closed\n[display-group desk]\n[rules]\ndisplay * -> desk\n";
     std::fs::write(f.path("etc/vtium.conf"), twice).expect("vtium.conf");
     f.desk();
     assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
@@ -383,7 +523,11 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         (ran.status, ran.err.as_str()),
         (
             3,
-            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.\n"
+            format!(
+                "vtium-config: {}\n",
+                cw::changed_since_draft("ROOT/etc/vtium.conf", "desk")
+            )
+            .as_str()
         )
     );
     assert_eq!(f.installed(), by_hand);
@@ -393,7 +537,7 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         .find(|(n, _)| *n == 3)
         .expect("exit status 3");
     for way in ["update", "install --overwrite", "revert"] {
-        assert!(ran.err.contains(&format!("vtium config {way} ")), "{way}");
+        assert!(ran.err.contains(&format!("vtium config {way}")), "{way}");
         assert!(status_3.contains(&format!("{way} ")), "{way}: {status_3}");
     }
 }
@@ -461,10 +605,10 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     assert_eq!(f.installed(), INSTALLED);
     // the folder --configdir names is not the system's, so nothing
     // restarts, and the install runs as the user
-    let effect = "The vtium on each VT does not read this folder, so nothing restarts.\n";
+    let effect = format!("{}\n", vtium_config_core::effect::words::elsewhere());
     let at = ran
         .out
-        .find(effect)
+        .find(&effect)
         .unwrap_or_else(|| panic!("{}", ran.out));
     let kept = ran
         .out
@@ -499,7 +643,7 @@ fn each_configuration_directory_has_its_own_installed_history() {
     // a trial directory with a vtium.conf of its own, installed into
     // later, through the same store
     std::fs::create_dir_all(f.path("try")).expect("the trial directory");
-    let trial = "font-size=20\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+    let trial = "font-size=20\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
     std::fs::write(f.path("try/vtium.conf"), trial).expect("the trial's vtium.conf");
     let try_dir = f.path("try");
     let at_try = |words: &[&str]| {
@@ -584,9 +728,11 @@ fn restore_apply_dry_run_installs_nothing() {
         ran.out
     );
     assert!(
-        ran.out.ends_with(
-            "The vtium on each VT does not read this folder, so nothing restarts.\nthe check passes; nothing was copied into the draft or installed (--dry-run)\n"
-        ),
+        ran.out.ends_with(&format!(
+            "{}\n{}\n",
+            vtium_config_core::effect::words::elsewhere(),
+            fw::APPLY_DRY_RUN_PASSES
+        )),
         "{}",
         ran.out
     );
@@ -662,8 +808,9 @@ fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file
     assert_eq!(f.installed(), default);
     assert!(
         ran.out.contains(&format!(
-            "{}\nThe vtium on each VT does not read this folder, so nothing restarts.\n",
-            words::default_replaces("ROOT/etc/vtium.conf")
+            "{}\n{}\n",
+            words::default_replaces("ROOT/etc/vtium.conf"),
+            vtium_config_core::effect::words::elsewhere()
         )),
         "{}",
         ran.out
@@ -739,32 +886,46 @@ fn history_says_so_when_no_install_has_replaced_a_vtium_conf() {
     let history = f.run(&["history"]);
     assert_eq!(
         (history.status, history.out.as_str()),
-        (
-            0,
-            "Nothing to restore: no install has replaced a vtium.conf yet, so there is no earlier file.\n"
-        )
+        (0, format!("{}\n", cw::NO_HISTORY).as_str())
     );
 }
 
+// The UI spec's every screen rule 19: with no terminal, `edit` asks
+// nothing, whatever its standard input holds. The draft keeps what the
+// editor left, and with `--install` the install refuses it and names
+// `--force`.
 #[test]
-fn edit_installs_nothing_when_the_editor_adds_a_bad_line() {
+fn edit_with_no_terminal_asks_nothing_and_installs_nothing() {
     let f = fixture("edit");
     f.desk();
     let editor = f.path("editor");
     script::executable(&editor, "#!/bin/sh\necho 'BAD line' >> \"$1\"\n");
+    let said = format!(
+        "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: {}\n",
+        vtium_settings::Drops::Line
+    );
     let mut c = f.command(&["edit", "--install"]);
     c.env("EDITOR", &editor);
-    let ran = f.run_with(c, "n\n");
+    let ran = f.run_with(c, "y\n");
     assert_eq!(
         (ran.status, ran.out.as_str(), ran.err.as_str()),
         (
             1,
-            "wrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf:7: BAD is not a key vtium reads\nROOT/home/config/vtium/drafts/desk.conf:7: Because of this error, vtium ignores this line.\nThe check found problems. Edit again? [y/N] ",
-            "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+            said.as_str(),
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         )
     );
     assert_eq!(f.installed(), INSTALLED);
     assert_eq!(f.draft(), format!("{INSTALLED}BAD line\n"));
+    // without --install, the draft keeps the second line too, and the
+    // command ends there
+    let mut c = f.command(&["edit"]);
+    c.env("EDITOR", &editor);
+    let ran = f.run_with(c, "y\n");
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(!ran.out.contains("[y/N/p/e]"), "{}", ran.out);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(f.draft(), format!("{INSTALLED}BAD line\nBAD line\n"));
 }
 
 #[test]
@@ -783,19 +944,20 @@ fn flow_json_carries_its_version_and_the_draft_s_state() {
     assert_eq!(
         ran.out,
         concat!(
-            r#"{"version":1,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":0},"policy":"open","#,
+            r#"{"version":2,"draft":{"name":"desk","state":"changed","added":1,"removed":0,"problems":0},"policy":"open","#,
             r#""base":{"set":[{"key":"font-size","value":"12"}],"defaults":"#,
             "@DEFAULTS@",
             r#"},"displays":[],"#,
             r#""rules":[{"number":1,"line":5,"kind":"display","selector":"*","target":"desk","state":"matches-nothing","words":"matches no connected display"},"#,
             r#"{"number":2,"line":6,"kind":"input","selector":"serial:046d:c31c:X","target":"desk","state":"needs-udev","words":"needs udev"},"#,
             r#"{"number":3,"line":7,"kind":"input","selector":"class:keyboard","target":"roaming","state":"matches-nothing","words":"matches no connected device"}],"#,
-            r#""heads":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"schemes":[],"#,
+            r#""display-groups":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"schemes":[],"#,
             r#""inputs":[{"name":"046d:c31c:X","detail":"","keys":["serial:046d:c31c:X"],"found":false,"rule":2}],"problems":[],"missing":[]}"#,
             "\n"
         )
         .replace("@DEFAULTS@", &defaults().to_string())
     );
+    assert!(!ran.out.contains(r#""heads""#), "{}", ran.out);
 }
 
 /// How many keys a file's top level may set less the one the fixture
@@ -851,27 +1013,33 @@ fn a_command_that_cannot_be_used_exits_2_and_changes_nothing() {
     let f = fixture("usage");
     f.desk();
     for (args, says) in [
-        (&["rule", "rm", "9"][..], "no rule 9"),
+        (&["rule", "rm", "9"][..], "Rule 9 does not exist"),
         (&["rule", "add", "input * ->"], "not a valid rule"),
         (
-            &["head", "set", "nobody", "--consoles", "2"],
+            &["display-group", "set", "nobody", "--consoles", "2"],
             "no section named",
         ),
         (&["set", "colour", "red"], "there is no setting named"),
         (&["get", "colour"], "there is no setting named"),
         (
             &["set", "configdir", "/x"],
-            "can be set only on vtium's command line",
+            &vtium_config_core::commands::words::command_line_only("configdir"),
         ),
         (&["set", "allow-font-ops", "maybe"], "on or off"),
         (&["set", "font-hinting", "heavy"], "light, full"),
-        (&["set", "font-name", "a\nb"], "cannot be set to"),
+        (
+            &["set", "font-name", "a\nb"],
+            &cw::conf_edit(&vtium_settings::ConfEdit::BadValue {
+                key: "font-name".into(),
+                value: "a\nb".into(),
+            }),
+        ),
         (&["set", "font-frits", "fonts"], "the path must be absolute"),
         (&["set", "font-frits", ""], "the path must be absolute"),
         (&["set"], "set takes KEY VALUE"),
         (&["rule", "frob"], "rule takes add"),
         (
-            &["head", "active", "desk"],
+            &["display-group", "active", "desk"],
             "has no way to receive the request",
         ),
     ] {
@@ -889,7 +1057,10 @@ fn dry_run_prints_the_change_and_writes_nothing() {
     let ran = f.run(&["rule", "move", "2", "--before", "1", "--dry-run"]);
     assert_eq!(
         ran.out,
-        "--- ROOT/home/config/vtium/drafts/desk.conf\n+++ ROOT/home/config/vtium/drafts/desk.conf (after)\n@@ line 5\n-display * -> desk\n@@ line 6\n+display * -> desk\nROOT/home/config/vtium/drafts/desk.conf: checked\nthe check passes; nothing was saved (--dry-run)\n"
+        format!(
+            "--- ROOT/home/config/vtium/drafts/desk.conf\n+++ ROOT/home/config/vtium/drafts/desk.conf (after)\n@@ line 5\n-display * -> desk\n@@ line 6\n+display * -> desk\nROOT/home/config/vtium/drafts/desk.conf: checked\n{}\n",
+            fw::DRY_RUN_PASSES
+        )
     );
     assert_eq!(f.draft(), INSTALLED);
     let revert = f.run(&["revert", "--dry-run"]);
@@ -907,16 +1078,19 @@ fn head_set_turns_switch_on_enter_on_and_off() {
     let f = fixture("head-switch");
     f.desk();
     let before = f.draft();
-    let on = f.run(&["head", "set", "desk", "--switch-on-enter", "yes"]);
+    let on = f.run(&["display-group", "set", "desk", "--switch-on-enter", "yes"]);
     assert_eq!(on.status, 0, "{}", on.err);
     assert_eq!(
         f.draft(),
-        before.replace("[head desk]\n", "[head desk]\nswitch-on-enter = yes\n")
+        before.replace(
+            "[display-group desk]\n",
+            "[display-group desk]\nswitch-on-enter = yes\n"
+        )
     );
-    let off = f.run(&["head", "set", "desk", "--switch-on-enter", "no"]);
+    let off = f.run(&["display-group", "set", "desk", "--switch-on-enter", "no"]);
     assert_eq!(off.status, 0, "{}", off.err);
     assert_eq!(f.draft(), before);
-    let refused = f.run(&["head", "set", "desk", "--switch-on-enter", "maybe"]);
+    let refused = f.run(&["display-group", "set", "desk", "--switch-on-enter", "maybe"]);
     assert_eq!(refused.status, 2);
     assert!(
         refused
@@ -929,27 +1103,54 @@ fn head_set_turns_switch_on_enter_on_and_off() {
 }
 
 #[test]
+fn display_group_dpi_overrides_only_that_group_until_it_inherits_again() {
+    let f = fixture("group-dpi");
+    f.desk();
+    let before = f.draft();
+    let set = |dpi| f.run(&["display-group", "set", "desk", "--display-dpi", dpi]);
+    let on = set("142");
+    assert_eq!(on.status, 0, "{}", on.err);
+    let changed = before.replace(
+        "[display-group desk]\n",
+        "[display-group desk]\ndisplay-dpi = 142\n",
+    );
+    assert_eq!(f.draft(), changed);
+    for invalid in ["19", "1001", "unknown"] {
+        let refused = set(invalid);
+        assert_eq!(refused.status, 2, "{}", refused.err);
+        assert_eq!(f.draft(), changed);
+    }
+    let off = set("inherit");
+    assert_eq!(off.status, 0, "{}", off.err);
+    assert_eq!(f.draft(), before);
+}
+
+#[test]
 fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     let f = fixture("head-rm");
     f.desk();
-    assert_eq!(f.run(&["head", "add", "panel"]).status, 0);
-    let rename = f.run(&["head", "set", "desk", "--name", "office"]);
+    assert_eq!(f.run(&["display-group", "add", "panel"]).status, 0);
+    let rename = f.run(&["display-group", "set", "desk", "--name", "office"]);
     assert_eq!(rename.status, 0, "{}", rename.err);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head office]\n[head panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group office]\n[display-group panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
     );
-    let ran = f.run(&["head", "rm", "office"]);
+    let ran = f.run(&["display-group", "rm", "office"]);
     assert_eq!(
         (ran.status, ran.out.as_str()),
         (
             0,
-            "rules 1 still send to office; the check reports them until you change or remove each one\nwrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf: checked\ndraft desk: 3 lines added, 2 removed · no problems\n"
+            format!(
+                "{}\nwrote ROOT/home/config/vtium/drafts/desk.conf\nROOT/home/config/vtium/drafts/desk.conf: checked\ndraft desk: 3 lines added, 2 removed · no problems\n",
+                fw::rules_still_send("1", "office")
+            )
+            .as_str()
         )
     );
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group panel]\n\n[rules]\ndisplay * -> office\ninput class:keyboard -> roaming\n"
     );
     // the broken rule is still the commands' to fix
     assert_eq!(f.run(&["rule", "set", "1", "--target", "panel"]).status, 0);
@@ -1020,6 +1221,51 @@ fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
     }
 }
 
+// A change to a built-in look goes into a copy of the person's own, once
+// in a draft: a second `look set default` edits the same copy, as the
+// look's card in the TUI does.
+#[test]
+fn look_set_on_a_built_in_look_edits_one_copy_per_draft() {
+    let f = fixture("look-set-built-in");
+    f.desk();
+    // the one display group, desk, drew default, so the first change gives
+    // it the copy, and the second finds it drawing the copy already
+    for (args, console) in [
+        (
+            &["look", "set", "default", "--size", "14"][..],
+            Some("desk"),
+        ),
+        (&["look", "set", "default", "--palette", "nord"], None),
+    ] {
+        let set = f.run(args);
+        assert_eq!(set.status, 0, "{args:?}: {}", set.err);
+        assert!(
+            set.out
+                .contains(&vtium_config_core::fontpick::words::built_in_copied(
+                    "default",
+                    "default-2",
+                    console
+                )),
+            "{args:?}: {}",
+            set.out
+        );
+    }
+    let draft = f.draft();
+    assert!(draft.contains("[look default-2]"), "{draft}");
+    let desk = vtium_config_core::ops::heads_run(&draft)
+        .into_iter()
+        .find(|h| h.name == "desk")
+        .map(|h| h.look);
+    assert_eq!(desk.as_deref(), Some("default-2"), "{draft}");
+    assert!(!draft.contains("[look default-3]"), "{draft}");
+    assert!(!draft.contains("[look default]"), "{draft}");
+    let renamed = f.run(&["look", "set", "default", "--name", "Mine"]);
+    assert_eq!(renamed.status, 0, "{}", renamed.err);
+    assert!(renamed.out.contains("Mine"), "{}", renamed.out);
+    assert!(!renamed.out.contains("default-2"), "{}", renamed.out);
+    assert!(f.draft().contains("look = Mine"));
+}
+
 #[test]
 fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     let f = fixture("look-rm");
@@ -1029,20 +1275,59 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
             .status,
         0
     );
-    assert_eq!(f.run(&["head", "set", "desk", "--look", "big"]).status, 0);
+    assert_eq!(
+        f.run(&["display-group", "set", "desk", "--look", "big"])
+            .status,
+        0
+    );
     let kept = f.run(&["look", "rm", "big"]);
     assert_eq!(kept.status, 2);
     assert!(
-        kept.err
-            .contains("Head desk uses look big. Switch it to another look first"),
+        kept.err.contains(&cw::head_uses_look("desk", "big")),
         "{}",
         kept.err
     );
     assert_eq!(f.run(&["look", "rm", "big", "--force"]).status, 0);
     assert_eq!(
         f.draft(),
-        "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
     );
+}
+
+/// `look set` that both gives a key a value and unsets it is refused as a
+/// usage error, and writes nothing: neither the value nor the unset wins
+/// in silence.
+#[test]
+fn look_set_refuses_a_key_both_given_and_unset() {
+    let f = fixture("look-set-unset");
+    f.desk();
+    let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
+    assert_eq!(added.status, 0, "{}", added.err);
+    let before = f.draft();
+    for args in [
+        &[
+            "look", "set", "big", "--vtlook", "amber", "--unset", "vtlook",
+        ][..],
+        &["look", "set", "big", "--unset", "font-size", "--size", "14"],
+    ] {
+        let refused = f.run(args);
+        assert_eq!(
+            refused.status, 2,
+            "{args:?}: {}{}",
+            refused.out, refused.err
+        );
+        let (key, option) = if args.contains(&"vtlook") {
+            ("vtlook", "--vtlook")
+        } else {
+            ("font-size", "--size")
+        };
+        assert!(
+            refused.err.contains(&fw::given_and_unset(key, option)),
+            "{args:?}: {}",
+            refused.err
+        );
+        assert_eq!(f.draft(), before, "{args:?}");
+    }
 }
 
 // ADR-1403 D5, D8: `look add` and `look set` take a look's cell, and
@@ -1052,26 +1337,30 @@ fn a_look_in_use_is_kept_unless_forced_to_the_default() {
 /// that gives it to a head. Once a head uses the look, they say nothing.
 #[test]
 fn the_look_commands_and_install_name_a_look_that_no_head_uses() {
-    const NOTE: &str = "No head uses look big, so it changes nothing on screen. To use it, run vtium config head set desk --look big.";
+    let note = cw::no_head_uses("big", Some("desk"));
     let f = fixture("look-unused");
     f.desk();
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
-    assert!(added.out.ends_with(&format!("{NOTE}\n")), "{}", added.out);
+    assert!(added.out.ends_with(&format!("{note}\n")), "{}", added.out);
     let set = f.run(&["look", "set", "big", "--size", "20"]);
     assert_eq!(set.status, 0, "{}", set.err);
-    assert!(set.out.ends_with(&format!("{NOTE}\n")), "{}", set.out);
+    assert!(set.out.ends_with(&format!("{note}\n")), "{}", set.out);
     let install = f.run(&["install"]);
     assert_eq!(install.status, 0, "{}{}", install.out, install.err);
     assert!(
-        install.out.starts_with(&format!("{NOTE}\n")),
+        install.out.starts_with(&format!("{note}\n")),
         "{}",
         install.out
     );
-    assert_eq!(f.run(&["head", "set", "desk", "--look", "big"]).status, 0);
+    assert_eq!(
+        f.run(&["display-group", "set", "desk", "--look", "big"])
+            .status,
+        0
+    );
     let set = f.run(&["look", "set", "big", "--size", "22"]);
     assert_eq!(set.status, 0, "{}", set.err);
-    assert!(!set.out.contains("No head uses"), "{}", set.out);
+    assert!(!set.out.contains(&unused_look_note()), "{}", set.out);
 }
 
 /// A draft that defines no head and no rule runs vtium's built-in
@@ -1098,19 +1387,25 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     f.desk();
     let default = f.run(&["look", "add", "default", "--size", "20"]);
     assert_eq!(default.status, 0, "{}", default.err);
-    assert!(!default.out.contains("No head uses"), "{}", default.out);
+    assert!(
+        !default.out.contains(&unused_look_note()),
+        "{}",
+        default.out
+    );
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
     assert!(
-        added.out.ends_with("No head uses look big, so it changes nothing on screen. To use it, run vtium config head set console --look big.\n"),
+        added
+            .out
+            .ends_with(&format!("{}\n", cw::no_head_uses("big", Some("console")))),
         "{}",
         added.out
     );
     // once console draws big, no head uses the look default, which is
     // built in and so draws no note
-    let given = f.run(&["head", "set", "console", "--look", "big"]);
+    let given = f.run(&["display-group", "set", "console", "--look", "big"]);
     assert_eq!(given.status, 0, "{}{}", given.out, given.err);
-    assert!(!given.out.contains("No head uses"), "{}", given.out);
+    assert!(!given.out.contains(&unused_look_note()), "{}", given.out);
     let draft = f.draft();
     let read = vtium_settings::sections(draft.as_bytes()).expect("sections");
     let config = read.parsed.config;
@@ -1147,15 +1442,17 @@ fn with_no_head_the_unused_look_note_gives_commands_that_make_one() {
     let added = f.run(&["look", "add", "big", "--frit", "monoid"]);
     assert_eq!(added.status, 0, "{}", added.err);
     assert!(
-        added.out.ends_with("No head uses look big, so it changes nothing on screen. The draft has no head yet. To use the look, run vtium config head add console --look big, then vtium config rule add 'display * -> console'.\n"),
+        added
+            .out
+            .ends_with(&format!("{}\n", cw::no_head_uses("big", None))),
         "{}",
         added.out
     );
-    let head = f.run(&["head", "add", "console", "--look", "big"]);
+    let head = f.run(&["display-group", "add", "console", "--look", "big"]);
     assert_eq!(head.status, 0, "{}{}", head.out, head.err);
     let rule = f.run(&["rule", "add", "display * -> console"]);
     assert_eq!(rule.status, 0, "{}{}", rule.out, rule.err);
-    assert!(!rule.out.contains("No head uses"), "{}", rule.out);
+    assert!(!rule.out.contains(&unused_look_note()), "{}", rule.out);
 }
 
 #[test]
@@ -1350,8 +1647,9 @@ fn no_route_checker(f: &Fixture) {
 }
 
 // ADR-1403 D8: a draft whose only problem is a missing complete route is
-// refused without a terminal, names --force, and installs with --force;
-// --force skips no other refusal
+// refused without a terminal, names --force, and installs with --force.
+// The UI spec's every screen rule 19: --force answers the one question,
+// so apply accepts every problem the check reports
 #[test]
 fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let f = fixture("no-route");
@@ -1364,7 +1662,7 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
         (refused.status, refused.err.as_str()),
         (
             1,
-            "vtium-config: This draft has no complete path: no connected display is sent to a head that a connected keyboard reaches. To install it anyway, run vtium config install --force.\n"
+            format!("vtium-config: {}\n", cw::no_route_force()).as_str()
         ),
         "{}",
         refused.out
@@ -1374,14 +1672,14 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let set = f.run(&["set", "font-size", "13", "--install"]);
     assert_eq!(set.status, 1, "{}{}", set.out, set.err);
     assert_eq!(f.installed(), INSTALLED);
-    // --force installs it, and apply accepts that one problem because the
+    // --force installs it, and apply accepts its problems because the
     // bundle records the --force
     let forced = f.run(&["install", "--force"]);
     assert_eq!(forced.status, 0, "{}{}", forced.out, forced.err);
     assert!(
         forced
             .out
-            .contains(vtium_config::apply::words::ACCEPTED_NO_ROUTE),
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         forced.out
     );
@@ -1389,24 +1687,140 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     assert!(f.installed().contains("font-name=NOROUTE"));
 }
 
+/// The UI spec's every screen rule 19: `--force` installs a draft with
+/// any problem the check finds, as a yes to the one question does, and with
+/// no terminal and no `--force` the install refuses it and names `--force`.
 #[test]
-fn install_force_skips_no_other_problem() {
+fn install_force_installs_a_draft_with_any_problem() {
     let f = fixture("no-route-and-bad");
     no_route_checker(&f);
     f.desk();
     assert_eq!(f.run(&["set", "font-name", "NOROUTE"]).status, 0);
     assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
-    let ran = f.run(&["install", "--force"]);
+    let refused = f.run(&["install"]);
     assert_eq!(
-        (ran.status, ran.err.as_str()),
+        (refused.status, refused.err.as_str()),
         (
             1,
-            "vtium-config: nothing installed: the check found problems in draft desk. The draft keeps your changes.\n"
+            format!("vtium-config: {}\n", cw::problems_force("desk")).as_str()
         ),
+        "{}",
+        refused.out
+    );
+    assert_eq!(f.installed(), INSTALLED);
+    let ran = f.run(&["install", "--force"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{}",
         ran.out
     );
+    assert_eq!(f.installed(), f.draft());
+}
+
+/// Runs `c` at a terminal of its own, after typing `typed` there, and
+/// gives its exit status and every byte it wrote there.
+fn at_terminal(c: Command, typed: &str) -> (i32, String) {
+    let ran = pty::run(c, typed, pty::Stdout::Terminal);
+    (ran.status, ran.terminal)
+}
+
+/// The UI spec's every screen rule 19: `install` at a terminal asks the
+/// one question, `Install anyway, with 1 problem? [y/N/p/e]`. `p` prints
+/// the problems and asks again, no installs nothing, and a yes installs
+/// the draft with its problems.
+#[test]
+fn install_at_a_terminal_asks_the_one_question() {
+    use vtium_config_core::anyway::{Verb, words::prompt};
+    let f = fixture("ask-at-a-terminal");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    let asked = prompt(Verb::Install, 1);
+    let (status, said) = at_terminal(f.command(&["install"]), "p\nn\n");
+    assert_eq!(status, 1, "{said}");
+    assert_eq!(said.matches(&asked).count(), 2, "{said}");
+    assert!(said.contains("BAD is not a key vtium reads"), "{said}");
+    assert!(said.contains(cw::INSTALL_CANCELED), "{said}");
     assert_eq!(f.installed(), INSTALLED);
+    let (status, said) = at_terminal(f.command(&["install"]), "y\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(said.matches(&asked).count(), 1, "{said}");
+    assert!(
+        said.contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
+        "{said}"
+    );
+    assert_eq!(f.installed(), f.draft());
+}
+
+/// The UI spec's every screen rule 19: a command asks only where its
+/// standard input and its standard output are both a terminal. With its
+/// output sent to a file, `set K V --install` asks nothing, writes no
+/// question to the file, and refuses the draft, naming `--force`.
+#[test]
+fn an_install_with_its_output_in_a_file_asks_nothing() {
+    let f = fixture("output-in-a-file");
+    f.desk();
+    let ran = pty::run(
+        f.command(&["set", "login", "BAD", "--install"]),
+        "y\n",
+        pty::Stdout::Pipe,
+    );
+    let said = format!("{}{}", ran.stdout, ran.terminal);
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(!said.contains("[y/N/p/e]"), "{said}");
+    assert!(said.contains(&cw::problems_force("desk")), "{said}");
+    assert_eq!(f.installed(), INSTALLED);
+}
+
+/// The edit copies under the fixture's state folder, which `e` writes
+/// for the editor and removes once the editor exits.
+fn edit_copies(f: &Fixture) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut dirs = vec![f.path("home/state")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("edit-"))
+            {
+                found.push(path);
+            }
+        }
+    }
+    found
+}
+
+/// The UI spec's every screen rule 19: `e` runs the person's editor, and
+/// a Ctrl+C or Ctrl+\\ typed while the editor runs reaches the editor, not
+/// vtium-config, as a shell holds them while a program it ran has the
+/// terminal. Once the editor exits, vtium-config checks the file again
+/// and goes on, and the copy it gave the editor is gone.
+#[test]
+fn a_ctrl_c_in_the_editor_does_not_end_vtium_config() {
+    use std::os::unix::process::CommandExt;
+    let f = fixture("ctrl-c-in-the-editor");
+    f.desk();
+    assert_eq!(f.run(&["set", "login", "BAD"]).status, 0);
+    // the editor holds both signals itself, sends them to everything in
+    // its process group, vtium-config among them, and takes the bad line
+    // out
+    let editor = f.path("editor");
+    script::executable(
+        &editor,
+        "#!/bin/sh\ntrap '' INT QUIT\nkill -INT 0\nkill -QUIT 0\nsed -i '/BAD/d' \"$1\"\n",
+    );
+    let mut c = f.command(&["install"]);
+    c.env("EDITOR", &editor).process_group(0);
+    let (status, said) = at_terminal(c, "e\n");
+    assert_eq!(status, 0, "{said}");
+    assert_eq!(f.installed(), f.draft(), "{said}");
+    assert!(!f.draft().contains("BAD"), "{said}");
+    assert_eq!(edit_copies(&f), Vec::<PathBuf>::new(), "{said}");
 }
 
 // ADR-1403 D8: --force never skips the refusal of a draft made before the
@@ -1562,4 +1976,201 @@ fn install_shows_a_missing_font_and_installs_anyway_but_no_other_problem() {
     let refused = f.run(&["install"]);
     assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
     assert!(!f.installed().contains("BAD"), "{}", f.installed());
+}
+
+// ADR-1520 D8: for one release the old words of the renamed commands still
+// run, and each run prints one note that names the new command.
+
+/// `vtium-config head add NAME`, the old words of `display-group add`,
+/// adds the display group and names the new command on standard error.
+#[test]
+fn the_old_command_head_still_adds_a_display_group_and_names_the_new_command() {
+    let f = fixture("old-head");
+    f.desk();
+    let ran = f.run(&["head", "add", "panel"]);
+    assert_eq!(ran.status, 0, "{}", ran.err);
+    assert!(
+        f.draft().contains("[display-group panel]\n"),
+        "{}",
+        f.draft()
+    );
+    assert_eq!(
+        ran.err,
+        format!("{}\n", fw::old_command("head", "display-group"))
+    );
+    let new = f.run(&["display-group", "rm", "panel"]);
+    assert_eq!((new.status, new.err.as_str()), (0, ""));
+}
+
+/// `library add head NAME`, the old words of `library add display-group`,
+/// saves the display group and names the new command on standard error.
+#[test]
+fn library_add_head_still_saves_a_display_group_and_names_the_new_command() {
+    let f = fixture("old-library-head");
+    f.desk();
+    let ran = f.run(&["library", "add", "head", "desk"]);
+    assert_eq!(ran.status, 0, "{}", ran.err);
+    assert_eq!(
+        ran.err,
+        format!(
+            "{}\n",
+            fw::old_command("library add head", "library add display-group")
+        )
+    );
+    assert_eq!(f.run(&["library", "list"]).out, "display-group desk\n");
+    assert!(
+        std::fs::read_to_string(f.path("home/config/vtium/library.conf"))
+            .expect("the library")
+            .contains("[display-group desk]\n")
+    );
+}
+
+/// Runs `args` and checks that it exits 0.
+fn ok(f: &Fixture, args: &[&str]) -> Ran {
+    let ran = f.run(args);
+    assert_eq!(ran.status, 0, "{args:?}: {}{}", ran.out, ran.err);
+    ran
+}
+
+/// `undo` and `redo` take back and make again each change to the draft
+/// that a command made, one step for each command, named for what
+/// changed in the words of Save's review, as the question before quitting
+/// names it. They say what they
+/// did in the words of the TUI's message line, and exit 1 with nothing to
+/// take back or make again. An install ends the steps.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo` read the undo steps the draft keeps beside it.
+#[test]
+fn undo_and_redo_take_back_and_make_again_each_change_to_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let set = f.draft();
+    ok(&f, &["look", "add", "big"]);
+    ok(&f, &["look", "set", "big", "--size", "24"]);
+    let looks = f.draft();
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::look_at("big", "24")))
+    );
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!("{}\n", dw::undid_command(&dw::look_new("big")))
+    );
+    assert_eq!(f.draft(), set);
+    let undo = ok(&f, &["undo"]);
+    assert_eq!(
+        undo.out,
+        format!(
+            "{}\n",
+            dw::undid_command(&dw::setting_is("font-size", "14"))
+        )
+    );
+    assert_eq!(f.draft(), INSTALLED);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    for _ in 0..3 {
+        let redo = ok(&f, &["redo"]);
+        assert!(redo.out.starts_with("Redone: "), "{}", redo.out);
+    }
+    assert_eq!(f.draft(), looks);
+    let none = f.run(&["redo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_REDO), "{}", none.err);
+    // an install ends the steps, since the draft is then the installed file
+    ok(&f, &["install"]);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
+    assert_eq!(f.draft(), looks);
+}
+
+/// The step of a command that rewrites the whole draft has the name the
+/// TUI gives that change, `revert` the name of Revert to saved. A command
+/// that changes keys of looks, display groups or the settings at the top
+/// is named in the words of Save's review, a new look as new, and no step
+/// is named for a blank line or a comment.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` says what it took back in the TUI's words.
+#[test]
+fn undo_names_the_step_of_a_command_that_rewrites_the_draft() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-names");
+    f.desk();
+    let said = |args: &[&str]| {
+        ok(&f, args);
+        ok(&f, &["undo"]).out
+    };
+    ok(&f, &["set", "font-size", "14"]);
+    assert_eq!(
+        said(&["revert"]),
+        format!(
+            "{}\n",
+            dw::undid_command(vtium_config_core::versions::words::REVERT)
+        )
+    );
+    assert_eq!(
+        said(&["new"]),
+        format!("{}\n", dw::undid_command(fw::NEW_FROM_DEFAULTS))
+    );
+    assert_eq!(
+        said(&["look", "add", "a"]),
+        format!("{}\n", dw::undid_command(&dw::look_new("a")))
+    );
+    assert!(f.draft().starts_with("font-size=14\n"), "{}", f.draft());
+}
+
+/// A dry run installs nothing, so it keeps the undo steps: `--dry-run
+/// --install` and `restore N --apply --dry-run` leave the step before them
+/// for `undo` to take back.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+#[test]
+fn a_dry_run_of_an_install_keeps_the_undo_steps() {
+    let f = fixture("undo-dry-run");
+    installed_14(&f);
+    let steps = f.path("home/config/vtium/drafts/desk.undo");
+    for dry_run in [
+        &["set", "font-size", "16", "--dry-run", "--install"][..],
+        &["restore", "1", "--apply", "--dry-run"],
+    ] {
+        ok(&f, &["set", "font-size", "15"]);
+        let set = f.draft();
+        ok(&f, dry_run);
+        assert!(steps.exists(), "{dry_run:?} keeps the steps");
+        assert_eq!(f.draft(), set, "{dry_run:?} writes nothing");
+        ok(&f, &["undo"]);
+        assert!(f.draft().starts_with("font-size=14\n"), "{dry_run:?}");
+    }
+}
+
+/// A draft changed outside vtium-config, as in an editor, no longer holds
+/// what its last undo step left, so `undo` takes nothing back, says why,
+/// keeps the draft as it is and exits 1. The next change starts new
+/// steps.
+#[test]
+fn undo_keeps_a_draft_changed_outside_vtium_config() {
+    use vtium_config_core::document::words as dw;
+    let f = fixture("undo-outside");
+    f.desk();
+    ok(&f, &["set", "font-size", "14"]);
+    let by_hand = format!("{}# an edit by hand\n", f.draft());
+    std::fs::write(f.path("home/config/vtium/drafts/desk.conf"), &by_hand).expect("an edit");
+    let undo = f.run(&["undo"]);
+    assert_eq!(undo.status, 1, "{}{}", undo.out, undo.err);
+    assert!(undo.err.contains(dw::STEPS_UNMATCHED), "{}", undo.err);
+    assert_eq!(f.draft(), by_hand);
+    ok(&f, &["set", "font-size", "16"]);
+    ok(&f, &["undo"]);
+    assert_eq!(f.draft(), by_hand);
+    let none = f.run(&["undo"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(none.err.contains(dw::NOTHING_TO_UNDO), "{}", none.err);
 }

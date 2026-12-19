@@ -1,0 +1,77 @@
+kind how-do-i
+title How do I make a font set from a font for each role?
+intro Under Text font, choose Regular for the main text. You can choose separate fonts for bold, italic and bold italic. Additional fonts supply missing characters. Drawing lets you choose how to draw boxes and other shapes. A look can use the new set as soon as you add it to your draft.
+see looks/change-the-font-of-a-look
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+# Two bitmap fonts are installed and active: mono, 8×16, which the font
+# set mono draws, and tall, 16×32. The console's look big uses mono.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = big
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/tall.bdf
+font fonts/mono.bdf 8x16
+font fonts/tall.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Highlight mono.
+3. Choose New font set.
+Then
+at the form
+check screen shows "New font set"
+check screen shows "Text font"
+check screen shows "Regular"
+check screen shows "Fallback"
+check field "Name" shows "new-font-set"
+
+When
+4. Set Regular to tall.
+5. Set Fallback to mono.
+6. Choose Name.
+7. Type mine.
+8. Press Enter.
+9. Choose Add this font set.
+note The new font set shows among the font sets, marked as not saved yet.
+Then
+at the font set added
+check screen shows "mine new, not saved"
+
+When
+10. Choose big.
+11. Set Font set to mine.
+Then
+at the look's font set
+check field "Font set" shows "mine"
+check draft look big font-name mine
+
+When
+12. Press Ctrl-S to save.
+13. Press Ctrl-S to save.
+14. Press k on the console to keep the new configuration.
+Then
+at the install
+check installed head console font-name mine
+
+When
+15. Press q to quit.
+16. Restart vtium.
+Then
+at the restart
+check exited 0
+check console draws mine
+check console cell 16x32
+look-for The console after the restart, drawn with mine: its cursor is a block of tall's 16×32 cell, twice as wide and twice as tall as mono's 8×16.

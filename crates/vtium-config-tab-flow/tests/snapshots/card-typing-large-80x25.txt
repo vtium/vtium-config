@@ -1,22 +1,22 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › gpu0                                                                    
                                                                                 
- TERMINAL gpu0 · every VT                                                       
-   Name                           gpu0x_                                        
+ DISPLAY GROUP gpu0 · every VT                                                  
+   Name                           x_                                            
    Look                           card0                                         
    VTs                            every VT                                      
    Consoles                       1                                             
    Login                          Default: /bin/login -p                        
-   When its screen is unplugged   keep the sessions running                     
+   If its display is unplugged    keep the sessions                             
    Switch on Enter                off                                           
+   Pixel density (DPI)            96 (inherited)                                
                                                                                 
-   What a path joins changes only when you revise it: [e].                      
+   Press [e] to edit this route.                                                
                                                                                 
- WHAT THIS TERMINAL DRAWS                                                       
-   Font set proof  →  look card0  →  DP-1, DP-2, DP-3, DP-4                     
+ WHAT THIS DISPLAY GROUP DRAWS                                                  
+   proof → card0 → DP-1, DP-2, DP-3, DP-4                                       
    Effects: No filter, the built-in vtlook, which changes no color.             
-                                                                                
                                                                                 
                                                                                 
                                                                                 

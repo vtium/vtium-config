@@ -1,5 +1,5 @@
 #!/bin/sh
-# Opens vtium-config's TUI in this terminal on the screen goldens' machines,
+# Opens vtium-config's TUI in this terminal on the screen baselines' machines,
 # inside a throwaway directory that holds its home and its XDG directories,
 # and removes that directory when the TUI leaves. make tui-demo runs it;
 # tui-demo.rs says what each fixture is. The TUI runs inside tui-demo, so

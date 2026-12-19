@@ -1,8 +1,8 @@
 //! The Flow tab's editing: adding NEW PATH to the configuration and
 //! revising a path ([`new_path`]), a terminal's card ([`card`]), the part
 //! makers ([`makers`]) and their pickers ([`pickers`]), and a part's label
-//! and narrowing choices ([`labels`]). [`plan`] turns the paths back into
-//! vtium.conf's edits.
+//! and narrowing choices ([`labels`]), and the policy ([`policy`]).
+//! [`plan`] turns the paths back into vtium.conf's edits.
 //!
 //! Each change to the open configuration is one command, a change to the
 //! document that the shell makes through its one change function and that
@@ -21,10 +21,19 @@ pub mod labels;
 pub mod makers;
 pub mod new_path;
 pub mod pickers;
-pub mod plan;
+pub mod policy;
 pub mod words;
 
+pub use vtium_config_core::route::plan;
+
+/// The row of Delete on the Flow page, whose action, carrying the route's
+/// place among CONFIGURATION's routes, is also the yes to the question of
+/// removing it.
+pub const REMOVE: &str = "delete.view.flow";
+
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::document::{self, ConfEdit, Edit};
+use vtium_config_core::names::Typed as Name;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Shared};
 use vtium_config_widgets::input::{Button, Key};
 use vtium_config_widgets::keys;
@@ -153,6 +162,43 @@ pub fn typing(text: &mut String, action: &Action, max: usize) -> Typed {
         },
         _ => Typed::Ignored,
     }
+}
+
+/// Acts on `action` for the name `name` being typed, which holds at most
+/// `max` characters, as [`typing`] acts on a value: the first character
+/// typed replaces the name the line opened on whole, and Backspace edits
+/// it.
+pub fn naming(name: &mut Name, action: &Action, max: usize) -> Typed {
+    match action.row {
+        "enter.typing" => Typed::Keep,
+        "esc.typing" => Typed::Cancel,
+        "backspace.typing" => {
+            name.erase();
+            Typed::Edited
+        }
+        "char.typing" | "q.typing" => match &action.carries {
+            Carries::Key(Key::Char(c))
+                if !c.is_control() && (name.offered() || name.text().chars().count() < max) =>
+            {
+                name.put(*c);
+                Typed::Edited
+            }
+            _ => Typed::Ignored,
+        },
+        _ => Typed::Ignored,
+    }
+}
+
+/// Where the console's cursor goes on a value being typed: the cell of
+/// the `_` that ends its [`entry`], whose line in `area` is the row `y`
+/// and whose cells end before the area's cell `end`, as `Sheet::put`
+/// returns it. The person's own cursor then stands where they type, and
+/// a reader of the screen knows the `_` for the cursor.
+pub fn cursor_at(area: Rect, end: usize, y: usize) -> Option<Position> {
+    let x = u16::try_from(end.checked_sub(1)?).ok()?;
+    let y = u16::try_from(y).ok()?;
+    (x < area.width && y < area.height)
+        .then(|| Position::new(area.x.saturating_add(x), area.y.saturating_add(y)))
 }
 
 /// The text of a value being typed as its line shows it: the value and

@@ -206,7 +206,7 @@ mod tests {
         let why = w.line(LINE).unwrap_err();
         let closed = std::io::Error::from(std::io::ErrorKind::BrokenPipe);
         assert!(
-            why.ends_with(&format!(", and standard error cannot either ({closed})")),
+            why.ends_with(&format!("nor standard error ({closed}) took the line")),
             "{why}"
         );
         let _ = std::fs::remove_dir_all(&d);

@@ -18,11 +18,11 @@ pub const TITLE: &str = "vtium report";
 pub fn made(version: &str, time: &str, root: bool, boot: &str) -> String {
     if root {
         format!(
-            "Made by vtium-config {version} at {time} UTC, run as root, with the logs of {boot}."
+            "vtium-config {version} made this report at {time} UTC, as root, with the logs of {boot}."
         )
     } else {
         format!(
-            "Made by vtium-config {version} at {time} UTC, run as a user, with the logs of {boot}."
+            "vtium-config {version} made this report at {time} UTC, as a user, with the logs of {boot}."
         )
     }
 }
@@ -40,7 +40,7 @@ pub const CONTAINS: &str = "What this report contains";
 
 /// The opening part: what the report holds and what to check before
 /// sharing it.
-pub const HOLDS: &str = "This report holds what a vtium bug report needs: the vtium builds installed and the features each was built with, the kernel and the distribution, the state of each vtium console, the displays the kernel sees, vtium's configuration, and the log of each vtium console. It leaves out the machine's hostname and each monitor's serial number. It can still name user accounts: a login writes the user's name to the log, vtium console status names the user of each graphical session, and a line of vtium.conf can hold a user's name or home directory. The logs' times show your time zone, and they hold what vtium logged about the programs it ran. Read the report through before you share it, and remove anything you would rather keep to yourself. Attach it to an issue at https://github.com/vtium/vtium/issues with what you saw and what you expected.";
+pub const HOLDS: &str = "This report holds what a vtium bug report needs. The report holds the installed vtium builds and their features, the kernel, the distribution and the state of each vtium console. The report also holds the displays that the kernel sees, vtium's configuration and the log of each vtium console. The report leaves out the machine's hostname and the serial number of each display. The report can still name user accounts. A login writes the user's name to the log. vtium console status names the user of each graphical session. A line of vtium.conf can hold a user's name or home folder. The times in the logs show your time zone. The logs hold what vtium logged about the programs that vtium ran. Read all of the report before you share it. Remove anything that you want to keep private. Attach the report to an issue at https://github.com/vtium/vtium/issues, with what you saw and what you expected.";
 
 /// The heading of the last part, debugfs's atomic state of each card.
 pub const KERNEL_STATE: &str = "Kernel display state";
@@ -48,7 +48,7 @@ pub const KERNEL_STATE: &str = "Kernel display state";
 /// What vtium-config says when root asks `report` to save: root writes no
 /// file, so that no rule that lets a user run the report as root lets that
 /// user create a file wherever root can.
-pub const ROOT_SAVES_NOTHING: &str = "as root, vtium-config report writes no file, so it takes no --save. Run sudo vtium-config report > vtium-report.txt instead, so that your own shell writes the file, as you";
+pub const ROOT_SAVES_NOTHING: &str = "as root, vtium-config report takes no --save and writes no file. Run sudo vtium-config report > vtium-report.txt instead. Then your own shell writes the file, as you";
 
 /// A failure of `report` on standard error, after the program's name.
 pub fn failed(why: &str) -> String {
@@ -101,7 +101,7 @@ pub fn features(said: &str) -> String {
 
 /// The vtium part: a console binary that could not be run.
 pub fn cannot_run_it(e: &std::io::Error) -> String {
-    format!("cannot run it: {e}")
+    format!("cannot run this binary: {e}")
 }
 
 /// The vtium part: vtium-config's own version, on its last line.
@@ -112,7 +112,7 @@ pub fn own_version(version: &str) -> String {
 /// The features a binary's `--version` lists, as the features line says
 /// them.
 pub fn features_listed(listed: &str) -> String {
-    format!("{listed}, as its --version lists them")
+    format!("{listed}, as the --version of the binary lists them")
 }
 
 /// The features line when the binary could not be read.
@@ -128,7 +128,7 @@ pub fn feature_unknown(feature: &str) -> String {
 /// The features line of an older binary whose `--version` lists none:
 /// what the report found in the binary's text.
 pub fn features_found(said: &str) -> String {
-    format!("{said}, found in the binary, because its --version lists none")
+    format!("{said}, from the text of the binary, because the --version of the binary lists none")
 }
 
 /// The system part: the kernel's release, or why it could not be read.
@@ -145,7 +145,7 @@ pub fn architecture(arch: &str) -> String {
 /// kernel does not name one.
 pub fn architecture_of_build(arch: &str) -> String {
     format!(
-        "architecture: {arch} (taken from vtium-config's build, because the kernel does not say)"
+        "architecture: {arch} (from vtium-config's build, because the kernel does not name one)"
     )
 }
 
@@ -163,10 +163,10 @@ pub fn distribution(name: &str) -> String {
 }
 
 /// The system part: a machine with no os-release file.
-pub const DISTRIBUTION_UNKNOWN: &str = "distribution: unknown (there is no /etc/os-release)";
+pub const DISTRIBUTION_UNKNOWN: &str = "distribution: unknown (/etc/os-release does not exist)";
 
 /// The system part: systemd runs as the init system.
-pub const SYSTEMD_INIT: &str = "systemd: running as the init system";
+pub const SYSTEMD_INIT: &str = "systemd: runs as the init system";
 
 /// The system part: systemd is not the init system.
 pub const SYSTEMD_NOT_INIT: &str = "systemd: not the init system";
@@ -175,12 +175,12 @@ pub const SYSTEMD_NOT_INIT: &str = "systemd: not the init system";
 pub const LOGIND_RUNS: &str = "logind: runs";
 
 /// The system part: logind does not run.
-pub const LOGIND_NOT_RUNNING: &str = "logind: not running";
+pub const LOGIND_NOT_RUNNING: &str = "logind: does not run";
 
 /// The consoles and configuration parts: the packaged vtium is missing,
 /// so the subcommand `label` names cannot run.
 pub fn subcommand_not_installed(vtium: &str, label: &str) -> String {
-    format!("{vtium} is not installed, so {label} cannot run.")
+    format!("{label} cannot run, because {vtium} is not installed.")
 }
 
 /// The consoles and configuration parts: the packaged vtium's `--help`
@@ -198,24 +198,24 @@ pub fn exits(code: i32) -> String {
 }
 
 /// What a subcommand printed, where it printed nothing.
-pub const PRINTED_NOTHING: &str = "(it printed nothing)";
+pub const PRINTED_NOTHING: &str = "(the program printed nothing)";
 
 /// The consoles and configuration parts: a subcommand that could not be
 /// run.
 pub fn cannot_run(label: &str, e: &std::io::Error) -> String {
-    format!("{label}: cannot run it: {e}")
+    format!("{label}: cannot run this command: {e}")
 }
 
 /// The consoles part: no vtium unit is loaded or named in the journal of
 /// `boot`.
 pub fn no_unit_loaded(boot: &str) -> String {
     format!(
-        "No vtium@, vtium-dev@, vtium-getty@ or vtium-dev-getty@ unit is loaded, and the journal of {boot} names none."
+        "No vtium@, vtium-dev@, vtium-getty@ or vtium-dev-getty@ unit is loaded. The journal of {boot} names no such unit."
     )
 }
 
 /// The consoles part: a unit whose `systemctl show` gives no state.
-pub const NO_STATE: &str = "systemctl gives no state";
+pub const NO_STATE: &str = "systemctl returned no status";
 
 /// The consoles part: when a unit entered its state.
 pub fn since(since: &str) -> String {
@@ -275,15 +275,15 @@ pub fn preferred_mode(mode: &str) -> String {
     format!("preferred mode {mode}")
 }
 
-/// The displays part: a monitor whose EDID names it not.
-pub const MONITOR_NO_NAME: &str = "monitor has no name";
+/// The displays part: a display whose EDID gives no name.
+pub const MONITOR_NO_NAME: &str = "display has no name";
 
-/// The displays part: the monitor's name, from its EDID.
+/// The displays part: the display's name, from its EDID.
 pub fn monitor(name: &str) -> String {
-    format!("monitor {name}")
+    format!("display {name}")
 }
 
-/// The displays part: the monitor's size, from its EDID.
+/// The displays part: the display's size, from its EDID.
 pub fn size_mm(w: u32, h: u32) -> String {
     format!("{w}x{h} mm")
 }
@@ -294,11 +294,11 @@ pub fn conf_kept(conf: &str) -> String {
 }
 
 /// The configuration part: a vtium.conf with only comments and blank lines.
-pub const SETS_NOTHING: &str = "(it sets nothing)";
+pub const SETS_NOTHING: &str = "(the file sets nothing)";
 
 /// The configuration part: there is no vtium.conf.
 pub fn no_conf(conf: &str) -> String {
-    format!("There is no {conf}, so vtium uses its defaults.")
+    format!("vtium uses its defaults, because {conf} does not exist.")
 }
 
 /// The configuration part: an empty folder of vtium's configuration.
@@ -314,20 +314,20 @@ pub fn files_in(dir: &str, names: &str) -> String {
 /// The configuration part: a folder of vtium's configuration that is not
 /// there.
 pub fn no_dir(dir: &str) -> String {
-    format!("There is no {dir}.")
+    format!("{dir} does not exist.")
 }
 
 /// The logs part's first line: where the helpers' lines are.
-pub const HELPERS_IN_UNIT: &str = "The font helper and the image helper run inside their console's unit, so their lines are in its log.";
+pub const HELPERS_IN_UNIT: &str = "Each console's log holds the lines of its font helper and image helper because both run inside the console's unit.";
 
 /// The logs part on a machine without journalctl.
-pub const NO_JOURNALCTL: &str = "journalctl is not on this machine, so the report has no log.";
+pub const NO_JOURNALCTL: &str = "The report omits logs because journalctl is unavailable.";
 
 /// The logs part when the user cannot read the journal, with what
 /// journalctl said.
 pub fn journal_unreadable(said: &str) -> String {
     format!(
-        "You cannot read the journal. Run the report as root (sudo vtium-config report > vtium-report.txt), or have root add your user to the systemd-journal group, whose members can read the whole journal: usermod -aG systemd-journal followed by your user name, and log in again. journalctl said: {said}"
+        "You cannot read the journal. Run the report as root: sudo vtium-config report > vtium-report.txt. Or ask root to add your user to the systemd-journal group, then log in again. Members of that group can read the whole journal. root adds a user with usermod -aG systemd-journal and the user name. journalctl said: {said}"
     )
 }
 
@@ -335,7 +335,7 @@ pub fn journal_unreadable(said: &str) -> String {
 /// boot, with what journalctl said.
 pub fn no_previous_boot(said: &str) -> String {
     format!(
-        "The journal has no earlier boot, so there is no log of the previous boot. journald keeps logs across a reboot only when /var/log/journal exists. journalctl said: {said}"
+        "The report has no log of the previous boot, because the journal holds no earlier boot. journald keeps logs across a reboot only when /var/log/journal exists. journalctl said: {said}"
     )
 }
 
@@ -348,7 +348,7 @@ pub fn nothing_logged(boot: &str) -> String {
 
 /// The logs part: the line over a unit's log lines.
 pub fn last_lines(unit: &str, n: u32, boot: &str) -> String {
-    format!("{unit}, its last {n} lines in {boot}:")
+    format!("{unit}, last {n} lines in {boot}:")
 }
 
 /// What would read a part that needs root, alone as the kernel display
@@ -366,8 +366,7 @@ pub fn left_out(cut: usize) -> String {
 }
 
 /// Why root cannot read debugfs, after the error.
-pub const LOCKDOWN: &str =
-    "the kernel refuses it even to root, because its lockdown mode blocks debugfs";
+pub const LOCKDOWN: &str = "the lockdown mode of the kernel blocks debugfs, even for root";
 
 /// A file the report could not read, its error, and what would read it
 /// where something would.
@@ -390,4 +389,4 @@ pub fn journalctl_failed(code: &str, err: &str) -> String {
 }
 
 /// Where the report lists the units, on a machine without systemctl.
-pub const NO_SYSTEMCTL: &str = "systemctl is not on this machine, so there is no list of units.";
+pub const NO_SYSTEMCTL: &str = "The report omits the unit list because systemctl is unavailable.";

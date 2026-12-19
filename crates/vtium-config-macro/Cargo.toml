@@ -14,3 +14,10 @@ workspace = true
 # The crate depends on Rust's standard library alone, so macros add no
 # dependency to vtium-config.
 [dependencies]
+
+[features]
+# Only the tests replay a path as a macro.
+test-hooks = []
+
+[dev-dependencies]
+vtium-config-macro = { path = ".", features = ["test-hooks"] }

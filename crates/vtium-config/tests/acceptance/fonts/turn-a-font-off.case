@@ -1,0 +1,43 @@
+kind how-do-i
+title How do I turn a font off?
+intro vtium draws only the font files that batch.conf lists as active. Space on a family that is active in the Fonts tab turns its files off, as one change that is not saved.
+intro On the command line, `vtium-config deactivate` makes the same change.
+see fonts/activate-a-font-file-and-install-it
+
+Given
+# mono.bdf and wide.bdf are both active, and the console draws mono.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/wide.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Fonts tab.
+note Open All families to find wide.
+2. Highlight wide.
+Then
+at wide highlighted
+check screen shows "[Space] Deactivate"
+check screen shows "wide active"
+
+When
+3. Press Space to deactivate.
+Then
+at wide turned off
+check screen shows "wide turned off"
+check screen shows "[Space] Activate"
+check changes wait to be saved
+check batch has "fonts/wide.bdf"
+check the screen matches its baseline
+look-for The Fonts tab with wide turned off, and the top row counting one change that is not saved.

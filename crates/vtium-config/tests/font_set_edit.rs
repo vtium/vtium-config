@@ -43,8 +43,9 @@ const STYLES: [(&str, &str); 2] = [
     ("Bold", "/usr/share/fonts/urw-base35/NimbusRoman-Bold.otf"),
 ];
 
-/// The font set the form names after the text font.
-const SET: &str = "nimbus-roman";
+/// The font set the form makes, under the default name it gives a new
+/// set from the moment it opens.
+const SET: &str = "new-font-set";
 
 /// A trusted font file the scan found at `path` in the system's folders.
 fn file(path: &str) -> FontFile {
@@ -134,6 +135,35 @@ fn reads(base: &FontReads, fonts: &Fonts) -> FontReads {
     }
 }
 
+#[test]
+fn a_draft_names_the_family_only_after_the_helper_identifies_its_faces() {
+    use vtium_config_core::document::{Change, Edit};
+    let mut shared = fixture::padnoir::shared();
+    let draft = "version = 1\nfont-name = NimbusRoman\n";
+    shared
+        .change(Change::new("hand-written draft", Edit::Text(draft.into())))
+        .expect("opened");
+    let base = shared.fonts.reads().cloned().expect("fixture reads");
+    shared.found.fonts = Fonts::new(STYLES.iter().map(|(_, path)| file(path)).collect());
+    shared.read_fonts(reads(&base, &shared.found.fonts));
+    assert_eq!(shared.document().text(), draft);
+    shared.found.fonts.describe(
+        STYLES
+            .iter()
+            .map(|(style, path)| (PathBuf::from(path), described(style)))
+            .collect(),
+    );
+    shared.refresh_fonts();
+    assert!(
+        shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key("nimbus-roman")
+    );
+}
+
 /// The TUI over `shared` at 100 by 30, drawn once as the loop draws it
 /// before the first key.
 struct Bench {
@@ -142,7 +172,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(100, 30);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),
@@ -211,8 +241,9 @@ fn proportional_shown(screen: &str) -> bool {
 fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
     let mut bench = Bench::new(machine());
     let regular = PathBuf::from(STYLES[0].1);
-    // the Fonts tab, filtered to the family, highlights its Regular style
-    bench.keys("1 Home ?");
+    // the Fonts tab, among the file types, filtered to the family,
+    // highlights its Regular style
+    bench.keys("1 End Up Enter ?");
     bench.typing("NimbusRoman-Regular");
     bench.keys("Enter Esc");
     let screen = bench.screen();
@@ -264,8 +295,8 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
         .cloned()
         .unwrap_or_else(|| panic!("no font set {SET}: {}", bench.screen()));
     assert!(text.contains("source="), "{text}");
-    // the look's list of font sets offers it, and the look takes it
-    bench.keys("Home Down Down Down Enter Down Enter");
+    // The first look is big. Font set follows Name on its card.
+    bench.keys("Home Enter Down Enter");
     assert_eq!(bench.app.node(), "looks.look.list", "{}", bench.screen());
     assert!(bench.screen().contains(SET), "{}", bench.screen());
     // the list opens on the set the look names, proof, just below the new

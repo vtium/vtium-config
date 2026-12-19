@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ wide                                                                           
+                                                                                
+ Styles   1 file                                                                
+ State    Active in vtium. Available in Looks.                                  
+ Used by  My-Look                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+┌ Terminal  [s] Specialty ──────────────────────┐                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+│                                               │                               
+└───────────────────────────────────────────────┘                               
+ The look My-Look uses wide.                                                    
+────────────────────────────────────────────────────────────────────────────────
+ [u] Use in a look  [f] Files  [s] Sample  [Ctrl+S] Save  [.] More     [q] Quit 

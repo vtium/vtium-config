@@ -3,7 +3,7 @@
 //! for the picture of its pointers ([`Effect::Pointers`]), and the line
 //! beside the picture.
 //!
-//! The pointers are drawn at the console's pointer size: for a cursor
+//! The label gives the console's pointer size: for a cursor
 //! theme, the `pointer-size` vtium.conf sets, and otherwise, as for an SVG
 //! pointer file, the height of a character cell at the document's font
 //! size. Where this terminal shows no pictures, nothing is asked of the
@@ -27,6 +27,7 @@ use crate::ui::{Effect, Message, Shared};
 pub struct Pointers {
     pub theme: PathBuf,
     pub size: u32,
+    cell_px: Option<(u32, u32)>,
 }
 
 /// The console's pointer size for the theme at `theme`, in pixels, at
@@ -53,7 +54,8 @@ impl Preview<'_> {
         };
         (!self.too_small()).then(|| Pointers {
             theme: theme.to_owned(),
-            size: size(self.shared, self.facts.dpi, theme),
+            size: size(self.shared, self.dpi, theme),
+            cell_px: self.facts.cell_px,
         })
     }
 
@@ -67,7 +69,11 @@ impl Preview<'_> {
         if !self.shared.console.graphics {
             return Some(plain(words::POINTERS_IN_WORDS));
         }
-        if pictures.pointers.as_ref() == Some(&want) {
+        if pictures
+            .pointers
+            .as_ref()
+            .is_some_and(|(theme, _)| *theme == want)
+        {
             match pictures.unpictured {
                 Some(Unpictured::NoRoom) => return Some(plain(words::POINTERS_NO_ROOM)),
                 Some(Unpictured::Failed) => return Some(plain(words::POINTERS_NOT_DRAWN)),
@@ -79,7 +85,7 @@ impl Preview<'_> {
             .as_ref()
             .filter(|(asked, _)| *asked == want)
             .map(|(_, shapes)| shapes.as_slice());
-        Some(words::pointers_caption(want.size, shapes))
+        Some(words::pointers_caption(shapes))
     }
 }
 
@@ -102,13 +108,18 @@ impl Pictures {
         place: Place,
         want: Pointers,
     ) -> Answer {
-        if self.pointers.as_ref() == Some(&want) || self.drawing {
+        if self.drawing
+            || self
+                .pointers
+                .as_ref()
+                .is_some_and(|(theme, at)| *theme == want && *at == place)
+        {
             return Answer::default();
         }
         self.asked = None;
         self.caption = None;
         self.unpictured = None;
-        self.pointers = Some(want.clone());
+        self.pointers = Some((want.clone(), place));
         if !preview.shared.console.graphics {
             return self.drop_picture();
         }
@@ -126,7 +137,7 @@ impl Pictures {
     }
 
     /// The card of the pointer theme `theme` at `size` has come: it
-    /// replaces the picture on the screen, at the top left of `place`,
+    /// replaces the picture on the screen in `place`,
     /// where it is still the one wanted, and what came of each shape is
     /// kept for the line beside it.
     pub fn pointered(
@@ -139,21 +150,27 @@ impl Pictures {
     ) -> Answer {
         self.drawing = false;
         let mut out = self.drop_picture();
-        let came = Pointers { theme, size };
+        let came = Pointers {
+            theme,
+            size,
+            cell_px: preview.facts.cell_px,
+        };
         // a card of a theme no longer highlighted is not shown: the next
         // is asked for
-        if self.pointers.as_ref() != Some(&came) || preview.pointers().as_ref() != Some(&came) {
+        if self
+            .pointers
+            .as_ref()
+            .is_none_or(|(theme, at)| *theme != came || *at != place)
+            || preview.pointers().as_ref() != Some(&came)
+        {
             return out;
         }
         match result {
             Ok(card) => {
-                let p = &card.picture;
-                self.shown = Some(place.covered((p.width, p.height), preview.facts.cell_px));
+                let (show, covered) = Show::fitted(place, card.picture, preview.facts.cell_px);
+                self.shown = Some(covered);
                 self.pointer_shapes = Some((came, card.shapes));
-                out.show = Some(Show {
-                    at: place.at(),
-                    picture: card.picture,
-                });
+                out.show = Some(show);
             }
             Err(why) => {
                 self.unpictured = Some(Unpictured::Failed);

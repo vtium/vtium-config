@@ -1,5 +1,6 @@
 //! The forms and questions of the Looks tab's second half: `n` makes a
-//! look and `c` copies one ([`new_look`]), or `n` opens the form for a
+//! look ([`new_look`]), and `c` and `F2` let the person type the name of
+//! its copy or its new name ([`set_name`]), or `n` opens the form for a
 //! new font set ([`new_frit`]), and `r` marks a font set for removal or
 //! asks before it deletes a look of the person's own ([`remove`]). Space on an active color scheme file or
 //! pointer theme that a look uses asks before it deactivates it
@@ -31,6 +32,7 @@ pub mod set_read;
 pub mod words;
 
 use ratatui_core::layout::Position;
+use vtium_config_core::document::Made;
 use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Message, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
@@ -71,16 +73,17 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     let out = match (action.row, tab.highlighted(shared)?) {
         ("n.view.looks", Item::Look(_)) => new_look::make(tab, shared),
         ("n.view.looks", Item::FontSet(_)) => {
-            tab.form = Some(new_frit::Form::default());
+            tab.form = Some(new_frit::Form::new(shared));
             Vec::new()
         }
         ("r.view.looks", Item::Look(name)) => remove::ask_delete(shared, &name, at),
-        (set_name::COPY, Item::Look(name)) => new_look::copy(tab, shared, &name),
+        (set_name::COPY, Item::Look(name)) => set_name::copy_look(tab, shared, &name),
+        (set_name::RENAME, Item::Look(name)) => set_name::rename_look(tab, shared, &name),
         ("r.view.looks", Item::FontSet(name)) => remove::font_set(shared, &name),
         (row, Item::FontSet(name)) if set_name::ROWS.contains(&row) => {
             set_name::act(tab, shared, action, &name)?
         }
-        (row, Item::Look(_)) if set_name::ROWS.contains(&row) => say(words::SET_KEYS_ON_LOOK),
+        (row, Item::Look(_)) if set_name::ROWS.contains(&row) => say(words::EDIT_ON_LOOK),
         ("space.view.resources", item) => remove::ask_deactivate(shared, &item, at)?,
         (row, Item::Scheme(s)) if scheme::ROWS.contains(&row) => {
             scheme::act(tab, shared, action, &s, at)?
@@ -90,6 +93,19 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     };
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());
     Some(out)
+}
+
+/// A change that vtium-config-core made, with the message line saying
+/// what changed. The message goes before the change, so a change the
+/// document refuses replaces the message with the reason.
+pub fn made(made: Made) -> Vec<Command> {
+    vec![
+        Command::Change(UiChange::Say(Message {
+            line: made.said,
+            more: None,
+        })),
+        Command::Change(UiChange::Document(made.change)),
+    ]
 }
 
 /// A line on the message line.

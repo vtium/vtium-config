@@ -83,15 +83,24 @@ impl About {
 
     /// The list of every key of the node `node`, which the screen called
     /// `screen` is, then the keys that work everywhere, where no tab gives
-    /// a topic for the screen, `width` columns inside its box.
-    pub fn keys(screen: &str, node: &str, width: usize) -> About {
+    /// a topic for the screen, `width` columns inside its box. `means`
+    /// gives what a key does where the screen says it in words of its own,
+    /// by the key's row, and the key table's words stand elsewhere.
+    pub fn keys(
+        screen: &str,
+        node: &str,
+        width: usize,
+        means: &dyn Fn(&str) -> Option<String>,
+    ) -> About {
         let mut lines = Vec::new();
         let own: Vec<_> = contract::labelled(node)
             .into_iter()
             .filter(|r| !EVERYWHERE.contains(&r.id) && r.bar_key != "Ctrl+C")
             .collect();
         let key_lines = |row: &contract::Row| {
-            let mut lines = key_line(row.bar_key, row.label, row.means, width);
+            let own = means(row.id);
+            let said = own.as_deref().unwrap_or(row.means);
+            let mut lines = key_line(row.bar_key, row.label, said, width);
             lines.extend(commands_of(row, width));
             lines.into_iter().map(|l| (l, Role::Row))
         };
@@ -257,28 +266,23 @@ mod tests {
     ///   vtium-config install`.
     #[test]
     fn a_key_that_a_command_matches_names_the_command_under_its_meaning() {
-        let about = About::keys("Save", "any.save.changed", 94);
+        let about = About::keys(words::MANAGE_TITLE, "any.menu.file.manage", 94, &|_| None);
         let lines: Vec<&str> = about.lines.iter().map(|(l, _)| l.as_str()).collect();
         let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
-        let update = at("[u]");
-        let summary = at("Bring a change made to the installed vtium.conf into the");
-        let named = at("On the command line: vtium-config update");
-        assert!(update.is_some(), "{lines:#?}");
-        assert!(update < summary && summary < named, "{lines:#?}");
+        let delete = at("[Del]");
+        let summary = at("Delete a draft.");
+        let named = at("On the command line: vtium-config draft rm");
+        assert!(delete.is_some(), "{lines:#?}");
+        assert!(delete < summary && summary < named, "{lines:#?}");
         assert_eq!(
             named.and_then(|n| lines.get(n)).map(|l| l.trim_start()),
-            Some("On the command line: vtium-config update")
+            Some("On the command line: vtium-config draft rm")
         );
-        // [o] Overwrite on this sheet installs too, and so does [Ctrl+S]
-        // under the keys that work everywhere
+        // [Ctrl+S] installs, under the keys that work everywhere
         let install = "On the command line: vtium-config install";
         let everywhere = at(EVERYWHERE_HEADING);
         assert!(everywhere.is_some(), "{lines:#?}");
-        assert!(at(install) < everywhere, "{lines:#?}");
-        assert!(
-            lines.iter().rposition(|l| l.contains(install)) > everywhere,
-            "{lines:#?}"
-        );
+        assert!(at(install) > everywhere, "{lines:#?}");
         // a key no command matches names none
         let after_esc = at("[Esc]").and_then(|e| lines.get(e + 1));
         assert!(
@@ -289,7 +293,7 @@ mod tests {
 
     #[test]
     fn the_keys_of_a_screen_come_before_the_keys_that_work_everywhere() {
-        let about = About::keys("Fonts", "fonts", 94);
+        let about = About::keys("Fonts", "fonts", 94, &|_| None);
         let at = |needle: &str| {
             about
                 .lines

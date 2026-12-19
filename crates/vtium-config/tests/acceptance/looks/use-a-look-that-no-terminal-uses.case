@@ -1,0 +1,61 @@
+kind i-want-to
+title I want to use a look that no terminal uses yet.
+intro A new look is used by no terminal until a display group names it. Use tries it on the console at once, and vtium's banner counts down across the top of the display. k in the banner keeps the look for the session, and the configuration then gives the look to the console's display group, as one change that is not saved. Save installs it.
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+# vtium.conf already sets the font set mono for everything.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New look.
+3. Type big.
+4. Press Enter.
+5. Set Text font to mono.
+6. Set Size to 24 pt.
+7. Set Color scheme to vga.
+Then
+at the look is made
+check field "Used by" shows "no display group"
+check draft lacks "look = big"
+
+When
+8. Press u.
+9. Press k on the console to keep the look.
+note The console draws the look until you log out of the VT. vtium-config asks nothing of its own, and names the change it made.
+Then
+at the look is kept
+check console draws mono
+check console palette vga
+check draft head console look big
+check screen shows "The look of display group console changed to big."
+check changes wait to be saved
+
+When
+10. Press Ctrl-S to save.
+Then
+at Save's review
+check screen shows "Display group console uses big."
+
+When
+11. Press Ctrl-S to save.
+note The console already runs the look, so Save installs it with no second banner.
+Then
+at the install
+check installed head console look big
+check installed look big font-size 24
+check installed head console font-name mono

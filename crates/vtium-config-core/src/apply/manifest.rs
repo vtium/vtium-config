@@ -9,6 +9,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+use vtium_settings::control::Session;
+
 use crate::draft::{Accepts, After, Plan};
 use crate::frit::valid_name;
 use crate::schemes::install as schemes;
@@ -25,7 +27,9 @@ pub const MANIFEST: &str = "MANIFEST";
 const ACCEPT_NO_ROUTE: &str = "accept\tno-complete-route";
 
 /// The manifest line's words that accept every problem the check reports,
-/// after Save anyway (ADR-1403 D8, its note of 2026-11-28).
+/// after a yes to the one question, or an install with `--force`
+/// (ADR-1403 D8, its note of 2026-11-28; the UI spec's every screen rule
+/// 19).
 const ACCEPT_PROBLEMS: &str = "accept\tproblems";
 
 /// The manifest line's words for Save's no: enable vtium on the VTs the
@@ -53,23 +57,37 @@ pub(super) enum Entry {
     Accept(Accepts),
     /// What the person chose for the VTs once the files are written.
     After(After),
-    /// Root's grant of a live trial on the console of the VT `tty` of the
-    /// font `font`, as OSC 50 names it ([`super::grant`]).
-    GrantTrial { tty: String, font: String },
-    /// A font file that the trial of a grant may draw beyond the batch.
-    GrantPath(PathBuf),
     /// The VT of the console the person saved from, where the trial of
     /// the install runs when a vtium runs there ([`super::trial`]).
     TrialVt(u16),
+    /// The person saved away from the console, as in tmux or over ssh,
+    /// where no key of theirs reaches vtium's banner: `apply` installs
+    /// with no trial, and leaves the running sessions as they are.
+    Away,
     /// The draft is a preview of a path: `apply` tries it on a running
-    /// vtium, which always goes back, and writes nothing under `/etc`
-    /// ([`super::preview`]).
-    Preview,
+    /// vtium for the session that asked, which `k` keeps it for, and
+    /// writes nothing under `/etc` ([`super::preview`]). `None` where the
+    /// line names no session.
+    Preview(Option<Session>),
 }
 
 /// The manifest line's word that makes a draft a preview of a path, which
-/// `apply` asks a running vtium to try for 10 s and never installs.
+/// `apply` asks a running vtium to try for 10 s and never installs,
+/// followed by the session that asked, its display group and its console.
 const PREVIEW: &str = "preview";
+
+/// The manifest line that makes a draft a preview of a path for the
+/// session vtium gave `head`, `VTIUM_HEAD`, and `console`,
+/// `VTIUM_CONSOLE`: `preview` alone where they name no session.
+pub(super) fn preview_line(head: Option<&str>, console: Option<&str>) -> String {
+    let session = head
+        .zip(console)
+        .and_then(|(h, c)| Session::parse(&format!("{h} {c}")));
+    match session {
+        Some(s) => format!("{PREVIEW}\t{}\t{}\n", s.head, s.console),
+        None => format!("{PREVIEW}\n"),
+    }
+}
 
 /// The manifest line's word that names the VT of the console the person
 /// saved from, followed by that VT, as `tty3`.
@@ -81,6 +99,72 @@ const TRIAL_VT: &str = "trial";
 pub(super) fn trial_vt_line(vtnr: Option<&str>) -> Option<String> {
     let tty = format!("tty{}", vtnr?.trim());
     super::trial::vt_of(&tty).map(|_| format!("{TRIAL_VT}\t{tty}\n"))
+}
+
+/// The manifest line that says the person saved away from the console.
+const AWAY: &str = "away";
+
+/// Whether vtium-config runs on a console of the running vtium, where a
+/// key of the person's reaches vtium's banner: vtium gave the session its
+/// console, `VTIUM_CONSOLE`, and, inside tmux, `TMUX`, the tmux client was
+/// not attached over ssh, which tmux's `SSH_CONNECTION` names. `var` reads
+/// the environment and `tmux` the environment tmux keeps for its session
+/// (`tmux show-environment`). tmux or screen on the console is at the
+/// console, since vtium reads `k` from its own keyboards whatever runs in
+/// the session. Over ssh, or in tmux attached over ssh, it runs away from
+/// the console.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, Save installs with no trial and leaves the running sessions.
+pub fn at_console(
+    var: impl Fn(&str) -> Option<String>,
+    tmux: impl FnOnce(&str) -> Option<String>,
+) -> bool {
+    let set = |name: &str| var(name).is_some_and(|v| !v.is_empty());
+    set("VTIUM_CONSOLE") && !(set("TMUX") && tmux(SSH_CONNECTION).is_some())
+}
+
+/// Whether this vtium-config runs on a console of the running vtium:
+/// [`at_console`] with its own environment and tmux's.
+pub fn runs_at_console() -> bool {
+    at_console(|k| std::env::var(k).ok(), tmux_environment)
+}
+
+/// The variable that names an ssh connection, which tmux updates from
+/// each client that attaches.
+const SSH_CONNECTION: &str = "SSH_CONNECTION";
+
+/// The value tmux keeps for the variable `name` in the environment of the
+/// session this program runs in, as `tmux show-environment NAME` prints
+/// it; `None` where tmux keeps none, marks it removed, or cannot be run.
+fn tmux_environment(name: &str) -> Option<String> {
+    let ran = std::process::Command::new("tmux")
+        .args(["show-environment", name])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    if !ran.status.success() {
+        return None;
+    }
+    tmux_said(name, &String::from_utf8_lossy(&ran.stdout))
+}
+
+/// The value of `name` in `printed`, what `tmux show-environment NAME`
+/// printed: `NAME=VALUE` for a variable tmux keeps, `-NAME` for one the
+/// last client to attach did not have, which gives `None`, as does an
+/// empty value.
+pub(super) fn tmux_said(name: &str, printed: &str) -> Option<String> {
+    let value = printed
+        .lines()
+        .find_map(|line| line.strip_prefix(name)?.strip_prefix('='))?;
+    (!value.is_empty()).then(|| value.to_owned())
+}
+
+/// The manifest line that says the person saved away from the console,
+/// where `at_console` does not hold; `None` on the console.
+pub(super) fn away_line(at_console: bool) -> Option<String> {
+    (!at_console).then(|| format!("{AWAY}\n"))
 }
 
 /// The draft's name for the batch file.
@@ -128,7 +212,7 @@ pub(super) fn target(targets: &Targets, name: &str) -> Result<PathBuf, String> {
     }
     if let Some(scheme) = schemes::draft_name(name) {
         return Ok(crate::schemes::file(
-            &crate::schemes::folder(targets),
+            &crate::schemes::folder(targets)?,
             scheme,
         ));
     }
@@ -148,7 +232,7 @@ fn name_for(targets: &Targets, path: &Path) -> Option<String> {
     if path == crate::batch::batch_file(targets) {
         return Some(BATCH.to_owned());
     }
-    if path.parent() == Some(crate::schemes::folder(targets).as_path()) {
+    if crate::schemes::folder(targets).is_ok_and(|folder| path.parent() == Some(&folder)) {
         return schemes::name_for(path.file_name()?.to_str()?);
     }
     if path.parent() == Some(targets.configdir.as_path()) {
@@ -174,7 +258,8 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
 
 /// Writes `plan` as a new draft under `root` that asks for a preview of
 /// the configuration it holds, and returns the draft's directory: the
-/// draft [`write_draft`] writes, with the manifest line `preview` last.
+/// draft [`write_draft`] writes, with the manifest line `preview` last,
+/// which names the session vtium-config runs in.
 ///
 /// References:
 /// - ADR-1401 D12, "A preview is a trial that always goes back": the draft with the path applied, staged as a trial's candidate.
@@ -241,6 +326,10 @@ fn write_draft_as(
     if let Some(line) = trial_vt_line(std::env::var("XDG_VTNR").ok().as_deref()) {
         manifest.push_str(&line);
     }
+    // a preview is a trial the person asked for, so it never runs away
+    if !preview && let Some(line) = away_line(!plan.away) {
+        manifest.push_str(&line);
+    }
     match plan.after {
         After::Caller => {}
         After::Enable => {
@@ -253,8 +342,9 @@ fn write_draft_as(
         }
     }
     if preview {
-        manifest.push_str(PREVIEW);
-        manifest.push('\n');
+        let head = std::env::var("VTIUM_HEAD").ok();
+        let console = std::env::var("VTIUM_CONSOLE").ok();
+        manifest.push_str(&preview_line(head.as_deref(), console.as_deref()));
     }
     std::fs::write(dir.join(MANIFEST), manifest)?;
     Ok(dir)
@@ -300,19 +390,12 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
-            ["grant", "trial", tty, font]
-                if vtium_settings::grant::valid_tty(tty)
-                    && vtium_settings::grant::valid_font(font) =>
-            {
-                Entry::GrantTrial {
-                    tty: (*tty).to_owned(),
-                    font: (*font).to_owned(),
-                }
-            }
-            ["grant", "path", path] if vtium_settings::fontpath::plain(path) => {
-                Entry::GrantPath(PathBuf::from(path))
-            }
-            [PREVIEW] => Entry::Preview,
+            [AWAY] => Entry::Away,
+            [PREVIEW] => Entry::Preview(None),
+            [PREVIEW, head, console] => Entry::Preview(Some(
+                Session::parse(&format!("{head} {console}"))
+                    .ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
+            )),
             [TRIAL_VT, tty] => Entry::TrialVt(
                 super::trial::vt_of(tty).ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
             ),
@@ -327,4 +410,30 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
         out.push(entry);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A line of a form the manifest does not take is refused as a manifest
+    // `apply` cannot read, as are the `grant` lines that an earlier
+    // vtium-config wrote: Use asks vtium through the terminal, with no
+    // sudo, and root writes nothing for it.
+    //
+    // References:
+    // - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use needs no sudo.
+    #[test]
+    fn a_line_of_no_form_the_manifest_takes_is_refused() {
+        for line in [
+            "grant\ttrial\ttty3\tproof",
+            "grant\tpath\t/usr/share/fonts/a.ttf",
+        ] {
+            assert_eq!(
+                entries(&format!("{line}\n")),
+                Err(words::bad_manifest_line(MANIFEST, 1)),
+                "{line}"
+            );
+        }
+    }
 }

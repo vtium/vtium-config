@@ -41,7 +41,36 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("29 plans"), "{}", text(&out));
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cases =
+        vtium_use_cases::read_all(&repo.join("crates/vtium-config/tests/acceptance"), &repo)
+            .expect("the case files");
+    for case in cases {
+        let plan = out_dir.join(&case.name).join("plan.tsv");
+        assert!(plan.is_file(), "no plan for {}", case.name);
+    }
+    // a played macro reaches tier 3's guest as the plan's macro lines, so
+    // the guest reads no macro file of its own
+    let played = std::fs::read_to_string(
+        out_dir.join("fonts/check-if-the-built-in-font-can-be-turned-off/plan.tsv"),
+    )
+    .expect("the plan of the case that plays a macro");
+    let lines: Vec<&str> = played
+        .lines()
+        .filter(|l| l.starts_with("macro\t"))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "macro\t1\tAlt+N",
+            "macro\t1\tExpect At fonts",
+            "macro\t1\tChoose \"File types\"",
+            "macro\t1\tClick \"vtium-builtin\"",
+            "macro\t1\tSpace",
+            "macro\t1\tExpect At fonts",
+        ],
+        "{played}"
+    );
     let plan = out_dir.join("looks/create-a-new-look/plan.tsv");
     let tsv = std::fs::read_to_string(&plan).expect("a plan");
     assert!(
@@ -78,7 +107,7 @@ fn plan_writes_the_cases_it_names_on_the_root_it_is_given() {
     )
     .expect("a plan");
     assert!(
-        tsv.contains("\ncommand\t2\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
+        tsv.contains("\ncommand\t1\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
         "{tsv}"
     );
     assert!(
@@ -105,7 +134,7 @@ fn files(name: &str, installed: &str, draft: &str) -> PathBuf {
     dir
 }
 
-const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[head console]\nvt = 5\n";
+const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[display-group console]\nvt = 5\n";
 
 #[test]
 fn judge_judges_the_file_checks_after_a_step() {
@@ -116,7 +145,7 @@ fn judge_judges_the_file_checks_after_a_step() {
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "8",
+        "6",
         "--files",
         path(&dir),
     ]);
@@ -124,20 +153,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:31 at the new look: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:36 at the new look's card: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:28 at the new look: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:30 at the new look's card: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -148,7 +177,7 @@ fn judge_judges_the_file_checks_after_a_step() {
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "8",
+        "6",
         "--files",
         path(&dir),
     ]);
@@ -156,7 +185,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:34 at the new look's card: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
@@ -169,14 +198,14 @@ fn judge_judges_the_file_checks_after_a_step() {
 #[test]
 fn judge_places_the_devices_it_is_given() {
     // rules for the guest's devices, which the case names as its own
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> terminal-1\ninput id:0627:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group display-group-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> display-group-1\ninput id:0627:0001 -> display-group-1\n";
     let dir = files("judge-devices", INSTALLED, draft);
     let step = [
         "judge",
         "--case",
         "heads-and-rules/show-a-terminal-on-a-display",
         "--step",
-        "6",
+        "4",
         "--files",
         path(&dir),
     ];
@@ -194,7 +223,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new path: draft input USB Keyboard reaches terminal-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new route: draft input USB Keyboard reaches display-group-1"),
         "{}",
         text(&out)
     );
@@ -303,20 +332,20 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     );
     assert!(tsv.contains("\nmacro\t2\tClick \"Virtual-1\"\n"), "{tsv}");
     assert!(
-        tsv.contains("\tdraft input AT Translated Set 2 keyboard reaches terminal-1\n"),
+        tsv.contains("\tdraft input AT Translated Set 2 keyboard reaches display-group-1\n"),
         "{tsv}"
     );
 
     // the draft vtium-config wrote on the guest, its rules naming the
     // guest's display and keyboard
-    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> terminal-1\ninput id:0001:0001 -> terminal-1\n";
+    let draft = "version = 1\n[display-group display-group-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> display-group-1\ninput id:0001:0001 -> display-group-1\n";
     let files = files("guest-files", INSTALLED, draft);
     let out = run(&[
         "judge",
         "--case",
         case,
         "--step",
-        "6",
+        "4",
         "--files",
         path(&files),
         "--guest",
@@ -325,7 +354,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:32 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
+            "ok {case}:32 at the new route: draft input AT Translated Set 2 keyboard reaches display-group-1"
         )),
         "{}",
         text(&out)

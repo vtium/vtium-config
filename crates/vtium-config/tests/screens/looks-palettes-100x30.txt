@@ -1,29 +1,29 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Color scheme paper
-   big · 1 font missing           │
+     12 pt vtium-builtin, built … │ Color scheme paper
+ ▾ Font sets and pointer themes   │
  Font sets                        │ File      /usr/share/vtium/palettes/paper.palette
    broken                         │ State     ● active · trusted
    latin1                         │ Used by   no look
    minspec-16                     │
-   proof · 1 font missing         │
+   proof           1 font missing │
    tiny5                          │
  Color schemes                    │
    legacy                         │
    vga                            │ ┌ paper's colors ─────────────────────────────────────────────┐
-   nord                           │ │  0 ██ #101820   1 ██ #b42828   2 ██ #2c343c   3 ██ #3a424a  │
-   solarized                      │ │  4 ██ #485058   5 ██ #565e66   6 ██ #646c74   7 ██ #727a82  │
-   solarized-black                │ │  8 ██ #808890   9 ██ #8e969e  10 ██ #9ca4ac  11 ██ #aab2ba  │
-   solarized-white                │ │ 12 ██ #b8c0c8  13 ██ #c6ced6  14 ██ #d4dce4  15 ██ #e2eaf2  │
+   nord                           │ │  0 ██ #101820  1 ██ #b42828  2 ██ #2c343c  3 ██ #3a424a     │
+   solarized                      │ │  4 ██ #485058  5 ██ #565e66  6 ██ #646c74  7 ██ #727a82     │
+   solarized-black                │ │  8 ██ #808890  9 ██ #8e969e 10 ██ #9ca4ac 11 ██ #aab2ba     │
+   solarized-white                │ │ 12 ██ #b8c0c8 13 ██ #c6ced6 14 ██ #d4dce4 15 ██ #e2eaf2     │
    soft-black                     │ │                                                             │
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ │                                                             │
+   base16-dark                    │ │  ~/notes  todo.txt   Open folder                            │
+   base16-light                   │ │  Copying   ████████████░░░░  75%                            │
+   paper                          │ │   ✓ plan.txt       complete                                 │
+   dusk                           │ │   ! draft.md       newer copy                               │
+   loose                          │ │   × budget.csv     access denied                            │
+   broken                         │ │     Retry   Skip    View log                                │
+ Pointer themes                   │ │ ────────────────────────────────────                        │
+   vtium's own pictures           │ │  ~/notes $ ls -l drafts/ build.sh                           │
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │
 ────────────────────────────────────────────────────────────────────────────────────────────────────

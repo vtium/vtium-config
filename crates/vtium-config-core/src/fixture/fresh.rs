@@ -114,10 +114,10 @@ const DEPENDENCIES: [(&str, &str); 3] = [
 
 /// A face of `family` as the font helper describes it, a bitmap strike
 /// where `strike` gives one.
-fn face(family: &str, strike: Option<(u32, u32)>) -> Face {
+fn face(family: &str, style: &str, strike: Option<(u32, u32)>) -> Face {
     Face {
         family: family.to_owned(),
-        style: "Regular".to_owned(),
+        style: style.to_owned(),
         version: None,
         outline: strike.is_none(),
         monospaced: true,
@@ -156,9 +156,14 @@ fn font(path: &str, family: &str, place: Place, origin: Origin) -> (FontFile, De
         described: None,
         asked: false,
     };
+    let style = if path.ends_with("-Bold.ttf") {
+        "Bold"
+    } else {
+        "Regular"
+    };
     let described = Described::Font(Description {
         format,
-        faces: vec![face(family, strike)],
+        faces: vec![face(family, style, strike)],
     });
     (file, described)
 }
@@ -302,11 +307,11 @@ pub fn check(shared: &Shared) -> crate::drafts::Checked {
         let family = font.named.strip_prefix("font:");
         match (&font.state, &font.path, family) {
             (State::NotActive, Some(path), Some(family)) => problems.push(format!(
-                "Font set {set} needs the font {family}, and its file {} is not active, so vtium treats the font as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
+                "Font set {set} needs the font {family}, and the font file {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. A font is active while {batch} lists the path of the font file. To activate the font, press [Space] on it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::NotActive, Some(path), None) => problems.push(format!(
-                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active, so vtium treats it as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
+                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active. vtium treats the font as missing and draws its characters from the next font in the font set. A font is active while {batch} lists the path of the font file. To activate the font, press [Space] on it in vtium-config's Fonts tab, or run vtium-config activate with the path of the file. Then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::Missing, None, Some(family)) => {

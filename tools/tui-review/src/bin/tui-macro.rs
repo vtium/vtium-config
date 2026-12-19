@@ -22,7 +22,7 @@
 //! version to History, newest first, and `--problems` lines the check
 //! reports beside what it finds in the fonts. `--on-disk` makes Save's
 //! read find that text, as when root edited the file by hand. The other
-//! machines are the screen goldens' fixtures.
+//! machines are the screen baselines' fixtures.
 //!
 //! `--console vtium` plays in a terminal that answers as a vtium console,
 //! so Use applies a look to it; the default plays in another terminal,
@@ -36,7 +36,7 @@ use std::process::ExitCode;
 
 use vtium_config_core::document::Version;
 use vtium_config_tui::app::Size;
-use vtium_tui_review::book::{self, Devices, Golden, Setup};
+use vtium_tui_review::book::{self, Devices, Fixture, Setup};
 use vtium_tui_review::{Console, Play};
 
 /// The options as the command line gives them, each name with its values
@@ -164,9 +164,9 @@ fn run(args: &Args) -> Result<u8, String> {
     let on_disk = args.one("on-disk").map(read).transpose()?;
     let (shared, mut machine) = match args.one("machine").unwrap_or("book") {
         "book" => book::book(setup(args)?),
-        "screenmap" => book::golden(Golden::ScreenMap, on_disk),
-        "large" => book::golden(Golden::Large, on_disk),
-        "fresh" => book::golden(Golden::Fresh, on_disk),
+        "screenmap" => book::on_fixture(Fixture::ScreenMap, on_disk),
+        "large" => book::on_fixture(Fixture::Large, on_disk),
+        "fresh" => book::on_fixture(Fixture::Fresh, on_disk),
         other => {
             return Err(format!(
                 "--machine book, screenmap, large or fresh, not {other}"

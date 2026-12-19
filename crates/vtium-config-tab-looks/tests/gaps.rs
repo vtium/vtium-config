@@ -50,10 +50,7 @@ fn card_on(shared: &Shared, line: Line) -> Looks {
         |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
     );
     act(&mut tab, shared, "enter.view.looks");
-    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
-    for _ in 0..at {
-        act(&mut tab, shared, "down.layer.look");
-    }
+    common::card_line(&mut tab, shared, line);
     screen(&tab, shared, 100, 30, true);
     tab
 }
@@ -82,10 +79,11 @@ fn a_font_set_only_the_draft_adds_is_marked_new_not_saved_in_the_list() {
             *i == Item::FontSet("draftset".into())
         });
         let rows = drawn(&tab, &shared);
-        let marked = format!("draftset · {}", words::NEW_NOT_SAVED);
+        // the set's name, and its state in a column of its own
         assert!(
-            rows.iter().any(|r| r.contains(&marked)),
-            "{machine}: {marked:?} in\n{}",
+            common::listed(&rows.join("\n"), "draftset", words::NEW_NOT_SAVED),
+            "{machine}: draftset, {:?} in\n{}",
+            words::NEW_NOT_SAVED,
             rows.join("\n")
         );
         assert!(
@@ -236,7 +234,7 @@ fn the_look_default_is_used_by_each_terminal_that_names_no_look() {
     let heads = vtium_config_core::ops::heads_run(text);
     let lookless: Vec<String> = heads
         .iter()
-        .filter(|h| !text.contains(&format!("[head {}]\nlook", h.name)))
+        .filter(|h| !text.contains(&format!("[display-group {}]\nlook", h.name)))
         .map(|h| h.name.clone())
         .collect();
     assert!(
@@ -430,4 +428,80 @@ fn r_s_refusal_of_each_set_of_the_catalog_fits_the_message_line_at_80_columns() 
         "the refusal of {name}, at {}, fits the line itself, so this test proves nothing",
         path.display()
     );
+}
+
+#[test]
+fn edit_the_font_set_from_its_detail_or_the_look_that_uses_it() {
+    use vtium_config_widgets::tab::Tab;
+    let shared = fixture::padnoir::shared();
+    for (item, edit) in [
+        (Item::FontSet("proof".into()), "e.layer.font-set"),
+        (Item::Look("big".into()), "e.layer.look"),
+    ] {
+        let mut tab = Looks::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        assert!(tab.parts());
+        go_to(&mut tab, &shared, |i| *i == item);
+        act(&mut tab, &shared, "enter.view.looks");
+        let here = tab.node();
+        let rows = drawn(&tab, &shared);
+        assert!(
+            rows.iter()
+                .any(|r| r.contains(words::LINE_FONT_SET) && r.contains("proof")),
+            "{rows:?}"
+        );
+        assert!(tab.bar(&shared).iter().any(|r| r.id == edit));
+        act(&mut tab, &shared, edit);
+        assert_eq!(tab.form().unwrap().editing.as_deref(), Some("proof"));
+        act(&mut tab, &shared, "esc.layer.new-frit");
+        assert_eq!(tab.node(), here);
+    }
+}
+
+#[test]
+fn changing_a_shared_set_from_a_look_and_undoing_it_leaves_the_other_look_alone() {
+    let mut shared = fixture::padnoir::shared();
+    let text = shared
+        .document()
+        .text()
+        .replace("[look big]", "[look second]\nfont-name = proof\n[look big]");
+    changed(&mut shared, Edit::Text(text));
+    let before = shared.document().content().clone();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    go_to(
+        &mut tab,
+        &shared,
+        |i| matches!(i, Item::Look(s) if s == "big"),
+    );
+    act(&mut tab, &shared, "enter.view.looks");
+    act(&mut tab, &shared, "e.layer.look");
+    let form = tab.form().unwrap();
+    assert_eq!(form.for_look.as_deref(), Some("big"));
+    let name = form.frit.name();
+    assert_ne!(name, "proof");
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    one_change(&made);
+    apply(&mut shared, &made);
+    let text = shared.document().text();
+    assert_eq!(
+        list::look(text, "big").unwrap().font_set,
+        Some(name.clone())
+    );
+    assert_eq!(
+        list::look(text, "second").unwrap().font_set.as_deref(),
+        Some("proof")
+    );
+    assert!(
+        shared
+            .document()
+            .content()
+            .font_sets
+            .kept
+            .contains_key(&name)
+    );
+    assert_eq!(tab.card().unwrap().name, "big");
+    shared.undo();
+    assert_eq!(shared.document().content(), &before);
 }

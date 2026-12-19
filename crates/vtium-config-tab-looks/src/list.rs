@@ -1,10 +1,15 @@
-//! The Looks tab's list: the looks, then the font sets, the color
-//! schemes and the pointer themes, each group under its heading, and the
-//! pane at the left that draws them.
+//! The Looks tab's list: the looks, then a closed section that holds the
+//! font sets, the color schemes and the pointer themes, each group under
+//! its heading, and the pane at the left that draws them.
 //!
-//! The looks are vtium's three built-in looks, `default`, `vt-console`
-//! and `builtin`, then the `[look NAME]` sections of the open
-//! configuration. A built-in look's row says that it is built in, and a
+//! The looks come first: the look this console draws, marked so, then
+//! the `[look NAME]` sections of the open configuration, then vtium's
+//! three built-in looks, `default`, `vt-console` and `builtin`. Under
+//! each look's name, a line names its font and its size. The section
+//! "Font sets and pointer themes" follows, closed, so the list shows what
+//! a person picks from and keeps the parts of a look out of the way. It
+//! opens as the highlight reaches its line, and Enter there closes it
+//! again. A built-in look's row says that it is built in, and a
 //! section with a built-in look's name shows as that look adjusted, not as
 //! a look of its own, because such a section only sets keys on top of the
 //! built-in look. Each look's row carries the mark `· 2 fonts not active`
@@ -20,12 +25,12 @@
 //! vtium-config started, so moving through the list reads no folder.
 //!
 //! References:
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", the Looks tab: the console's look first and marked, each line naming the look's font and size, and the font sets and pointer themes in a closed section at the end.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 13 and 20: a line inside a closed group opens the group, and a list keeps the parts its items are made of in a closed section.
 //! - ADR-1403 D4: a look is a `[look NAME]` section, which a terminal names with `look =`.
 //! - ADR-1403 D11, "The tabs' layouts", the Looks bullet: the list in four groups at the left.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": a look's own mark in its row.
 //! - ADR-1204 D16: the built-in looks listed first, a section of their name adjusting them, and the mark of a partial layer stack.
-
-use std::collections::BTreeSet;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -34,93 +39,10 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
 
-use vtium_settings::looks::BuiltinLook;
-
 use crate::draw::put;
 use crate::words;
 
-/// One look: a built-in look, with the keys of the section that adjusts
-/// it where the document has one, or a look of the document. Each key its
-/// card shows is `None` where the look leaves the key to vtium.conf's top
-/// level, or for a built-in look to what vtium compiles in.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Look {
-    pub name: String,
-    /// The built-in look of this name, `None` for a look the person wrote.
-    pub builtin: Option<BuiltinLook>,
-    /// Whether the document has a `[look NAME]` section for the look: for
-    /// a built-in look, whether a section adjusts it.
-    pub section: bool,
-    pub font_set: Option<String>,
-    pub size: Option<String>,
-    pub palette: Option<String>,
-    pub vtlook: Option<String>,
-    /// The look's own `pointer-theme`: the SVG file or cursor theme folder
-    /// whose pictures its pointer takes.
-    pub pointer: Option<String>,
-    /// The look's own `min-cell`: the smallest character cell its font may
-    /// draw in, `any` where it is `None`.
-    pub min_cell: Option<String>,
-}
-
-/// The looks of vtium.conf's text `text`: the built-in looks in their
-/// order, each with the keys of the section that adjusts it, then the
-/// document's other looks in the file's order. A text whose sections do
-/// not read has the built-in looks alone.
-pub fn looks(text: &str) -> Vec<Look> {
-    let written: Vec<Look> = vtium_settings::sections(text.as_bytes())
-        .map(|reading| reading.parsed.config.looks)
-        .unwrap_or_default()
-        .into_iter()
-        .map(|l| {
-            let value = |key: &str| {
-                l.settings
-                    .iter()
-                    .rev()
-                    .find(|s| s.key.name == key)
-                    .map(|s| s.value.clone())
-            };
-            Look {
-                builtin: BuiltinLook::named(&l.name),
-                section: true,
-                font_set: value("font-name"),
-                size: value("font-size"),
-                palette: value("palette"),
-                vtlook: l.vtlook.clone(),
-                pointer: value("pointer-theme"),
-                min_cell: value(vtium_settings::keys::MIN_CELL.name),
-                name: l.name,
-            }
-        })
-        .collect();
-    let built_in = BuiltinLook::ALL.into_iter().map(|b| {
-        written
-            .iter()
-            .find(|l| l.builtin == Some(b))
-            .cloned()
-            .unwrap_or_else(|| Look {
-                name: b.name().to_owned(),
-                builtin: Some(b),
-                ..Look::default()
-            })
-    });
-    let own: Vec<Look> = written
-        .iter()
-        .filter(|l| l.builtin.is_none())
-        .cloned()
-        .collect();
-    built_in.chain(own).collect()
-}
-
-/// The built-in look named `name`, `None` for a look the person wrote.
-pub fn builtin(name: &str) -> Option<BuiltinLook> {
-    BuiltinLook::named(name)
-}
-
-/// The look named `name` in `text`.
-pub fn look(text: &str, name: &str) -> Option<Look> {
-    looks(text).into_iter().find(|l| l.name == name)
-}
+pub use vtium_config_core::look::{Look, builtin, look, looks};
 
 /// The terminals of `text` that draw the look `name`: those whose
 /// `look =` names it, and for `default` those that name none or name a
@@ -172,11 +94,37 @@ pub fn partial(shared: &Shared, look: &Look) -> Vec<String> {
         .collect()
 }
 
-/// The words beside a look in the list: that it is built in, and whether
-/// a section adjusts it; the mark of a partial stack; and `fonts`, the
-/// mark of its fonts that are not all active.
-pub fn look_mark(shared: &Shared, look: &Look, fonts: Option<String>) -> Option<String> {
+/// The look this console draws: the look of the display group that
+/// vtium-config runs in, as Use finds that group, `None` where no group
+/// is known to be the console's. The configuration is read once.
+pub fn console_look(shared: &Shared) -> Option<String> {
+    let head = vtium_config_core::using::console_head(shared)?;
+    let text = shared.document().text();
+    let config = vtium_settings::sections(text.as_bytes())
+        .map_or_else(vtium_settings::Config::builtin, |r| r.parsed.config);
+    let run = vtium_config_core::ops::heads_run(text)
+        .into_iter()
+        .find(|h| h.name == head)?;
+    Some(match config.drawn(&run) {
+        vtium_settings::Drawn::Builtin { look, .. } => look.name().to_owned(),
+        vtium_settings::Drawn::Written(l) => l.name.clone(),
+    })
+}
+
+/// The words beside a look in the list: that this console draws it,
+/// where `console` names it; that it is built in, and whether a section
+/// adjusts it; the mark of a partial stack; and `fonts`, the mark of its
+/// fonts that are not all active.
+pub fn look_mark(
+    shared: &Shared,
+    look: &Look,
+    console: Option<&str>,
+    fonts: Option<String>,
+) -> Option<String> {
     let mut parts = Vec::new();
+    if console == Some(look.name.as_str()) {
+        parts.push(words::THIS_CONSOLE.to_owned());
+    }
     match (look.builtin, look.section) {
         (Some(_), false) => parts.push(words::BUILT_IN.to_owned()),
         (Some(_), true) => parts.push(words::BUILT_IN_ADJUSTED.to_owned()),
@@ -207,6 +155,9 @@ pub enum Scheme {
 pub enum Item {
     /// A look, built in or of the document, by its name.
     Look(String),
+    /// The line of the section that holds the font sets, the color
+    /// schemes and the pointer themes, which opens and closes it.
+    Section,
     /// A font set, by its name.
     FontSet(String),
     /// A color scheme.
@@ -215,10 +166,12 @@ pub enum Item {
     Pointer(usize),
 }
 
-/// The four groups of the list.
+/// The groups of the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Group {
     Looks,
+    /// The section's own line, under no heading.
+    Section,
     FontSets,
     Schemes,
     Pointers,
@@ -229,6 +182,7 @@ impl Item {
     pub fn group(&self) -> Group {
         match self {
             Item::Look(_) => Group::Looks,
+            Item::Section => Group::Section,
             Item::FontSet(_) => Group::FontSets,
             Item::Scheme(_) => Group::Schemes,
             Item::Pointer(_) => Group::Pointers,
@@ -241,9 +195,16 @@ impl Item {
         matches!(self.group(), Group::Schemes | Group::Pointers)
     }
 
-    /// The item's name as its row and the search show it.
+    /// Whether the closed section holds the item.
+    pub fn in_section(&self) -> bool {
+        !matches!(self, Item::Look(_) | Item::Section)
+    }
+
+    /// The item's name as its row and the search show it. The section's
+    /// line has none, so the search never finds it.
     pub fn name(&self, shared: &Shared) -> String {
         match self {
+            Item::Section => String::new(),
             Item::Look(name) | Item::FontSet(name) | Item::Scheme(Scheme::Added(name)) => {
                 name.clone()
             }
@@ -278,19 +239,31 @@ pub fn pointer_name(file: &str) -> String {
 /// The font sets the document sees, by name, in order: the installed
 /// ones and those the document adds.
 pub fn font_sets(shared: &Shared) -> Vec<String> {
-    let document = shared.document();
-    let mut names: BTreeSet<String> = document.installed().frits.keys().cloned().collect();
-    names.extend(document.content().font_sets.kept.keys().cloned());
-    names.into_iter().collect()
+    vtium_config_core::fontset::change::Sets::of(shared).names()
 }
 
-/// Every item of the list, in its order: the looks, the built-in ones
-/// first, the font sets, the color schemes, then the pointer themes.
+/// Every item of the list, in its order: the looks, the one this console
+/// draws first, then the configuration's own, then the built-in ones;
+/// the section's line; and in the section the font sets, the color
+/// schemes, then the pointer themes.
 pub fn items(shared: &Shared) -> Vec<Item> {
-    let mut out: Vec<Item> = looks(shared.document().text())
+    let all = looks(shared.document().text());
+    let console = console_look(shared);
+    let mut ordered: Vec<&Look> = Vec::new();
+    ordered.extend(all.iter().filter(|l| Some(&l.name) == console.as_ref()));
+    ordered.extend(
+        all.iter()
+            .filter(|l| l.builtin.is_none() && Some(&l.name) != console.as_ref()),
+    );
+    ordered.extend(
+        all.iter()
+            .filter(|l| l.builtin.is_some() && Some(&l.name) != console.as_ref()),
+    );
+    let mut out: Vec<Item> = ordered
         .into_iter()
-        .map(|l| Item::Look(l.name))
+        .map(|l| Item::Look(l.name.clone()))
         .collect();
+    out.push(Item::Section);
     out.extend(font_sets(shared).into_iter().map(Item::FontSet));
     out.extend(
         shared
@@ -321,30 +294,39 @@ pub fn items(shared: &Shared) -> Vec<Item> {
     out
 }
 
-/// One row the list pane draws: a group's heading, or an item by its
-/// place in [`items`].
+/// One row the list pane draws: a group's heading, an item by its place
+/// in [`items`], or the line under a look that names its font and size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Row {
     Heading(Group),
     Item(usize),
+    /// The font and the size of the look at this place in [`items`].
+    Detail(usize),
 }
 
 /// The rows of the list: each group's heading before its first item, then
-/// the items, and only those `filter` keeps where it is given, with the
-/// headings of the groups that keep one.
-pub fn rows(items: &[Item], filter: Option<&Search>) -> Vec<Row> {
+/// the items, each look with the line of its font and size under it. The
+/// section's items show only where `open`. Where `filter` is given, only
+/// the items it keeps show, those in the section too, with the headings
+/// of the groups that keep one, and no section's line.
+pub fn rows(items: &[Item], filter: Option<&Search>, open: bool) -> Vec<Row> {
     let mut out = Vec::new();
     let mut last = None;
     for (i, item) in items.iter().enumerate() {
-        if filter.is_some_and(|f| !f.is_match(i)) {
-            continue;
+        match filter {
+            Some(f) if !f.is_match(i) || *item == Item::Section => continue,
+            None if item.in_section() && !open => continue,
+            _ => {}
         }
         let group = item.group();
-        if last != Some(group) {
+        if last != Some(group) && group != Group::Section {
             out.push(Row::Heading(group));
-            last = Some(group);
         }
+        last = Some(group);
         out.push(Row::Item(i));
+        if matches!(item, Item::Look(_)) {
+            out.push(Row::Detail(i));
+        }
     }
     out
 }
@@ -361,10 +343,24 @@ pub struct Pane<'a> {
     /// Each look's mark: built in, a partial stack, its fonts that are
     /// not all active.
     pub marks: &'a dyn Fn(&str) -> Option<String>,
+    /// Each look's font and size, as the line under its name shows them.
+    pub details: &'a dyn Fn(&str) -> String,
+    /// Whether the section is open.
+    pub open: bool,
 }
+
+/// The cells a name in the list keeps beside its state, at the least,
+/// where the name is that long.
+const MIN_NAME: usize = 10;
 
 impl Pane<'_> {
     /// Draws the pane into `area`, and returns where each item's row went.
+    /// Each item's line names it, and its state, such as `built in`,
+    /// stands in a column of its own at the line's right.
+    ///
+    /// References:
+    /// - The UI spec's every-screen.md, rule 14: a list's line names one
+    ///   thing, and its state stands in a column of its own.
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Vec<(Rect, usize)> {
         let mut places = Vec::new();
         let width = usize::from(area.width);
@@ -384,6 +380,33 @@ impl Pane<'_> {
                         area,
                     );
                 }
+                Row::Detail(i) => {
+                    if let Some(Item::Look(name)) = self.items.get(i) {
+                        let text = canvas::fit(&(self.details)(name), width.saturating_sub(6));
+                        let style = Role::Dim.style(color).cell();
+                        put(buf, area.x.saturating_add(5), y, &text, style, area);
+                    }
+                }
+                Row::Item(i) if self.items.get(i) == Some(&Item::Section) => {
+                    let lit = self.highlight == Some(i);
+                    let role = if lit {
+                        Role::RowHighlight
+                    } else {
+                        Role::Heading
+                    };
+                    let line = Rect::new(area.x, y, area.width, 1);
+                    let style = role.style(color).cell();
+                    put(buf, area.x, y, &" ".repeat(width), style, line);
+                    let mark = if self.open {
+                        words::OPEN_MARK
+                    } else {
+                        words::CLOSED_MARK
+                    };
+                    let text =
+                        canvas::fit(&format!("{mark} {}", words::PARTS), width.saturating_sub(2));
+                    put(buf, area.x.saturating_add(1), y, &text, style, line);
+                    places.push((line, i));
+                }
                 Row::Item(i) => {
                     let Some(item) = self.items.get(i) else {
                         continue;
@@ -393,7 +416,7 @@ impl Pane<'_> {
                     let line = Rect::new(area.x, y, area.width, 1);
                     let style = role.style(color).cell();
                     put(buf, area.x, y, &" ".repeat(width), style, line);
-                    let mut text = item.name(self.shared);
+                    let name = item.name(self.shared);
                     let mark = match item {
                         Item::Look(name) => (self.marks)(name),
                         Item::FontSet(name) => font_set_mark(
@@ -404,11 +427,19 @@ impl Pane<'_> {
                         Item::Scheme(s) => crate::schemes::mark(self.shared, s).map(str::to_owned),
                         _ => None,
                     };
-                    if let Some(mark) = mark {
-                        text = format!("{text} · {mark}");
-                    }
-                    let shown = canvas::fit(&text, width.saturating_sub(4));
+                    // the name, and its state in a column of its own at
+                    // the line's right
+                    let room = width.saturating_sub(4);
+                    let keep = canvas::cells(&name).min(MIN_NAME);
+                    let mark = mark.map(|m| canvas::fit(&m, room.saturating_sub(keep + 2)));
+                    let marked = mark.as_deref().map_or(0, |m| canvas::cells(m) + 2);
+                    let shown = canvas::fit(&name, room.saturating_sub(marked));
                     put(buf, area.x.saturating_add(3), y, &shown, style, line);
+                    if let Some(mark) = mark {
+                        let cells = u16::try_from(canvas::cells(&mark)).unwrap_or(u16::MAX);
+                        let at = area.right().saturating_sub(1).saturating_sub(cells);
+                        put(buf, at, y, &mark, style, line);
+                    }
                     places.push((line, i));
                 }
             }

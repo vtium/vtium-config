@@ -1,9 +1,13 @@
 //! The frame of a sheet: a titled box over the viewer, such as the
 //! Problems list, Manage configurations or a version from History, with a
 //! close mark at the right of its top border. The sheet's own buttons are
-//! on the action bar, so the box holds only its lines.
+//! on the action bar, so the box holds only its lines. The rows the box
+//! sits on are blank from edge to edge, so nothing of the tab beneath
+//! shows beside it.
 //!
 //! References:
+//! - The UI spec's every-screen.md, rule 17: a box over a screen covers each line it
+//!   sits on from edge to edge.
 //! - ADR-1403 D11, "The mouse": a click on a sheet's close mark closes it.
 //! - ADR-1403 D11, "The action bar": the buttons inside sheets move to
 //!   the bar.
@@ -11,7 +15,7 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 
-use crate::frame::{Run, clear, cut, paint, width};
+use crate::frame::{Run, cover, cut, paint, width};
 use crate::roles::Role;
 
 /// The close mark at the right of a sheet's top border, with a space on
@@ -28,7 +32,8 @@ pub struct SheetLayout {
 }
 
 impl SheetLayout {
-    /// The sheet's box, which [`SheetLayout::draw`] clears.
+    /// The sheet's box, whose rows [`SheetLayout::draw`] clears from edge
+    /// to edge.
     pub fn area(&self) -> Rect {
         self.area
     }
@@ -49,9 +54,10 @@ impl SheetLayout {
         self.close.is_some_and(|r| r.contains(at))
     }
 
-    /// Clears the sheet's box in `buf` and draws its frame.
+    /// Clears the rows of the sheet's box in `buf` from edge to edge, and
+    /// draws its frame.
     pub fn draw(&self, buf: &mut Buffer, color: bool) {
-        clear(buf, self.area);
+        cover(buf, self.area);
         paint(buf, &self.runs, color);
     }
 }

@@ -1,0 +1,70 @@
+kind how-do-i
+title How do I hide a family and keep using its font in a look?
+intro Hiding a family shortens the lists in Fonts and Looks. It leaves the font active and the font set unchanged. Press Ctrl+A in a font list in Looks to include hidden families.
+see fonts/find-a-font-by-its-name
+
+Given
+terminal 120x40
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    [look desk]
+    font-name = mine
+    [display-group console]
+    vt = 5
+    look = desk
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/wide.bdf
+font fonts/mono.bdf 8x16
+font fonts/wide.bdf 10x20
+frit mine
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Fonts tab.
+2. Choose All families.
+3. Highlight mono.
+4. Press h.
+Then
+at the family is hidden
+check screen shows "Hidden fonts"
+check no change waits to be saved
+check console draws mine
+
+When
+5. Go to the Looks tab.
+6. Highlight mine.
+7. Press e.
+Then
+at the set still uses the font
+check field "Regular" shows "mono"
+
+When
+8. Choose Fallback.
+Then
+at the shorter list
+check screen shows "[Ctrl+A] Show all"
+check screen lacks "mono In use"
+check screen shows "wide"
+
+When
+9. Press Ctrl-A.
+Then
+at the list includes hidden families
+check screen shows "mono In use"
+check screen shows "[Ctrl+A] Exclude hidden"
+
+When
+10. Press Esc.
+11. Press Esc.
+12. Go to the Fonts tab.
+13. Choose Hidden fonts.
+14. Choose mono.
+Then
+at the family is visible again
+check screen lacks "Hidden fonts"
+check no change waits to be saved
+check console draws mine

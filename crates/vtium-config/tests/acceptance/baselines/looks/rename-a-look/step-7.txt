@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ Looks                          │ large                                         
+   large           this console │ Used by        console                        
+     24 pt mono                 │ Font set       mono                           
+   small                        │ Text font      mono                           
+     automatic size, mono       │ Size           24 pt                          
+   default             built in │ Color scheme   same as every look: legacy     
+     automatic size, vtium-bui… │ Effects        No filter                      
+   vt-console          built in │                                               
+     automatic size, terminus,… │                                               
+   builtin             built in │                                               
+     automatic size, vtium-bui… │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐ 
+ ▾ Font sets and pointer themes │ │user@desk:~/notes$ ls -l                   │ 
+ Font sets                      │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
+   mono                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
+ Color schemes                  │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│ 
+   legacy                       │ │user@desk:~/notes$ colors                  │ 
+   vga                          │ │red green yellow magenta cyan white        │ 
+   nord                         │ │grey red green yellow magenta cyan white   │ 
+   solarized                    │ │Bold text and italic text beside plain text│ 
+   solarized-black              │ └───────────────────────────────────────────┘ 
+   solarized-white              │ Pictures need a terminal with kitty graphics. 
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

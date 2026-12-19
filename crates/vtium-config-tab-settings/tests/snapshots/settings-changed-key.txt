@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -25,10 +25,10 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with a blinking block cu… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that    
+  blinks. When off, the text stays steady and the cursor starts as a steady block.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [.] More                [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -59,11 +59,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr...............bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 5 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -81,13 +81,13 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a  
+  block cursor that blinks. When off, the text stays steady and the cursor      
+  starts as a steady block.                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbbbb....................................
 ................................................................................
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Changed settings                                  4 settings 
+ Settings                            │ Changed settings · 4 settings                                
                                      │                                                              
    Fonts and text                24  │ Fonts and text                                               
    Colors                        22  │   glyph-source  unset                → auto                  
@@ -139,10 +139,10 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-                                     │                                                              
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with a blinking block cu… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a block cursor that    
+  blinks. When off, the text stays steady and the cursor starts as a steady block.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes  [.] More  [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [.] More                [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,11 +173,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbrrrrrr...............bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 5 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 5 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Changed settings                         4 settings 
+ Settings                 │ Changed settings · 4 settings                       
                           │                                                     
    Fonts and text     24  │ Fonts and text                                      
    Colors             22  │   glyph-source  unset           → auto              
@@ -195,13 +195,13 @@
                           │                                                     
                           │                                                     
                           │                                                     
-                          │                                                     
-                          │                                                     
-  blink: blink blinking text (SGR 5) every 500 ms, and start each session with… 
+  blink: blink text that has SGR 5 every 500 ms, and start each session with a  
+  block cursor that blinks. When off, the text stays steady and the cursor      
+  starts as a steady block.                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbbbb....................................
 ................................................................................

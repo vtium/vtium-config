@@ -1,16 +1,17 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook green   administrator's   used by no look                                                   
+ vtlook green · administrator's · used by no look                                                   
                                                                                                     
    File      /etc/vtium/looks/green.vtlook                                                          
-             hides the preset of this name                                                          
-   Reads     does not read: 1 error                                                                 
+             overrides the preset with the same name                                                
+   Reads     with 1 error                                                                           
                                                                                                     
-   /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma,   
-   contrast, tint, color-blind, cube or levels                                                      
+   /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, expected       
+   gamma, contrast, tint, color-blind, cube or levels                                               
                                                                                                     
- A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
+ A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where   
+ the error is.                                                                                      
                                                                                                     
  Spatial layer   none                                                                               
  Color layer, in order                                                                              
@@ -18,7 +19,6 @@
                                                                                                     
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -61,19 +61,19 @@ bbbbbbbbbbbbb...................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook green   administrator's   used by no look                               
+ vtlook green · administrator's · used by no look                               
                                                                                 
    File      /etc/vtium/looks/green.vtlook                                      
-             hides the preset of this name                                      
-   Reads     does not read: 1 error                                             
+             overrides the preset with the same name                            
+   Reads     with 1 error                                                       
                                                                                 
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found  
-   glow, needs gamma, contrast, tint, color-blind, cube or levels               
+   glow, expected gamma, contrast, tint, color-blind, cube or levels            
                                                                                 
- A head that names this vtlook draws the built-in vtlook instead, and its log   
- says where.                                                                    
+ A display group that names this vtlook draws the built-in vtlook instead.      
+ vtium's log says where the error is.                                           
                                                                                 
  Spatial layer   none                                                           
  Color layer, in order                                                          
@@ -87,7 +87,7 @@ bbbbbbbbbbbbb...................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbb...................................................................
 ................................................................................
@@ -115,15 +115,16 @@ bbbbbbbbbbbbb...................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook look-024   preset   used by no look                                                         
+ vtlook look-024 · preset · used by no look                                                         
                                                                                                     
    File      /usr/share/vtium/looks/look-024.vtlook                                                 
-   Reads     does not read: 1 error                                                                 
+   Reads     with 1 error                                                                           
                                                                                                     
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom: checking: found bloom,   
-   needs scanlines, sharpen, mask, curvature, glow or crt                                           
+   expected scanlines, sharpen, mask, curvature, glow or crt                                        
                                                                                                     
- A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
+ A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where   
+ the error is.                                                                                      
                                                                                                     
  Spatial layer, in order                                                                            
    1  scanlines  no shader file · period 3 · strength 0.3                                           
@@ -135,9 +136,8 @@ bbbbbbbbbbbbb...................................................................
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
                                                                                                     
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
-                                                                                                    
+ To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the   
+ copy.                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -175,19 +175,19 @@ bbbbbbbbbbbbbbbb................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook look-024   preset   used by no look                                     
+ vtlook look-024 · preset · used by no look                                     
                                                                                 
    File      /usr/share/vtium/looks/look-024.vtlook                             
-   Reads     does not read: 1 error                                             
+   Reads     with 1 error                                                       
                                                                                 
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom:      
-   checking: found bloom, needs scanlines, sharpen, mask, curvature, glow or    
+   checking: found bloom, expected scanlines, sharpen, mask, curvature, glow or 
    crt                                                                          
                                                                                 
- A head that names this vtlook draws the built-in vtlook instead, and its log   
- says where.                                                                    
+ A display group that names this vtlook draws the built-in vtlook instead.      
+ vtium's log says where the error is.                                           
                                                                                 
  Spatial layer, in order                                                        
    1  scanlines  no shader file · period 3 · strength 0.3                       
@@ -201,7 +201,7 @@ bbbbbbbbbbbbbbbb................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbbbbb................................................................
 ................................................................................

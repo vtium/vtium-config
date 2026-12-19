@@ -1,17 +1,27 @@
 //! What one step of a macro does to the TUI: the keys it presses, one at a
-//! time with the TUI at rest before each, and the checks it makes.
+//! time with the TUI at rest before each, and the one check it makes,
+//! `Expect At`.
 //!
 //! A key step and `Type` become keys at once. A `Click` finds its label
 //! ([`super::label`]) and becomes the keys that reach it. A label the
-//! screen does not show anywhere is brought into sight first, where the
-//! viewer has a highlighted line: PgDn moves the highlight a page at a
-//! time through the list, and once the list ends, PgUp moves it back to
-//! the list's start, until a line or a box of the viewer begins with the
-//! label. Only the viewer counts then, because what the action bar offers
-//! can follow the highlighted line. Where a page key moves nothing, one
-//! Down or Up tells the list's end from a list that does not page, which
-//! then scrolls a line at a time. `Choose` looks for its label the same
-//! way. A label on a
+//! screen does not show anywhere is reached as a person reaches it. Where
+//! the open tab says that the line lies inside closed groups
+//! (`Tab::closed_over`), the highlight goes to the outermost group over
+//! the line, then moves down from each group to the next one under it,
+//! and Right opens each closed one on its way, until the highlight moves
+//! down onto the line. So a group is looked for only under its own
+//! parent, and a group's name that another group shares cannot mislead
+//! the step. Where the tab names two such lines in different groups, the
+//! step cannot tell which one it names, and fails. Otherwise the label is
+//! brought into sight, where the viewer has a highlighted line or a
+//! highlighted box: PgDn moves the highlight a page at a time through
+//! the list, and once the list ends, PgUp moves it back to the list's
+//! start, until a line or a box of the viewer begins with the label. Only
+//! the viewer counts then, because what the action bar offers can follow
+//! the highlighted line. Where a page key moves nothing, one Down or Up
+//! tells the list's end from a list that does not page, which then
+//! scrolls a line at a time. `Choose` and `Choose … For` look for their
+//! labels the same way, the latter for a line alone. A label on a
 //! line or a box of the viewer, or a menu item with no letter, is reached
 //! by moving the highlight one key at a time, reading the screen again
 //! after each, until the highlight is on the label. The highlight that
@@ -41,13 +51,19 @@
 //!   item's letter, a button's key, a tab's Alt letter, or Up and Down
 //!   until the line is highlighted, Left and Right for a box in the Flow
 //!   tab. A greyed item is pressed all the same.
-//! - ADR-1208 D2: what each step does, and each `Expect`.
+//! - ADR-1208 D2: what each step does, and `Expect At`.
+//! - ADR-1518 D1: a macro acts, with `Expect At` as its one check.
 //! - ADR-1516 D3: `Choose`, `Choose … For` and `Erase`, which the player
 //!   resolves from the TUI's state through the label finder.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13:
+//!   Highlight, Choose and Set find a line below the screen's edge, and a
+//!   line inside a closed group opens the group, so no task searches or
+//!   grows the terminal only to reach a line.
 
 use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, KeyStep, Step};
 use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
+use vtium_config_widgets::tab::Group;
 
 use super::label::{self, Among, Choice, Found, Listed, Place, Screen, begins};
 use super::words;
@@ -82,6 +98,39 @@ pub(super) enum Work {
     Scroll(Scroll),
     /// Presses Backspace until a press changes nothing on the screen.
     Erase(Erase),
+    /// Looks for a label again once the work before it has run, such as
+    /// the outermost group over a line inside closed groups.
+    Again(Again),
+    /// Moves the highlight down from a group until it is on a line under
+    /// it that begins with a label.
+    Below(Below),
+}
+
+/// A step that looks for its label again when its turn comes, without
+/// opening groups on its way: the label, and what follows once it is
+/// found. The outermost group over a line inside closed groups is
+/// reached so.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Again {
+    label: String,
+    after: After,
+}
+
+impl Again {
+    /// The work of the step, as the TUI rests now.
+    pub(super) fn begin(&self, app: &App) -> Begun {
+        resolve(app, &self.label, &self.after, false)
+    }
+}
+
+/// What follows once a label is found: a `Click` reaches it, a `Choose`
+/// reaches it and presses Enter on a line or a box, and a `Choose … For`
+/// reaches the line and picks the value among its choices.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum After {
+    Click,
+    Choose,
+    Set { value: String },
 }
 
 /// What a piece of work that reads the screen asks for next.
@@ -131,7 +180,7 @@ pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder
             .chars()
             .map(|c| typed(c).map(Work::Key))
             .collect(),
-        Step::Click(l) => click(app, l.as_str()),
+        Step::Click(l) => resolve(app, l.as_str(), &After::Click, true),
         Step::ClickMouse(l) => {
             let screen = Screen::of(app);
             let found = label::find(app, &screen, l.as_str())?;
@@ -141,13 +190,24 @@ pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder
                 .map(Work::Mouse)
                 .collect())
         }
-        Step::Choose(l) => choose(app, l.as_str()),
-        Step::ChooseFor { value, field } => choose_for(app, value.as_str(), field.as_str()),
+        Step::Choose(l) => resolve(app, l.as_str(), &After::Choose, true),
+        Step::ChooseFor { value, field } => resolve(
+            app,
+            field.as_str(),
+            &After::Set {
+                value: value.as_str().to_owned(),
+            },
+            true,
+        ),
         Step::Erase => erase(app),
-        Step::Expect(e) => expect(app, e).map(|()| Vec::new()),
-        Step::Sleep(_) | Step::Screenshot(_) | Step::SetLive | Step::Comment(_) | Step::Blank => {
-            Ok(Vec::new())
-        }
+        // the player checks an Expect itself, since its report names both
+        // places (`expect`)
+        Step::Expect(_)
+        | Step::Sleep(_)
+        | Step::Screenshot(_)
+        | Step::SetLive
+        | Step::Comment(_)
+        | Step::Blank => Ok(Vec::new()),
     }
 }
 
@@ -169,13 +229,25 @@ pub(super) fn typed(c: char) -> Result<KeyPress, String> {
         .ok_or_else(|| words::cannot_type(c))
 }
 
+/// The work of a step that names `label`, as the TUI rests now, with
+/// `after` saying what follows once the label is found. Where the screen
+/// does not show it, `groups` lets the closed groups that hold it open
+/// first ([`beyond`]).
+fn resolve(app: &App, label: &str, after: &After, groups: bool) -> Begun {
+    match after {
+        After::Click => click(app, label, groups),
+        After::Choose => choose(app, label, groups),
+        After::Set { value } => choose_for(app, value, label, groups),
+    }
+}
+
 /// The work of `Click "LABEL"`: the keys that reach the label, or the
-/// scroll that brings it into sight first.
-fn click(app: &App, label: &str) -> Begun {
+/// work that reaches it where the screen does not show it.
+fn click(app: &App, label: &str, groups: bool) -> Begun {
     let screen = Screen::of(app);
     match label::look(app, &screen, label, Among::Everything)? {
         Some(found) => reach(&found, label),
-        None => scroll(app, &screen, label, Among::Everything),
+        None => beyond(app, &screen, label, After::Click, groups),
     }
 }
 
@@ -185,7 +257,7 @@ fn click(app: &App, label: &str) -> Begun {
 /// takes the keys a menu or a button does not, so LABEL is then one of
 /// its rows, each marked ● or ○, which the highlight moves to, scrolling
 /// the list where the row is not in sight, before Enter picks it.
-fn choose(app: &App, label: &str) -> Begun {
+fn choose(app: &App, label: &str, groups: bool) -> Begun {
     let screen = Screen::of(app);
     if screen.list_box().is_some() {
         if let Some(found) = label::look(app, &screen, label, Among::Pressed)? {
@@ -201,7 +273,7 @@ fn choose(app: &App, label: &str) -> Begun {
     }
     match label::look(app, &screen, label, Among::Choices)? {
         Some(found) => chosen(&found, label),
-        None => scroll(app, &screen, label, Among::Choices),
+        None => beyond(app, &screen, label, After::Choose, groups),
     }
 }
 
@@ -215,21 +287,136 @@ fn chosen(found: &Found, label: &str) -> Begun {
     Ok(work)
 }
 
-/// The work that looks for a label that none of the places `among` names
-/// shows: where the viewer has a highlighted line and no menu is open,
-/// the highlight moves through the list until a line or a box of the
-/// viewer begins with the label. Elsewhere no key brings it into sight,
-/// and the step fails.
-fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
-    if app.nav().menu().is_some() || screen.highlight().is_none() {
-        return Err(match among {
-            Among::Choices => words::no_choice(label),
-            _ => words::no_label(label),
+/// The work that reaches a label the screen does not show. Where
+/// `groups` allows it, the open tab's own list or its kept filter is in
+/// front, and the tab names the groups over a line that the label names,
+/// a closed one among them, the step reaches the line through them
+/// ([`through`]). Where the tab names two such lines, in different
+/// groups, the step cannot tell which one the label names, and fails.
+/// Otherwise the label is scrolled into sight ([`scroll`]), so a menu, a
+/// sheet or a level open over the list keeps the keys that reach it.
+fn beyond(app: &App, screen: &Screen, label: &str, after: After, groups: bool) -> Begun {
+    let node = app.node();
+    let list = levels::kind(node) == Kind::View || node == "any.filter";
+    let mut lines = if groups && list {
+        app.tabs()
+            .get(app.nav().tab())
+            .map(|t| t.closed_over(app.shared(), label))
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    match lines.len() {
+        0 => scroll(app, screen, label, after),
+        1 => Ok(through(lines.remove(0), label, after)),
+        _ => {
+            let at: Vec<String> = lines
+                .iter()
+                .take(2)
+                .map(|over| {
+                    let names: Vec<&str> = over.iter().map(|g| g.name.as_str()).collect();
+                    words::in_groups(&names)
+                })
+                .collect();
+            Err(words::twice(words::LIST, label, &at))
+        }
+    }
+}
+
+/// The work that reaches the line `label` names through the groups `over`
+/// it, outermost first: the highlight goes to the outermost group, which
+/// the list shows at its first level, moves down from each group to the
+/// next one under it, and last moves down to the line. Right opens each
+/// closed group on the way, and leaves the highlight on it.
+fn through(over: Vec<Group>, label: &str, after: After) -> Vec<Work> {
+    let mut work = Vec::new();
+    for (n, group) in over.into_iter().enumerate() {
+        let closed = group.closed;
+        work.push(if n == 0 {
+            Work::Again(Again {
+                label: group.name,
+                after: After::Click,
+            })
+        } else {
+            Work::Below(Below::new(group.name, None))
+        });
+        if closed {
+            work.push(Work::Key(KeyPress::plain(MacroKey::Right)));
+        }
+    }
+    work.push(Work::Below(Below::new(label.to_owned(), Some(after))));
+    work
+}
+
+/// A line under the highlighted group on its way to the highlight: Down
+/// moves the highlight a line at a time, as a person moves down into what
+/// a group holds, until the highlighted line begins with the label. The
+/// first Down leaves the group's own line, so a group whose name begins
+/// with the label is never taken for the line. A highlight that stops
+/// moving before it gets there fails the step.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Below {
+    label: String,
+    /// What follows once the line is reached: `None` for a group on the
+    /// way to a line.
+    after: Option<After>,
+    pressed: usize,
+    /// Where the highlight was before the last key, to see that it moved.
+    last: Option<String>,
+}
+
+impl Below {
+    fn new(label: String, after: Option<After>) -> Below {
+        Below {
+            label,
+            after,
+            pressed: 0,
+            last: None,
+        }
+    }
+
+    /// The next Down toward the line, or the work that follows once the
+    /// highlight is on it.
+    pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
+        let screen = Screen::of(app);
+        let Some(at) = screen.highlight() else {
+            return Err(words::no_line_highlighted(&self.label));
+        };
+        let text = screen.viewer_line(at);
+        if self.pressed > 0 && begins(&text, &self.label) {
+            return Ok(match &self.after {
+                None | Some(After::Click) => Turn::Done,
+                Some(After::Choose) => Turn::Then(vec![enter()]),
+                Some(After::Set { value }) => Turn::Then(vec![picking(value, &self.label)]),
+            });
+        }
+        let here = format!("{at}:{text}");
+        if self.last.as_ref() == Some(&here) || self.pressed >= SEEK_MAX {
+            return Err(words::stops_before(&self.label));
+        }
+        self.last = Some(here);
+        self.pressed = self.pressed.saturating_add(1);
+        Ok(Turn::Press(KeyPress::plain(MacroKey::Down)))
+    }
+}
+
+/// The work that looks for a label that the screen does not show: where
+/// the viewer has a highlighted line or a highlighted box and no menu is
+/// open, the highlight moves through the list until a line or a box of
+/// the viewer begins with the label, or a line alone for `Choose … For`.
+/// Elsewhere no key brings it into sight, and the step fails.
+fn scroll(app: &App, screen: &Screen, label: &str, after: After) -> Begun {
+    let lit = screen.highlight().is_some() || screen.heavy_box().is_some();
+    if app.nav().menu().is_some() || !lit {
+        return Err(match after {
+            After::Choose => words::no_choice(label),
+            After::Set { .. } => words::no_line_begins(label),
+            After::Click => words::no_label(label),
         });
     }
     Ok(vec![Work::Scroll(Scroll {
         label: label.to_owned(),
-        among,
+        after,
         down: true,
         paging: true,
         probing: false,
@@ -240,23 +427,51 @@ fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
 
 /// The work of `Choose "VALUE" For "FIELD"`: the highlight moves to the
 /// one line of the viewer that begins with FIELD, and then picks VALUE.
-fn choose_for(app: &App, value: &str, field: &str) -> Begun {
+/// A line the screen does not show is reached first, as a `Click`
+/// reaches it.
+fn choose_for(app: &App, value: &str, field: &str, groups: bool) -> Begun {
     let screen = Screen::of(app);
-    let lines: Vec<Found> = label::viewer_hits(&screen, field)
+    match line_of(&screen, field)? {
+        Some(found) => set(&found, value, field),
+        None => beyond(
+            app,
+            &screen,
+            field,
+            After::Set {
+                value: value.to_owned(),
+            },
+            groups,
+        ),
+    }
+}
+
+/// The one line of the viewer that begins with `field`, if it shows one.
+fn line_of(screen: &Screen, field: &str) -> Result<Option<Found>, String> {
+    let lines: Vec<Found> = label::viewer_hits(screen, field)
         .into_iter()
         .filter(|f| matches!(f.place, Place::Line { .. }))
         .collect();
-    let found =
-        label::one(lines, field, words::VIEWER)?.ok_or_else(|| words::no_line_begins(field))?;
-    let mut work = reach(&found, field)?;
-    work.push(Work::Choose(Choosing {
+    label::one(lines, field, words::VIEWER)
+}
+
+/// The work that moves the highlight to the line `found`, which begins
+/// with `field`, and then picks `value` among its choices.
+fn set(found: &Found, value: &str, field: &str) -> Begun {
+    let mut work = reach(found, field)?;
+    work.push(picking(value, field));
+    Ok(work)
+}
+
+/// The work that picks `value` among the choices of the highlighted line,
+/// which begins with `field`.
+fn picking(value: &str, field: &str) -> Work {
+    Work::Choose(Choosing {
         value: value.to_owned(),
         field: Some(field.to_owned()),
         stage: Stage::Field,
         pressed: 0,
         last: None,
-    }));
-    Ok(work)
+    })
 }
 
 /// The work of `Erase`. A search row's entry is part of the TUI's state,
@@ -440,9 +655,8 @@ impl Seek {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Scroll {
     label: String,
-    /// Whose label it is: `Click`'s, or `Choose`'s, which Enter follows
-    /// once it is reached.
-    among: Among,
+    /// What follows once the label is in sight.
+    after: After,
     down: bool,
     /// Whether the list moves a page with PgDn and PgUp.
     paging: bool,
@@ -460,10 +674,15 @@ impl Scroll {
     /// key toward it.
     pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
         let screen = Screen::of(app);
-        if let Some(found) = label::look(app, &screen, &self.label, Among::Viewer)? {
-            let work = match self.among {
-                Among::Choices => chosen(&found, &self.label)?,
-                _ => reach(&found, &self.label)?,
+        let found = match &self.after {
+            After::Set { .. } => line_of(&screen, &self.label)?,
+            _ => label::look(app, &screen, &self.label, Among::Viewer)?,
+        };
+        if let Some(found) = found {
+            let work = match &self.after {
+                After::Choose => chosen(&found, &self.label)?,
+                After::Click => reach(&found, &self.label)?,
+                After::Set { value } => set(&found, value, &self.label)?,
             };
             return Ok(Turn::Then(work));
         }
@@ -501,9 +720,10 @@ impl Scroll {
     /// Why the label cannot be reached: neither end of the list brought
     /// it into sight.
     fn nowhere(&self) -> String {
-        match self.among {
-            Among::Choices => words::nowhere_to_choose(&self.label),
-            _ => words::nowhere_to_click(&self.label),
+        match self.after {
+            After::Choose => words::nowhere_to_choose(&self.label),
+            After::Set { .. } => words::nowhere_to_set(&self.label),
+            After::Click => words::nowhere_to_click(&self.label),
         }
     }
 }
@@ -672,18 +892,23 @@ fn enter() -> Work {
 }
 
 /// The work that chooses the line of the viewer that begins with
-/// `value`, as `Choose "VALUE"` chooses a line.
+/// `value`, as `Choose "VALUE"` chooses a line. A line out of sight, as in
+/// a picker that lists more fonts than the screen shows, is scrolled into
+/// sight first ([`scroll`]).
 fn choose_line(app: &App, value: &str) -> Begun {
     let screen = Screen::of(app);
     let lines: Vec<Found> = label::viewer_hits(&screen, value)
         .into_iter()
         .filter(|f| matches!(f.place, Place::Line { .. }))
         .collect();
-    let found =
-        label::one(lines, value, words::VIEWER)?.ok_or_else(|| words::no_line_begins(value))?;
-    let mut work = reach(&found, value)?;
-    work.push(enter());
-    Ok(work)
+    match label::one(lines, value, words::VIEWER)? {
+        Some(found) => {
+            let mut work = reach(&found, value)?;
+            work.push(enter());
+            Ok(work)
+        }
+        None => scroll(app, &screen, value, After::Choose),
+    }
 }
 
 /// Backspaces on their way to an empty text that only the screen shows.
@@ -715,46 +940,19 @@ impl Erase {
     }
 }
 
-/// Whether the TUI, at rest, holds what `expectation` says, or why not.
-pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String> {
-    let count = app.shared().document().count();
-    match expectation {
-        Expectation::Shows(text) => {
-            if Screen::of(app).shows(text.as_str()) {
-                Ok(())
-            } else {
-                Err(words::DOES_NOT_SHOW.to_owned())
-            }
-        }
-        Expectation::ShowsNot(text) => {
-            if Screen::of(app).shows(text.as_str()) {
-                Err(words::SHOWS.to_owned())
-            } else {
-                Ok(())
-            }
-        }
-        Expectation::At(node) => {
-            let at = app.node();
-            if at == node.as_str() {
-                Ok(())
-            } else {
-                Err(words::is_at(at))
-            }
-        }
-        Expectation::Saved if count == 0 => Ok(()),
-        Expectation::Saved => Err(words::not_saved(count)),
-        Expectation::Unsaved if count > 0 => Ok(()),
-        Expectation::Unsaved => Err(words::ALL_SAVED.to_owned()),
-        Expectation::Exited(_) => Err(words::NOT_EXITED.to_owned()),
-    }
+/// Whether the TUI, at rest, is where `expectation` says, or else the
+/// node it is at.
+pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), &'static str> {
+    let Expectation::At(node) = expectation;
+    let at = app.node();
+    if at == node.as_str() { Ok(()) } else { Err(at) }
 }
 
-/// What a step does once the TUI has left with `status`: an `Expect
-/// Exited` checks the status, and every other step that acts fails.
+/// What a step does once the TUI has left with `status`: a comment, a
+/// blank line and a `Sleep` pass, and every other step fails, since
+/// nothing is left for it to act on.
 pub(super) fn after_exit(step: &Step, status: u8) -> Result<(), String> {
     match step {
-        Step::Expect(Expectation::Exited(n)) if *n == status => Ok(()),
-        Step::Expect(Expectation::Exited(_)) => Err(words::exited_with(status)),
         Step::Comment(_) | Step::Blank | Step::Sleep(_) => Ok(()),
         _ => Err(words::has_exited(status)),
     }

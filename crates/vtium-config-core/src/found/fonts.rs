@@ -15,8 +15,10 @@
 //! - ADR-1205 D3: the folders, a font in a user's folder listed as not usable, and the font helper as the one reader of a font's family, coverage and sizes.
 //! - ADR-1205 D5: a font in the administrator's folder that a package also installed carries a duplicate mark.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use unicode_script::{Script, UnicodeScript};
+use vtium_font_helper::outline::family_key;
 
 use crate::describe::{Face, Group, SCRIPTS};
 use crate::discover::{Described, Duplicate, Place};
@@ -79,6 +81,8 @@ pub struct Fonts {
     /// Where each file sits in `files`, so a description finds its file
     /// without a search of the list.
     at: BTreeMap<PathBuf, usize>,
+    /// Family keys of the package files the helper has described.
+    shipped: BTreeSet<String>,
     /// New each time the list or a description in it changes
     /// ([`crate::stamp`]).
     stamp: crate::stamp::Stamp,
@@ -97,18 +101,37 @@ impl Eq for Fonts {}
 impl Fonts {
     /// The list of `files`, with the built-in fonts and nothing described.
     pub fn new(files: Vec<FontFile>) -> Fonts {
-        let at = files
+        let at: BTreeMap<_, _> = files
             .iter()
             .enumerate()
             .map(|(i, f)| (f.path().to_path_buf(), i))
             .collect();
-        Fonts {
+        let mut fonts = Fonts {
+            shipped: BTreeSet::new(),
             files,
             built_in: built_in(),
             note: None,
             at,
             stamp: crate::stamp::next(),
-        }
+        };
+        fonts.update_shipped();
+        fonts
+    }
+
+    /// Derive the reservations from the same files a fresh installation activates.
+    fn update_shipped(&mut self) {
+        use vtium_settings::batch::{FRESH_FONTS, PACKAGE_FONTS};
+        self.shipped = FRESH_FONTS
+            .iter()
+            .filter_map(|file| {
+                let font = self.file(&Path::new(PACKAGE_FONTS).join(file))?;
+                crate::fontpick::names::listed_family(font.faces()).map(|name| family_key(&name))
+            })
+            .collect();
+    }
+
+    pub(crate) fn shipped_family(&self, key: &str) -> bool {
+        self.shipped.contains(key)
     }
 
     /// A number that is new each time the list changes or the font helper
@@ -144,6 +167,7 @@ impl Fonts {
                 f.asked = true;
             }
         }
+        self.update_shipped();
     }
 
     /// The files the font helper has not been asked to describe yet, in
@@ -186,6 +210,7 @@ impl Fonts {
             f.described = None;
             f.asked = false;
         }
+        self.update_shipped();
     }
 
     /// Takes over from `old`, the list before a new scan, what the font
@@ -198,9 +223,11 @@ impl Fonts {
                 f.asked = was.asked;
             }
         }
+        self.update_shipped();
     }
 
     /// The files that `filter` keeps, in the list's order.
+    #[cfg(feature = "test-hooks")]
     pub fn kept(&self, filter: Filter) -> impl Iterator<Item = &FontFile> {
         self.files.iter().filter(move |f| filter.keeps(f))
     }
@@ -250,53 +277,148 @@ pub(super) fn scan(places: &Places, origin: &dyn Fn(&Path) -> Origin) -> Fonts {
     )
 }
 
-/// The filters of the Fonts tab, in the order the list of filters shows
-/// them.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The groups a family can belong to in Fonts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Filter {
-    /// Every font, described or not.
+    /// Every family the font helper has described.
     #[default]
+    Text,
+    /// Every font, described or not, as a tree by file type.
     All,
     Bitmap,
     Outline,
     Monospaced,
     Proportional,
     Group(Group),
-    /// A script, by its name in Unicode's Scripts.txt.
+    /// Symbols for Legacy Computing and its supplement.
+    Legacy,
+    /// Chinese, Japanese, and Korean scripts.
+    Cjk,
+    /// Faces with no identified script or group of symbols.
+    Other,
+    /// A Unicode script name or a group of symbols, such as music.
     Script(&'static str),
 }
 
-impl Filter {
-    /// Every filter, in the list's order: all fonts, the kinds, the
-    /// groups, then each script.
-    pub fn choices() -> Vec<Filter> {
-        let mut out = vec![
-            Filter::All,
-            Filter::Bitmap,
-            Filter::Outline,
-            Filter::Monospaced,
-            Filter::Proportional,
-        ];
-        out.extend(Group::ALL.iter().map(|g| Filter::Group(*g)));
-        out.extend(SCRIPTS.iter().map(|s| Filter::Script(s.name)));
-        out
-    }
+/// The first and last printable ASCII characters, which a look's text
+/// font must hold.
+const PRINTABLE_ASCII: (u32, u32) = (0x20, 0x7e);
 
-    /// Whether the filter keeps `font`. Only All keeps a font the font
-    /// helper has not described, or one it cannot read, since nothing is
-    /// known of it. A font is kept when any of its faces passes.
-    pub fn keeps(self, font: &FontFile) -> bool {
-        if self == Filter::All {
+/// Whether the face `face` can fill a look's text role: its coverage holds
+/// every printable ASCII character.
+pub fn holds_text(face: &Face) -> bool {
+    let (first, last) = PRINTABLE_ASCII;
+    let mut next = first;
+    for &(from, to) in &face.coverage {
+        if from > next {
+            break;
+        }
+        next = next.max(to.saturating_add(1));
+        if next > last {
             return true;
         }
-        font.faces().iter().any(|f| match self {
-            Filter::All => true,
-            Filter::Bitmap => !f.outline,
-            Filter::Outline => f.outline,
-            Filter::Monospaced => f.monospaced,
-            Filter::Proportional => !f.monospaced,
-            Filter::Group(g) => f.groups.contains(&g),
-            Filter::Script(s) => f.scripts.contains(&s),
-        })
+    }
+    false
+}
+
+impl Filter {
+    /// The groups of every face, from the description alone. The family
+    /// list collects them once when the description changes.
+    pub fn groups(font: &FontFile) -> Vec<Filter> {
+        let mut groups = Vec::new();
+        for face in font.faces() {
+            groups.push(if face.outline {
+                Self::Outline
+            } else {
+                Self::Bitmap
+            });
+            groups.push(if face.monospaced {
+                Self::Monospaced
+            } else {
+                Self::Proportional
+            });
+            groups.extend(face.groups.iter().copied().map(Self::Group));
+            // Symbols for Legacy Computing and its supplement.
+            if face.coverage.iter().any(|&(lo, hi)| {
+                (lo <= 0x1fbff && hi >= 0x1fb00) || (lo <= 0x1cebf && hi >= 0x1cc00)
+            }) {
+                groups.push(Self::Legacy);
+            }
+            if face.scripts.iter().any(|name| cjk(name)) {
+                groups.push(Self::Cjk);
+            }
+            if face.scripts.is_empty() {
+                from_coverage(face, &mut groups);
+            } else {
+                groups.extend(face.scripts.iter().copied().map(Self::Script));
+            }
+        }
+        if font.faces().len() > 1 {
+            groups.sort_unstable();
+            groups.dedup();
+        }
+        groups
+    }
+
+    /// Whether the file belongs to this group. All also lists files the
+    /// font helper could not describe.
+    pub fn keeps(self, font: &FontFile) -> bool {
+        match self {
+            Self::All => true,
+            Self::Text => !font.faces().is_empty(),
+            _ => Self::groups(font).contains(&self),
+        }
+    }
+
+    /// Whether a character belongs in a sample for this writing system.
+    /// Other has no single script, so the sample can use any mapped glyph.
+    pub fn matches_char(self, c: char) -> bool {
+        match self {
+            Self::Script(name) => system(c) == Some(name),
+            Self::Cjk => cjk(c.script().full_name()),
+            Self::Other => true,
+            _ => false,
+        }
+    }
+}
+
+fn cjk(name: &str) -> bool {
+    matches!(name, "Han" | "Hangul" | "Hiragana" | "Katakana")
+}
+
+/// Unicode assigns most punctuation, mathematical symbols and musical
+/// notation to Common. Only the named symbol ranges make groups of their
+/// own. Private characters and shared accents do not imply a script.
+fn system(c: char) -> Option<&'static str> {
+    match c.script() {
+        Script::Common => match u32::from(c) {
+            0x2200..=0x22ff | 0x2a00..=0x2aff | 0x1d400..=0x1d7ff => Some("Mathematics"),
+            0x1d000..=0x1d24f => Some("Music"),
+            0x1f300..=0x1f6ff | 0x1f900..=0x1f9ff | 0x1fa70..=0x1faff => Some("Emoji"),
+            _ => None,
+        },
+        Script::Inherited | Script::Unknown => None,
+        script => Some(script.full_name()),
+    }
+}
+
+/// A face the helper could not place needs a second look. Count its
+/// mapped characters once, excluding the scripts the helper already
+/// tested so a few Greek symbols still do not put a font under Greek.
+fn from_coverage(face: &Face, groups: &mut Vec<Filter>) {
+    let mut counts = BTreeMap::new();
+    for &(lo, hi) in &face.coverage {
+        for name in (lo..=hi).filter_map(char::from_u32).filter_map(system) {
+            *counts.entry(name).or_insert(0u32) += 1;
+        }
+    }
+    let before = groups.len();
+    for (name, count) in counts {
+        if count >= 8 && !SCRIPTS.iter().any(|s| s.name == name) {
+            groups.push(Filter::Script(name));
+        }
+    }
+    if before == groups.len() {
+        groups.push(Filter::Other);
     }
 }

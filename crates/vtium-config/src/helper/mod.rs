@@ -98,6 +98,14 @@ impl Helper {
 }
 
 impl Machine for Helper {
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        self.system.check_sudo(reply);
+    }
+
+    fn forget_sudo(&mut self) -> bool {
+        self.system.forget_sudo()
+    }
+
     fn devices(&mut self) -> Option<Present> {
         self.displays = crate::display::displays(&self.sys);
         self.system.devices()
@@ -145,15 +153,6 @@ impl Machine for Helper {
         self.system.save_watched(name, plan, before, watch)
     }
 
-    fn grant(
-        &mut self,
-        font: &str,
-        paths: &[PathBuf],
-        before: vtium_config_tui::save::privileged::Before<'_>,
-    ) -> Result<vtium_config_tui::live::grant::Granted, String> {
-        self.system.grant(font, paths, before)
-    }
-
     fn preview(
         &mut self,
         name: &str,
@@ -192,8 +191,8 @@ impl Machine for Helper {
         Some(self.machine_facts(document.text()))
     }
 
-    fn cell(&mut self, font: String, height: u32, back: &Back) {
-        self.tools.cell(font, height, back);
+    fn cell(&mut self, font: String, draft: Option<std::sync::Arc<str>>, height: u32, back: &Back) {
+        self.tools.cell(font, draft, height, back);
     }
 
     fn picture(&mut self, shot: Shot, back: &Back) {
@@ -205,11 +204,11 @@ impl Machine for Helper {
         font: String,
         height: u32,
         (max, display): ((u32, u32), (u32, u32)),
-        cards: Vec<crate::specimen::CardAsk>,
+        text: (String, Vec<crate::specimen::CardAsk>),
         back: &Back,
     ) {
         self.tools
-            .specimen(font, height, (max, display), cards, back);
+            .specimen(font, height, (max, display), text, back);
     }
 
     fn summary(&mut self, font: String, height: u32, back: &Back) {

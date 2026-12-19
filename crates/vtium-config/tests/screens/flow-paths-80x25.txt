@@ -1,7 +1,8 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active t…
- DISPLAYS               TERMINALS                                INPUTS
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the
+                 active terminal
+ DISPLAYS               DISPLAY GROUPS                           INPUTS
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐
  ┃ All displays ┃━━━━━━▶│ desk                         │◄┄┄┄┄┄┄┄┄roaming inputs
  ┃ every displ… ┃       │ look big · every VT          │
@@ -13,13 +14,12 @@
                         └──────────────────────────────┘  ┆      └────────────┘
                                                           └┄┄┄┄┄┄roaming inputs
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
+
  ↓ more below ─────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║
- ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
+ ║ Display ║            ║ Display group                ║         ║ Input   ║
+ ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

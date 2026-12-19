@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- my-look                                           used by the terminal console
-
+ my-look · [u] Try it now
+   Used by        console
    Name           my-look
    Font set       jetbrains-mono                                          ◂ ▸
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
-   vtlook         No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Saving applies a size to the consoles at once.
-
- Fonts by role                                3 fonts not active · [A] Activate
-   Text           JetBrains Mono                   ○ not active  [A] activates…
-   Nerd-symbols   Symbols Nerd Font Mono           ✗ missing  [Enter] says why
-   Noto-emoji     Noto Color Emoji                 ○ not active  [A] activates…
-   Unifont        /usr/share/vtium/fonts/unifont_… ● active
-
-
-
-
-
+   Text font      JetBrains Mono
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
+   Effects        No filter
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                    │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                          │
+ │user@desk:~/notes$ colors                                                   │
+ │red green yellow magenta cyan white                                         │
+ │grey red green yellow magenta cyan white                                    │
+ │Bold text and italic text beside plain text.                                │
+ │┌──────────┬──────────┐                                                     │
+ └────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [.] More      [q] Quit
+ [Enter] Pick  [e] Edit set  [Esc] Back  [Ctrl+S] Save  [.] More       [q] Quit

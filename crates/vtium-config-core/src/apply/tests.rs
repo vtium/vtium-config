@@ -5,9 +5,11 @@ use crate::frit::FRIT_BYTES_MAX;
 
 use super::check::*;
 use super::held::*;
+use super::install::fonts_only;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
+use std::collections::BTreeMap;
 use std::os::fd::OwnedFd;
 use std::os::unix::fs::DirBuilderExt;
 
@@ -94,9 +96,10 @@ fn a_new_line_that_vtium_ignores_is_refused() {
     let path = base.join("batch.conf");
     let refused = check_batch(b"# a comment\nfonts/x.ttf\n", &path, &[]).unwrap_err();
     assert!(
-        refused.ends_with(
-            "batch.conf:2: This line does not hold an absolute path, one that starts with /. Because of this, vtium ignores the line."
-        ),
+        refused.ends_with(&format!(
+            "batch.conf:2: vtium ignores this line. {}.",
+            vtium_settings::batch::words::LINE_NOT_ABSOLUTE
+        )),
         "{refused}"
     );
 }
@@ -125,7 +128,8 @@ fn a_new_line_past_the_named_ones_is_refused() {
     let line = 71;
     assert!(
         refused.contains(&format!(
-            "batch.conf:{line}: This line does not hold an absolute path"
+            "batch.conf:{line}: vtium ignores this line. {}",
+            vtium_settings::batch::words::LINE_NOT_ABSOLUTE
         )),
         "{refused}"
     );
@@ -163,15 +167,15 @@ fn a_system_font_goes_to_the_administrators_folder_alone() {
 fn vtium_s_own_fonts_and_kbd_s_console_fonts_are_not_installed_again() {
     let base = base("system-font-owned");
     for (folder, said) in [
-        ("vtium-fonts", "vtium installed this font in "),
-        ("console-fonts", "kbd installed this console font in "),
+        ("vtium-fonts", "vtium installed the font in "),
+        ("console-fonts", "kbd installed the font in "),
     ] {
         let font = base.join(folder).join("A.psf");
         std::fs::create_dir_all(font.parent().unwrap()).unwrap();
         std::fs::write(&font, b"\x36\x04").unwrap();
         let why = SystemFont::read(&font, &targets_in(&base)).unwrap_err();
         assert!(why.contains(said), "{why}");
-        assert!(why.contains("so it is a system font already"), "{why}");
+        assert!(why.contains("is a system font already"), "{why}");
     }
     let system: Vec<PathBuf> = owned_font_folders(&Targets::system())
         .into_iter()
@@ -243,17 +247,16 @@ fn a_system_font_has_the_name_of_a_font_file() {
 #[test]
 fn a_name_a_system_font_may_not_have_says_why() {
     for (name, why) in [
-        (".hidden.ttf", "starts with a dot"),
-        ("a\u{1b}[31m.ttf", "holds a control character"),
-        ("notes.txt", "does not end like a font file's"),
-        ("Font.ttf.gz", "does not end like a font file's"),
-        ("a/b.ttf", "not the name of a file"),
+        (".hidden.ttf", words::NAME_HIDDEN),
+        ("a\u{1b}[31m.ttf", words::NAME_CONTROL),
+        ("notes.txt", words::NAME_NOT_A_FONT),
+        ("Font.ttf.gz", words::NAME_NOT_A_FONT),
+        ("a/b.ttf", words::NOT_A_FILE_NAME),
     ] {
-        let said = font_name_refusal(name).unwrap_or_default();
-        assert!(said.contains(why), "{name:?}: {said}");
+        assert_eq!(font_name_refusal(name), Some(why), "{name:?}");
     }
     let long = format!("{}.ttf", "a".repeat(252));
-    assert!(font_name_refusal(&long).unwrap().contains("255 bytes"));
+    assert_eq!(font_name_refusal(&long), Some(words::NAME_TOO_LONG));
     assert_eq!(font_name_refusal("ter-v16n.psf.gz"), None);
 }
 
@@ -398,7 +401,10 @@ fn a_system_font_the_font_helper_cannot_describe_is_refused() {
     )
     .unwrap_err();
     assert!(
-        why.starts_with("system-font/A.ttf: vtium-config does not install this file as a system font, because the font helper gave no description of it: cannot start the font helper /nonexistent/vtium-config: "),
+        why.starts_with(&words::not_described_why(
+            "system-font/A.ttf",
+            "cannot start the font helper /nonexistent/vtium-config: "
+        )),
         "{why}"
     );
     assert!(!base.join("local-fonts").exists());
@@ -501,7 +507,7 @@ fn a_name_already_taken_is_never_reused() {
     let why = Scratch::new(&base, &mut || Ok("taken".to_owned()), euid())
         .err()
         .expect("no free name");
-    assert!(why.contains("no free directory"), "{why}");
+    assert!(why.contains("no free folder name"), "{why}");
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
 }
 
@@ -532,7 +538,7 @@ fn a_directory_made_but_not_held_is_removed() {
         .err()
         .expect("another owner's directory is not held");
     assert!(
-        why.contains("is not a directory this process made"),
+        why.contains("is not a folder that this process made"),
         "{why}"
     );
     assert!(entries_of(&base).is_empty(), "{:?}", entries_of(&base));
@@ -578,6 +584,8 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     // a check that fails, the console's or the frit reader's, writes
     // nothing
@@ -621,7 +629,10 @@ fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind()
         &mut out,
     );
     let why = refused.unwrap_err();
-    assert!(why.contains("already installed as"), "{why}");
+    assert_eq!(
+        why,
+        crate::words::in_catalog("mine", console.join("mine.vtfrit").display())
+    );
     assert!(!fonts.join("mine.vtfrit").exists());
     std::fs::remove_dir_all(&console).unwrap();
     // a change every check takes lands in the targets
@@ -684,7 +695,7 @@ fn a_frits_directory_reached_through_a_link_in_an_open_folder_is_refused() {
         .err()
         .expect("apply refuses the directory");
     assert!(
-        why.contains("so the install writes none there: other users can change")
+        why.contains("because vtium reads no font set there: other users can change")
             && why.contains(&format!("{:?}", open.display().to_string())),
         "{why}"
     );
@@ -725,10 +736,7 @@ fn a_frits_directory_reached_through_a_link_in_an_open_folder_is_refused() {
         .to_string();
     assert_eq!(
         why,
-        format!(
-            "{} is not a regular file, so it cannot be replaced",
-            path.join("link.vtfrit").display()
-        )
+        vtium_settings::words::not_replaceable(path.join("link.vtfrit").display())
     );
     assert!(base.join("real/fonts/link.vtfrit").is_symlink());
     assert_eq!(
@@ -782,14 +790,8 @@ fn step_two_reads_an_installed_frit_only_through_the_checked_directory() {
     };
     let right = hash(b"the secret\n");
     let wrong = hash(b"a guess\n");
-    let open_to_others = format!(
-        "vtium reads no font set in {}, so the install writes none there: other users can change",
-        fonts.display()
-    );
-    let not_regular = format!(
-        "{} is not a regular file, so the install does not read or replace it",
-        fonts.join("old.vtfrit").display()
-    );
+    let open_to_others = words::writes_none_there(fonts.display(), "other users can change");
+    let not_regular = words::not_regular_not_replaced(fonts.join("old.vtfrit").display());
     let release = |fifo: &Path| {
         // a reader stuck on the FIFO returns once a writer opens it
         drop(rustix::fs::open(
@@ -830,7 +832,7 @@ fn step_two_reads_an_installed_frit_only_through_the_checked_directory() {
     let big = vec![b'#'; FRIT_BYTES_MAX + 1];
     std::fs::write(fonts.join("old.vtfrit"), &big).unwrap();
     let why = run(&hash(&big)).unwrap_err();
-    assert!(why.contains("is larger than a font set may be"), "{why}");
+    assert!(why.contains("bytes that a font set may hold"), "{why}");
     assert_eq!(entries_of(&fonts), ["old.vtfrit"]);
 }
 
@@ -856,13 +858,7 @@ fn a_frit_replaced_between_the_look_and_the_open_is_refused() {
         )
         .unwrap();
     });
-    assert_eq!(
-        swapped,
-        Err(format!(
-            "{} is not a regular file, so the install does not read or replace it",
-            old.display()
-        ))
-    );
+    assert_eq!(swapped, Err(words::not_regular_not_replaced(old.display())));
 }
 
 /// The re-review's probe of a new frit's name: apply looks the name up
@@ -915,13 +911,7 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
     let to_nothing = run();
     assert_eq!(to_a_file, to_nothing, "a link's target changes nothing");
     let why = to_a_file.0.unwrap_err();
-    assert_eq!(
-        why,
-        format!(
-            "The font set probe is already installed as {}, a set of vtium's catalog. Give your font set another name.",
-            link.display()
-        )
-    );
+    assert_eq!(why, crate::words::in_catalog("probe", link.display()));
     assert!(!to_a_file.1);
     std::fs::remove_file(&link).unwrap();
     // a category folder that is a link, to a folder that holds the
@@ -937,13 +927,7 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
         "what the linked folder holds changes nothing"
     );
     let why = holding.0.unwrap_err();
-    assert!(
-        why.starts_with(&format!(
-            "The catalog folder {} is a symbolic link.",
-            code.display()
-        )),
-        "{why}"
-    );
+    assert_eq!(why, crate::words::catalog_linked(code.display(), "probe"));
     assert!(!holding.1);
 }
 
@@ -993,6 +977,11 @@ fn the_system_s_names_are_not_predictable() {
 enum Console {
     /// Another key: it answers `error reverted`.
     Revert,
+    /// Its countdown ends with no key: it answers `error timed-out`.
+    TimedOut,
+    /// It runs every change of the candidate already: it answers `runs`
+    /// in place of `ok`, and tries nothing.
+    Runs,
     /// It closes the connection, as a vtium that stopped.
     Close,
     /// It does not know the trial, as a vtium older than it: it answers
@@ -1049,7 +1038,11 @@ fn fake_console(
                 say("error reverted");
                 return seen;
             }
-            Console::Revert | Console::Close => {}
+            Console::Runs => {
+                say("runs");
+                return seen;
+            }
+            Console::Revert | Console::TimedOut | Console::Close => {}
         }
         say("ok");
         match console {
@@ -1057,7 +1050,15 @@ fn fake_console(
                 say("error reverted");
                 seen.heard.extend(request(&conn));
             }
-            Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
+            Console::TimedOut => {
+                say("error timed-out");
+                seen.heard.extend(request(&conn));
+            }
+            Console::Close
+            | Console::Older
+            | Console::Runs
+            | Console::PreviewKeep
+            | Console::PreviewRevert => {
                 drop(conn);
             }
         }
@@ -1070,11 +1071,15 @@ fn fake_console(
 /// writes vtium.conf and sends `installed`. With `error reverted`, and
 /// with the connection closed, vtium.conf stays byte for byte as it was,
 /// the frit the draft added is gone, nothing staged is left, and apply
-/// says the trial ended without k. A vtium that does not know the trial
-/// gets the install without one.
+/// says the trial ended without k; so too with `error timed-out`, which
+/// apply tells apart. A vtium that does not know the trial gets the
+/// install without one, and so does a vtium that answers `runs`, since it
+/// runs every change already. apply counts nothing of its own: it sends
+/// nothing after `trial` until vtium answers how the trial ended.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: `kept` and `installed`, and a trial that ends without `k`.
+/// - The UI spec's rules on every screen, rule 5: vtium reports kept, reverted or timed out, and Save installs with no trial when the session already runs every change.
 #[test]
 fn an_install_is_tried_first_and_written_only_once_kept() {
     use crate::draft::FileEdit;
@@ -1129,6 +1134,8 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     let vt = 63;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
@@ -1136,6 +1143,10 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         (
             Console::Revert,
             crate::words::trial_said(vt, &vtium_settings::control::Answer::Reverted),
+        ),
+        (
+            Console::TimedOut,
+            crate::words::trial_said(vt, &vtium_settings::control::Answer::TimedOut),
         ),
         (Console::Close, words::trial_closed(vt)),
     ] {
@@ -1149,7 +1160,7 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
         assert!(seen.added_in_place, "{said}");
         assert_eq!(seen.heard.first().map(String::as_str), Some("trial"));
-        assert!(!seen.heard.iter().any(|h| h == "installed"), "{seen:?}");
+        assert_eq!(seen.heard, ["trial"], "apply sends nothing more: {said}");
         assert_eq!(
             std::fs::read(etc.join("vtium.conf")).unwrap(),
             before.as_bytes()
@@ -1158,29 +1169,36 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         assert!(!folder.exists(), "{said}");
         let reverted = match console {
             Console::Revert => "trial reverted 63",
+            Console::TimedOut => "trial timed-out 63",
             _ => "trial closed 63",
         };
         assert!(said.lines().any(|l| l == reverted), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
-    // a vtium older than the trial: the install goes on without one
-    let fake = fake_console(&run, vt, frit.clone(), Console::Older);
-    let mut out = Vec::new();
-    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
-    let older = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
-    let seen = fake.join().unwrap();
-    let said = String::from_utf8_lossy(&out);
-    assert_eq!(older, Ok(true), "{said}");
-    assert_eq!(seen.heard, ["trial"], "{said}");
-    assert_eq!(
-        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
-        "font-size=13\n"
-    );
-    assert!(!folder.exists(), "{said}");
-    assert!(said.lines().any(|l| l == "trial older 63"), "{said}");
-    std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
-    std::fs::write(etc.join("vtium.conf"), before).unwrap();
-    std::fs::remove_file(&frit).unwrap();
+    // a vtium older than the trial, or one that runs every change
+    // already: the install goes on without a trial
+    for (console, line) in [
+        (Console::Older, "trial older 63"),
+        (Console::Runs, "trial runs 63"),
+    ] {
+        let fake = fake_console(&run, vt, frit.clone(), console);
+        let mut out = Vec::new();
+        let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+        let untried = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert_eq!(untried, Ok(true), "{said}");
+        assert_eq!(seen.heard, ["trial"], "{said}");
+        assert_eq!(
+            std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+            "font-size=13\n"
+        );
+        assert!(!folder.exists(), "{said}");
+        assert!(said.lines().any(|l| l == line), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+        std::fs::write(etc.join("vtium.conf"), before).unwrap();
+        std::fs::remove_file(&frit).unwrap();
+    }
     // k keeps the trial: the files are written, then `installed` ends it
     let fake = keeping_console(&run, vt, None, |_| ());
     let mut out = Vec::new();
@@ -1198,6 +1216,142 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     assert!(frit.exists(), "{said}");
     assert!(!folder.exists(), "{said}");
     assert!(said.lines().any(|l| l == "trial kept 63"), "{said}");
+    // away from the console no key of the person's reaches the banner:
+    // apply tries nothing on the vtium that runs, installs, and tells it
+    // that the new files wait for its next session
+    let _ = std::fs::remove_file(vtium_settings::control::socket_path(&run, vt));
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    std::fs::remove_file(&frit).unwrap();
+    let socket = console_socket(&run, vt);
+    let first = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
+    let away = Plan {
+        away: true,
+        ..plan.clone()
+    };
+    let mut out = Vec::new();
+    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let untried = install_under(scratch, &away, &targets, &no_helper(), &runtime, &mut out);
+    let heard = first.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(untried, Ok(true), "{said}");
+    assert_eq!(
+        heard.as_deref(),
+        Some("next-session"),
+        "apply tries nothing and reloads nothing: {said}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(said.lines().any(|l| l == "trial away"), "{said}");
+    assert!(!said.contains("trial runs"), "{said}");
+}
+
+/// Save away from the console, as over ssh: vtium gave the session no
+/// console, or the tmux that runs it was attached over ssh. tmux or screen
+/// on the console itself is at the console, since vtium reads `k` from its
+/// own keyboards. The draft's manifest then says `away`, and apply reads it
+/// back; on the console it says nothing.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console,
+///   Save installs with no trial.
+#[test]
+fn a_save_away_from_the_console_says_so_in_the_manifest() {
+    let env = |vars: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            vars.iter()
+                .find(|(name, _)| *name == k)
+                .map(|(_, v)| (*v).to_owned())
+        }
+    };
+    let over_ssh =
+        |name: &str| (name == "SSH_CONNECTION").then(|| "10.0.0.2 5 10.0.0.1 22".to_owned());
+    let here = |_: &str| None;
+    let asked = std::cell::Cell::new(false);
+    let unasked = |_: &str| {
+        asked.set(true);
+        None
+    };
+    assert!(at_console(env(&[("VTIUM_CONSOLE", "1")]), unasked));
+    assert!(!asked.get(), "tmux is asked only inside tmux");
+    assert!(!at_console(env(&[]), here), "over ssh");
+    assert!(!at_console(env(&[("VTIUM_CONSOLE", "")]), here));
+    const TMUX: &[(&str, &str)] = &[
+        ("VTIUM_CONSOLE", "1"),
+        ("TMUX", "/tmp/tmux-1000/default,1,0"),
+    ];
+    assert!(at_console(env(TMUX), here), "in tmux on the console");
+    assert!(
+        !at_console(env(TMUX), over_ssh),
+        "in tmux attached over ssh"
+    );
+    assert!(
+        at_console(
+            env(&[("VTIUM_CONSOLE", "1"), ("STY", "1.pts-0.host")]),
+            here
+        ),
+        "in screen on the console"
+    );
+    assert_eq!(
+        tmux_said("SSH_CONNECTION", "SSH_CONNECTION=10.0.0.2 5 10.0.0.1 22\n").as_deref(),
+        Some("10.0.0.2 5 10.0.0.1 22")
+    );
+    assert_eq!(tmux_said("SSH_CONNECTION", "-SSH_CONNECTION\n"), None);
+    assert_eq!(tmux_said("SSH_CONNECTION", ""), None);
+    assert_eq!(away_line(false).as_deref(), Some("away\n"));
+    assert_eq!(away_line(true), None);
+    assert_eq!(entries("away\n"), Ok(vec![Entry::Away]));
+}
+
+/// Away from the console, root tells each running vtium that the new file
+/// waits for its next session with `next-session`, and records each
+/// answer as one that waits, so no step after it restarts that vtium.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console, the next login on a VT takes the change.
+#[test]
+fn away_each_running_vtium_hears_that_the_new_file_waits() {
+    let b = base("wait-all");
+    let run = b.join("run");
+    let socket = console_socket(&run, 65);
+    let heard = std::thread::spawn(move || {
+        let conn = connection(&socket);
+        let asked = request(&conn);
+        answer(&conn, "ok");
+        asked
+    });
+    let waited = crate::vts::wait_all(&run);
+    assert_eq!(heard.join().unwrap().as_deref(), Some("next-session"));
+    assert_eq!(
+        waited,
+        BTreeMap::from([(
+            65,
+            crate::vts::Reload::Waits(Some(vtium_settings::control::Answer::Ok(Vec::new())))
+        )])
+    );
+}
+
+/// A draft of system fonts alone installs the fonts alone, made on the
+/// console or away from it.
+#[test]
+fn a_save_of_system_fonts_alone_made_away_installs_the_fonts_alone() {
+    let font = Entry::Write {
+        name: format!("{SYSTEM_FONT}/Mono.ttf"),
+        was: None,
+    };
+    assert!(fonts_only(&[font.clone(), Entry::TrialVt(3)]));
+    assert!(fonts_only(&[font.clone(), Entry::Away]));
+    let conf = Entry::Write {
+        name: "vtium.conf".to_owned(),
+        was: None,
+    };
+    assert!(!fonts_only(&[font, conf, Entry::Away]));
 }
 
 /// The draft names the VT of the console the person saved from, from the
@@ -1216,59 +1370,55 @@ fn the_manifest_names_the_vt_of_the_console_saved_from() {
     assert!(entries("trial\ttty0\n").is_err());
 }
 
-/// A preview against a fake console: the draft with the path applied is
-/// staged as the candidate and its new frit is in place when `preview`
-/// comes, and after it nothing under the configuration directory has
-/// changed, the frit is gone and nothing staged is left, whether `k` was
-/// pressed or not. `ok` keeps the path; `error reverted` does not, and
-/// apply says why.
+/// A preview's draft names the session vtium-config runs in, from the
+/// `VTIUM_HEAD` and `VTIUM_CONSOLE` vtium gives it, and apply reads it
+/// back; with no session, or a name no session could have, the line names
+/// none, and a line that names a session badly refuses the manifest.
 ///
 /// References:
-/// - ADR-1401 D12, "A preview is a trial that always goes back".
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look, for the session that confirmed it.
 #[test]
-fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
+fn a_preview_s_draft_names_the_session_it_runs_in() {
+    use vtium_settings::control::Session;
+    let line = preview_line(Some("desk"), Some("3"));
+    assert_eq!(line, "preview\tdesk\t3\n");
+    let session = Session {
+        head: "desk".to_owned(),
+        console: 3,
+    };
+    assert_eq!(entries(&line), Ok(vec![Entry::Preview(Some(session))]));
+    for (head, console) in [
+        (None, Some("3")),
+        (Some("desk"), None),
+        (Some("two words"), Some("3")),
+        (Some("desk"), Some("x")),
+    ] {
+        assert_eq!(
+            preview_line(head, console),
+            "preview\n",
+            "{head:?} {console:?}"
+        );
+    }
+    assert_eq!(entries("preview\n"), Ok(vec![Entry::Preview(None)]));
+    assert!(entries("preview\tdesk\tx\n").is_err());
+}
+
+/// A preview against a fake console: the draft with the path applied is
+/// staged as the candidate when `preview` comes, and after it vtium.conf
+/// is as it was and nothing staged is left, whatever key was pressed. `ok`
+/// keeps the path; `error reverted` does not, and apply says why.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: a confirmed route lasts as long as a confirmed look, in the session, and not installed.
+#[test]
+fn a_preview_installs_nothing_and_keeps_the_path_only_on_k() {
     use super::preview::Previewed;
-    use crate::draft::FileEdit;
-    let base = trusted_base("preview");
-    let etc = base.join("etc");
-    let fonts = etc.join("fonts");
-    std::fs::create_dir_all(&fonts).unwrap();
-    let before = "font-size=12\n";
-    std::fs::write(etc.join("vtium.conf"), before).unwrap();
-    let drafts = base.join("drafts");
-    std::fs::create_dir(&drafts).unwrap();
-    let runtime_dir = base.join("runtime");
-    std::fs::DirBuilder::new()
-        .mode(0o700)
-        .create(&runtime_dir)
-        .unwrap();
-    let runtime = Ok(runtime_dir);
+    let (base, plan, targets) = preview_plan("preview", false);
+    let etc = targets.configdir.clone();
+    let before = std::fs::read(etc.join("vtium.conf")).unwrap();
+    let (drafts, runtime) = preview_dirs(&base);
     let short = short_run();
     let run = short.to_path_buf();
-    let targets = Targets {
-        configdir: etc.clone(),
-        frits: Ok(fonts.clone()),
-        vtium: "/bin/true".into(),
-    };
-    let frit = fonts.join("mine.vtfrit");
-    let plan = Plan {
-        after: Default::default(),
-        files: vec![
-            FileEdit {
-                path: frit.clone(),
-                old: None,
-                new: "source=builtin:unifont\n".to_owned(),
-            },
-            FileEdit {
-                path: etc.join("vtium.conf"),
-                old: Some(before.to_owned()),
-                new: "font-size=13\n".to_owned(),
-            },
-        ],
-        removals: Vec::new(),
-        system_fonts: Vec::new(),
-        accepts: Accepts::Nothing,
-    };
     let vt = 62;
     let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
     let preview = |out: &mut Vec<u8>| {
@@ -1288,14 +1438,13 @@ fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
         (Console::PreviewRevert, Previewed::Reverted(vt)),
         (Console::PreviewKeep, Previewed::Kept(vt)),
     ] {
-        let fake = fake_console(&run, vt, frit.clone(), console);
+        let fake = fake_console(&run, vt, etc.join("none"), console);
         let mut out = Vec::new();
         let previewed = preview(&mut out);
         let seen = fake.join().unwrap();
         let said = String::from_utf8_lossy(&out);
         assert_eq!(seen.heard, ["preview"], "{said}");
         assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
-        assert!(seen.added_in_place, "{said}");
         assert_eq!(Previewed::read(&said), Some(ended.clone()), "{said}");
         match ended {
             Previewed::Kept(_) => assert_eq!(previewed, Ok(true), "{said}"),
@@ -1303,13 +1452,121 @@ fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
         }
         assert_eq!(
             std::fs::read(etc.join("vtium.conf")).unwrap(),
-            before.as_bytes(),
+            before,
             "{said}"
         );
-        assert!(!frit.exists(), "{said}");
         assert!(!folder.exists(), "{said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
+}
+
+/// A live trial installs nothing under /etc, so apply refuses a preview
+/// whose draft installs a font set, before it writes or stages anything
+/// and before it asks a vtium.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+#[test]
+fn a_preview_whose_draft_installs_a_font_set_is_refused_before_anything() {
+    let (base, plan, targets) = preview_plan("preview-font-set", true);
+    let etc = targets.configdir.clone();
+    let before = std::fs::read(etc.join("vtium.conf")).unwrap();
+    let (drafts, runtime) = preview_dirs(&base);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 63;
+    let frit = etc.join("fonts").join("mine.vtfrit");
+    let fake = fake_console(&run, vt, frit.clone(), Console::PreviewRevert);
+    let draft = write_preview_draft(&drafts, &plan, &targets).unwrap();
+    let mut out = Vec::new();
+    let previewed = crate::places::with_run_dir(&run, || {
+        super::install::apply(&draft, &targets, &no_helper(), &runtime, &mut out)
+    });
+    // the fake console hears this test's own line where apply asked it
+    // nothing; where apply asked it, it has closed its socket
+    let poke = rustix::net::socket(
+        rustix::net::AddressFamily::UNIX,
+        rustix::net::SocketType::SEQPACKET,
+        None,
+    )
+    .unwrap();
+    let at =
+        rustix::net::SocketAddrUnix::new(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    if rustix::net::connect(&poke, &at).is_ok() {
+        rustix::net::send(&poke, b"nothing", rustix::net::SendFlags::empty()).unwrap();
+    }
+    let seen = fake.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(
+        previewed,
+        Err(words::PREVIEW_NEEDS_SAVE.to_owned()),
+        "{said}"
+    );
+    assert_eq!(seen.heard, ["nothing"], "apply asked no vtium: {said}");
+    assert!(!seen.added_in_place, "{said}");
+    assert!(seen.staged.is_none(), "{said}");
+    assert!(!frit.exists(), "{said}");
+    assert_eq!(
+        std::fs::read(etc.join("vtium.conf")).unwrap(),
+        before,
+        "{said}"
+    );
+}
+
+/// The trusted base `name` with an installed vtium.conf, `font-size=12`,
+/// and the plan of a preview that changes it to `font-size=13`, and that
+/// adds the font set `mine` where `font_set`, with the targets under it.
+fn preview_plan(name: &str, font_set: bool) -> (Base, Plan, Targets) {
+    use crate::draft::FileEdit;
+    let base = trusted_base(name);
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let before = "font-size=12\n";
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    let mut files = vec![FileEdit {
+        path: etc.join("vtium.conf"),
+        old: Some(before.to_owned()),
+        new: "font-size=13\n".to_owned(),
+    }];
+    if font_set {
+        files.insert(
+            0,
+            FileEdit {
+                path: fonts.join("mine.vtfrit"),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+        );
+    }
+    let plan = Plan {
+        after: Default::default(),
+        files,
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
+    };
+    let targets = Targets {
+        configdir: etc,
+        frits: Ok(fonts),
+        vtium: "/bin/true".into(),
+    };
+    (base, plan, targets)
+}
+
+/// The drafts' folder and the runtime folder, under `base`, of a
+/// preview's tests.
+fn preview_dirs(base: &Path) -> (PathBuf, Result<PathBuf, String>) {
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    (drafts, Ok(runtime_dir))
 }
 
 /// The trial stages, beside the file the draft writes, the installed one
@@ -1358,6 +1615,8 @@ fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     let vt = 61;
     for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
@@ -1456,7 +1715,8 @@ fn answer(conn: &OwnedFd, line: &str) {
 /// answers `ok` and `kept`, and hears the trial's connection until it
 /// closes. It answers `installed` with `installed`'s line where one is
 /// given, as a vtium that went back at its limit before `installed`
-/// came, and closes the connection; `revert` it answers `ok`. Then it
+/// came, and closes the connection; apply's close of its own side ends
+/// the hearing. Then it
 /// answers each request on a later connection `ok`, as a vtium answers
 /// `reload`, until one says `done` ([`console_done`]).
 fn keeping_console<R: Send + 'static>(
@@ -1474,16 +1734,12 @@ fn keeping_console<R: Send + 'static>(
         answer(&conn, "ok");
         answer(&conn, "kept");
         while let Some(said) = request(&conn) {
-            match said.as_str() {
-                "installed" => {
-                    if let Some(line) = installed {
-                        answer(&conn, line);
-                    }
-                    heard.trial.push(said);
-                    break;
+            if said == "installed" {
+                if let Some(line) = installed {
+                    answer(&conn, line);
                 }
-                "revert" => answer(&conn, "ok"),
-                _ => {}
+                heard.trial.push(said);
+                break;
             }
             heard.trial.push(said);
         }
@@ -1533,6 +1789,8 @@ fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     }
 }
 
@@ -1718,6 +1976,59 @@ fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
     }
 }
 
+/// A file changed in another editor while the trial ran is never written
+/// over: once k keeps the trial, apply reads vtium.conf and the batch file
+/// again, and where either is no longer what it found before the trial,
+/// it closes the trial's connection in place of sending `installed`,
+/// which sends vtium back, writes nothing, and says
+/// that the file changed during the trial.
+#[test]
+fn a_file_changed_during_the_trial_is_not_written_over() {
+    let base = trusted_base("changed-in-trial");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let batch = targets.configdir.join("batch.conf");
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 55;
+    let batch_plan = Plan {
+        files: vec![crate::draft::FileEdit {
+            path: batch.clone(),
+            old: None,
+            new: String::new(),
+        }],
+        ..Plan::default()
+    };
+    for (plan, edited) in [
+        (conf_plan(&conf, "font-size=12\n", "font-size=13\n"), &conf),
+        (batch_plan, &batch),
+    ] {
+        std::fs::write(&conf, "font-size=12\n").unwrap();
+        let _ = std::fs::remove_file(&batch);
+        let hand = edited.clone();
+        let fake = keeping_console(&run, vt, None, move |_| {
+            // the edit in another editor, during the countdown
+            std::fs::write(&hand, "font-size=99\n").unwrap();
+        });
+        let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+        console_done(&run, vt);
+        let (heard, ()) = fake.join().unwrap();
+        assert_eq!(
+            got,
+            Err(words::changed_during_trial(edited.display(), vt)),
+            "{said}"
+        );
+        // apply closed the trial's connection, which sends vtium back
+        assert_eq!(heard.trial, ["trial"], "{said}");
+        assert_eq!(heard.later, Vec::<String>::new(), "{said}");
+        assert_eq!(std::fs::read_to_string(edited).unwrap(), "font-size=99\n");
+        assert!(said.lines().any(|l| l == "trial reverted 55"), "{said}");
+        let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+        assert!(!folder.exists(), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
 /// What the step on the VTs records of the trial's VT: the trial's first
 /// answer where vtium kept the candidate and its reload applied, and the
 /// reload's own answer otherwise.
@@ -1740,10 +2051,10 @@ fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
 }
 
 /// A removal that fails after k, once vtium.conf is written, ends the
-/// kept trial with `installed`, not `revert`: /etc/vtium holds the new
+/// kept trial with `installed`, not a close: /etc/vtium holds the new
 /// configuration, which vtium then runs, and apply names the file that
 /// was not removed. A write that fails before vtium.conf is written still
-/// sends `revert`.
+/// closes the trial's connection, which sends vtium back.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: vtium never runs a configuration that `/etc/vtium` does not hold.

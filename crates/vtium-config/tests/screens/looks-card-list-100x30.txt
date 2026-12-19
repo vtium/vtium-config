@@ -1,30 +1,30 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk
-
+ big · [u] Try it now
+   Used by        desk
    Name           big
    Font set       proof
-   Size          ┌───────────────────────────┐
-   Color scheme  │ ○ none, from vtium.conf   │
-   vtlook        │ ○ minspec-16              │
-   Pointer theme │ ● proof                   │tium.conf
-   Smallest cell │ ○ tiny5                   │
- Saving applies a│ ○ vtium-builtin, built in │.
-                 └───────────────────────────┘
- Fonts by role                                                                     ○ not all active
-   Text           JetBrains Mono                                 ✗ missing  [Enter] says why
-
-
-
-
-
-
-
-
-
-
-
-
-
+   Text font      JetBrains Mono
+   Size           11 pt
+                 ┌─────────────────────────────┐
+                 │ ○ same as every look: 12 pt │
+                 │ ○ automatic                 │
+                 │ ○ 6 pt                      │
+                 │ ○ 7 pt                      │
+                 │ ○ 8 pt                      │
+                 │ ○ 9 pt                      │
+                 │ ○ 10 pt                     │
+                 │ ● 11 pt                     │
+                 │ ○ 12 pt                     │
+                 │ ○ 13 pt                     │
+                 │ ○ 14 pt                     │
+                 │ ○ 16 pt                     │
+                 │ ○ 18 pt                     │
+                 │ ○ 20 pt                     │
+                 │ ○ 24 pt                     │
+                 │ ○ 28 pt                     │
+                 │ ○ 32 pt                     │
+                 └─────────────────────────────┘
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit

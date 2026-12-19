@@ -10,16 +10,16 @@
 
 /// A preview of the font set `font`, which is not installed.
 pub fn no_font_set(font: &str) -> String {
-    format!("there is no font set {font}")
+    format!("font set {font} is not installed")
 }
 
 /// Why the font file at `path` cannot be previewed: the font set that
 /// draws the file alone cannot name it.
 pub fn unpreviewable(path: &str) -> String {
     format!(
-        "{path}: vtium-config cannot preview this font file, because a font set cannot name a file whose name holds a control character or a #, or starts or ends with a space."
+        "{path}: vtium-config cannot preview this font file. A font set cannot name a file with a control character or a # in its name, or a space at its start or end."
     )
 }
 
 /// What a font set draws when the font helper gave no answer for it.
-pub const FONT_HELPER_NO_ANSWER: &str = "the font helper did not answer";
+pub const FONT_HELPER_NO_ANSWER: &str = "the font helper did not respond";

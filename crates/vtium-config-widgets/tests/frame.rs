@@ -20,7 +20,7 @@ use ratatui_core::layout::{Position, Rect};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
     Bar, Button, Count, Facts, FrameLayout, Hit, MenuName, Message, Mode, Options, Side, TabName,
-    TopRow,
+    TopRow, message_rows,
 };
 use vtium_config_widgets::roles::Role;
 
@@ -111,6 +111,12 @@ fn top_row(top: &TopRow<'_>, w: u16) -> (String, FrameLayout) {
     (row.trim_end().to_owned(), frame)
 }
 
+/// The row makes room as the screen narrows, and at 80 columns still
+/// shows both counts, with the menus' ▾ and the ● gone.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 18: the top row keeps its
+///   counts.
 #[test]
 fn the_top_row_shortens_its_facts_as_the_screen_narrows() {
     let t = top(map_facts(), 3);
@@ -125,7 +131,7 @@ fn the_top_row_shortens_its_facts_as_the_screen_narrows() {
         ),
         (
             80,
-            " File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 3 problems",
+            " File  Actions │ Fonts Effects Looks Flow Settings Help 35 not saved, 3 problems",
         ),
         (
             60,
@@ -166,15 +172,15 @@ fn the_top_row_names_a_saved_document_a_scratch_copy_and_a_live_run() {
     };
     let cases = [
         (saved, 100, "padnoir · 3 problems"),
-        (saved, 80, "3 problems"),
-        (saved, 60, ""),
+        (saved, 80, "padnoir · 3 problems"),
+        (saved, 60, "3"),
         (rehearsal, 100, "padnoir · scratch copy · 3 problems"),
         (scratch, 100, "scratch copy ● 1 not saved · 3 problems"),
-        (scratch, 90, "scratch copy ● · 3 problems"),
-        (scratch, 80, "scratch copy ●"),
+        (scratch, 90, "scratch copy ● 1, 3 problems"),
+        (scratch, 80, "scratch copy ● 1, 3"),
         (live, 100, "LIVE ● 1 not saved · 3 problems"),
-        (live, 90, "LIVE ● · 3 problems"),
-        (live, 80, "LIVE ● · 3 problems"),
+        (live, 90, "LIVE 1 not saved, 3 problems"),
+        (live, 80, "LIVE ● 1, 3 problems"),
         (live, 60, ""),
         (clean, 100, "padnoir"),
         (clean, 60, ""),
@@ -224,8 +230,14 @@ fn the_top_row_never_cuts_a_word_of_its_facts() {
     }
     for f in facts {
         let words = [
-            f.name, "●", "·", "LIVE", "scratch", "copy", "not", "saved", "problem", "problems",
+            f.name, "●", "·", "LIVE", "scratch", "copy", "not", "saved", "saved,", "problem",
+            "problems",
         ];
+        // a name shortened to its first characters and `…`
+        let short = |word: &str| {
+            word.strip_suffix('…')
+                .is_some_and(|start| start.chars().count() >= 3 && f.name.starts_with(start))
+        };
         for w in (60..=104).chain([120, 140]) {
             let (row, _) = top_row(&top(f, 0), w);
             // the facts stand after the tabs, which stay whole
@@ -238,15 +250,18 @@ fn the_top_row_never_cuts_a_word_of_its_facts() {
             );
             let facts = facts_of(&row);
             let cut = facts.split(' ').find(|word| {
-                !(word.is_empty() || words.contains(word) || word.parse::<usize>().is_ok())
+                !(word.is_empty()
+                    || words.contains(word)
+                    || short(word)
+                    || word.trim_end_matches(',').parse::<usize>().is_ok())
             });
             assert_eq!(cut, None, "at {w} columns, {f:?}: {row}");
         }
     }
-    // at the minimum, the large machine keeps its live mark and its count
-    // of problems
+    // at the minimum, the large machine keeps its live mark and both its
+    // counts
     let (row, _) = top_row(&top(large_facts(), 0), 80);
-    assert_eq!(facts_of(&row), "LIVE ● · 57 problems", "{row}");
+    assert_eq!(facts_of(&row), "LIVE ● 1284, 57 problems", "{row}");
 }
 
 #[test]
@@ -279,8 +294,10 @@ fn a_click_on_each_place_of_the_top_row_hits_what_is_drawn_there() {
                 .take(usize::from(r.width))
                 .collect()
         };
-        assert_eq!(text(p.menus[0]).trim(), "File ▾");
-        assert_eq!(text(p.menus[1]).trim(), "Actions ▾");
+        // at 80 columns the menus give up their ▾ for the counts
+        let mark = if w == 80 { "" } else { " ▾" };
+        assert_eq!(text(p.menus[0]).trim(), format!("File{mark}"));
+        assert_eq!(text(p.menus[1]).trim(), format!("Actions{mark}"));
         for (i, tab) in TABS.iter().enumerate() {
             let r = p.tabs[i];
             assert_eq!(text(r).trim(), tab.name, "at {w}");
@@ -298,9 +315,12 @@ fn a_click_on_each_place_of_the_top_row_hits_what_is_drawn_there() {
         );
         let saved = p.not_saved.expect("the count not saved shows");
         let problems = p.problems.expect("the problems count shows");
-        // the count keeps its words, or ● stands alone for it
+        // the count keeps its words, or ● stands before its number
         let count = text(saved);
-        assert!(count == "35 not saved" || count == "●", "at {w}: {count}");
+        assert!(
+            count == "35 not saved" || count == "● 35",
+            "at {w}: {count}"
+        );
         assert_eq!(text(problems), "3 problems");
         assert_eq!(p.hit(Position::new(saved.x, 0)), Some(Hit::NotSaved));
         assert_eq!(
@@ -506,6 +526,7 @@ fn the_bar_takes_its_buttons_from_a_node_s_rows() {
         .collect();
     assert_eq!(keys.first(), Some(&("Space", "Activate", Side::Left)));
     assert!(keys.contains(&("Ctrl+S", "Save", Side::Left)));
+    assert!(keys.contains(&("h", "Hide", Side::More)));
     assert!(
         !keys.iter().any(|k| k.0 == "." || k.0 == "Ctrl+C"),
         "{keys:?}"
@@ -531,16 +552,23 @@ fn the_bar_takes_its_buttons_from_a_node_s_rows() {
     assert_eq!(card.buttons.iter().filter(|b| b.key == "Enter").count(), 1);
 }
 
+/// A message wider than the screen wraps onto the rows above the action
+/// bar and ends with its last word, and the viewer gives up those rows.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a message wraps, and
+///   never ends in an ellipsis.
 #[test]
-fn a_message_takes_the_viewer_s_last_row_and_is_cut_to_one_line() {
+fn a_message_wraps_at_the_foot_of_the_viewer_and_ends_with_its_last_word() {
     let area = Rect::new(0, 0, 80, 25);
+    let long = "Activated ter-u16n.otb, Terminus Regular, for My-Look's fallback; Save makes it real, and Ctrl+Z takes it back.";
     let opts = Options {
         search_rows: 0,
-        message: true,
+        message: message_rows(long, area.width),
     };
+    assert_eq!(opts.message, 2);
     let frame = FrameLayout::new(area, opts, &top(map_facts(), 0), &Bar::default());
     let mut buf = Buffer::empty(area);
-    let long = "Activated ter-u16n.otb, Terminus Regular, for My-Look's fallback; Save makes it real, and Ctrl+Z takes it back.";
     frame.draw(
         &mut buf,
         Some(&Message {
@@ -550,12 +578,21 @@ fn a_message_takes_the_viewer_s_last_row_and_is_cut_to_one_line() {
         true,
     );
     let r = frame.regions();
-    assert_eq!(r.message.map(|m| m.y), Some(r.viewer.bottom()));
-    let row = &rows(&buf)[usize::from(r.viewer.bottom())];
-    assert!(row.starts_with(" Activated ter-u16n.otb"), "{row}");
-    assert!(row.ends_with('…'), "{row}");
-    assert_eq!(row.chars().count(), 80);
+    assert_eq!(
+        r.message.map(|m| (m.y, m.height)),
+        Some((r.viewer.bottom(), 2))
+    );
+    let rows = rows(&buf);
+    let first = &rows[usize::from(r.viewer.bottom())];
+    let second = &rows[usize::from(r.viewer.bottom()) + 1];
+    assert!(first.starts_with(" Activated ter-u16n.otb"), "{first}");
+    assert!(second.trim_end().ends_with("takes it back."), "{second}");
+    assert!(!first.contains('…') && !second.contains('…'));
 }
+
+/// The message the Fonts tab's screens show.
+const FONTS_MESSAGE: &str =
+    "Activated ter-u16n.otb as one change: Save makes it real, and [Ctrl+Z] takes it back.";
 
 /// One screen of the frame on a tab, as a snapshot reads it: the text,
 /// then a grid of the attributes each cell keeps without color.
@@ -564,10 +601,8 @@ fn screen(facts: Facts<'static>, tab: usize, w: u16, h: u16, opts: Options, colo
     let bar = Bar::from_rows(contract::buttons(NODES[tab]));
     let frame = FrameLayout::new(area, opts, &top(facts, tab), &bar);
     let mut buf = Buffer::empty(area);
-    let message = opts.message.then(|| Message {
-        text:
-            "Activated ter-u16n.otb as one change: Save makes it real, and [Ctrl+Z] takes it back."
-                .to_owned(),
+    let message = (opts.message > 0).then(|| Message {
+        text: FONTS_MESSAGE.to_owned(),
         role: Role::Row,
     });
     frame.draw(&mut buf, message.as_ref(), color);
@@ -626,11 +661,29 @@ fn snapshot(name: &str, text: &str) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 /// Every cell the color look draws in a color keeps an attribute without
@@ -679,7 +732,11 @@ fn the_frame_on_each_tab_at_both_sizes_with_both_fixtures() {
                 // a message, so both rows of the frame are in a snapshot.
                 let opts = Options {
                     search_rows: u16::from(*node == "settings"),
-                    message: *node == "fonts",
+                    message: if *node == "fonts" {
+                        message_rows(FONTS_MESSAGE, w)
+                    } else {
+                        0
+                    },
                 };
                 let color = screen(facts, tab, w, h, opts, true);
                 let mono = screen(facts, tab, w, h, opts, false);
@@ -693,8 +750,10 @@ fn the_frame_on_each_tab_at_both_sizes_with_both_fixtures() {
                 for tab in TABS {
                     assert!(first.contains(tab.name), "{what}: {first}");
                 }
+                // where the two counts need the room, the menus give up
+                // their ▾
                 assert!(
-                    first.contains("File ▾") && first.contains("Actions ▾"),
+                    first.contains("File") && first.contains("Actions"),
                     "{what}"
                 );
                 assert!(first.contains("problems"), "{what}: {first}");

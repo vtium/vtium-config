@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
-┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │┌──────────────────────────────┐
-│ Open                           › ││   spare                      │
-├──────────────────────────────────┤│ ✓ workstation                │han All
-│ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤ each font
-│ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │has not
-├──────────────────────────────────┤└──────────────────────────────┘
-│ Save…                   Ctrl+S   │2 active      │
-│ Show changes                     │ active       │ [Enter] lists the filters
-│ Problems                 Alt+P   │ active       │
-│ Edit as text…                    │ names it     │
-├──────────────────────────────────┤· big         │
-│ Revert to saved…                 │───────────── │
-│ History                        › │              │
-├──────────────────────────────────┤────────────┐ │
-│ Quit                         q   │            │ │
-└──────────────────────────────────┘            │ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-└───────────────────────────────────────────────┘ │
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
+┌───────────────────────────────────┐───────────────────────────────────────────
+│ New…                              │┌──────────────────────────────┐
+│ Open                            › ││   spare                      │
+├───────────────────────────────────┤│ ✓ workstation                │
+│ Undo · nothing to undo   Ctrl+Z   │├──────────────────────────────┤
+│ Redo · nothing to redo   Ctrl+Y   ││   Manage configurations…     │
+├───────────────────────────────────┤└──────────────────────────────┘
+│ Save…                    Ctrl+S   │
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
+                                                  │
+                                                  │
+                                                  │
+                                                  │
+                                                  │
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                             [q] Quit

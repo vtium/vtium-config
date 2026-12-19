@@ -92,6 +92,14 @@ fn retype(tab: &mut Looks, shared: &Shared, name: &str) {
     type_in(tab, shared, "char.typing", name);
 }
 
+/// The text of the scheme's name being typed, `None` when no name is.
+fn typed(tab: &Looks) -> Option<String> {
+    match tab.scheme_form()? {
+        forms::scheme::Form::Naming { text, .. } => Some(text.text().to_owned()),
+        forms::scheme::Form::Editing(_) => None,
+    }
+}
+
 /// The highlighted scheme's name.
 fn highlighted(tab: &Looks, shared: &Shared) -> Option<String> {
     match tab.highlighted(shared) {
@@ -157,7 +165,7 @@ fn n_makes_a_scheme_of_your_own_from_legacy_as_one_change_that_undo_takes_back()
         assert_eq!(schemes::mark(&shared, &s), Some(words::NEW_NOT_SAVED));
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(
-            drawn.contains("new-scheme · new, not saved"),
+            common::listed(&drawn, "new-scheme", words::NEW_NOT_SAVED),
             "{machine}\n{drawn}"
         );
         shared.undo();
@@ -213,6 +221,7 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
     for (machine, build) in machines() {
         let shared = build();
         let (_, own) = on(&shared, Kind::Own);
+        let bad = vtium_config_core::schemes::words::bad_name("a/b");
         for (row, kind) in [
             ("n.view.resources", Kind::BuiltIn),
             ("c.view.resources", Kind::Shipped),
@@ -220,7 +229,7 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
         ] {
             for (name, why) in [
                 ("legacy", "is a built-in color scheme"),
-                ("a/b", "cannot be named"),
+                ("a/b", bad.as_str()),
                 ("custom", "custom"),
                 (own.as_str(), "exists already"),
             ] {
@@ -243,6 +252,10 @@ fn new_copy_and_rename_refuse_a_bad_or_taken_name_with_the_reason() {
                     "{machine} {row} {name} made a change"
                 );
                 assert_eq!(tab.node(), "looks.scheme-name", "the name stays typed");
+                // the refused name is offered again, so the next
+                // character typed replaces it whole
+                type_in(&mut tab, &shared, "char.typing", "x");
+                assert_eq!(typed(&tab), Some("x".to_owned()), "{machine} {row} {name}");
             }
         }
     }
@@ -405,7 +418,10 @@ fn r_asks_once_naming_the_looks_and_the_yes_removes_the_scheme_as_one_change() {
             "{machine}"
         );
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-        assert!(drawn.contains(&format!("{own} · removed")), "{drawn}");
+        assert!(
+            common::listed(&drawn, &own, words::REMOVED_AT_SAVE),
+            "{drawn}"
+        );
         assert!(drawn.contains(words::REMOVED_AT_SAVE), "{drawn}");
         // r again takes the mark back as one change
         let made = act(&mut tab, &shared, "r.view.resources");
@@ -458,7 +474,9 @@ fn e_on_a_shipped_scheme_copies_it_first_and_opens_the_editor_on_the_copy() {
             let made = act(&mut tab, &shared, "e.view.resources");
             fits(&made);
             assert!(
-                said(&made).iter().any(|l| l.contains("makes a copy")),
+                said(&made)
+                    .iter()
+                    .any(|l| l.contains("makes your own copy")),
                 "{made:?}"
             );
             assert_eq!(tab.node(), "looks.scheme-name", "{machine} {kind:?}");

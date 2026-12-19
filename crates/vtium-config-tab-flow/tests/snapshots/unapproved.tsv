@@ -1,0 +1,94 @@
+# The snapshots of this crate's screens that the maintainer has not approved: NAME and why. A listed snapshot is compared, and a difference is reported and fails no run. The row goes when the maintainer approves the snapshot on the picture sheet, and from then on a difference fails.
+detail-large-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-large-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-large-last-choice-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-large-last-choice-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-workstation-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-workstation-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-workstation-last-choice-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+detail-workstation-last-choice-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+label-set-large-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+label-set-large-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+label-set-workstation-100x30	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+label-set-workstation-80x25	unapproved since it was written: ADR-1206 D5 calls the TUI's snapshots provisional until the maintainer accepts them, and no record shows an approval
+card-list-large-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+card-list-large-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+card-list-workstation-100x30	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+card-list-workstation-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+new-card-large-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+new-card-workstation-80x25	unapproved since 2026-12-16: the screen moved with the maintainer's first bulk rewording, the 723 texts of strings-f21cc40c7.csv (ADR-1521 D5)
+card-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-login-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-login-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-switch-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-switch-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-typing-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-typing-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+info-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+info-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+label-typing-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+label-typing-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+maker-display-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+maker-display-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+maker-input-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+maker-input-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+others-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+page-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+page-large-last-display-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+page-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-large-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-typing-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-typing-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-usb-large-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-usb-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-usb-workstation-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-usb-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-workstation-100x30	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+picker-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+revise-large-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+revise-workstation-80x25	unapproved since 2026-12-16: the screen moved with the layout rules 15 to 18 of every screen (UI spec card 12): a box covers its rows from edge to edge, the top row keeps its counts, and a hint wraps
+card-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-login-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-login-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-switch-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-switch-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-typing-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-typing-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+card-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+info-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+info-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+label-typing-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+label-typing-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+new-card-large-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+new-card-workstation-100x30	unapproved since 2026-12-16: every screen rule 14: fields, lists, titles and chains
+demo-cpu-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+demo-cpu-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+demo-cpu-fb-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+demo-gpu-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+demo-gpu-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+demo-gpu-fb-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-built-in-default-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-paths-roaming-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-built-in-default-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-kiosk-admin-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-shared-vts-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+example-stations-80x25	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+page-workstation-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+revise-workstation-100x30	unapproved since 2026-12-16: card 12b: the layout rules 15 to 18
+maker-display-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-display-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-input-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+maker-input-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-large-80x25	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+others-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+picker-typing-large-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+picker-typing-workstation-100x30	unapproved since 2026-12-17: make bless wrote it from vtium's output, and the maintainer has not reviewed it
+demo-cpu-fb-80x25	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click
+demo-gpu-fb-80x25	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click
+example-kiosk-admin-100x30	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click
+example-paths-roaming-100x30	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click
+example-vt-clash-100x30	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click
+example-vt-clash-80x25	unapproved since 2026-12-17: card 15: the Flow tab names its templates Add display, Add input and the rest, and its cases pick each part in one click

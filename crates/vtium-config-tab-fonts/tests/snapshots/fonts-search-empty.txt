@@ -1,13 +1,10 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found                       
+ ▾ File types · matching $vga                    0 of 5 files │ [Enter] Back to families            
  ○ not all active · workstation's fonts: 1 missing            │                                     
- No font's family or file name matches $vga.                  │ A filter other than All fonts       
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
-                                                              │ helper has not described.           
-                                                              │                                     
-                                                              │ [Enter] lists the filters           
+ No font family or file name matches $vga.                    │                                     
+ [Backspace] edits the pattern. [Esc] clears it.              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -16,16 +13,19 @@
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
  ? $vga_                                      ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -61,33 +61,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga   0 of 6 fonts │ 5 fonts found               
+ ▾ File types · matching $vga        0 of 5 files │ [Enter] Back to families    
  ○ not all active · workstation's fonts: 1 missing│                             
- No font's family or file name matches $vga.      │ A filter other than All     
- [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
-                                                  │ the font helper has not     
-                                                  │ described.                  
-                                                  │                             
-                                                  │ [Enter] lists the filters   
+ No font family or file name matches $vga.        │                             
+ [Backspace] edits the pattern. [Esc] clears it.  │                             
                                                   │                             
                                                   │                             
                                                   │                             
                                                   │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
  ? $vga_                  ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B...................
+.B.......B..........rrrXrrrB.......B.......B..B........B........................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
@@ -115,13 +115,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga            0 of 3001 fonts │ 3000 fonts found                    
+ ▾ File types · matching $vga                 0 of 3000 files │ [Enter] Back to families            
  ○ not all active · lab's fonts: 1 missing                    │                                     
- No font's family or file name matches $vga.                  │ A filter other than All fonts       
- [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
-                                                              │ helper has not described.           
-                                                              │                                     
-                                                              │ [Enter] lists the filters           
+ No font family or file name matches $vga.                    │                                     
+ [Backspace] edits the pattern. [Esc] clears it.              │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -130,16 +127,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
  ? $vga_                                      ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -175,33 +175,33 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $v… 0 of 3001 fonts │ 3000 fonts found            
+ ▾ File types · matching $vga     0 of 3000 files │ [Enter] Back to families    
  ○ not all active · lab's fonts: 1 missing        │                             
- No font's family or file name matches $vga.      │ A filter other than All     
- [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
-                                                  │ the font helper has not     
-                                                  │ described.                  
-                                                  │                             
-                                                  │ [Enter] lists the filters   
+ No font family or file name matches $vga.        │                             
+ [Backspace] edits the pattern. [Esc] clears it.  │                             
                                                   │                             
                                                   │                             
                                                   │                             
                                                   │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
  ? $vga_                  ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B...................
+.B.......B..........rrrXrrrB.......B.......B..B........B........................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................

@@ -43,11 +43,13 @@ pub const ALPHABET: &[(&str, Press)] = &[
     ("Esc", Press::Key(Key::ESCAPE)),
     ("F1", Press::Key(Key::plain(Code::F(1)))),
     ("F10", Press::Key(Key::plain(Code::F(10)))),
+    ("Ctrl-A", Press::Key(Key::ctrl('a'))),
     ("Ctrl-C", Press::Key(Key::ctrl('c'))),
     ("Ctrl-D", Press::Key(Key::ctrl('d'))),
     ("Ctrl-U", Press::Key(Key::ctrl('u'))),
     ("Ctrl-F", Press::Key(Key::ctrl('f'))),
     ("Ctrl-S", Press::Key(Key::ctrl('s'))),
+    ("Ctrl-R", Press::Key(Key::ctrl('r'))),
     ("Ctrl-Z", Press::Key(Key::ctrl('z'))),
     ("Ctrl-Y", Press::Key(Key::ctrl('y'))),
     ("Alt-F", Press::Key(Key::alt('f'))),
@@ -137,24 +139,25 @@ pub fn name_of(name: &str) -> Option<&'static str> {
 /// from, because the abstract state does not tell their highlighted item
 /// apart from another of its group: each reaches an item whose Enter or
 /// Space opens a node that the group's first item does not.
-pub const SEEDS: [&[&str]; 9] = [
-    // a look card's Font set line, whose Enter opens its list
-    &["3", "Enter", "Down"],
+pub const SEEDS: [&[&str]; 10] = [
+    // The look's Text font line opens the family picker.
+    &["3", "Enter", "Down", "Down"],
+    // The next line opens the list of sizes.
+    &["3", "Enter", "Down", "Down", "Down"],
     // a color scheme, whose Enter opens its detail
-    &["3", "Down", "Down", "Down", "Down", "Down", "Down"],
+    &[
+        "3", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Down",
+    ],
     // the new font set form's Name line, whose Enter types it
-    &["3", "Down", "n", "End", "Up"],
-    // the detail of a font in the person's own folders, on the Fonts tab:
-    // Sans serif opened, then the family Mine and its one style
     &[
-        "1", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Right", "Down", "Right",
-        "Right", "Enter",
+        "3", "Down", "Down", "Down", "Down", "Down", "n", "End", "Up",
     ],
-    // Add to a font set's question, on the Fonts tab: Monospace opened,
-    // then the active family Cullet Mono
+    // File types, then the detail of Mine in the person's own folder
     &[
-        "1", "Down", "Down", "Down", "Down", "Down", "Down", "Right", "Down", "a",
+        "1", "End", "Up", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter",
     ],
+    // Add to a font set on Cullet Mono, the first row in All families
+    &["1", "End", "Right", "Down", "a"],
     // the values of allow-window-ops, whose yes asks first
     &["Ctrl-F", "w", "i", "n", "d", "o", "w", "Enter", "Enter"],
     // NEW PATH's terminal box, whose Enter opens its card

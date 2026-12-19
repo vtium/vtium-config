@@ -2,10 +2,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Keyboard 07                                                                                 
                                                                                                     
- INPUT PART  Keyboard 07                                                                            
-   Label     none, [Enter] adds one     shown in vtium-config                                       
-                                                                                                    
- CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one         
+ INPUT PART Keyboard 07                                                                             
+   Label                                                                                            
+             shown in vtium-config                                                                  
+ CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest; [Enter] picks one          
    ○ All keyboards         every keyboard, connected now or later                                   
    ○ inputs on USB 0       every input on that port                                                 
    ○ Keyboard 00 (by id)   id 046d:c300                                                             
@@ -27,4 +27,4 @@
    ○ Keyboard 16 (by id)   id 046d:c310                                                             
    ○ Keyboard 17 (by id)   id 046d:c311                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More           [q] Quit 
+ [Esc] Back  [Enter] Label  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find         [q] Quit 

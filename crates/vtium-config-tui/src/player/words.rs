@@ -15,9 +15,6 @@
 use std::fmt::Display;
 use std::path::Path;
 
-/// A live run with changes not saved.
-pub const LIVE_UNSAVED: &str = "vtium-config: the configuration has changes that are not saved: save or revert them before a live run.";
-
 /// A live run with no log to write each real command to.
 pub const NO_LOG: &str =
     "vtium-config: a live run has no log to write its commands to, so it does not run.";
@@ -72,7 +69,7 @@ pub fn ended(file: &str, line: usize) -> String {
 /// The message row after a step failed: the report's first line, and F1
 /// for the rest.
 pub fn failed(first: &str) -> String {
-    format!("{first} [F1] says more.")
+    format!("{first} Press [F1] for more.")
 }
 
 /// The heading in a failure report over the screen as it was, which
@@ -85,37 +82,108 @@ pub fn step_ok(file: &str, line: usize, step: &impl Display) -> String {
     format!("{file}:{line}: {step}: ok")
 }
 
-/// Why `Expect Saved` failed: `n` changes are not saved.
-pub fn not_saved(n: usize) -> String {
-    match n {
-        1 => "1 change is not saved.".to_owned(),
-        n => format!("{n} changes are not saved."),
+/// The first line of the report of an `Expect At` that failed: the macro
+/// `file`, the step's `line`, the place the step expects, `expected`, and
+/// the place vtium-config is on, `at`, each a name that [`place`] gives.
+pub fn expected_at(file: &str, line: usize, expected: &str, at: &str) -> String {
+    let is_on = is_on(at);
+    format!("{file}, line {line}, expects {expected}. {is_on}")
+}
+
+/// Where vtium-config is when an `Expect At` failed, `at`, a name that
+/// [`place`] gives: the second sentence of the report's first line.
+fn is_on(at: &str) -> String {
+    format!("vtium-config is on {at}.")
+}
+
+/// A person's name for the node `node` of ADR-1403's interface tree, as
+/// a failed `Expect At` names the place it expects and the place
+/// vtium-config is on. A node with no name here keeps its id.
+pub fn place(node: &str) -> String {
+    match node {
+        "tui" => "the TUI",
+        "flow" => "the Flow tab",
+        "flow.detail" => "a part's detail on the Flow tab",
+        "flow.detail.typing" => "the label field of a part's detail",
+        "flow.detail.choices" => "the choices of a part's detail",
+        "flow.info" => "the detail of a part in CONFIGURATION",
+        "flow.card" => "a route's card",
+        "flow.card.list" => "the list box of a route's card",
+        "flow.card.typing" => "a text field of a route's card",
+        "flow.new-card" => "the card of NEW ROUTE",
+        "flow.maker" => "a part maker on the Flow tab",
+        "flow.maker.picker" => "the filter picker of a part maker",
+        "flow.maker.picker.typing" => "the text field of the filter picker",
+        "flow.others" => "the list of other inputs",
+        "flow.policy" => "the list box of the policies",
+        "looks" => "the Looks tab",
+        "looks-resources" => "the color schemes and pointer themes of the Looks tab",
+        "looks.look" => "a look's card",
+        "looks.look.list" => "the list box of a look's card",
+        "looks.look.typing" => "a text field of a look's card",
+        "looks.font-set" => "a font set's detail",
+        "looks.palette" => "a color scheme's detail",
+        "looks.pointer" => "a pointer theme's detail",
+        "looks.scheme-name" => "the name field of a color scheme",
+        "looks.scheme-edit" => "the color scheme editor",
+        "looks.scheme-edit.list" => "the list box of the color scheme editor",
+        "looks.scheme-edit.typing" => "a color field of the color scheme editor",
+        "looks.new-frit" => "the form for a new font set",
+        "looks.new-frit.typing" => "a text field of the font set form",
+        "looks.new-frit.list" => "the list box of the font set form",
+        "looks.font-set-name" => "the name field of a font set",
+        "fonts" => "the Fonts tab",
+        "fonts.add-to-set" => "the question of Add to a font set",
+        "fonts.font" => "a font's detail",
+        "fonts.card" => "a font's card",
+        "fonts.card.looks" => "the list of looks under a font's card",
+        "effects" => "the Effects tab",
+        "effects.filter" => "the filters of the Effects tab",
+        "effects.effect" => "an item's detail on the Effects tab",
+        "settings" => "the Settings tab",
+        "settings.section" => "a section of the Settings tab",
+        "settings.section.typing" => "the value field of a setting",
+        "settings.section.list" => "the list box of a setting",
+        "help" => "the Help tab",
+        "any" => "a screen over a tab",
+        "any.question.confirm" => "the question before an action",
+        "any.question.deactivate" => "the question before a deactivation",
+        "any.question.system-font" => "the question before a system font install",
+        "any.question.missing-font" => "the question about a missing font",
+        "any.question.window-ops" => "the question about Text area size set by programs",
+        "any.question.quit" => "the question before Quit",
+        "any.question.anyway" => "the question before Save saves anyway",
+        "any.problems.anyway" => "the Problems list under the question before Save saves anyway",
+        "any.use" => "the countdown of Use",
+        "any.too-small" => "the screen for a terminal that is too small",
+        "any.about" => "the help that [F1] opens",
+        "any.search" => "the search row",
+        "any.search.list" => "the search row of a list box",
+        "any.filter" => "a list with a filter",
+        "any.find" => "Find",
+        "any.menu.file" => "the File menu",
+        "any.menu.file.open" => "the Open submenu",
+        "any.menu.file.history" => "the History submenu",
+        "any.menu.file.manage" => "Manage configurations",
+        "any.menu.file.manage.typing" => "the name field of Manage configurations",
+        "any.menu.actions" => "the Actions menu",
+        "any.history.version" => "the sheet of a snapshot",
+        "any.history.view" => "the changes of a snapshot",
+        "any.problems" => "the Problems screen",
+        "any.save" => "Save's review",
+        "any.save.restart" => "Save's question about a restart",
+        "any.save.done" => "Save's last screen",
+        "any.save.trial" => "Save's live trial screen",
+        "any.changes" => "Show changes",
+        "any.editor" => "Edit as text",
+        "any.new" => "File › New…",
+        _ => node,
     }
+    .to_owned()
 }
 
-/// Why `Expect Shows` failed.
-pub const DOES_NOT_SHOW: &str = "the screen does not show it.";
-
-/// Why `Expect Shows not` failed.
-pub const SHOWS: &str = "the screen shows it.";
-
-/// Why `Expect At` failed: the TUI is at the node `at`.
-pub fn is_at(at: &str) -> String {
-    format!("the TUI is at {at}.")
-}
-
-/// Why `Expect Unsaved` failed.
-pub const ALL_SAVED: &str = "every change is saved.";
-
-/// Why `Expect Exited` failed while the TUI still runs.
-pub const NOT_EXITED: &str = "the TUI has not exited.";
-
-/// Why `Expect Exited` failed: the TUI exited with another `status`.
-pub fn exited_with(status: u8) -> String {
-    format!("the TUI exited with status {status}.")
-}
-
-/// Why a step that acts failed after the TUI exited with `status`.
+/// Why a step failed after the TUI exited with `status`: every step
+/// but a comment, a blank line and a `Sleep` fails once the TUI has left.
 pub fn has_exited(status: u8) -> String {
     format!("the TUI has exited, with status {status}.")
 }
@@ -145,6 +213,12 @@ pub fn no_line_highlighted(label: &str) -> String {
 /// Why `Click` failed: no line of the viewer begins with `label`.
 pub fn no_line_begins(label: &str) -> String {
     format!("no line of the viewer begins with {label:?}.")
+}
+
+/// Why a field read failed: no line or box of the viewer begins with
+/// `label`. A test runner shows it when a step reads a field.
+pub fn no_field(label: &str) -> String {
+    format!("the viewer shows no field labelled {label:?}.")
 }
 
 /// Why `Click` failed: no box of the viewer begins with `label`.
@@ -178,6 +252,15 @@ pub fn nowhere_to_click(label: &str) -> String {
 pub fn nowhere_to_choose(label: &str) -> String {
     format!(
         "the screen shows no {label:?} to choose, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Choose … For` failed: the viewer shows no line that begins with
+/// `field`, and moving the highlight to each end of the viewer's list did
+/// not bring one into sight.
+pub fn nowhere_to_set(field: &str) -> String {
+    format!(
+        "no line of the viewer begins with {field:?}, with the highlight moved to either end of the list."
     )
 }
 
@@ -219,15 +302,28 @@ pub fn erase_never_empty(n: usize) -> String {
 }
 
 /// Why `Click` failed: the place `place` shows `label` twice, at the
-/// cells `at`, each a row and a column.
-pub fn twice(place: &str, label: &str, at: &[(u16, u16)]) -> String {
-    let at: Vec<String> = at
-        .iter()
-        .map(|(row, column)| format!("row {row} column {column}"))
-        .collect();
-    let at = at.join(" and at ");
-    format!("{place} shows {label:?} twice, at {at}.")
+/// two places `at`, each as [`cell`] or [`in_groups`] names it.
+pub fn twice(place: &str, label: &str, at: &[String]) -> String {
+    let at = at.join(" and ");
+    format!("{place} shows {label:?} twice, {at}.")
 }
+
+/// A cell of the screen where [`twice`] found the label: its row and its
+/// column.
+pub fn cell(row: u16, column: u16) -> String {
+    format!("at row {row} column {column}")
+}
+
+/// The groups over a line where [`twice`] found the label in a closed
+/// group: each group's name, outermost first.
+pub fn in_groups(groups: &[&str]) -> String {
+    let groups = groups.join(" › ");
+    format!("in {groups}")
+}
+
+/// Where a step looks for a line inside closed groups: the open tab's
+/// list, with the groups that hold the line.
+pub const LIST: &str = "the tab's list";
 
 /// Where `Click` looks first: the open menu.
 pub const OPEN_MENU: &str = "the open menu";
@@ -310,7 +406,7 @@ pub fn scratch_font(source: &Path) -> String {
 
 /// A Save on a scratch copy whose draft `name` is missing.
 pub fn scratch_no_draft(name: &str) -> String {
-    format!("The scratch copy holds no draft {name}.")
+    format!("Draft {name} is missing from the scratch copy.")
 }
 
 /// A Save on a scratch copy whose draft `name` the check refuses, with
@@ -330,7 +426,7 @@ pub fn scratch_refused(name: &str, problems: &[String]) -> String {
 pub fn scratch_saved(command: &str, files: &[String]) -> String {
     let files = files.join(", ");
     format!(
-        "On a scratch copy, Save changes nothing. It would run {command}, which would change {files}."
+        "On a scratch copy, Save changes nothing. Save would run {command}, which would change {files}."
     )
 }
 

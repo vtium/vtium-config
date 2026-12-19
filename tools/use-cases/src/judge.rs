@@ -121,7 +121,7 @@ pub fn judge(check: &FileCheck, files: &Files, devices: &[Device]) -> Result<(),
             let (got, whose) = match section {
                 // a head names its look in its own section
                 Section::Head(head) if key == "look" => (
-                    section_value(body, &format!("[head {head}]"), key),
+                    section_value(body, &format!("[display-group {head}]"), key),
                     format!("the head {head}"),
                 ),
                 Section::Head(head) => (head_value(body, head, key), format!("the head {head}")),
@@ -141,6 +141,7 @@ pub fn judge(check: &FileCheck, files: &Files, devices: &[Device]) -> Result<(),
             file: which,
             device,
             place,
+            ..
         } => {
             let (what, body) = needed(*which)?;
             let got = placed(body, devices, device)?;

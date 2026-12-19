@@ -1,24 +1,24 @@
 == families 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                        13 fonts · 3 active │ Noto Serif Bold                     
+ ▾ File types                             12 files · 2 active │ Noto Serif Bold                     
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Outline                        11 fonts · 2 active         │ file    NotoSerif-Bold.ttf          
-   ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
-     ▸ Cullet Mono                ● active · Regular · 1 file │ kind    outline, proportional       
-     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: the console draws     
-     ▾ Liberation Mono            ○ not active · Regular Bold…│ each character in its grid cell, so 
-       Regular  LiberationMono-R… ○ not active                │ text in this font looks uneven.     
-       Bold  LiberationMono-Bold… ○ not active                │ covers  Latin                       
-       Italic  LiberationMono-It… ○ not active                │ sizes   any                         
-       Bold Italic  LiberationMo… ○ not active                │ state   ○ not active · fails trust  
-   ▸ Sans serif                   1 font · 0 active           │ trust   fails: /usr/share/fonts/no… 
-   ▾ Serif                        3 fonts · 0 active          │ used by no look                     
-     ▾ Noto Serif                 ○ not active · Regular Bold…│                                     
-       Regular  NotoSerif-Regula… ○ not active                │                                     
-       Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
+ ▾ Outline                        11 files · 2 active         │ file     NotoSerif-Bold.ttf         
+   ▾ Monospace                    6 files · 2 active          │ folder   /usr/share/fonts/noto      
+     ▸ Cullet Mono                ● active · Regular · 1 file │ kind     outline, proportional      
+     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ Proportional: text in this font     
+     ▾ Liberation Mono            ○ not active · Regular Bold…│ looks uneven because the console    
+       Regular  LiberationMono-R… ○ not active                │ draws each character in its own     
+       Bold  LiberationMono-Bold… ○ not active                │ grid cell.                          
+       Italic  LiberationMono-It… ○ not active                │ covers   Latin                      
+       Bold Italic  LiberationMo… ○ not active                │ sizes    any                        
+   ▸ Sans serif                   1 file · 0 active           │ state    ○ not active · fails trust 
+   ▾ Serif                        3 files · 0 active          │ trust    fails:                     
+     ▾ Noto Serif                 ○ not active · Regular Bold…│          /usr/share/fonts/noto/Noto 
+       Regular  NotoSerif-Regula… ○ not active                │          Serif-Bold.ttf: the file   
+       Bold  NotoSerif-Bold.ttf   ○ not active · fails trust  │          belongs to user 1000, and  
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │          only root may own it.      
+│                                                           │ │ used by  no look                    
 │                                                           │ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
+ [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,35 +59,35 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == families 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾            13 fonts · 3 active │ Noto Serif Bold             
+ ▾ File types                 12 files · 2 active │ Noto Serif Bold             
  ○ not all active · workstation's fonts: 1 missing│                             
-     ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file    NotoSerif-Bold.ttf  
-     ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 
-       Regular  Liberati… ○ not active            │ kind    outline, proportio… 
-       Bold  LiberationM… ○ not active            │ Proportional: the console   
-       Italic  Liberatio… ○ not active            │ draws each character in its 
-       Bold Italic  Libe… ○ not active            │ grid cell, so text in this  
-   ▸ Sans serif           1 font · 0 active       │ font looks uneven.          
-   ▾ Serif                3 fonts · 0 active      │ covers  Latin               
-     ▾ Noto Serif         ○ not active · Regular …│ sizes   any                 
-       Regular  NotoSeri… ○ not active            │ state   ○ not active · fai… 
-       Bold  NotoSerif-B… ○ not active · trust    │ trust   fails: /usr/share/… 
-┌ sample characters ────────────────────────────┐ │ used by no look             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+     ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file     NotoSerif-Bold.ttf 
+     ▾ Liberation Mono    ○ not active · Regular …│ folder   /usr/share/fonts/… 
+       Regular  Liberati… ○ not active            │ kind     outline,           
+       Bold  LiberationM… ○ not active            │          proportional       
+       Italic  Liberatio… ○ not active            │ Proportional: text in this  
+       Bold Italic  Libe… ○ not active            │ font looks uneven because   
+   ▸ Sans serif           1 file · 0 active       │ the console draws each      
+   ▾ Serif                3 files · 0 active      │ character in its own grid   
+     ▾ Noto Serif         ○ not active · Regular …│ cell.                       
+       Regular  NotoSeri… ○ not active            │ covers   Latin              
+       Bold  NotoSerif-B… ○ not active · trust    │ sizes    any                
+┌ Terminal  [s] Specialty ──────────────────────┐ │ state    ○ not active ·     
+│                                               │ │          fails trust        
+│                                               │ │ trust    fails:             
+│                                               │ │          /usr/share/fonts/n 
+│                                               │ │          oto/NotoSerif-Bold 
+│                                               │ │          .ttf: the file     
+│                                               │ │          belongs to user    
+└───────────────────────────────────────────────┘ │          1000, and only     
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
+ [Space] Why  [Ctrl+F] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B...................
+.B.......B..........rrrXrrrB.......B.......B..B........B........................
 ................................................................................
 ....................................................bbbbbbbbbbbbbbb.............
 ................................................................................
@@ -111,4 +111,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr................bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr

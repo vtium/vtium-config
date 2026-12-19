@@ -13,10 +13,10 @@ allow-window-ops
 font-name = mono
 font-size = 24
 palette = vga
-[head console]
+[display-group console]
 vt = 5
 look = big
-[head desk]
+[display-group desk]
 vt = 6
 ";
 
@@ -24,9 +24,9 @@ const DRAFT: &str = "version = 1
 font-name = vtium-builtin
 [look wide]
 font-name = mono
-[head terminal-1]
+[display-group terminal-1]
 vt = 7
-[head terminal-2]
+[display-group terminal-2]
 vt = 8
 [rules]
 display edid:GSM:0x5b88:LEFT0001 -> terminal-1
@@ -166,8 +166,8 @@ fn a_device_reaches_where_the_file_s_rules_place_it() {
 fn a_device_line_s_keys_place_the_device_as_vtium_reads_them() {
     let draft = "version = 1
 policy = closed
-[head terminal-1]
-[head terminal-2]
+[display-group terminal-1]
+[display-group terminal-2]
 [rules]
 input serial:0627:0001:68284-0000:00:11.0:00.0-3.2 -> terminal-2
 input path:platform-i8042-serio-0 -> terminal-1
@@ -256,12 +256,15 @@ fn the_files_read_from_a_folder() {
 fn the_files_leave_out_what_is_no_file() {
     // a running console's control socket in the folder, as the stand-in
     // machine keeps its run directory beside its configuration
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("sock");
-    let _ = std::fs::remove_dir_all(&dir);
+    // A long Cargo target path can exceed the Unix socket address limit.
+    let dir = std::env::temp_dir().join(format!("vtium-judge-{}", std::process::id()));
+    std::fs::create_dir(&dir).expect("a fresh test directory");
     std::fs::create_dir_all(dir.join("etc/run/tty5")).expect("the folders");
     std::fs::write(dir.join("etc/vtium.conf"), "version = 1\n").expect("vtium.conf");
-    let _socket =
+    let socket =
         std::os::unix::net::UnixListener::bind(dir.join("etc/run/tty5/control")).expect("a socket");
     let read = Files::read(&dir).expect("the files");
+    drop(socket);
+    std::fs::remove_dir_all(&dir).expect("remove the test directory");
     assert_eq!(read.etc.keys().collect::<Vec<_>>(), ["vtium.conf"]);
 }

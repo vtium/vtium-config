@@ -4,7 +4,6 @@
 //! hands the draft and its changes to the active resources to `apply DIR`
 //! and keeps the file it replaced in the installed history.
 
-use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -220,11 +219,15 @@ impl Checked {
 /// The problem lines the status line counts: every line but those that say
 /// what an error drops.
 fn counted<S: AsRef<str>>(lines: &[S]) -> impl Iterator<Item = &str> {
-    lines.iter().map(AsRef::as_ref).filter(|l| {
-        !vtium_settings::Drops::ALL
-            .iter()
-            .any(|d| l.ends_with(&d.to_string()))
-    })
+    lines.iter().map(AsRef::as_ref).filter(|l| !drops(l))
+}
+
+/// Whether the check's `line` says what the error before it drops, in one
+/// of vtium's own sentences for that, rather than a problem of its own.
+pub fn drops(line: &str) -> bool {
+    vtium_settings::Drops::ALL
+        .iter()
+        .any(|d| line.ends_with(&d.to_string()))
 }
 
 /// Whether the one problem among `lines`, which `vtium check-config` wrote
@@ -333,6 +336,27 @@ impl Session<'_> {
         Ok((name, text))
     }
 
+    /// The current draft's name and text, as [`Session::current`] gives
+    /// them, with each old spelling of vtium.conf's words written as the
+    /// new one, such as `[head NAME]` as `[display-group NAME]`. Where that
+    /// changes the text, the draft is written first. `install` installs
+    /// this text, so the draft and the installed file agree, as after the
+    /// TUI's Save.
+    ///
+    /// References:
+    /// - ADR-1520 D8, "The migration": vtium-config's Save writes the new
+    ///   spelling over the old one.
+    /// - ADR-1407 D1, "The same operation reads the same in both": `install`
+    ///   and [Ctrl+S] Save change a draft the same way.
+    pub fn current_respelled(&self) -> Result<(String, String), Fail> {
+        let (name, text) = self.current()?;
+        let new = vtium_settings::respell(&text);
+        if new != text {
+            self.store.write_draft(&name, &new)?;
+        }
+        Ok((name, new))
+    }
+
     /// Makes the draft `name` from `from`, records its base and makes it
     /// current; returns its text.
     pub fn make(&self, name: &str, from: From) -> Result<String, Fail> {
@@ -342,22 +366,30 @@ impl Session<'_> {
             _ => None,
         };
         // a copy of a draft takes its changes to the active resources
-        // along, and any other new draft has none
-        let (text, changes) = match from {
+        // along, with the record of which a pick made, and any other new
+        // draft has none
+        let (text, changes, picked) = match from {
             From::Installed => (
                 installed.clone().unwrap_or_else(|| HEADER.to_owned()),
                 crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
             ),
-            From::Empty => (default_text(), crate::batch::Changes::default()),
+            From::Empty => (
+                default_text(),
+                crate::batch::Changes::default(),
+                std::collections::BTreeSet::new(),
+            ),
             From::Draft(other) => (
                 self.store
                     .read_draft(&other)?
                     .ok_or_else(|| Fail::Usage(crate::words::no_draft(&other)))?,
                 self.store.batch_changes(&other)?,
+                self.store.picked(&other)?,
             ),
         };
         self.store.write_draft(name, &text)?;
         self.store.set_batch_changes(name, &changes)?;
+        self.store.set_picked(name, &picked)?;
         // a copy of a draft takes its font set and color scheme changes
         // along too
         match &from_draft {
@@ -444,15 +476,18 @@ impl Session<'_> {
     /// draft changes nothing there, so the install leaves the batch file
     /// alone.
     pub fn batch_edit(&self, name: &str) -> Result<Option<FileEdit>, Fail> {
+        self.batch_edit_for(&self.store.batch_changes(name)?)
+    }
+
+    fn batch_edit_for(&self, changes: &crate::batch::Changes) -> Result<Option<FileEdit>, Fail> {
         use crate::batch::Installed;
-        let changes = self.store.batch_changes(name)?;
         if changes.is_empty() {
             return Ok(None);
         }
         let path = self.batch_file();
         let installed = self.installed_batch();
         let text = installed.text(&path).map_err(Fail::Check)?;
-        let Some(new) = crate::batch::applied(text, &crate::batch::start(self.paths), &changes)
+        let Some(new) = crate::batch::applied(text, &crate::batch::start(self.paths), changes)
         else {
             return Ok(None);
         };
@@ -467,7 +502,7 @@ impl Session<'_> {
         Ok(Some(FileEdit { path, old, new }))
     }
 
-    /// The fonts of the person's own that the draft `name` installs as
+    /// The fonts of the person's own that the draft installs as
     /// system fonts, each read again now, so the install copies the font
     /// as it is at Save. A font already installed with the same bytes needs
     /// no copy and is left out. A font that can no longer be read, or that
@@ -476,9 +511,11 @@ impl Session<'_> {
     ///
     /// References:
     /// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
-    pub fn system_fonts(&self, name: &str) -> Result<Vec<crate::apply::SystemFont>, Fail> {
+    fn system_fonts(
+        &self,
+        changes: &crate::batch::Changes,
+    ) -> Result<Vec<crate::apply::SystemFont>, Fail> {
         use crate::apply::{Placement, SystemFont};
-        let changes = self.store.batch_changes(name)?;
         let targets = self.paths.targets();
         let mut fonts = Vec::new();
         for (source, target) in changes.installs() {
@@ -498,27 +535,23 @@ impl Session<'_> {
         Ok(fonts)
     }
 
-    /// Takes out of the draft `name` each change to the active resources
-    /// that the system now matches, as after an install: what is left is
-    /// what an install still has to do.
-    pub fn settle_batch(&self, name: &str) -> Result<(), Fail> {
+    /// Takes the installed changes out of the draft. Leaves the file alone when it holds only changes that came in during Save.
+    fn settle_batch(&self, name: &str, applied: &crate::batch::Changes) -> Result<(), Fail> {
         let mut changes = self.store.batch_changes(name)?;
         if changes.is_empty() {
             return Ok(());
         }
+        let before = changes.len();
         changes.settle(
+            applied,
             &self
                 .installed_batch()
                 .base(&crate::batch::start(self.paths)),
         );
-        self.store.set_batch_changes(name, &changes)
-    }
-
-    /// Drops the draft `name`'s changes to the active resources, as
-    /// `revert` and `new` do: the draft then installs none.
-    pub fn drop_batch(&self, name: &str) -> Result<(), Fail> {
-        self.store
-            .set_batch_changes(name, &crate::batch::Changes::default())
+        if changes.len() < before {
+            self.store.set_batch_changes(name, &changes)?;
+        }
+        Ok(())
     }
 
     /// The draft `name`'s font set changes against the frits installed in
@@ -697,33 +730,39 @@ impl Session<'_> {
     /// the installed file changed since its base (exit 3) or the check
     /// fails (exit 1), printing what the check found. A draft whose only
     /// problem is that it wires no complete route is readied with the
-    /// plan accepting [`Accepts::NoRoute`], and the caller asks the
-    /// person, or takes `--force`, before it installs it. The plan writes vtium.conf when
+    /// plan accepting [`Accepts::NoRoute`], which the caller installs only
+    /// after the person's yes to that one problem in Save's review
+    /// ([`Unrouted::Install`]). The plan writes vtium.conf when
     /// the draft differs from it, the batch file when the draft changes
     /// the active resources ([`Session::batch_edit`]), and each font set
     /// and color scheme the draft adds, replaces or removes. A color scheme
     /// that vtium's strict reader refuses, or a removal of one that the
-    /// draft's vtium.conf still names, refuses the draft (exit 1). `None`
-    /// when the draft is the installed file already and changes nothing
-    /// else, and the installed file then becomes its base.
+    /// draft's vtium.conf still names, refuses the draft (exit 1). A draft
+    /// that is the installed file already and changes nothing else is
+    /// what `unchanged` says: with [`Unchanged::Skip`], `None`, and the
+    /// installed file then becomes its base; with [`Unchanged::Again`], a
+    /// plan that writes vtium.conf again, as Save in the TUI installs it.
     ///
     /// With [`Over::Overwrite`], it readies a draft made before the
     /// installed file changed, as `install --overwrite` does, in place of
     /// refusing it. The plan still carries the installed file as
     /// vtium-config read it now, so the privileged step refuses a file that
     /// changes again before it runs. With `anyway`, the person's yes to
-    /// Save anyway, a draft the check refuses is readied too, with the plan
+    /// the one question, in Save or at an install, or an install with
+    /// `--force`, a draft the check refuses is readied too, with the plan
     /// accepting [`Accepts::Problems`]; every other refusal stands.
     ///
     /// References:
-    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
+    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route.
     /// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite` installs the draft over a file changed on disk.
     /// - ADR-1403 D8, its note of 2026-11-28: Save anyway accepts what the check refuses, and nothing else.
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: every check asks the one question, and `--force` answers it.
     pub fn prepare_over(
         &self,
         name: &str,
         text: &str,
         over: Over,
+        unchanged: Unchanged,
         anyway: bool,
         out: &mut dyn Write,
     ) -> Result<Option<Ready>, Fail> {
@@ -779,9 +818,11 @@ impl Session<'_> {
         } else if checked.no_route_only(&shown.to_string_lossy()) {
             Accepts::NoRoute
         } else {
-            return Err(Fail::Check(crate::words::check_found_problems(name)));
+            return Err(Fail::Check(crate::words::problems_force(name)));
         };
-        let batch = self.batch_edit(name)?;
+        // A command can change the draft during Save. The batch file, font copies, and cleanup all use the same list.
+        let changes = self.store.batch_changes(name)?;
+        let batch = self.batch_edit_for(&changes)?;
         if batch.is_some()
             && let crate::batch::Installed::Refused(why) = self.installed_batch()
         {
@@ -803,17 +844,17 @@ impl Session<'_> {
                 crate::apply::words::FRITS_MOVE_FIRST,
             )));
         }
-        let system_fonts = self.system_fonts(name)?;
+        let system_fonts = self.system_fonts(&changes)?;
         let same = installed.as_deref() == Some(text);
-        if same
+        let nothing = same
             && batch.is_none()
             && frits.is_empty()
             && schemes.is_empty()
-            && system_fonts.is_empty()
-        {
+            && system_fonts.is_empty();
+        if nothing && unchanged == Unchanged::Skip {
             let _ = writeln!(out, "{}", crate::words::nothing_to_install(name));
             self.store.set_base(name, Some(text.as_bytes()))?;
-            self.settle_batch(name)?;
+            self.settle_batch(name, &changes)?;
             self.settle_frits(name)?;
             self.settle_schemes(name)?;
             return Ok(None);
@@ -848,21 +889,26 @@ impl Session<'_> {
                 old: c.old.unwrap_or_default(),
             }))
             .collect();
-        let conf = (!same).then(|| FileEdit {
+        // a save with nothing changed writes vtium.conf again, so it is a
+        // real install, which the privileged step checks and writes
+        let conf = (!same || nothing).then(|| FileEdit {
             path: self.installed_path(),
             old: installed.clone(),
             new: text.to_owned(),
         });
         Ok(Some(Ready {
+            changes,
             plan: Plan {
                 files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
                 system_fonts,
                 accepts,
                 after: After::Caller,
+                reviewed: None,
+                away: false,
             },
             replaced: if same { None } else { installed },
-            conf: !same,
+            conf: !same || nothing,
         }))
     }
 
@@ -921,29 +967,36 @@ impl Session<'_> {
         }
     }
 
-    /// After the privileged step installed the draft `name`, `text`:
-    /// keeps `replaced`, the file it replaced, in the installed history,
-    /// makes the draft's base the new installed file, and takes out of
-    /// the draft the changes to the active resources that are now
-    /// installed. The files are installed whatever this does, so `Err`
-    /// says that they are, and which of these records could not be kept.
+    /// Saves `replaced`, the installed vtium.conf that an install of the
+    /// draft `name` replaces, in the installed history, before the
+    /// privileged step writes anything. `Err` says why History cannot keep
+    /// it, and the install then installs nothing.
+    fn keep_replaced(&self, name: &str, replaced: &str) -> Result<PathBuf, Fail> {
+        let target = self.installed_path();
+        self.store
+            .save_history(name, replaced, &target)
+            .map_err(|f| Fail::File(crate::words::not_kept(target.display(), f.text())))
+    }
+
+    /// Records the install of `text` from draft `name`. History already holds the replaced file at `kept`. This prints its path and removes old files past the limit.
+    ///
+    /// The installed file becomes the base. Only the resource changes that [`Ready::changes`] names can leave the draft. An error says which records failed after the files were installed.
     pub fn finish(
         &self,
         name: &str,
         text: &str,
-        replaced: Option<&str>,
+        changes: &crate::batch::Changes,
+        kept: Option<&Path>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
         let recorded = (|| {
-            if let Some(replaced) = replaced {
+            if let Some(kept) = kept {
+                let _ = writeln!(out, "{}", crate::words::kept(kept.display()));
                 let keep = self.store.settings()?.history;
-                let saved =
-                    self.store
-                        .save_history(name, replaced, keep, &self.installed_path())?;
-                let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
+                self.store.prune_history(&self.installed_path(), keep)?;
             }
             self.store.set_base(name, Some(text.as_bytes()))?;
-            self.settle_batch(name)?;
+            self.settle_batch(name, changes)?;
             self.settle_frits(name)?;
             self.settle_schemes(name)
         })();
@@ -976,7 +1029,7 @@ impl Session<'_> {
     }
 
     /// After an install wrote `text` as vtium.conf and each running vtium
-    /// answered the reload as `reloaded` says: for the system's
+    /// answered the reload as `outcome` says: for the system's
     /// vtium.conf, says what each reload did, enables vtium on the VTs its
     /// heads name, and offers the start and the restart that apply it,
     /// through `run` and `ask` ([`crate::vts::reach`]); `None` for other
@@ -984,7 +1037,7 @@ impl Session<'_> {
     pub fn after(
         &self,
         text: &str,
-        reloaded: BTreeMap<u16, crate::vts::Reload>,
+        outcome: crate::vts::Outcome,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -994,7 +1047,7 @@ impl Session<'_> {
             text,
             &self.paths.vtium,
             &crate::vts::Route::same(&via),
-            reloaded,
+            outcome,
             run,
             ask,
             out,
@@ -1011,7 +1064,7 @@ impl Session<'_> {
         &self,
         name: &str,
         text: &str,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1032,12 +1085,25 @@ impl Session<'_> {
         name: &str,
         text: &str,
         over: Over,
-        unrouted: Unrouted<'_>,
+        unrouted: Unrouted,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        match self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)? {
+        // the command saves away from the console where its session runs
+        // on no console of vtium, as over ssh
+        let away = !crate::apply::runs_at_console();
+        match self.install_after(
+            name,
+            text,
+            over,
+            (Unchanged::Skip, away),
+            unrouted,
+            After::Caller,
+            run,
+            ask,
+            out,
+        )? {
             None => Ok(()),
             Some(unrecorded) => Err(unrecorded),
         }
@@ -1046,7 +1112,10 @@ impl Session<'_> {
     /// [`Session::install_over`], with `after` the person's answer to
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
-    /// takes none. With [`After::Caller`] it is [`Session::install_over`].
+    /// takes none, and with `unchanged` what Save does with a draft that
+    /// changes nothing ([`Unchanged`]) and whether the person saves away
+    /// from the console ([`Plan::away`]). With [`After::Caller`] and
+    /// [`Unchanged::Skip`] it is [`Session::install_over`].
     ///
     /// `Ok` means the files are installed, or there was nothing to
     /// install. `Some` then holds why the records after the install
@@ -1055,66 +1124,61 @@ impl Session<'_> {
     /// that failure beside it, and the step on the VTs still runs.
     #[expect(
         clippy::too_many_arguments,
-        reason = "install_over's arguments, and the answer Save asked for"
+        reason = "install_over's arguments, the answer Save asked for, and what Save does with nothing changed"
     )]
     pub fn install_after(
         &self,
         name: &str,
         text: &str,
         over: Over,
-        unrouted: Unrouted<'_>,
+        (unchanged, away): (Unchanged, bool),
+        unrouted: Unrouted,
         after: After,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<Option<Fail>, Fail> {
         let anyway = matches!(unrouted, Unrouted::Anyway);
-        let Some(mut ready) = self.prepare_over(name, text, over, anyway, out)? else {
+        let Some(mut ready) = self.prepare_over(name, text, over, unchanged, anyway, out)? else {
             return Ok(None);
         };
         ready.plan.after = after;
-        if ready.plan.accepts == Accepts::NoRoute {
-            match unrouted {
-                Unrouted::Install | Unrouted::Anyway => {}
-                Unrouted::Refuse => {
-                    return Err(Fail::Check(crate::words::no_route_force()));
-                }
-                Unrouted::Ask(ask) => {
-                    let installed = self.installed()?;
-                    let (added, removed) = counts(installed.as_deref().unwrap_or_default(), text);
-                    let batch = if ready.plan.writes_batch() {
-                        self.store.batch_changes(name)?.len()
-                    } else {
-                        0
-                    };
-                    let question = crate::words::no_route_question(
-                        added,
-                        removed,
-                        batch,
-                        ready.plan.font_sets(),
-                    );
-                    if !ask(out, &question) {
-                        return Err(Fail::Check(crate::words::NO_ROUTE_NOT_INSTALLED.to_owned()));
-                    }
-                }
-            }
+        ready.plan.away = away;
+        if ready.plan.accepts == Accepts::NoRoute && matches!(unrouted, Unrouted::Refuse) {
+            return Err(Fail::Check(crate::words::no_route_force()));
         }
+        // History keeps the file the install replaces before the
+        // privileged step writes anything, so a file it replaces, an edit
+        // made in another editor among them, is never lost, and an install
+        // whose file History cannot keep installs nothing
+        let kept = ready
+            .replaced
+            .as_deref()
+            .map(|replaced| self.keep_replaced(name, replaced))
+            .transpose()?;
         // the privileged step asks each running vtium to reload, and says
         // what each answered in lines that the step after it reads back
         let mut put = Vec::new();
         let wrote = self.put(&ready.plan, &mut *run, &mut Tee(&mut put, out));
-        wrote?;
+        if let Err(f) = wrote {
+            // a file that is still installed is no file the install
+            // replaced, so History does not keep it
+            if let (Some(path), Some(replaced)) = (&kept, ready.replaced.as_deref())
+                && self.installed().ok().flatten().as_deref() == Some(replaced)
+            {
+                let _ = self.store.drop_snapshot(path);
+            }
+            return Err(f);
+        }
         let unrecorded = self
-            .finish(name, text, ready.replaced.as_deref(), out)
+            .finish(name, text, &ready.changes, kept.as_deref(), out)
             .err();
         // the bundle that records Save's answer had the privileged step
         // take the step on the VTs
         if ready.reloads() && after == After::Caller {
             let said = String::from_utf8_lossy(&put);
-            let reloaded = crate::vts::Outcome::read(&said, text)
-                .map(|o| o.reloaded)
-                .unwrap_or_default();
-            self.after(text, reloaded, run, ask, out);
+            let outcome = crate::vts::Outcome::read(&said, text).unwrap_or_default();
+            self.after(text, outcome, run, ask, out);
         }
         Ok(unrecorded)
     }
@@ -1267,22 +1331,34 @@ pub enum Over {
     Overwrite,
 }
 
+/// What an install does with a draft that is the installed vtium.conf
+/// already and changes nothing else.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2: Save opens and saves even when nothing changed since the last save.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unchanged {
+    /// Installs nothing, and says so: `vtium config install`.
+    Skip,
+    /// Installs vtium.conf again through the privileged step, as every
+    /// install does: Save in the TUI.
+    Again,
+}
+
 /// What an install does with a draft whose only problem is that it wires
 /// no complete route (ADR-1403 D8), and with a draft the check refuses
 /// for any other problem.
-pub enum Unrouted<'a> {
-    /// Installs a draft whose only problem is the missing route: `vtium
-    /// config install --force`.
+pub enum Unrouted {
+    /// Installs a draft whose only problem is the missing route: Save in
+    /// the TUI, after the person's yes to that one problem.
     Install,
     /// Installs a draft whatever the check reports, because the person
-    /// answered yes to Save anyway in the TUI.
+    /// answered yes to the one question, or ran `vtium config install
+    /// --force`.
     Anyway,
-    /// Asks the question, and installs it only when the answer is yes:
-    /// `vtium config install` at a terminal.
-    Ask(Ask<'a>),
-    /// Refuses it, exit 1, and says how to install it anyway: `install`
-    /// with no terminal, and every command's `--install`, which installs
-    /// only a draft the check passes.
+    /// Installs a draft only where the check passes it, and otherwise
+    /// refuses it, exit 1, and says how to install it anyway: an install
+    /// with no terminal, and one after an edit that left no problem.
     Refuse,
 }
 
@@ -1291,6 +1367,8 @@ pub enum Unrouted<'a> {
 /// installs and the installed file it replaces.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
+    /// The draft's changes the plan applies, including copies that already match.
+    pub changes: crate::batch::Changes,
     pub plan: Plan,
     pub replaced: Option<String>,
     /// Whether the plan writes vtium.conf. An install that writes only
@@ -1402,7 +1480,7 @@ mod tests {
     // check finds no problem and exits 0
     #[test]
     fn a_line_a_passed_check_logs_is_a_note_and_not_a_problem() {
-        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. A seccomp filter refuses in its place the file, signal and tracing calls that the domain refuses.";
+        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. In place of the landlock domain, a seccomp filter refuses the calls for files, signals and ptrace that the domain refuses.";
         let note = "/d/demo.conf: vtium starts with this file as written and shows no notice.";
         let passed = Checked::of(Verdict::Passed, vec![log.to_owned()], vec![note.to_owned()]);
         assert!(passed.problems.is_empty(), "{:?}", passed.problems);
@@ -1465,12 +1543,15 @@ mod tests {
             new: String::new(),
         };
         let ready = |files: Vec<FileEdit>, conf: bool| Ready {
+            changes: Default::default(),
             plan: Plan {
                 files,
                 removals: Vec::new(),
                 system_fonts: Vec::new(),
                 accepts: Accepts::Nothing,
                 after: After::Caller,
+                reviewed: None,
+                away: false,
             },
             replaced: None,
             conf,

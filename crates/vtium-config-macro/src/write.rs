@@ -88,20 +88,7 @@ impl fmt::Display for Step {
                 quoted(f, field.as_str())
             }
             Step::Erase => f.write_str("Erase"),
-            Step::Expect(e) => match e {
-                Expectation::Shows(l) => {
-                    f.write_str("Expect ")?;
-                    quoted(f, l.as_str())
-                }
-                Expectation::ShowsNot(l) => {
-                    f.write_str("Expect Not ")?; // not on screen: a step in the macro's own syntax
-                    quoted(f, l.as_str())
-                }
-                Expectation::At(n) => write!(f, "Expect At {}", n.as_str()), // not on screen: a step in the macro's own syntax
-                Expectation::Saved => f.write_str("Expect Saved"), // not on screen: a step in the macro's own syntax
-                Expectation::Unsaved => f.write_str("Expect Unsaved"), // not on screen: a step in the macro's own syntax
-                Expectation::Exited(n) => write!(f, "Expect Exited {n}"), // not on screen: a step in the macro's own syntax
-            },
+            Step::Expect(Expectation::At(n)) => write!(f, "Expect At {}", n.as_str()), // not on screen: a step in the macro's own syntax
             Step::Sleep(p) => match p.millis() {
                 ms if ms % 1000 == 0 => write!(f, "Sleep {}s", ms / 1000), // not on screen: a step in the macro's own syntax
                 ms => write!(f, "Sleep {ms}ms"), // not on screen: a step in the macro's own syntax

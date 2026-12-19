@@ -306,6 +306,9 @@ pub fn build(text: &str, present: &Present, draft: Option<Draft>) -> Flow {
                 let vts: Vec<String> = h.vts.iter().map(u16::to_string).collect();
                 keys.push(("vt".to_owned(), vts.join(" ")));
             }
+            if let Some(dpi) = h.settings.iter().find(|s| s.key.name == "display-dpi") {
+                keys.push((dpi.key.name.to_owned(), dpi.value.clone()));
+            }
             Head {
                 name: h.name.clone(),
                 consoles: h.consoles,
@@ -491,7 +494,8 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     out.push_str(crate::words::DISPLAY_RULES);
     out.push('\n');
     rules(&mut out, Kind::Display);
-    out.push_str("heads\n");
+    out.push_str(crate::words::DISPLAY_GROUPS);
+    out.push('\n');
     for h in &flow.heads {
         let mut line = format!(
             "  {}",
@@ -574,8 +578,10 @@ fn state_kind(state: &RuleState) -> &'static str {
 }
 
 /// The flow as `vtium config flow --json` prints it: one object whose
-/// `version` is 1, with the draft's state, so a script can rely on its
-/// fields. `problems` in the draft is the count the state line gives, and
+/// `version` is 2, with the draft's state, so a script can rely on its
+/// fields. `display-groups` lists the display groups; version 1 named the
+/// list `heads`, and a renamed field raises the version, because a script
+/// reads no warning. `problems` in the draft is the count the state line gives, and
 /// the top-level `problems` lists every line the check printed. Rules and
 /// the devices' `rule` are numbered from 1, as the commands take them.
 /// `frits` lists the draft's font set changes, `frits` here, and
@@ -584,6 +590,7 @@ fn state_kind(state: &RuleState) -> &'static str {
 ///
 /// References:
 /// - ADR-1403 D8, "A draft's font set changes": `flow --json` lists the changes under `"frits"`, and the color scheme changes under `"schemes"`.
+/// - ADR-1520 D8, "Output that a script reads": the field `display-groups`, and the version it raised.
 pub fn json(
     flow: &Flow,
     name: &str,
@@ -664,7 +671,7 @@ pub fn json(
     let schemes = schemes.iter().map(|s| change(&s.name, s.edit()));
     let (added, removed) = state.counts();
     format!(
-        "{{\"version\":1,\"draft\":{{\"name\":{},\"state\":{},\"added\":{added},\"removed\":{removed},\"problems\":{}}},\"policy\":{},\"base\":{{\"set\":{base},\"defaults\":{}}},\"displays\":{},\"rules\":{},\"heads\":{},\"looks\":{},\"frits\":{},\"schemes\":{},\"inputs\":{},\"problems\":{},\"missing\":{}}}\n",
+        "{{\"version\":2,\"draft\":{{\"name\":{},\"state\":{},\"added\":{added},\"removed\":{removed},\"problems\":{}}},\"policy\":{},\"base\":{{\"set\":{base},\"defaults\":{}}},\"displays\":{},\"rules\":{},\"display-groups\":{},\"looks\":{},\"frits\":{},\"schemes\":{},\"inputs\":{},\"problems\":{},\"missing\":{}}}\n",
         quoted(name),
         quoted(state.kind()),
         checked.count(),
@@ -704,7 +711,7 @@ mod tests {
         id
     }
 
-    const DESK: &str = "font-size=12\nmouse\nversion = 1\n[look big]\nfont-name = monoid\nfont-size = 14\n[look spare]\n[head desk]\nlook = big\n[rules]\ndisplay edid:AAA:0x0001:LARGE -> desk\ndisplay * -> desk\ninput serial:046d:c31c:X -> desk\ninput class:keyboard -> roaming\n";
+    const DESK: &str = "font-size=12\nmouse\nversion = 1\n[look big]\nfont-name = monoid\nfont-size = 14\n[look spare]\n[display-group desk]\nlook = big\n[rules]\ndisplay edid:AAA:0x0001:LARGE -> desk\ndisplay * -> desk\ninput serial:046d:c31c:X -> desk\ninput class:keyboard -> roaming\n";
 
     #[test]
     fn devices_are_placed_by_their_first_rule_and_a_missing_one_stays() {

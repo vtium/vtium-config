@@ -20,7 +20,9 @@
 
 use std::fmt::Display;
 
+use crate::list::Organization;
 use vtium_config_core::discover::Place;
+use vtium_config_core::fontpick::FontState;
 use vtium_config_core::fontuse::{State, User};
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_widgets::roles::Role;
@@ -34,56 +36,235 @@ pub const FONTS: &str = "Fonts";
 /// The built-in fonts' mark: they need no batch.
 pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 
-/// The name of the filter that keeps every font, which [`filter_name`]
-/// gives.
-const ALL_FONTS: &str = "All fonts";
+/// The mark of an active font that the console draws now, on its row of
+/// the list in place of its other mark.
+pub const CONSOLE_DRAWS: (&str, Role) = ("● the console draws it", Role::Active);
 
-/// The filter's name, as the filter line and the list of filters show it.
-pub fn filter_name(filter: Filter) -> String {
-    match filter {
-        Filter::All => ALL_FONTS.to_owned(),
-        Filter::Bitmap => "Bitmap fonts".to_owned(),
-        Filter::Outline => "Outline fonts".to_owned(),
-        Filter::Monospaced => "Monospaced fonts".to_owned(),
-        Filter::Proportional => "Proportional fonts".to_owned(),
+/// Each section has one short name, shared with the facts pane.
+pub fn filter_name(group: Filter) -> &'static str {
+    match group {
+        Filter::Text => "All families",
+        Filter::All => "File types",
+        Filter::Bitmap => "Bitmap",
+        Filter::Outline => "Outline",
+        Filter::Monospaced => "Monospaced",
+        Filter::Proportional => "Proportional",
         Filter::Group(g) => match g {
             FontGroup::NerdFonts => "Nerd Fonts",
-            FontGroup::Powerline => "Powerline fonts",
-            FontGroup::ColorEmoji => "Color emoji fonts",
-            FontGroup::BoxDrawing => "Box-drawing fonts",
-        }
-        .to_owned(),
-        Filter::Script(s) => {
-            let script = s.replace('_', " ");
-            format!("Fonts for {script}")
-        }
+            FontGroup::Powerline => "Powerline",
+            FontGroup::ColorEmoji => "Color emoji",
+            FontGroup::BoxDrawing => "Box drawing",
+        },
+        Filter::Legacy => "Legacy computing",
+        Filter::Cjk => "CJK",
+        Filter::Other => "Other",
+        Filter::Script(s) => s,
     }
 }
 
-/// The filter line's left part: which filter the list shows.
-pub fn show(filter: Filter) -> String {
-    let filter = filter_name(filter);
-    format!(" Show: {filter} ▾")
+/// Browse by the headings of the Unicode script charts. Latin stays
+/// first. A new script without a region still appears under its own name.
+///
+/// References:
+/// - ADR-1201 D4, browsing by region.
+/// - <https://www.unicode.org/charts/> (Scripts and Notational Systems).
+pub(super) fn region(group: Filter) -> Option<&'static str> {
+    let script = match group {
+        Filter::Script(name) => name,
+        Filter::Cjk => "Han",
+        _ => return None,
+    };
+    Some(match script {
+        "Adlam"
+        | "Bamum"
+        | "Bassa_Vah"
+        | "Beria_Erfe"
+        | "Coptic"
+        | "Egyptian_Hieroglyphs"
+        | "Ethiopic"
+        | "Garay"
+        | "Medefaidrin"
+        | "Mende_Kikakui"
+        | "Meroitic_Cursive"
+        | "Meroitic_Hieroglyphs"
+        | "Nko"
+        | "Osmanya"
+        | "Tifinagh"
+        | "Vai" => "Africa",
+        "Canadian_Aboriginal" | "Cherokee" | "Deseret" | "Osage" => "Americas",
+        "Manichaean" | "Marchen" | "Mongolian" | "Old_Sogdian" | "Old_Turkic" | "Old_Uyghur"
+        | "Phags_Pa" | "Sogdian" | "Soyombo" | "Tibetan" | "Zanabazar_Square" => "Central Asia",
+        "Bopomofo"
+        | "Han"
+        | "Hangul"
+        | "Hiragana"
+        | "Jurchen"
+        | "Katakana"
+        | "Khitan_Small_Script"
+        | "Lisu"
+        | "Miao"
+        | "Nushu"
+        | "Seal"
+        | "Tangut"
+        | "Yi" => "East Asia",
+        "Armenian" | "Caucasian_Albanian" | "Cypriot" | "Cypro_Minoan" | "Cyrillic" | "Elbasan"
+        | "Georgian" | "Glagolitic" | "Gothic" | "Greek" | "Linear_A" | "Linear_B" | "Ogham"
+        | "Old_Hungarian" | "Old_Italic" | "Old_Permic" | "Runic" | "Shavian" | "Todhri"
+        | "Vithkuqi" => "Europe",
+        "Balinese" | "Batak" | "Buginese" | "Buhid" | "Hanunoo" | "Javanese" | "Kawi"
+        | "Makasar" | "Rejang" | "Sundanese" | "Tagalog" | "Tagbanwa" => {
+            "Indonesia and Philippines"
+        }
+        "Ahom" | "Bengali" | "Bhaiksuki" | "Brahmi" | "Chakma" | "Devanagari" | "Dives_Akuru"
+        | "Dogra" | "Grantha" | "Gujarati" | "Gunjala_Gondi" | "Gurmukhi" | "Gurung_Khema"
+        | "Kaithi" | "Kannada" | "Kharoshthi" | "Khojki" | "Khudawadi" | "Kirat_Rai" | "Lepcha"
+        | "Limbu" | "Mahajani" | "Malayalam" | "Masaram_Gondi" | "Meetei_Mayek" | "Modi"
+        | "Mro" | "Multani" | "Nag_Mundari" | "Nandinagari" | "Newa" | "Ol_Chiki" | "Ol_Onal"
+        | "Oriya" | "Saurashtra" | "Sharada" | "Siddham" | "Sinhala" | "Sora_Sompeng"
+        | "Sunuwar" | "Syloti_Nagri" | "Takri" | "Tamil" | "Telugu" | "Thaana" | "Tirhuta"
+        | "Tolong_Siki" | "Toto" | "Tulu_Tigalari" | "Wancho" | "Warang_Citi" => "South Asia",
+        "Cham"
+        | "Hanifi_Rohingya"
+        | "Kayah_Li"
+        | "Khmer"
+        | "Lao"
+        | "Myanmar"
+        | "New_Tai_Lue"
+        | "Nyiakeng_Puachue_Hmong"
+        | "Pahawh_Hmong"
+        | "Pau_Cin_Hau"
+        | "Tai_Le"
+        | "Tai_Tham"
+        | "Tai_Viet"
+        | "Tai_Yo"
+        | "Tangsa"
+        | "Thai" => "Southeast Asia",
+        "Braille" | "Duployan" | "Emoji" | "Mathematics" | "Music" | "SignWriting" => {
+            "Symbols and notation"
+        }
+        "Anatolian_Hieroglyphs"
+        | "Arabic"
+        | "Avestan"
+        | "Carian"
+        | "Chorasmian"
+        | "Cuneiform"
+        | "Elymaic"
+        | "Hatran"
+        | "Hebrew"
+        | "Imperial_Aramaic"
+        | "Inscriptional_Pahlavi"
+        | "Inscriptional_Parthian"
+        | "Lycian"
+        | "Lydian"
+        | "Mandaic"
+        | "Nabataean"
+        | "Old_North_Arabian"
+        | "Old_Persian"
+        | "Old_South_Arabian"
+        | "Palmyrene"
+        | "Phoenician"
+        | "Proto_Cuneiform"
+        | "Psalter_Pahlavi"
+        | "Samaritan"
+        | "Sidetic"
+        | "Syriac"
+        | "Ugaritic"
+        | "Yezidi" => "West Asia",
+        _ => return None,
+    })
+}
+
+/// Unicode script names join words with underscores.
+pub fn group_name(group: Filter) -> String {
+    filter_name(group).replace('_', " ")
+}
+
+/// The sample title also tells the person what s will show.
+pub fn matched_title(writing: Option<Filter>, feature: Option<Filter>) -> String {
+    let name = writing
+        .into_iter()
+        .chain(feature)
+        .map(group_name)
+        .collect::<Vec<_>>()
+        .join(" · ");
+    format!("{name}  [s] Terminal")
+}
+
+/// The header of the file tree or the default family list.
+pub fn show(filter: Filter) -> &'static str {
+    if filter == Filter::All {
+        " ▾ File types"
+    } else {
+        heading(Organization::Family, false)
+    }
+}
+
+/// The header names the outer group first. Keep both levels on narrow screens.
+pub fn heading(mode: Organization, compact: bool) -> &'static str {
+    use Organization::*;
+    match (mode, compact) {
+        (Family, false) => " Organize by: Family",
+        (Script, false) => " Organize by: Writing system",
+        (FamilyScript, false) => " Organize by: Family → Writing system",
+        (ScriptFamily, false) => " Organize by: Writing system → Family",
+        (Family, true) => " By family",
+        (Script, true) => " By writing system",
+        (FamilyScript, true) => " Family → Writing system",
+        (ScriptFamily, true) => " Writing system → Family",
+    }
+}
+
+/// The Enter action on an open group.
+pub const COLLAPSE: &str = "Collapse";
+/// Beside the entry for individual files.
+pub const FILE_HINT: &str = "[Enter] Browse files and styles";
+/// Beside each group of families.
+pub const SECTION_HINT: &str = "[Enter] Expand or collapse this group";
+/// Which scripts the CJK group includes.
+pub const CJK_HINT: &str = "Chinese, Japanese, and Korean scripts";
+/// On the card for a family that can fill a role other than Regular.
+pub const ROLE_HINT: &str = "Use this family in a font set for the characters it covers.";
+/// The Enter action shown on the header.
+pub fn switch(filter: Filter, mode: Organization) -> &'static str {
+    if filter == Filter::All {
+        "Back to families"
+    } else {
+        heading(mode.next(), true).trim_start()
+    }
+}
+
+/// A group heading and its count of visible families.
+pub fn group_label(name: &str, count: usize) -> String {
+    format!("{name} ({count})")
 }
 
 /// "1 font" or "N fonts".
-pub fn fonts(n: usize) -> String {
+fn fonts(n: usize) -> String {
     match n {
         1 => "1 font".to_owned(),
         n => format!("{n} fonts"),
     }
 }
 
-/// The filter line's count: how many fonts the list shows and how many of
-/// them are active.
+/// The count of a filter that lists font files, such as File types, on
+/// the filter line and beside each group: how many files it shows and how
+/// many of them are active.
 pub fn count(shown: usize, active: usize) -> String {
-    let shown = fonts(shown);
+    let shown = files(shown);
     format!("{shown} · {active} active")
 }
 
-/// The filter line's count while the search filters the list.
+/// The filter line's count of the fonts for text while the search filters
+/// the list.
 pub fn count_of(shown: usize, of: usize) -> String {
-    let of = fonts(of);
+    let of = families(of);
+    format!("{shown} of {of}")
+}
+
+/// The filter line's count of a filter that lists font files while the
+/// search filters the list.
+pub fn files_of(shown: usize, of: usize) -> String {
+    let of = files(of);
     format!("{shown} of {of}")
 }
 
@@ -95,7 +276,7 @@ pub fn matching(entry: &str) -> String {
 /// What a first-level node of fonts that were not found adds after its
 /// name, dim: why its fonts are listed although the scan did not find
 /// them.
-pub const NAMES_IT: &str = "a font set names it";
+pub const NAMES_IT: &str = "named by a font set";
 
 /// "1 file" or "N files".
 pub fn files(n: usize) -> String {
@@ -208,17 +389,6 @@ pub fn format(format: Format) -> &'static str {
     }
 }
 
-/// A face's kind: drawn with outlines or bitmaps, and its spacing.
-pub fn drawn(outline: bool, monospaced: bool) -> String {
-    let drawn = if outline { "outline" } else { "bitmap" };
-    let spacing = if monospaced {
-        "monospaced"
-    } else {
-        "proportional"
-    };
-    format!("{drawn}, {spacing}")
-}
-
 /// The scripts a face covers, or that it covers none in full.
 pub fn covers(scripts: &[&str]) -> String {
     if scripts.is_empty() {
@@ -249,8 +419,10 @@ pub fn strike(width: u32, height: u32) -> String {
     format!("{width}×{height}")
 }
 
-/// The width of the label column of the facts beside the list.
-pub const LABEL: usize = 8;
+/// The width of the label column of the facts beside the list: its
+/// longest labels, [`USED_BY`] and [`DUPLICATE`], and the two spaces that
+/// part a label from its value.
+pub const LABEL: usize = 9;
 
 /// The width of the label column of a font's detail.
 pub const DETAIL_LABEL: usize = 12;
@@ -353,10 +525,10 @@ pub fn detail_covers(n: u32, scripts: &[&str]) -> String {
 /// its bitmap sizes.
 pub fn detail_sizes(outline: bool, strikes: &[String]) -> String {
     match (outline, strikes.is_empty()) {
-        (true, true) => "any size, since it has outlines".to_owned(),
+        (true, true) => "any size because the font has outlines".to_owned(),
         (true, false) => {
             let strikes = strikes.join(", ");
-            format!("any size, since it has outlines, and bitmaps for {strikes}")
+            format!("any size, because the font has outlines, and bitmaps for {strikes}")
         }
         (false, _) => strikes.join(", "),
     }
@@ -364,7 +536,7 @@ pub fn detail_sizes(outline: bool, strikes: &[String]) -> String {
 
 /// Where the activation of a font that only the changes not saved
 /// activate comes from, in its detail.
-pub const FROM_NOT_SAVED: &str = "the change not saved, which Save makes real";
+pub const FROM_NOT_SAVED: &str = "a change that Save has not installed yet";
 
 /// What a font's detail adds to its title where the face states its
 /// version.
@@ -390,7 +562,7 @@ pub fn fails(check: &str) -> String {
 }
 
 /// What the font helper still owes, in the facts and the detail.
-pub const DESCRIBING: &str = "The font helper is still describing this file.";
+pub const DESCRIBING: &str = "The font helper has not described this file yet.";
 
 /// Why the font helper gives no description.
 pub fn not_described(why: impl Display) -> String {
@@ -410,23 +582,19 @@ pub const TRUST_RULE: &str =
 
 /// The hint under the facts of a font that a look uses and that is not
 /// active.
-pub const ACTIVATE_HINT: &str = "[Space] or [A] activates it";
+pub const ACTIVATE_HINT: &str = "[Space] or [A] Activate";
 
 /// The hint under the facts of any other font that is not active.
-pub const SPACE_HINT: &str = "[Space] activates it";
+pub const SPACE_HINT: &str = "[Space] Activate";
 
-/// The hint under the facts of a font of your own, or of a family whose
-/// `n` fonts are your own, which Space installs and activates.
-pub fn install_hint(n: usize) -> String {
-    match n {
-        1 => "[Space] installs it as a system font and activates it".to_owned(),
-        n => format!("[Space] installs its {n} fonts as system fonts and activates them"),
-    }
-}
+/// Activating a personal font queues the system copy for Save.
+pub const INSTALL_HINT: &str = "[Space] Activate. Save copies the font for everyone.";
 
-/// Space's button in the action bar while the list highlights a font or a
-/// family of your own, which Space installs.
-pub const INSTALL: &str = "Install";
+/// A family already active in the draft still needs its system copy.
+pub const AFTER_ACTIVATION: &str = "Available in Looks. Save copies the font for everyone.";
+
+/// Where to choose the text font that the person just activated.
+pub const AVAILABLE: &str = "Available in Looks";
 
 /// The hint under the facts of a font that is not installed: what is
 /// missing, then what to do, with the package that installs the font
@@ -436,20 +604,28 @@ pub fn missing_hint(named: &str) -> String {
     format!("No font file is installed for {named}. {advice}")
 }
 
+/// Enter on Activate needed fonts makes the change.
+pub const ACTIVATE: &str = "Activate";
+
 /// The first item of the list: Activate needed fonts, with its count.
 pub fn activate_row(n: usize) -> String {
-    vtium_config_core::fontuse::activate::words::item(n)
+    vtium_config_core::fontuse::activate::words::button(n)
 }
 
 /// The configuration's row where no font waits to be activated but some
-/// cannot be: those that fail the trust rule and those that are missing.
-pub fn not_all_row(name: &str, fails_trust: usize, missing: usize) -> String {
+/// cannot be: those that fail the trust rule, the fonts in the person's
+/// home folder, each counted once however many files it has, and those
+/// that are missing.
+pub fn not_all_row(name: &str, fails_trust: usize, home: usize, missing: usize) -> String {
     let mut parts = Vec::new();
     if fails_trust > 0 {
         parts.push(match fails_trust {
             1 => "1 fails trust".to_owned(),
             n => format!("{n} fail trust"),
         });
+    }
+    if home > 0 {
+        parts.push(format!("{home} in your home folder"));
     }
     if missing > 0 {
         parts.push(format!("{missing} missing"));
@@ -484,15 +660,15 @@ pub fn families(n: usize) -> String {
 
 /// The facts of a group: why Space does nothing on it, which the pane
 /// wraps to its width.
-pub const GROUP_SPACE: &str = "[Space] activates a family or one style, not a whole group, so a font set never takes in every font of a kind. [Enter] opens the group.";
+pub const GROUP_SPACE: &str = "[Space] activates a family or one style, not a whole group, so that no font set takes in every font of a kind. [Enter] opens the group.";
 
-/// The facts of a family: what Space does on it.
-pub fn family_hint(n: usize, deactivate: bool) -> String {
-    let fonts = fonts(n);
+/// The facts of a family: what Space does on it, to the family as one
+/// font, whatever number of files it has.
+pub fn family_hint(deactivate: bool) -> &'static str {
     if deactivate {
-        format!("[Space] deactivates its {fonts}")
+        "[Space] Deactivate this font"
     } else {
-        format!("[Space] activates its {fonts}")
+        "[Space] Activate this font"
     }
 }
 
@@ -516,53 +692,60 @@ pub const STAYS_OFF: &str = "Stays off on purpose:";
 /// needed fonts cannot activate.
 pub const CANNOT: &str = "Cannot be activated:";
 
-/// The foot of the first item's facts: what A and Enter do there.
-pub const ACTIVATE_FOOT: &str = "[A] or [Enter] activates them as one change";
+/// The heading in the first item's facts over the fonts in the person's
+/// home folder, each named once.
+pub const IN_HOME: &str = "In your home folder:";
 
-/// The facts beside the filter line: how many fonts the scan found,
-/// what a filter leaves out, how many the font helper is still
-/// describing, and what Enter does there.
-pub fn filter_facts(found: usize, waiting: usize) -> Vec<String> {
-    let found = fonts(found);
-    let mut out = vec![
-        format!("{found} found"),
-        String::new(),
-        FILTER_LEAVES_OUT.to_owned(),
-    ];
+/// The first item's facts under the fonts in the home folder: why vtium
+/// does not draw them, and what Space does, once.
+pub const HOME_LIST: &str = "vtium draws only fonts installed for everyone. [Space] on a font installs it for everyone when you save.";
+
+/// The foot of the first item's facts: what A and Enter do there.
+pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
+
+/// The facts beside the filter line: while vtium-config still reads
+/// `waiting` fonts, that the list shows them once read; then what Enter
+/// does there. The filter line counts the fonts, so the facts count
+/// nothing again.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
+pub fn filter_facts(waiting: usize, filter: Filter, mode: Organization) -> Vec<String> {
+    let mut out = Vec::new();
     if waiting > 0 {
+        let waiting = files(waiting);
+        out.push(format!(
+            "vtium-config is still reading {waiting}. The list shows each font once it is read."
+        ));
         out.push(String::new());
-        let waiting = fonts(waiting);
-        out.push(format!("The font helper is describing {waiting}."));
     }
-    out.push(String::new());
-    out.push("[Enter] lists the filters".to_owned());
+    let action = switch(filter, mode);
+    out.push(format!("[Enter] {action}"));
+    if filter != Filter::All {
+        out.push("[Ctrl+F] Search all families".to_owned());
+    }
     out
 }
 
-/// What a filter other than All fonts leaves out, which the facts beside
-/// the filter line wrap to their width.
-pub const FILTER_LEAVES_OUT: &str =
-    "A filter other than All fonts leaves out each font the font helper has not described.";
-
 /// The list's line when the scan found no font.
-pub const EMPTY: &str = "vtium-config found no font files in the folders it looks in.";
+pub const EMPTY: &str = "No font files found in the configured search folders.";
 
 /// The list's line when no font passes the filter.
-pub const NONE_PASS: &str = "No font passes this filter.";
+pub const NONE_PASS: &str = "No fonts match this filter.";
 
 /// The list's line when the search matches no font, and how to go on.
 pub fn none_match(entry: &str) -> String {
-    format!("No font's family or file name matches {entry}.")
+    format!("No font family or file name matches {entry}.")
 }
 
 /// How to go on after a search matched nothing.
-pub const NONE_MATCH_HINT: &str = "[Backspace] edits the pattern; [Esc] clears it.";
+pub const NONE_MATCH_HINT: &str = "[Backspace] edits the pattern. [Esc] clears it.";
 
 /// The picture's title while it shows the picture of the console.
 pub const PICTURE: &str = "picture of the console";
 
 /// The picture's title while it shows the font's sample characters.
-pub const SAMPLE: &str = "sample characters";
+pub const SAMPLE: &str = "Terminal  [s] Specialty";
 
 /// The last sample card's bottom border, where the font covers more
 /// scripts than the cards beside the sample characters show: how many
@@ -577,19 +760,29 @@ pub fn more_scripts(n: usize) -> String {
 
 /// `p` where this terminal shows no pictures.
 pub const P_NO_IMAGES: &str =
-    "This terminal does not support images, so [p] cannot show the picture of the console.";
+    "[p] cannot show the picture of the console. This terminal does not show images.";
 
 /// Space on the filter line.
-pub const SPACE_ON_FILTER: &str =
-    "[Space] activates the highlighted family or style. Move down to one first.";
+pub const SPACE_ON_FILTER: &str = "[Space] activates a family or a style. Move down to one first.";
 
 /// Space on bitmap or outline, a class, or a group of fonts that were not
 /// found: why it activates nothing there.
 pub const SPACE_ON_GROUP: &str =
-    "[Space] activates a family or one style, not a whole group. Open it first.";
+    "[Space] activates a family or a style, not a whole group. Open the group first.";
 
-/// Space on a font built into vtium.
-pub const SPACE_BUILT_IN: &str = "This font is built into vtium, so it is always active.";
+/// What Space says on a font built into vtium, on the message row. The
+/// facts already show `● always active`, so Space says what they do not:
+/// that the font cannot be turned off.
+pub const SPACE_BUILT_IN: &str = "The built-in font cannot be turned off.";
+
+/// Space's label on the action bar on a font built into vtium, where
+/// Space changes nothing and says why the font stays active. One short
+/// word keeps Search on the bar at 80 columns.
+pub const WHY: &str = "Why";
+
+/// The hint under the facts of a font built into vtium under Active
+/// fonts: why it is active.
+pub const BUILT_IN_HINT: &str = "This font is always active. vtium has the font built in.";
 
 /// The change Space makes on a family, as Undo names it.
 pub fn activate_family_step(name: &str, n: usize) -> String {
@@ -607,8 +800,8 @@ pub fn deactivate_family_step(name: &str, n: usize) -> String {
 /// it leaves as they are.
 pub fn family_untrusted(n: usize, first: &str) -> String {
     match n {
-        1 => format!("{first} fails the trust rule, so it stays off ([F1])."),
-        n => format!("{n} of the family's fonts fail the trust rule, so they stay off ([F1])."),
+        1 => format!("{first} stays off. The font fails the trust rule ([F1])."),
+        n => format!("{n} of the family's fonts stay off. These fonts fail the trust rule ([F1])."),
     }
 }
 
@@ -617,12 +810,12 @@ pub const SPACE_ON_ACTIVATE: &str = "[A] or [Enter] activates these fonts as one
 
 /// Space on a font that fails the trust rule.
 pub fn space_untrusted(name: &str) -> String {
-    format!("{name} fails the trust rule, so vtium cannot use it ([F1]).")
+    format!("vtium cannot use {name}: the font fails the trust rule ([F1]).")
 }
 
 /// Space on a font that is not installed.
 pub fn space_missing(name: &str) -> String {
-    format!("{name} is not installed, so it cannot be activated.")
+    format!("vtium-config cannot activate {name}: the font is not installed.")
 }
 
 /// Space's button in the action bar while the list highlights an active
@@ -641,21 +834,18 @@ pub fn deactivate_step(name: &str) -> String {
 
 /// The question before a font a look uses is deactivated.
 pub fn deactivate_question(name: &str, users: &str) -> String {
-    format!("Deactivate {name}? {users} uses it and draws without it. [y] Deactivate  [n] Keep")
+    format!(
+        "Deactivate {name}? {users} uses the font and will draw without it. [y] Deactivate  [n] Keep"
+    )
 }
 
-/// Enter in the detail of a font that is a system font already.
-pub const SYSTEM_FONT_NOT_YOURS: &str =
-    "This font is a system font already. Only a font in your own folder can be installed as one.";
+/// A font of your own, under its state line in the facts beside the list:
+/// why vtium does not draw it, and what Space does, once.
+pub const OWN_STATE: &str = vtium_config_core::fontuse::words::HOME_ONE;
 
-/// While vtium-config checks the fonts before their install.
-pub const CHECKING_FONT: &str = "Checking the fonts before the install…";
-
-/// Why the tab has no font of your own to install now.
-pub const NO_OWN_FONT: &str = "Highlight a font in Your own fonts to install it as a system font.";
-
-/// A font of your own, under its state line in the facts and the detail.
-pub const OWN_STATE: &str = "This font is in your own folder. vtium uses a font from there once you install it as a system font.";
+/// A font of your own, under its state line in its detail, where Enter
+/// asks to install it: why vtium does not draw it, and what Enter does.
+pub const OWN_DETAIL: &str = "vtium draws only fonts installed for everyone. [Enter] installs this one for everyone when you save.";
 
 /// Where a font's folder is, as its detail says after the path.
 pub fn place_words(place: Place) -> &'static str {
@@ -712,7 +902,7 @@ pub fn sources(n: usize) -> String {
 
 /// The facts of Active fonts itself: what it lists, and what Space does
 /// there, which the pane wraps to its width.
-pub const ACTIVE_FACTS: &str = "Every font vtium is given, with where its activation comes from. [Space] on a family or a style deactivates it, and [Enter] opens one.";
+pub const ACTIVE_FACTS: &str = "This list shows each active font and where its activation comes from. [Space] deactivates a family or a style. [Enter] opens a family.";
 
 /// The facts' line of a font built into vtium, under Active fonts: what
 /// makes it active.
@@ -728,7 +918,9 @@ pub fn source_from(source: &Source) -> Option<String> {
         Source::Package(name) => format!("{name}.conf, the {name} package's list"),
         Source::Root(name) => format!("{name}.conf, root's list in /etc/vtium/batch.d"),
         Source::NotSaved => "the changes not saved".to_owned(),
-        Source::Installs => "the changes not saved, which install it as a system font".to_owned(),
+        Source::Installs => {
+            "the changes not saved, which install the font as a system font".to_owned()
+        }
         Source::Unknown => return None,
     })
 }
@@ -737,24 +929,24 @@ pub fn source_from(source: &Source) -> Option<String> {
 /// changes its activation, and where, which the pane wraps to its width.
 pub fn source_hint(source: &Source) -> String {
     match source {
-        Source::BuiltIn => SPACE_BUILT_IN.to_owned(),
+        Source::BuiltIn => BUILT_IN_HINT.to_owned(),
         Source::BatchFile => {
-            "[Space] deactivates it, and Save takes its line out of batch.conf.".to_owned()
+            "[Space] deactivates the font. Save then takes the font's line out of batch.conf.".to_owned()
         }
         Source::FreshInstall => {
-            "[Space] deactivates it, and Save writes batch.conf without it.".to_owned()
+            "[Space] deactivates the font. Save then writes batch.conf without the font.".to_owned()
         }
         Source::Package(name) => format!(
-            "The {name} package's list activates it. [Space] turns this font off with a line in batch.conf. To turn the whole list off, root puts an empty {name}.conf in /etc/vtium/batch.d."
+            "The {name} package's list activates this font. [Space] turns the font off with a line in batch.conf. To turn the whole list off, root puts an empty {name}.conf in /etc/vtium/batch.d."
         ),
         Source::Root(name) => format!(
-            "Root's list {name}.conf in /etc/vtium/batch.d activates it. [Space] turns this font off with a line in batch.conf. Root changes the list itself by editing the file."
+            "Root's list {name}.conf in /etc/vtium/batch.d activates this font. [Space] turns the font off with a line in batch.conf. Root can edit {name}.conf to change the list."
         ),
         Source::NotSaved | Source::Installs => {
-            "Only the changes not saved activate it. [Space] or [Ctrl+Z] takes the activation back."
+            "Only the changes not saved activate this font. [Space] or [Ctrl+Z] takes the activation back."
                 .to_owned()
         }
-        Source::Unknown => "[Space] deactivates it".to_owned(),
+        Source::Unknown => "[Space] deactivates the font".to_owned(),
     }
 }
 
@@ -768,38 +960,21 @@ pub fn set_copied_first(name: &str) -> String {
     format!("{name} (ships with vtium, copied first)")
 }
 
-/// A role of a font set, as Add to a font set's list of roles names it.
-pub fn role_name(role: vtium_config_core::fontset::SetRole) -> &'static str {
-    use vtium_config_core::fontset::SetRole;
-    match role {
-        SetRole::Text => "Text font",
-        SetRole::Scripts => "Scripts",
-        SetRole::Symbols => "Symbols and icons",
-        SetRole::Emoji => "Emoji",
-        SetRole::Fallback => "Fallback",
-    }
-}
+pub use vtium_config_core::fontset::words::role_name;
 
 /// What `[a]` says on the filter line, bitmap or outline, a class or
 /// Active fonts itself, which are too wide for one role.
 pub const ADD_ON_GROUP: &str =
-    "[a] adds a family or a style to a font set, not a whole group. Open the group and pick one.";
+    "[a] adds a family or a style to a font set, not a group. Open the group first.";
 
 /// What `[a]` says on a font that is not active.
 pub fn add_not_active(name: &str) -> String {
-    format!("{name} is not active, so a font set cannot use it yet. [Space] activates it first.")
-}
-
-/// What `[a]` says on a font of your own that the changes not saved
-/// install as a system font: a font set can use the system copy only once
-/// the save has made it.
-pub fn add_after_save(name: &str) -> String {
-    format!("{name} becomes a system font at the next save; then [a] can add it.")
+    format!("A font set cannot use {name} until the font is active. Press [Space] first.")
 }
 
 /// What `[a]` says on a font built into vtium.
 pub const ADD_BUILT_IN: &str =
-    "The fonts built into vtium are in every font set's list of text fonts already.";
+    "Every font set lists the fonts built into vtium as text fonts already.";
 
 /// The heading of Add to a font set's facts.
 pub fn add_title(name: &str) -> String {
@@ -807,13 +982,104 @@ pub fn add_title(name: &str) -> String {
 }
 
 /// What Add to a font set asks first.
-pub const ASK_SET: &str = "Which font set? [Enter] picks it.";
+pub const ASK_SET: &str = "Which font set? [Enter] picks the font set.";
 
 /// What Add to a font set asks once the font set is chosen.
 pub fn ask_role(set: &str) -> String {
-    format!("Which role in {set}? [Enter] opens its form.")
+    format!("Which role in {set}? [Enter] opens the font set's form.")
 }
 
 /// Add to a font set's note on a font set that ships with vtium.
 pub const SHIPS_COPIED: &str =
-    "This font set ships with vtium, so its form makes a copy of your own.";
+    "This font set ships with vtium. The form makes your own copy of the font set.";
+
+/// The filter line's count among the fonts for text: how many families
+/// the list shows and how many of them are active.
+pub fn text_count(shown: usize, active: usize) -> String {
+    let shown = families(shown);
+    format!("{shown} · {active} active")
+}
+
+/// The heading of the group below the visible text families.
+pub const HIDDEN: &str = "Hidden fonts";
+
+/// The heading and count at the bottom of the family list.
+pub fn hidden_fonts(count: usize) -> String {
+    format!("{HIDDEN} ({count})")
+}
+
+/// The hint on the group at the end of the list.
+pub const HIDDEN_GROUP: &str = "[Enter] Open or close hidden fonts";
+
+/// The only action on a hidden family.
+pub const SHOW_FONT: &str = "Show";
+
+/// The hint on a hidden family.
+pub const SHOW_HINT: &str = "[h] Show in the list";
+
+/// Why this family has no Hide action.
+pub const RESERVED_FONT: &str = "Reserved font. Edit always-show-font in vtium-config.conf.";
+
+/// How to move the highlighted family out of the list.
+pub const HIDE_HINT: &str = "[h] Hide from list";
+
+/// A family that a look can use once Save has copied the files.
+pub const ACTIVE_ON_SAVE: &str = "active on save";
+
+/// A user font queued for installation alone.
+pub const COPY_ON_SAVE: &str = "copy on save";
+
+/// The copy will still need activation before a look can use it.
+pub const AFTER_INSTALL: &str =
+    "Save copies the font for everyone. Activate it to use it in Looks.";
+
+/// The width of the label column of a font's card.
+pub const CARD_LABEL: usize = 9;
+
+/// The label of a font's card before the styles the family has.
+pub const CARD_STYLES: &str = "Styles";
+
+/// The label of a font's card before its state.
+pub const CARD_STATE: &str = "State";
+
+/// The label of a font's card before the looks that use the font.
+pub const CARD_USED_BY: &str = "Used by";
+
+/// A font's card, where no look uses the font.
+pub const NO_LOOK_USES: &str = "No look uses it.";
+
+/// A font's state in one sentence, as its card says it: the state's word
+/// first, then what it means and what a pick of the font does.
+pub fn state_sentence(state: FontState) -> &'static str {
+    match state {
+        FontState::Ready => "Active in vtium. Available in Looks.",
+        FontState::NotActive => "System font. Use in a look activates it.",
+        FontState::InHome => {
+            "User font. Save copies the font for everyone if you use it in a look."
+        }
+        FontState::TurnedOff => {
+            "Turned off: root or this draft turned it off on purpose, and a pick leaves it off."
+        }
+        FontState::NotTrusted => {
+            "Not trusted: a file of it fails the trust rule, so vtium does not draw it."
+        }
+        FontState::NotInstalled => "Not installed: no file of it is on this machine.",
+    }
+}
+
+/// A look in the list under a font's card that the console draws.
+pub fn this_console(look: &str) -> String {
+    format!("{look}  this console")
+}
+
+/// `u` on a font's card when the configuration has no look to give the
+/// font.
+pub const NO_LOOK_TO_USE: &str = "This configuration has no look to use the font in.";
+
+/// `u` on a font's card before vtium-config has read the active fonts.
+pub const FONTS_NOT_READ: &str =
+    "vtium-config is still reading the active fonts. Try again in a moment.";
+
+/// The last line of a family's facts among the fonts for text: Enter
+/// opens the font's card.
+pub const CARD_HINT: &str = "[Enter] Open font card";

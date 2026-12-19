@@ -7,25 +7,25 @@ Alt+L
 Expect At looks
 Enter
 Screenshot 02-card
-Down
+Click "Font set"
 Enter
-Expect "none, from vtium.conf"
+Expect At looks.look.list
 Screenshot 02-font-sets
 Escape
-Down
+Click "Size"
 Enter
-Expect "automatic, from vtium.conf"
+Expect At looks.look.list
 Down
 Screenshot 02-sizes
 Enter
-Expect "1 not saved"
+Expect At looks.look
 Screenshot 02-eleven
 Escape
 Alt+F
-Expect "Undo font-size = 11"
+Expect At any.menu.file
 Screenshot 02-file
 Escape
 Ctrl+Z
-Expect "Undid font-size = 11"
+Expect At looks
 Screenshot 02-undone
 Ctrl+Y

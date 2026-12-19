@@ -1,0 +1,37 @@
+kind how-do-i
+title How do I create a new look?
+intro A look is a font, a size and a color scheme. A new look goes into the draft as you make it, and the console uses it once a terminal uses the look and you save.
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New look.
+3. Type Monoid-Nerd.
+4. Press Enter.
+5. Set Text font to mono.
+6. Set Size to 12 pt.
+Then
+at the new look's card
+check screen shows "Monoid-Nerd"
+check screen shows "[Esc] Back"
+check screen lacks "keep changes"
+check changes wait to be saved
+check draft look Monoid-Nerd font-name mono
+check draft look Monoid-Nerd font-size 12
+check installed lacks "Monoid-Nerd"
+check the screen matches its baseline

@@ -232,7 +232,7 @@ fn commands_give_the_root_card_s_groups_and_summaries() {
     }
     assert_eq!(shown, want);
     let words: Vec<&str> = shown.iter().map(|(w, _)| *w).collect();
-    for word in ["flow", "install", "library", "use-frit", "report"] {
+    for word in ["flow", "install", "library", "preview", "report"] {
         assert!(words.contains(&word), "{word}");
     }
     for word in ["apply", "activate-shipped"] {

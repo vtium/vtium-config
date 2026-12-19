@@ -19,6 +19,7 @@ use vtium_config_tui::app::update::{Route, route};
 use vtium_config_tui::app::{Event, words as words_app};
 use vtium_config_tui::menus::words;
 use vtium_config_tui::nav::menus::Which;
+use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
 
 const MAP: (u16, u16) = (100, 30);
@@ -33,6 +34,34 @@ fn message(app: &vtium_config_tui::app::App) -> Option<String> {
 
 fn last(log: &common::Log) -> Option<Action> {
     log.borrow().last().cloned()
+}
+
+/// What the open document counts against, as the loop reads it again.
+fn installed(app: &vtium_config_tui::app::App) -> vtium_config_core::document::Installed {
+    app.shared().document().installed().clone()
+}
+
+/// The undo steps the desk keeps beside the open draft.
+fn steps(app: &vtium_config_tui::app::App) -> Option<vtium_config_core::document::History> {
+    let documents = &app.shared().documents;
+    documents
+        .desk()
+        .steps(documents.document().name())
+        .expect("the steps read")
+}
+
+/// `[q]` on the quit question, which has the loop read the installed files
+/// again, then the loop's answer, `read`: what Quit and discard does then.
+fn discard(
+    app: &mut vtium_config_tui::app::App,
+    read: Result<vtium_config_core::document::Installed, String>,
+) -> Vec<Effect> {
+    assert_eq!(
+        press(app, Key::char('q')),
+        [Effect::Desk(Op::Prepare)],
+        "Quit and discard reads the installed files again"
+    );
+    app.event(Event::Save(vtium_config_tui::save::Came::Read(read)))
 }
 
 // The top row's Alt letters, F10 and the menus.
@@ -63,16 +92,105 @@ fn alt_a_view_opens_the_actions_menu_with_the_tab_s_own_items_after_its_own() {
 }
 
 #[test]
-fn alt_tab_view_goes_to_the_tab_of_its_letter_in_either_case_and_not_from_a_level() {
+fn alt_tab_view_goes_to_the_tab_of_its_letter_in_either_case() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, alt('l'));
     assert_eq!(app.nav().tab(), 1);
     press(&mut app, alt('N'));
     assert_eq!(app.nav().tab(), 0);
+}
+
+/// A tab's Alt letter works on a level as on a tab, with no Esc first,
+/// and the tab keeps the level open, so going back finds it.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn alt_tab_layer_goes_to_the_tab_and_the_level_stays_open_in_its_tab() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
     press(&mut app, alt('l'));
-    assert_eq!(app.nav().tab(), 0, "an Alt letter acts only on a tab");
+    assert_eq!(app.nav().tab(), 1, "the Alt letter acts on a level");
+    assert_eq!(app.node(), "looks");
+    press(&mut app, alt('n'));
+    assert_eq!(app.node(), "fonts.font", "the Fonts tab kept its level");
+}
+
+/// File, Actions and the Problems list open over a level from the top
+/// row's Alt letters and clicks, and the level stays under them.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn the_top_row_s_menus_and_counts_open_over_a_level() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, plain(Code::Enter));
+    press(&mut app, alt('f'));
+    assert_eq!(app.node(), "any.menu.file");
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "fonts.font");
+    press(&mut app, alt('a'));
+    assert_eq!(app.node(), "any.menu.actions");
+    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "File");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.menu.file");
+    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes");
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "fonts.font");
+}
+
+/// Under a kept filter, a click on the top row does what the tab's own
+/// click does, as a key does there: a tab's name goes to that tab, a
+/// menu's name opens its menu, and a count opens its list.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn the_top_row_s_clicks_act_under_a_kept_filter() {
+    let filtered = || {
+        let (mut app, ..) = common::app(Machine::Map, MAP);
+        press(&mut app, Key::char('?'));
+        for c in "Mono".chars() {
+            press(&mut app, Key::char(c));
+        }
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.node(), "any.filter");
+        app
+    };
+    let mut app = filtered();
+    let (x, y) = locate(&app, "Looks");
+    click(&mut app, x, y);
+    assert_eq!(app.nav().tab(), 1, "a click on a tab's name");
+    let mut app = filtered();
+    let (x, y) = locate(&app, "File");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.menu.file", "a click on a menu's name");
+    let mut app = filtered();
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes", "a click on a count");
+}
+
+/// A sheet over the tabs and a value being typed take no Alt letter of
+/// the top row: the sheet lies over every tab, and a value is typed.
+#[test]
+fn alt_tab_does_nothing_on_a_sheet_or_in_the_search_row() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    let (x, y) = locate(&app, "not saved");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.changes");
+    press(&mut app, alt('l'));
+    assert_eq!(app.node(), "any.changes");
+    assert_eq!(app.nav().tab(), 0);
+    keys(&mut app, &["Esc", "?"]);
+    assert_eq!(app.node(), "any.search");
+    press(&mut app, alt('l'));
+    assert_eq!(app.nav().tab(), 0);
 }
 
 #[test]
@@ -84,15 +202,132 @@ fn f10_view_opens_the_menu_bar_on_file_and_f10_layer_menu_closes_it() {
     assert_eq!(app.node(), "fonts");
 }
 
+/// Esc on a list that a menu opened closes the menu with it, so nothing
+/// stays open after the step that needed it; Left closes the list alone.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
 #[test]
-fn esc_layer_menu_closes_the_submenu_first_then_the_menu() {
+fn esc_layer_menu_closes_the_submenu_and_the_menu_together() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
+    for sub in ["o", "h"] {
+        keys(&mut app, &["Alt-F", sub]);
+        assert!(app.node().starts_with("any.menu.file."), "{}", app.node());
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), "fonts", "Esc on the list of {sub}");
+    }
     keys(&mut app, &["Alt-F", "o"]);
-    assert_eq!(app.node(), "any.menu.file.open");
-    press(&mut app, Key::ESCAPE);
+    press(&mut app, plain(Code::Left));
     assert_eq!(app.node(), "any.menu.file");
-    press(&mut app, Key::ESCAPE);
-    assert_eq!(app.node(), "fonts");
+}
+
+/// A key that acts on a line the search found closes the search, so the
+/// tab lists every item again; the Fonts tab's own test keeps the
+/// highlight on that line once the search closes. A key that only moves
+/// keeps the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_key_that_acts_on_a_line_the_search_found_closes_the_search() {
+    let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Unifont".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    press(&mut app, plain(Code::Down));
+    assert_eq!(app.node(), "any.filter", "a move keeps the filter");
+    press(&mut app, Key::char(' '));
+    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
+    assert_eq!(app.node(), "fonts", "Space closes the filter");
+    assert!(app.nav().search().is_none());
+}
+
+/// Only a key that the tab says acted on the highlighted line closes the
+/// kept filter: Enter, and a letter that acts there. A key that changes
+/// only what the tab shows, as `p` does, and a letter the tab ignores
+/// keep the filter, although each reaches the tab.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn only_a_key_that_acts_on_the_line_closes_the_kept_filter() {
+    for (key, row, closes) in [
+        (plain(Code::Enter), "enter.view.fonts", true),
+        (Key::char('n'), "n.view.fonts", true),
+        (Key::char('p'), "p.view.fonts", false),
+        (Key::char('r'), "r.view.fonts", false),
+    ] {
+        let (mut app, fonts, _) = common::app(Machine::Map, MAP);
+        press(&mut app, Key::char('?'));
+        for c in "Unifont".chars() {
+            press(&mut app, Key::char(c));
+        }
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.node(), "any.filter");
+        press(&mut app, key);
+        assert_eq!(last(&fonts).map(|a| a.row), Some(row));
+        assert_eq!(app.nav().search().is_none(), closes, "{row}");
+    }
+}
+
+/// A click on a line the search found: the first highlights the line and
+/// keeps the kept filter, and a click on the highlighted line acts on it,
+/// as Enter does, and closes the filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_that_acts_on_the_line_closes_the_kept_filter_and_a_first_click_keeps_it() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('?'));
+    for c in "Mono".chars() {
+        press(&mut app, Key::char(c));
+    }
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "any.filter");
+    let (x, y) = locate(&app, "Cullet Mono");
+    click(&mut app, x, y);
+    assert_eq!(app.node(), "any.filter", "the first click highlights");
+    assert!(app.nav().search().is_some());
+    click(&mut app, x, y);
+    assert!(app.nav().search().is_none(), "the second click acts");
+}
+
+/// Ctrl+R opens History from a tab, a level and a sheet, with the newest
+/// snapshot highlighted, and File's menu shows the key beside History.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1.
+#[test]
+fn ctrl_r_view_opens_history_from_every_screen() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    for (before, at) in [
+        (&[][..], "fonts"),
+        (&["Enter"][..], "fonts.font"),
+        (&["Esc", "Alt-P"][..], "any.problems"),
+    ] {
+        keys(&mut app, before);
+        assert_eq!(app.node(), at);
+        press(&mut app, Key::ctrl('r'));
+        assert_eq!(app.node(), "any.menu.file.history", "Ctrl+R on {at}");
+        let screen = text(&app);
+        assert!(
+            screen.contains("History") && screen.contains("Ctrl+R ›"),
+            "{screen}"
+        );
+        let sub = app.nav().menu().and_then(|m| m.sub);
+        assert_eq!(
+            sub.and_then(|s| s.highlight),
+            Some(0),
+            "the newest snapshot"
+        );
+        press(&mut app, Key::ESCAPE);
+        assert_eq!(app.node(), at, "Esc goes back to {at}");
+    }
 }
 
 #[test]
@@ -202,8 +437,10 @@ fn enter_layer_menu_history_opens_the_sheet_of_the_version_chosen() {
         keys(&mut app, &["Alt-F", "h"]);
         assert_eq!(app.node(), "any.menu.file.history");
         let screen = text(&app);
-        // each entry is a time on the hour, and none is greyed
-        assert!(screen.contains("│ 2026-"), "{screen}");
+        // the first entry names the newest snapshot, with its time on the
+        // hour beside it, and none is greyed
+        let newest = format!("│ {}  2026-", vtium_config_tui::history::words::NEWEST);
+        assert!(screen.contains(&newest), "{screen}");
         assert!(!screen.contains(":00 · not built"), "{screen}");
         press(&mut app, plain(Code::Enter));
         assert_eq!(app.node(), "any.history.version", "{}", machine.name());
@@ -230,12 +467,12 @@ fn click_item_layer_menu_chooses_the_item_and_click_outside_closes() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char(' '));
     press(&mut app, alt('f'));
-    let (x, y) = locate(&app, "Undo mark 1");
+    let (x, y) = locate(&app, "Undo: mark 1");
     click(&mut app, x, y);
     assert_eq!(app.node(), "fonts");
     assert_eq!(
         message(&app).as_deref(),
-        Some("Undid mark 1. [Ctrl+Y] redoes it.")
+        Some("Undone: mark 1. [Ctrl+Y] redoes it.")
     );
     press(&mut app, alt('f'));
     click(&mut app, 90, 20);
@@ -248,6 +485,24 @@ fn click_tab_view_goes_to_the_tab() {
     let (x, y) = locate(&app, "Looks");
     click(&mut app, x + 2, y);
     assert_eq!(app.nav().tab(), 1);
+}
+
+/// A click on a tab's name goes to that tab from a level too, which
+/// stays open in its own tab.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11.
+#[test]
+fn click_tab_layer_goes_to_the_tab_from_a_level() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "fonts.font");
+    let (x, y) = locate(&app, "Looks");
+    click(&mut app, x + 2, y);
+    assert_eq!(app.nav().tab(), 1);
+    let (x, y) = locate(&app, "Fonts");
+    click(&mut app, x + 2, y);
+    assert_eq!(app.node(), "fonts.font");
 }
 
 #[test]
@@ -267,14 +522,12 @@ fn click_button_any_does_what_the_button_s_key_does() {
     let (x, y) = locate(&app, "[Space] Activate");
     click(&mut app, x + 9, y);
     assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
-    // the label, not only the key, takes the click
-    let (x, y) = locate(&app, "[A] Activate");
-    click(&mut app, x + 8, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[.] More");
     click(&mut app, x, y);
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    keys(&mut app, &["Esc"]);
+    let (x, y) = locate(&app, "Activate needed fonts");
+    click(&mut app, x, y);
+    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[q] Quit");
     assert!(click(&mut app, x + 4, y).is_empty());
     assert_eq!(app.node(), "any.question.quit", "the button asks as q does");
@@ -301,7 +554,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Undid mark 1. [Ctrl+Y] redoes it.")
+            Some("Undone: mark 1. [Ctrl+Y] redoes it.")
         );
         press(&mut app, Key::ctrl('z'));
         assert_eq!(
@@ -312,7 +565,7 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
         assert_eq!(count(&app), start + 1);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Redid mark 1. [Ctrl+Z] undoes it.")
+            Some("Redone: mark 1. [Ctrl+Z] undoes it.")
         );
         press(&mut app, Key::ctrl('y'));
         assert_eq!(
@@ -371,11 +624,7 @@ fn ctrl_z_layer_menu_and_ctrl_y_layer_menu_do_nothing_in_a_menu() {
 fn ctrl_z_and_ctrl_y_in_save_s_screens_are_the_shell_s_and_do_nothing() {
     for id in [
         "ctrl-z.layer.save",
-        "ctrl-z.layer.save-changed",
-        "ctrl-z.layer.save-settle",
         "ctrl-y.layer.save",
-        "ctrl-y.layer.save-changed",
-        "ctrl-y.layer.save-settle",
         "ctrl-z.typing",
         "ctrl-y.typing",
         "ctrl-z.layer.menu",
@@ -398,11 +647,66 @@ fn the_file_menu_names_the_step_undo_and_redo_take_and_greys_them_with_none() {
     assert!(screen.contains("Redo · nothing to redo"), "{screen}");
     keys(&mut app, &["Esc", "Space", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Undo mark 1"), "{screen}");
+    assert!(screen.contains("Undo: mark 1"), "{screen}");
     keys(&mut app, &["u", "Alt-F"]);
     let screen = text(&app);
-    assert!(screen.contains("Redo mark 1"), "{screen}");
+    assert!(screen.contains("Redo: mark 1"), "{screen}");
     assert!(screen.contains("Undo · nothing to undo"), "{screen}");
+}
+
+/// The File menu keeps each item in its place as Undo and Redo enable:
+/// the box keeps its width, and each item its row and its column of
+/// shortcuts, however long the step that Undo or Redo names, so no item
+/// moves under the person's eye. A step too long for the box is cut.
+#[test]
+fn the_file_menu_keeps_each_item_in_its_place_as_undo_and_redo_enable() {
+    use vtium_config_core::document::{Change, Edit};
+    // where each of these items sits in the open menu: its row, and the
+    // columns of the box's two borders on that row
+    let rows = |app: &vtium_config_tui::app::App| -> Vec<(usize, Option<(usize, usize)>)> {
+        let screen = common::rows(&draw(app));
+        [
+            "Undo",
+            "Redo",
+            "Save…",
+            words::SHOW_CHANGES,
+            "History",
+            "Quit",
+        ]
+        .iter()
+        .map(|item| {
+            let Some(y) = screen.iter().position(|r| r.contains(&format!("│ {item}"))) else {
+                panic!("no {item}:\n{}", screen.join("\n"));
+            };
+            let row: Vec<char> = screen
+                .get(y)
+                .map(|r| r.chars().collect())
+                .unwrap_or_default();
+            let left = row.iter().position(|&c| c == '│');
+            let right = row.iter().rposition(|&c| c == '│');
+            (y, left.zip(right))
+        })
+        .collect()
+    };
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, alt('f'));
+    let none = rows(&app);
+    // a change whose name is longer than any item of the menu
+    let mut shared = Machine::Map.shared();
+    let noted = format!("{}\n# a note\n", shared.document().text());
+    shared
+        .change(Change::new(
+            "The look default-2 uses Cascadia Code NF at 14 pt. Display group console uses default-2.",
+            Edit::Text(noted),
+        ))
+        .expect("changed");
+    let (mut app, ..) = common::app_on(shared, MAP, true);
+    press(&mut app, alt('f'));
+    let undo = rows(&app);
+    keys(&mut app, &["Esc", "Ctrl-Z", "Alt-F"]);
+    let redo = rows(&app);
+    assert_eq!(none, undo, "Undo with a step:\n{}", text(&app));
+    assert_eq!(none, redo, "Redo with a step:\n{}", text(&app));
 }
 
 #[test]
@@ -430,28 +734,58 @@ fn the_bar_offers_undo_and_redo_only_while_there_is_a_step() {
 
 // Quitting.
 
+/// q asks while changes are not saved, and the question's Quit and
+/// discard drops them, so the draft is the installed file again, its undo
+/// steps end and leaving says nothing. Ctrl+C stops at once, the farewell
+/// counts the changes the draft keeps, and the draft keeps their steps.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 7 and
+///   10: Quit and discard drops every change not saved, and Ctrl+C keeps
+///   them in the draft.
 #[test]
-fn q_view_asks_while_changes_are_not_saved_and_the_farewell_counts_them() {
+fn q_view_asks_quit_and_discard_drops_the_changes_and_ctrl_c_keeps_them() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
     assert_eq!(app.node(), "any.question.quit");
     assert!(text(&app).contains(&words_app::quit_question(1)));
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
-    assert_eq!(
-        app.farewell().as_deref(),
-        Some("vtium-config: workstation has 1 change, not saved. vtium config tui opens it again.")
+    assert!(
+        text(&app).contains("[q] Quit and discard"),
+        "{}",
+        text(&app)
     );
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
+    assert_eq!(steps(&app), None, "a quit by q ends the undo steps");
+    assert_eq!(app.shared().document().count(), 0, "nothing waits");
+    assert_eq!(
+        app.shared().document().text(),
+        app.shared()
+            .document()
+            .installed()
+            .text
+            .as_deref()
+            .unwrap_or_default(),
+        "the draft is the installed file again"
+    );
+    assert_eq!(app.farewell(), None);
     assert!(
         press(&mut app, Key::char('q')).is_empty(),
         "nothing after leaving"
     );
     let (mut app, ..) = common::app(Machine::Map, MAP);
-    keys(&mut app, &["Space", "Space", "q", "q"]);
+    keys(&mut app, &["Space", "Space", "q"]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    // the draft opened with one change no step holds, and the two Spaces
+    // are two steps
+    assert_eq!(
+        steps(&app).map(|h| h.steps().len()),
+        Some(2),
+        "Ctrl+C keeps the undo steps beside the draft"
+    );
     assert_eq!(
         app.farewell().as_deref(),
-        Some(
-            "vtium-config: workstation has 3 changes, not saved. vtium config tui opens them again."
-        )
+        Some(words_app::farewell("workstation", 3).as_str())
     );
 }
 
@@ -471,7 +805,8 @@ fn q_layer_quits_from_a_level_too() {
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
 #[test]
@@ -483,7 +818,7 @@ fn q_typing_types_the_letter_and_ctrl_c_any_still_quits() {
         app.nav().search().map(|s| s.entry().to_owned()).as_deref(),
         Some("q")
     );
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
 }
 
 #[test]
@@ -493,11 +828,12 @@ fn file_quit_asks_as_q_does() {
     let (x, y) = locate(&app, "Quit ");
     assert!(click(&mut app, x, y).is_empty(), "File › Quit asks first");
     assert_eq!(app.node(), "any.question.quit");
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    let read = Ok(installed(&app));
+    assert_eq!(discard(&mut app, read), [Effect::Exit(0)]);
 }
 
-// With unsaved changes, q asks first; Esc stays, q quits and the draft
-// keeps them, and s saves, then quits once the save went through. With
+// With unsaved changes, q asks first; Esc stays, q discards them and
+// quits, and s saves, then quits once the save went through. With
 // nothing unsaved, q quits at once.
 //
 // References:
@@ -521,12 +857,13 @@ fn q_with_unsaved_changes_asks_and_q_with_none_quits_at_once() {
     let document = app.shared().document();
     let installed =
         vtium_config_tui::player::scratch::would_install(document.installed(), document.content());
-    app.event(Event::Save(Came::Saved(Ok(Saved::done(
+    // a save with nothing more to say shows no last screen, so
+    // vtium-config quits once it has gone through
+    let quit = app.event(Event::Save(Came::Saved(Ok(Saved::done(
         installed,
         String::new(),
     )))));
-    assert_eq!(app.leaving(), None, "the last screen shows first");
-    assert_eq!(press(&mut app, plain(Code::Enter)), [Effect::Exit(0)]);
+    assert_eq!(quit, [Effect::Exit(0)]);
     // s, then Esc on Save's review: vtium-config stays
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char('q'));
@@ -542,16 +879,57 @@ fn q_with_unsaved_changes_asks_and_q_with_none_quits_at_once() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
+/// Ctrl+C stops vtium-config at once on a question too, as everywhere,
+/// and the question's action never runs.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+///   Ctrl+C stops at once, wherever the person is, a question included.
 #[test]
-fn ctrl_c_any_quits_and_ctrl_c_question_cancels_the_question() {
+fn ctrl_c_stops_at_once_on_a_question_too() {
     let (mut app, _, looks) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Alt-L", "n"]);
     assert_eq!(app.node(), "any.question.confirm");
     assert!(text(&app).contains("Make a new look?"));
-    assert!(press(&mut app, Key::ctrl('c')).is_empty());
-    assert_eq!(app.node(), "looks");
-    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(0)]);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
     assert_eq!(looks.borrow().len(), 1, "the tab heard only n");
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    assert_eq!(app.shared().document().count(), 1, "the draft keeps it");
+}
+
+/// At 80×25, the box over the quit question has room for 18 of its rows,
+/// fewer than the 41 changes not saved. It names the first 17 changes,
+/// each on its own line, and its last row counts the 24 it leaves out,
+/// which Save's review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+#[test]
+fn the_quit_question_counts_the_changes_it_has_no_room_to_name() {
+    let (mut app, ..) = common::app(Machine::Map, (80, 25));
+    for _ in 0..40 {
+        press(&mut app, Key::char(' '));
+    }
+    assert_eq!(count(&app), 41);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    let screen = text(&app);
+    let inside: Vec<&str> = screen
+        .lines()
+        .skip_while(|l| !l.starts_with("┌ Not saved"))
+        .skip(1)
+        .take_while(|l| !l.starts_with('└'))
+        .map(|l| l.trim_matches(|c: char| c == '│' || c == ' '))
+        .collect();
+    // the change the draft opened with is named in the person's words
+    let mut want = vec!["The look big uses JetBrains Mono at 11 pt.".to_owned()];
+    want.extend((1..=16).map(|i| format!("mark {i}")));
+    want.push(vtium_config_tui::words::more_changes(24));
+    assert_eq!(inside, want, "{screen}");
 }
 
 #[test]
@@ -559,6 +937,40 @@ fn a_signal_quits_with_its_status() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     let effects = app.event(vtium_config_tui::app::Event::Signal(15));
     assert_eq!(effects, [Effect::Exit(143)]);
+}
+
+/// The key Ctrl+C and the signal SIGINT stop vtium-config alike, so both
+/// exit with SIGINT's status, 130, on a tab and at a question. A macro's
+/// run keeps its own statuses, so there the key exits 0 and the macro's
+/// outcome decides the status.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 10:
+///   vtium-config treats the key and the signal alike.
+/// - ADR-1208 D4: a macro's run exits 0, 1 or 2.
+#[test]
+fn ctrl_c_exits_with_sigint_s_status_outside_a_macro_s_run() {
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    assert_eq!(
+        app.event(Event::Signal(2)),
+        [Effect::Exit(130)],
+        "SIGINT's status"
+    );
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    assert_eq!(app.node(), "any.question.quit");
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Exit(130)]);
+    for mode in [Mode::Live, Mode::ScratchCopy] {
+        let (mut app, ..) = common::app(Machine::Map, MAP);
+        app.set_macro_mode(Some(mode));
+        assert_eq!(
+            press(&mut app, Key::ctrl('c')),
+            [Effect::Exit(0)],
+            "{mode:?}"
+        );
+    }
 }
 
 // The rows that are the same everywhere.
@@ -585,12 +997,16 @@ fn tab_shift_tab_and_the_digits_go_to_the_tabs_on_a_tab_and_not_from_a_level() {
 fn esc_on_a_level_closes_it_and_tells_the_tab_and_each_tab_keeps_its_own() {
     let (mut app, fonts, _) = common::app(Machine::Map, MAP);
     keys(&mut app, &["Enter", "Alt-L"]);
-    assert_eq!(app.nav().tab(), 0, "Alt waits until the level closes");
+    assert_eq!(app.nav().tab(), 1, "an Alt letter acts on a level too");
+    keys(&mut app, &["Alt-N"]);
+    assert_eq!(app.node(), "fonts.font", "the Fonts tab keeps its level");
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), "fonts");
     assert_eq!(last(&fonts).map(|a| a.row), Some("esc.layer"));
-    keys(&mut app, &["Enter", "Esc", "Alt-L", "Enter", "Alt-N"]);
-    assert_eq!(app.node(), "looks.look");
+    keys(&mut app, &["Alt-L", "Enter", "Alt-N"]);
+    assert_eq!(app.node(), "fonts");
+    keys(&mut app, &["Alt-L"]);
+    assert_eq!(app.node(), "looks.look", "the Looks tab keeps its level");
 }
 
 #[test]
@@ -640,16 +1056,44 @@ fn question_mark_opens_the_search_where_the_node_names_fields_and_find_elsewhere
 }
 
 #[test]
-fn period_view_opens_more_with_what_the_bar_leaves_out_and_an_item_does_what_its_key_does() {
-    let (mut app, fonts, _) = common::app(Machine::Map, (80, 25));
-    press(&mut app, Key::char('.'));
-    assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
-    let screen = text(&app);
-    assert!(screen.contains("Preview"), "{screen}");
-    let (x, y) = locate(&app, "Preview");
-    click(&mut app, x, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
-    assert_eq!(app.nav().menu(), None, "the item closed More");
+fn fonts_keeps_secondary_actions_in_more_even_on_a_wide_terminal() {
+    for size in [(80, 25), (160, 40)] {
+        let (mut app, fonts, _) = common::app(Machine::Map, size);
+        let screen = text(&app);
+        let bar = screen.lines().last().unwrap();
+        for button in [
+            "[Space] Activate",
+            "[Ctrl+S] Save",
+            "[.] More",
+            "[F10] Menu",
+            "[q] Quit",
+        ] {
+            assert!(bar.contains(button), "{bar}");
+        }
+        if size.0 == 160 {
+            assert!(
+                bar.contains(vtium_config_widgets::words::FOOT_SEARCH)
+                    && bar.contains("[Enter] Open"),
+                "{bar}"
+            );
+        }
+        press(&mut app, Key::char('.'));
+        assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
+        let screen = text(&app);
+        for item in [
+            "Activate needed fonts",
+            "Preview",
+            "Add to set",
+            "Read fonts",
+            "Help",
+        ] {
+            assert!(!bar.contains(item) && screen.contains(item), "{screen}");
+        }
+        let (x, y) = locate(&app, "Preview");
+        click(&mut app, x, y);
+        assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
+        assert_eq!(app.nav().menu(), None, "the item closed More");
+    }
 }
 
 #[test]
@@ -685,21 +1129,27 @@ fn every_item_of_the_file_menu_acts() {
 fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     let (mut app, ..) = common::app(Machine::Map, (60, 20));
     assert_eq!(app.node(), "any.too-small");
-    assert!(text(&app).starts_with("vtium-config needs 80×25; this screen is 60×20."));
+    assert!(text(&app).starts_with(&vtium_config_tui::words::too_small(80, 25, 60, 20)));
     keys(&mut app, &["Tab"]);
     assert_eq!(app.nav().tab(), 0);
     // one change is not saved, so q asks first, on the row below
     assert!(press(&mut app, Key::char('q')).is_empty());
     let screen = text(&app);
     for part in [
-        "1 change is not saved.",
-        "[s] Save, then quit",
-        "[Esc] Cancel",
-        "[q] Quit",
+        words_app::quit_question(1).as_str(),
+        "[s] Save now",
+        "[Esc] Go back",
+        "[q] Quit and discard",
     ] {
         assert!(screen.contains(part), "{part:?}:\n{screen}");
     }
-    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+    // a machine that cannot read the installed files again drops the
+    // changes against the file read at start, and still quits
+    assert_eq!(
+        discard(&mut app, Err("no machine".to_owned())),
+        [Effect::Exit(0)]
+    );
+    assert_eq!(count(&app), 0);
 }
 
 #[test]
@@ -759,7 +1209,7 @@ fn the_file_menu_after_a_change_at_both_sizes_with_both_fixtures() {
             keys(app, &["Space", "Alt-F"]);
         },
         &[
-            "Undo mark 1",
+            "Undo: mark 1",
             "Ctrl+Z",
             "Redo · nothing to redo",
             "Quit",
@@ -811,7 +1261,7 @@ fn the_message_after_undo_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Space", "Ctrl-Z"]);
         },
-        &["Undid mark 1. [Ctrl+Y] redoes it."],
+        &["Undone: mark 1. [Ctrl+Y] redoes it."],
     );
 }
 
@@ -851,7 +1301,7 @@ fn the_search_row_at_both_sizes_with_both_fixtures() {
 // The loop and the terminal.
 
 #[test]
-fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
+fn the_loop_draws_after_each_turn_and_leaves_on_ctrl_c_with_the_farewell() {
     use vtium_config_tui::app::Size;
     use vtium_config_tui::live::machine::Nowhere;
     use vtium_config_tui::port::{Wake, drive_on};
@@ -861,16 +1311,15 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
         vec![
             vec![Wake::Bytes(b" ".to_vec())],
             vec![Wake::Bytes(b"q".to_vec())],
-            vec![Wake::Bytes(b"q".to_vec())],
+            // Ctrl+C at the question stops, and the draft keeps the changes
+            vec![Wake::Bytes(b"\x03".to_vec())],
         ],
     );
     let left = drive_on(&mut port, &mut Nowhere, app).expect("the loop runs");
-    assert_eq!(left.status, 0);
+    assert_eq!(left.status, 130);
     assert_eq!(
         left.line.as_deref(),
-        Some(
-            "vtium-config: workstation has 2 changes, not saved. vtium config tui opens them again."
-        )
+        Some(words_app::farewell("workstation", 2).as_str())
     );
     let written = String::from_utf8_lossy(&port.written);
     assert!(written.contains("Terminus"), "the first frame is drawn");

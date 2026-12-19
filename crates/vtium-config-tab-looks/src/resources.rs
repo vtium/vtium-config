@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_core::batch::{self, Change as Batch};
 use vtium_config_core::document::{Change, Edit};
+use vtium_config_core::fontset::{self, SetRole};
 use vtium_config_core::fontuse::{self, Used};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::{Change as UiChange, Command, Message, Shared};
@@ -37,8 +38,8 @@ pub enum Row {
     Text(Vec<(String, Role)>),
     /// Four of a color scheme's colors, each with its number.
     Swatches(Vec<(u8, Rgb)>),
-    /// A line of text in a scheme's foreground on its background.
-    Sample { fg: Rgb, bg: Rgb },
+    /// A line of the shared interface sample in the scheme's colors.
+    Sample(Vec<(String, ratatui_core::style::Style)>),
 }
 
 impl Row {
@@ -73,16 +74,15 @@ impl Row {
                 .map(|(n, c)| format!("{n:>2} {}", hex(*c)))
                 .collect::<Vec<_>>()
                 .join("  "),
-            Row::Sample { fg, bg } => words::sample_words(&hex(*fg), &hex(*bg)),
+            Row::Sample(parts) => parts.iter().map(|(text, _)| text.as_str()).collect(),
         }
     }
 }
 
-/// A detail: its title, what sits at the right of the title, and its rows.
+/// A detail: its title and its rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Detail {
     pub title: String,
-    pub right: String,
     pub rows: Vec<Row>,
 }
 
@@ -90,10 +90,6 @@ impl Detail {
     /// The detail as plain text, which F1 opens.
     pub fn text(&self) -> String {
         let mut out = self.title.clone();
-        if !self.right.is_empty() {
-            out.push_str(" · ");
-            out.push_str(&self.right);
-        }
         out.push_str("\n\n");
         for row in &self.rows {
             out.push_str(row.words().trim_end());
@@ -103,10 +99,7 @@ impl Detail {
     }
 }
 
-/// `#rrggbb`.
-pub fn hex(c: Rgb) -> String {
-    format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
-}
+pub use vtium_config_core::schemes::change::hex;
 
 /// The detail of `item`, where it is a font set, a color scheme or a
 /// pointer theme.
@@ -115,7 +108,7 @@ pub fn detail(shared: &Shared, item: &Item, used: &Used) -> Option<Detail> {
         Item::FontSet(name) => Some(font_set(shared, name, used)),
         Item::Scheme(s) => scheme(shared, s),
         Item::Pointer(at) => pointer(shared, *at),
-        Item::Look(_) => None,
+        Item::Look(_) | Item::Section => None,
     }
 }
 
@@ -211,7 +204,15 @@ pub fn set_users(shared: &Shared, name: &str) -> (bool, Vec<String>) {
 /// The detail of the font set `name`.
 fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let (top, looks) = set_users(shared, name);
-    let mut rows = Vec::new();
+    let users: Vec<Option<String>> = top
+        .then_some(None)
+        .into_iter()
+        .chain(looks.into_iter().map(Some))
+        .collect();
+    let mut rows = vec![Row::fact(
+        words::USED_BY,
+        vec![(words::looks(&users_words(&users)), Role::Row)],
+    )];
     let sets = &shared.document().content().font_sets;
     if sets.removed.contains(name) {
         rows.push(Row::in_role(words::REMOVED_AT_SAVE, Role::Warning));
@@ -227,18 +228,26 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let roles = missing::set_roles(used, name);
     if roles.is_empty() {
         if let Some(Ok(frit)) = &reads {
-            for source in &frit.sources {
-                let role = source
-                    .layer
-                    .as_deref()
-                    .map_or_else(|| words::ROLE_TEXT.to_owned(), words::layer_role);
+            // A set without file checks has no expanded layers. Use the same default
+            // as the font walk for a layer whose role is unknown.
+            let blocks = fontset::parts(&frit.text).blocks;
+            let direct = fontuse::direct_roles(
+                &blocks,
+                &shared.found.fonts,
+                &shared.document().content().active,
+                |_| SetRole::Fallback,
+            );
+            for (source, place) in frit.sources.iter().zip(direct) {
+                let role = words::role(place);
                 rows.push(Row::plain(format!(
                     "  {role:<14}{}",
                     words::named(&source.spelling)
                 )));
             }
         }
-        rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        if users.is_empty() {
+            rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        }
     } else {
         for r in &roles {
             // a long path is cut at its start, so its file name shows, and
@@ -252,13 +261,12 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
         }
         rows.push(Row::blank());
         rows.push(Row::in_role(words::STILL_MISSES, Role::Heading));
-        for line in missing::set_misses(used, name) {
+        for line in missing::misses_of(&roles) {
             rows.push(Row::plain(format!("  {line}")));
         }
     }
     Detail {
         title: words::font_set_title(name),
-        right: words::used_by(top, &looks),
         rows,
     }
 }
@@ -322,16 +330,27 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
             rows.push(Row::in_role(words::COLORS_HEADING, Role::Heading));
             rows.extend(swatch_rows(&p, 4));
             rows.push(Row::plain(words::fg_bg(&hex(p.fg()), &hex(p.bg()))));
-            rows.push(Row::Sample {
-                fg: p.fg(),
-                bg: p.bg(),
-            });
+            let scheme = vtium_config_core::preview::SchemeColors::of(&p);
+            let rgb = |c: Rgb| ratatui_core::style::Color::Rgb(c.r, c.g, c.b);
+            for line in vtium_config_core::preview::words::interface_rows() {
+                rows.push(Row::Sample(
+                    line.into_iter()
+                        .map(|part| {
+                            let mut style = part.style;
+                            let (fg, bg) = scheme.pair(style, true);
+                            // The pair already carries the reversal. Only the
+                            // list cursor should mark a row as selected.
+                            style.reverse = false;
+                            (part.text, style.cell().fg(rgb(fg)).bg(rgb(bg)))
+                        })
+                        .collect(),
+                ));
+            }
         }
         Err(why) => rows.push(Row::in_role(words::does_not_read_why(&why), Role::Warning)),
     }
     Some(Detail {
         title: words::scheme_title(&name),
-        right: String::new(),
         rows,
     })
 }
@@ -384,7 +403,6 @@ fn pointer(shared: &Shared, at: usize) -> Option<Detail> {
     }
     Some(Detail {
         title: words::pointer_title(&list::pointer_name(&r.name())),
-        right: String::new(),
         rows,
     })
 }

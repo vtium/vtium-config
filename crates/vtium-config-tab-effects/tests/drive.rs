@@ -20,6 +20,7 @@ use common::{SIZES, Searching, act, click, machines, repeat, rows_of, screen, sc
 use vtium_config_core::batch::Change as BatchChange;
 use vtium_config_core::document::{Change as DocChange, Edit};
 use vtium_config_core::fixture;
+use vtium_config_core::found;
 use vtium_config_core::found::effects::{Built, Group, Paths};
 use vtium_config_core::preview::{Applied, Previewed, Shows};
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
@@ -392,7 +393,7 @@ fn the_group_of_filters_says_which_paths_draw_each_filter() {
     let both = Built::Drawn(Paths::BOTH);
     for said in [
         "Show: Filters ▾",
-        "scanlines  spatial filter · CPU+GPU",
+        "scanlines · spatial filter · CPU+GPU",
         words::does(both),
         "period     3",
         "in vtlooks crt",
@@ -410,7 +411,7 @@ fn the_group_of_filters_says_which_paths_draw_each_filter() {
     );
     let made = act(&mut tab, &shared, "space.view.resources");
     assert!(
-        matches!(made.as_slice(), [Command::Change(Change::Say(m))] if m.line.contains("A filter needs no activating")),
+        matches!(made.as_slice(), [Command::Change(Change::Say(m))] if m.line == words::SPACE_ON_KNOWN),
         "{made:?}"
     );
     act(&mut tab, &shared, "enter.view.effects");
@@ -478,8 +479,13 @@ fn space_on_a_color_map_a_look_uses_asks_first_and_yes_deactivates_it() {
     let [Command::Request(Request::Ask { question, then })] = made.as_slice() else {
         panic!("no question: {made:?}");
     };
+    let uses = [("evening".to_owned(), Some("sepia".to_owned()))];
     assert!(
-        question.contains("evening uses it through the vtlook sepia"),
+        question.contains(&words::deactivate_question(
+            found::words::COLOR_MAP,
+            "sepia.cube",
+            &uses
+        )),
         "{question}"
     );
     assert_eq!(then.row, "y.question");
@@ -509,10 +515,9 @@ fn space_says_why_it_does_nothing_on_a_vtlook_the_filter_line_and_a_file_it_cann
     );
     let mut tab = on(&shared, "loose.cube");
     let m = says(act(&mut tab, &shared, "space.view.resources"));
-    assert!(
-        m.line.contains("trust rule") && m.line.contains("[F1]"),
-        "{}",
-        m.line
+    assert_eq!(
+        m.line,
+        words::space_untrusted(found::words::COLOR_MAP, "").0
     );
     assert!(m.more.is_some_and(|t| t.contains("belongs to user 1000")));
     let mut tab = on(&shared, "mine.cube");
@@ -592,7 +597,7 @@ fn f1_gives_the_highlighted_vtlook_s_error_whole() {
         panic!("no full text");
     };
     assert!(
-        text.contains("needs gamma, contrast, tint, color-blind, cube or levels"),
+        text.contains("expected gamma, contrast, tint, color-blind, cube or levels"),
         "{text}"
     );
 }
@@ -832,4 +837,56 @@ fn find_and_f1_say_what_is_animated() {
     let amber = on(&shared, "amber");
     let f1 = amber.full_text(&shared).unwrap_or_default();
     assert!(!f1.contains(words::ANIMATED_COST), "{f1}");
+}
+
+/// Enter and Space act on the highlighted item, and the tab says so, so
+/// the shell closes a kept search's filter; a move and a letter the tab
+/// leaves alone act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn enter_and_space_act_on_the_highlighted_line_and_other_keys_do_not() {
+    let shared = machines()[0].1();
+    let first = Effects::new(true).find_items(&shared)[0].name.clone();
+    for (row, on_line) in [
+        ("enter.view.effects", true),
+        ("space.view.effects", true),
+        ("x.view.effects", false),
+        ("down.view", false),
+    ] {
+        let mut tab = on(&shared, &first);
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}
+
+/// A first click on a row only highlights it, and the tab says it acted
+/// on no line; a click on the highlighted row opens it, as Enter does,
+/// and the tab says it acted on the line, so the shell closes a kept
+/// search's filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_acts_on_the_line_only_where_the_line_is_highlighted() {
+    use vtium_config_widgets::input::{Button, Key as Input, Mouse};
+    let click_acts = |tab: &mut Effects, shared: &Shared, x: u16, y: u16| {
+        let mouse = Mouse {
+            button: Button::Press(0),
+            col: usize::from(x),
+            row: usize::from(y),
+        };
+        tab.act(shared, Action::key("click-row.view", Input::Mouse(mouse)))
+            .on_line
+    };
+    let shared = fixture::padnoir::shared();
+    let mut tab = Effects::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let Some(&(rect, _)) = tab.places(&shared).items.get(1) else {
+        panic!("no rows");
+    };
+    assert!(!click_acts(&mut tab, &shared, rect.x + 3, rect.y));
+    assert!(click_acts(&mut tab, &shared, rect.x + 3, rect.y));
+    assert_eq!(tab.node(), "effects.effect");
 }

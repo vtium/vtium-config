@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Shader mask.vtshader   used by no look                                                             
+ Shader mask.vtshader · used by no look                                                             
                                                                                                     
    File      /usr/share/vtium/shaders/mask.vtshader                                                 
    State     ● active · trusted                                                                     
@@ -9,7 +9,7 @@
    Runs      on the CPU and GPU paths                                                               
    Does      Multiplies the picture by a CRT phosphor pattern.                                      
    License   MIT                                                                                    
-   Reads     1 pixel for each pixel it writes                                                       
+   Reads     1 pixel for each pixel that the shader writes                                          
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.                      
@@ -61,9 +61,9 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Shader mask.vtshader   used by no look                                         
+ Shader mask.vtshader · used by no look                                         
                                                                                 
    File      /usr/share/vtium/shaders/mask.vtshader                             
    State     ● active · trusted                                                 
@@ -71,13 +71,13 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
    Runs      on the CPU and GPU paths                                           
    Does      Multiplies the picture by a CRT phosphor pattern.                  
    License   MIT                                                                
-   Reads     1 pixel for each pixel it writes                                   
+   Reads     1 pixel for each pixel that the shader writes                      
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.  
    strength   0.3      number, 0 to 1: How dark the gaps between phosphors are. 
    size       1        integer, 1 to 4: Display pixels for each phosphor        
-   stripe.                                                                      
+                       stripe.                                                  
                                                                                 
                                                                                 
                                                                                 
@@ -87,7 +87,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbbbbbbbbbb...........................................................
 ................................................................................
@@ -115,7 +115,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Shader shader-00.vtshader   used by no look                                                        
+ Shader shader-00.vtshader · used by no look                                                        
                                                                                                     
    File      /usr/share/vtium/shaders/shader-00.vtshader                                            
    State     ○ not active · trusted                                                                 
@@ -123,7 +123,7 @@ bbbbbbbbbbbbbbbbbbbbb...........................................................
    Runs      on the GPU path, once active                                                           
    Does      Passes the picture through.                                                            
    License   MIT                                                                                    
-   Reads     1 pixel for each pixel it writes                                                       
+   Reads     1 pixel for each pixel that the shader writes                                          
                                                                                                     
  Settings, with their defaults                                                                      
    no settings                                                                                      
@@ -175,9 +175,9 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Shader shader-00.vtshader   used by no look                                    
+ Shader shader-00.vtshader · used by no look                                    
                                                                                 
    File      /usr/share/vtium/shaders/shader-00.vtshader                        
    State     ○ not active · trusted                                             
@@ -185,7 +185,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
    Runs      on the GPU path, once active                                       
    Does      Passes the picture through.                                        
    License   MIT                                                                
-   Reads     1 pixel for each pixel it writes                                   
+   Reads     1 pixel for each pixel that the shader writes                      
                                                                                 
  Settings, with their defaults                                                  
    no settings                                                                  
@@ -201,7 +201,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ................................................................................

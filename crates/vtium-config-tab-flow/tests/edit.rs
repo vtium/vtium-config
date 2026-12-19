@@ -25,6 +25,7 @@ use common::*;
 use ratatui_core::style::Modifier;
 use vtium_config_core::apply::preview::Previewed;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Effect, Live, Request, Shared};
 use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
@@ -222,6 +223,61 @@ fn full_text_of(shared: &Shared, t: &FlowTab) -> String {
 }
 
 #[test]
+fn a_display_group_can_set_replace_and_clear_its_dpi() {
+    let mut shared = fixture::padnoir::shared();
+    for (connector, measured) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared
+            .machine
+            .densities
+            .push(vtium_config_core::preview::DisplayDpi {
+                connector: connector.into(),
+                card: Some("pci-0000:01:00.0".into()),
+                measured: Some(measured),
+            });
+    }
+    let mut tab = on_card(&shared, 80, 25);
+    let before = shared.document().text().to_owned();
+    for _ in 0..7 {
+        press(&shared, &mut tab, "down.layer.flow-card");
+    }
+    let inherited = full_text_of(&shared, &tab);
+    assert!(inherited.contains("69"), "{inherited}");
+    assert!(
+        inherited.contains("DP-8 142 DPI") && inherited.contains("HDMI-A-2 69 DPI"),
+        "{inherited}"
+    );
+    press(&shared, &mut tab, "enter.layer.flow-card");
+    type_text(&shared, &mut tab, "19");
+    keys(&mut shared, &mut tab, &["enter.typing"]);
+    assert_eq!(shared.document().text(), before);
+    assert_eq!(tab.node(), "flow.card.typing");
+
+    for dpi in ["142", "96"] {
+        type_text(&shared, &mut tab, dpi);
+        let changes = press(&shared, &mut tab, "enter.typing");
+        assert_eq!(apply(&mut shared, &changes), 1);
+        let text = shared.document().text();
+        assert!(text.contains(&format!("[display-group desk]\ndisplay-dpi = {dpi}\n")));
+        assert!(full_text_of(&shared, &tab).contains(dpi));
+        press(&shared, &mut tab, "enter.layer.flow-card");
+    }
+
+    keys(
+        &mut shared,
+        &mut tab,
+        &["backspace.typing", "backspace.typing", "enter.typing"],
+    );
+    assert!(
+        !shared
+            .document()
+            .text()
+            .lines()
+            .any(|s| s.starts_with("display-dpi"))
+    );
+    assert_eq!(full_text_of(&shared, &tab), inherited);
+}
+
+#[test]
 fn a_card_s_name_is_typed_and_a_taken_name_is_refused() {
     for (name, mut shared) in machines() {
         for (cols, rows) in SIZES {
@@ -298,7 +354,7 @@ fn a_card_s_list_box_keeps_its_pick_as_one_change() {
         assert_eq!(t.node(), "flow.card");
         let after = shared.document().text().to_owned();
         let section = after
-            .split(&format!("[head {head}]"))
+            .split(&format!("[display-group {head}]"))
             .nth(1)
             .and_then(|s| s.split("\n[").next())
             .expect("the head's section");
@@ -400,7 +456,7 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             );
             for must in [
                 edit_words::maker_heading(Stage::Display).0,
-                words::ANY_DISPLAY,
+                route::words::ANY_DISPLAY,
                 edit_words::OR_CHOOSE_BY,
                 edit_words::GRAPHICS_CARD,
             ] {
@@ -483,7 +539,7 @@ fn the_filter_picker_opens_as_the_list_box_over_the_maker() {
         for must in [
             edit_words::maker_heading(Stage::Input).0,
             words::NO_INPUT,
-            words::ANY_KEYBOARD_TITLE,
+            route::words::ANY_KEYBOARD_TITLE,
         ] {
             assert!(text.contains(must), "{cols}x{rows}: {must}\n{text}");
         }
@@ -686,7 +742,7 @@ fn new_path_s_card_names_the_terminal_and_sets_its_vts() {
                 edit_words::NEW_TERMINAL,
                 edit_words::NAME,
                 edit_words::VTS,
-                "terminal-",
+                "display-group-",
                 "[Space]",
             ] {
                 assert!(text.contains(must), "{must}\n{text}");
@@ -755,7 +811,7 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         for (cols, rows) in SIZES {
             let text = shot(&shared, &mut t, &format!("label-set-{name}"), cols, rows);
             assert!(
-                text.contains(&edit_words::label_set("Big screen")),
+                text.contains(&route::words::label_set("Big screen")),
                 "{text}"
             );
         }
@@ -768,6 +824,20 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         let out = press(&shared, &mut t, "enter.typing");
         assert_eq!(apply(&mut shared, &out), 0);
         assert_eq!(t.node(), "flow.detail.typing");
+        // a control character never reaches the label, so a new line
+        // writes no section of its own
+        for _ in 0..2 {
+            press(&shared, &mut t, "backspace.typing");
+        }
+        type_text(&shared, &mut t, "Left\n[display-group x]\r\u{7f}");
+        let out = press(&shared, &mut t, "enter.typing");
+        apply(&mut shared, &out);
+        let text = shared.document().text().to_owned();
+        assert!(
+            !text.lines().any(|l| l.starts_with("[display-group x]"))
+                && !text.contains(['\r', '\u{7f}']),
+            "{name}: {text}"
+        );
     }
 }
 
@@ -782,7 +852,7 @@ fn revise_takes_a_path_into_new_path_and_a_puts_it_back_unchanged() {
             apply(&mut shared, &out);
             assert_eq!(t.state().new.name.as_deref(), Some(head.as_str()));
             let text = shot(&shared, &mut t, &format!("revise-{name}"), cols, rows);
-            assert!(text.contains("Revising"), "{text}");
+            assert!(text.contains(&edit_words::path_revised(&head)), "{text}");
             // e again while NEW PATH holds the path says so and changes
             // nothing
             let before = (t.state().new.clone(), t.state().revising.clone());
@@ -820,7 +890,7 @@ fn esc_on_a_revised_path_takes_it_out_as_one_change() {
     assert_eq!(apply(&mut shared, &out), 1);
     let text = shared.document().text();
     assert!(
-        !text.contains("[head panel]") && !text.contains("-> panel"),
+        !text.contains("[display-group panel]") && !text.contains("-> panel"),
         "{text}"
     );
     assert!(t.state().new.is_empty() && t.state().revising.is_none());
@@ -828,14 +898,14 @@ fn esc_on_a_revised_path_takes_it_out_as_one_change() {
         shared
             .message
             .as_ref()
-            .is_some_and(|m| m.line.starts_with("Took the path"))
+            .is_some_and(|m| m.line == edit_words::REVISED_DROPPED)
     );
 }
 
 /// The configuration the comparisons with today's Flow tab start from,
 /// on the screen map's devices: DP-8 in `desk` on VT 1, and `panel` on VT
 /// 3 with an input of its own, so HDMI-A-2 is free to place.
-const START: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const START: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// The screen map's devices with [`START`] open.
 fn start() -> Shared {
@@ -849,16 +919,16 @@ fn start() -> Shared {
 /// USB port, then `a`. The port picker reads the keyboard's path
 /// `pci-0000:15:00.0-usb-0:3.3` as a USB interface on the port
 /// `pci-0000:15:00.0-usb-0`, today as in the rebuilt tab.
-const ADDED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[head terminal-1]\nvt = 2\n\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> terminal-1\ninput path:pci-0:3.3 -> panel\ninput path:pci-0000:15:00.0-usb-0 -> terminal-1\ninput class:keyboard -> roaming\n";
+const ADDED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[display-group display-group-1]\nvt = 2\n\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> display-group-1\ninput path:pci-0:3.3 -> panel\ninput path:pci-0000:15:00.0-usb-0 -> display-group-1\ninput class:keyboard -> roaming\n";
 
 /// `panel` revised: its input taken out, HDMI-A-2 picked, then `a`.
-const REVISED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> panel\ninput class:keyboard -> roaming\n";
+const REVISED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay edid:BBB:0x0002:SMALL00001 -> panel\ninput class:keyboard -> roaming\n";
 
 /// `desk`'s card: Consoles set to 3 in its list box.
-const CONSOLES: &str = "version = 1\n[head desk]\nconsoles = 3\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const CONSOLES: &str = "version = 1\n[display-group desk]\nconsoles = 3\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// DP-8's detail: the label Big screen.
-const LABEL: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
+const LABEL: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
 
 /// NEW PATH as [`ADDED`] adds it: a new terminal on VT 2, HDMI-A-2 and
 /// the keyboard by its USB port.
@@ -911,7 +981,7 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     assert!(t.state().new.is_empty());
     assert_eq!(
         t.state().at,
-        Some(Obj::Doc("terminal-1".into(), Slot::Terminal))
+        Some(Obj::Doc("display-group-1".into(), Slot::Terminal))
     );
     // Undo takes the whole path back as one step
     shared.undo();
@@ -941,6 +1011,40 @@ fn said(commands: &[Command]) -> (String, Option<String>) {
         .expect("a message")
 }
 
+/// Delete asks once, and its yes names the route by its display group, so
+/// a change made while the question waits never removes another route. A
+/// yes for a route that is gone by then says so and changes nothing.
+#[test]
+fn delete_s_yes_removes_the_route_it_named() {
+    let mut shared = machine("workstation", ADDED, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    let ask = |shared: &Shared, t: &mut FlowTab, name: &str| -> Action {
+        let _ = screen(shared, t, 100, 30, true);
+        assert!(go_to(shared, t, name, "CONFIGURATION"), "{name}");
+        let out = press(shared, t, "delete.view.flow");
+        match out.as_slice() {
+            [Command::Request(Request::Ask { then, .. })] => then.clone(),
+            _ => panic!("{name}: {out:?}"),
+        }
+    };
+    let panel = ask(&shared, &mut t, "panel");
+    let desk = ask(&shared, &mut t, "desk");
+    let out = t.update(&shared, desk);
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    // the routes after desk moved up, and the yes still names panel
+    let out = t.update(&shared, panel.clone());
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    let text = shared.document().text().to_owned();
+    assert!(
+        !text.contains("[display-group panel]") && text.contains("[display-group display-group-1]"),
+        "{text}"
+    );
+    let out = t.update(&shared, panel);
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(said(&out).0, route::words::no_route("panel"));
+    assert_eq!(shared.document().text(), text);
+}
+
 /// On a vtium console, NEW PATH's status names `p` once the path is
 /// complete, and `p` asks the loop to preview the configuration with the
 /// path added, as `a` would write it, and changes nothing yet. The path
@@ -959,7 +1063,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     shared.console.live = Live::On;
     let mut t = tab_at(&shared, 100, 30);
     build_added(&mut shared, &mut t);
-    let status = words::with_preview(words::PATH_COMPLETE);
+    let status = words::with_preview(route::words::PATH_COMPLETE);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(shown.contains(&status), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
@@ -981,7 +1085,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(
         said(&out),
         (
-            edit_words::PREVIEW_NOT_KEPT.to_owned(),
+            route::words::TRIAL_NOT_KEPT.to_owned(),
             Some(reverted.sentence())
         )
     );
@@ -992,7 +1096,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
     assert_eq!(
         said(&out),
-        (edit_words::PREVIEW_NOT_RUN.to_owned(), Some(why))
+        (route::words::TRIAL_NOT_RUN.to_owned(), Some(why))
     );
     assert!(!t.state().new.is_empty());
     assert_eq!(shared.document().text(), START);
@@ -1004,10 +1108,7 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     assert!(t.state().new.is_empty());
     assert_eq!(
         said(&out),
-        (
-            edit_words::preview_kept(&edit_words::path_added("terminal-1")),
-            Some(kept.sentence())
-        )
+        (route::words::TRIAL_KEPT.to_owned(), Some(kept.sentence()))
     );
     // in another terminal, `p` asks for no preview
     let mut shared = start();
@@ -1016,10 +1117,55 @@ fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
     build_added(&mut shared, &mut t);
     let shown = text_of(&screen(&shared, &t, 100, 30, false));
     assert!(!shown.contains(&status), "{shown}");
-    assert!(shown.contains(words::PATH_COMPLETE), "{shown}");
+    assert!(shown.contains(route::words::PATH_COMPLETE), "{shown}");
     let out = press(&shared, &mut t, "p.view.flow");
     assert_eq!(out.len(), 1, "{out:?}");
     assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);
+}
+
+/// A live trial installs nothing, and the console draws only installed
+/// font sets and color schemes. So `p` on a route whose draft adds a font
+/// set or a color scheme the system lacks offers Save first, in the words
+/// `route use` says, and asks the loop for no preview.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: the Flow tab's live trial of a route is a Use, and Use offers Save first for what only the changes not saved hold.
+#[test]
+fn p_on_a_route_whose_draft_adds_a_font_set_or_a_scheme_offers_save_first() {
+    use vtium_config_core::document::{Change as DocChange, Edit, FontSetEdit, SchemeEdit};
+    let edits = [
+        (
+            Edit::FontSet {
+                frit: "draftset".to_owned(),
+                edit: FontSetEdit::Keep("source=builtin:unifont\n".to_owned()),
+            },
+            route::words::trial_after_save_font_set("draftset"),
+        ),
+        (
+            Edit::Scheme {
+                scheme: "mine".to_owned(),
+                edit: SchemeEdit::Keep("background = #102030\nforeground = #f0f0f0\n".to_owned()),
+            },
+            route::words::trial_after_save_scheme("mine"),
+        ),
+    ];
+    for (edit, offer) in edits {
+        let mut shared = start();
+        shared.console.live = Live::On;
+        let done = shared.change(DocChange::new("drafted", Edit::All(vec![edit])));
+        assert!(done.is_ok(), "{done:?}");
+        let mut t = tab_at(&shared, 100, 30);
+        build_added(&mut shared, &mut t);
+        let out = press(&shared, &mut t, "p.view.flow");
+        assert!(
+            !out.iter()
+                .any(|c| matches!(c, Command::Effect(Effect::Preview { .. }))),
+            "{out:?}"
+        );
+        assert_eq!(said(&out), (offer.line, offer.more));
+        assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+        assert!(!t.state().new.is_empty(), "the route stays in NEW ROUTE");
+    }
 }
 
 #[test]
@@ -1078,11 +1224,38 @@ fn a_card_s_change_and_a_label_write_what_today_s_flow_tab_writes() {
 
 /// A head with a key the Flow tab does not write and a comment, which a
 /// rename keeps.
-const KEPT: &str = "version = 1\n[head desk]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const KEPT: &str = "version = 1\n[display-group desk]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 /// [`KEPT`] with `desk` renamed `work`: the section's heading and the
 /// rule that sends to it change, and nothing else.
-const KEPT_RENAMED: &str = "version = 1\n[head work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const KEPT_RENAMED: &str = "version = 1\n[display-group work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[display-group panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+/// The name line opens on the terminal's name, and the first character
+/// typed replaces it whole, so no step erases it. A name another terminal
+/// has is refused, and the line stays open with it offered, so the next
+/// name typed replaces it too (every screen rule 8).
+#[test]
+fn a_name_typed_on_a_terminal_s_card_replaces_its_name_whole() {
+    let mut shared = machine("workstation", KEPT, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "desk", "CONFIGURATION"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["enter.view.flow", "enter.layer.flow-card"],
+    );
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "panel");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(t.node(), "flow.card.typing");
+    type_text(&shared, &mut t, "work");
+    let out = press(&shared, &mut t, "enter.typing");
+    // the message line says what changed: the old name and the new one
+    assert_eq!(said(&out).0, edit_words::renamed("desk", "work"));
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), KEPT_RENAMED);
+}
 
 #[test]
 fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
@@ -1129,7 +1302,7 @@ fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
 /// Two rules that send one keyboard to two terminals that share a VT:
 /// vtium sends it to `desk` by the first, and the second, which the first
 /// shadows, takes nothing.
-const SHADOWED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 1\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+const SHADOWED: &str = "version = 1\n[display-group desk]\nvt = 1\n[display-group panel]\nvt = 1\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
 
 #[test]
 fn an_edit_leaves_a_shadowed_rule_as_written() {
@@ -1234,10 +1407,12 @@ fn every_row_of_each_editing_node_does_what_the_key_table_says() {
             .collect();
         assert!(!rows.is_empty(), "{node}");
         for name in ["workstation", "large"] {
+            // Each key gets a fresh tab. The test checks the commands
+            // without applying them, so the machine stays the same.
+            let mut shared = machine_named(name);
+            let before = shared.document().text().to_owned();
             for row in &rows {
-                let mut shared = machine_named(name);
                 let mut t = on_node(&mut shared, node);
-                let before = shared.document().text().to_owned();
                 let out = t.update(&shared, Action::of(row));
                 if shell_row(row) {
                     assert!(out.is_empty(), "{name} {node}: {row} returned {out:?}");

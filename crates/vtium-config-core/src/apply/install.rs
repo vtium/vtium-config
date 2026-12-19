@@ -1,13 +1,17 @@
 //! `apply DIR` itself: the draft read and checked, file by file, then
 //! tried on a running vtium, written in its order once a person keeps
 //! the trial, and the step on the VTs after it: each other running vtium
-//! reloads, and vtium starts and restarts where the person chose.
+//! reloads, and vtium starts and restarts where the person chose. Once k
+//! keeps the trial, `apply` reads vtium.conf and the batch file again
+//! before it writes them, and a file changed in another editor during the
+//! trial ends the install with nothing written.
 //!
 //! References:
 //! - ADR-1201 D5: `apply` as the privileged step that checks a draft and installs it.
 //! - ADR-1401 D12, its note of 2026-12-03: the trial before `/etc/vtium` changes, the files the draft adds put in place first and taken back on a revert.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the step `apply` takes on the VTs as root.
 //! - ADR-1406 D9: root asks each running vtium to reload once the files are written.
+//! - ADR-1201 D5, step 2: a file changed since the draft was made is never lost.
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
@@ -41,6 +45,17 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
+}
+
+/// The first of `read`'s files whose installed bytes are no longer those
+/// step 2 found there, each with the hash it found, `None` for no file.
+fn changed_since(read: &[(PathBuf, Option<String>)]) -> Result<Option<PathBuf>, String> {
+    for (path, was) in read {
+        if installed(path)? != *was {
+            return Ok(Some(path.clone()));
+        }
+    }
+    Ok(None)
 }
 
 /// Holds the configuration directory of `targets` for this `apply`
@@ -149,6 +164,22 @@ pub fn naming(key: &str, name: &str, conf: Option<&str>) -> Option<String> {
     })
 }
 
+/// Whether the manifest's entry `e` writes a system font.
+fn is_system_font(e: &Entry) -> bool {
+    matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some())
+}
+
+/// Whether the draft whose manifest reads `entries` installs system fonts
+/// and nothing else: its other lines only accept problems, name the VT it
+/// was saved from, or say it was saved away from the console. Such a
+/// draft writes the fonts alone, with no check of vtium.conf and no
+/// trial.
+pub(super) fn fonts_only(entries: &[Entry]) -> bool {
+    entries.iter().all(|e| {
+        is_system_font(e) || matches!(e, Entry::Accept(_) | Entry::TrialVt(_) | Entry::Away)
+    })
+}
+
 /// Checks the draft in `dir` and installs it: `Ok(true)` when every file
 /// was written, `Ok(false)` when a write failed after the checks, and the
 /// reason when the draft was refused before anything was written. The
@@ -182,11 +213,19 @@ pub(super) fn apply(
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
     let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
-    // a draft that asks for a trial's grant writes the grant alone, and
-    // nothing under /etc
-    if let Some(grant) = super::grant::asked(&entries)? {
-        super::grant::apply(&grant, targets, out)?;
-        return Ok(true);
+    // a live trial installs nothing under /etc, so a preview whose draft
+    // installs a font set, a color scheme or a font waits for Save
+    let session = entries.iter().find_map(|e| match e {
+        Entry::Preview(session) => Some(session.clone()),
+        _ => None,
+    });
+    let preview = session.is_some();
+    if preview
+        && entries.iter().any(
+            |e| matches!(e, Entry::Write { name, .. } if name != "vtium.conf" && name != BATCH),
+        )
+    {
+        return Err(words::PREVIEW_NEEDS_SAVE.to_owned());
     }
     // from step 2's look at the installed files to the end of step 6, no
     // other apply runs: its install would be written over once a trial is
@@ -195,6 +234,9 @@ pub(super) fn apply(
     let mut frits = Vec::new();
     let mut batch = None;
     let mut conf = None;
+    // what step 2 found installed at the batch file's and vtium.conf's
+    // places, which a trial kept with k checks again before it writes
+    let mut was_read: Vec<(PathBuf, Option<String>)> = Vec::new();
     let mut removals = Vec::new();
     let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut scheme_removals: Vec<PathBuf> = Vec::new();
@@ -211,11 +253,7 @@ pub(super) fn apply(
     // the system fonts the draft writes go in before the batch file, so
     // its check counts them as there, and their trust is checked once
     // each is written
-    let is_system_font =
-        |e: &Entry| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some());
-    let fonts_only = entries
-        .iter()
-        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_) | Entry::TrialVt(_)));
+    let fonts_only = fonts_only(&entries);
     let new_fonts: Vec<PathBuf> = entries
         .iter()
         .filter_map(|e| match e {
@@ -230,10 +268,9 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
         Entry::Accept(_)
         | Entry::After(_)
-        | Entry::GrantTrial { .. }
-        | Entry::GrantPath(_)
         | Entry::TrialVt(_)
-        | Entry::Preview => false,
+        | Entry::Away
+        | Entry::Preview(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -250,13 +287,12 @@ pub(super) fn apply(
         }
         Entry::Accept(_)
         | Entry::After(_)
-        | Entry::GrantTrial { .. }
-        | Entry::GrantPath(_)
         | Entry::TrialVt(_)
-        | Entry::Preview => false,
+        | Entry::Away
+        | Entry::Preview(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
-        Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
+        Some(schemes::Folder::open(&crate::schemes::folder(targets)?)?)
     } else {
         None
     };
@@ -273,10 +309,9 @@ pub(super) fn apply(
             Entry::Remove { name, was } => (name, Some(was.clone())),
             Entry::Accept(_)
             | Entry::After(_)
-            | Entry::GrantTrial { .. }
-            | Entry::GrantPath(_)
             | Entry::TrialVt(_)
-            | Entry::Preview => {
+            | Entry::Away
+            | Entry::Preview(_) => {
                 continue;
             }
         };
@@ -376,8 +411,14 @@ pub(super) fn apply(
             frit: name.starts_with("fonts/"),
         };
         match name.as_str() {
-            "vtium.conf" => conf = Some(staged),
-            BATCH => batch = Some(staged),
+            "vtium.conf" => {
+                was_read.push((staged.target.clone(), was));
+                conf = Some(staged);
+            }
+            BATCH => {
+                was_read.push((staged.target.clone(), was));
+                batch = Some(staged);
+            }
             _ => frits.push(staged),
         }
     }
@@ -465,12 +506,20 @@ pub(super) fn apply(
         || !removals.is_empty()
         || !scheme_writes.is_empty()
         || !scheme_removals.is_empty();
+    // away from the console, as over ssh, no key of the
+    // person's reaches vtium's banner: the install runs no trial, and the
+    // running sessions keep what they run until the next login
+    let away = !preview && entries.iter().any(|e| matches!(e, Entry::Away));
+    if away && reloads {
+        super::trial::away(out);
+    }
     // the trial: an install that writes vtium.conf or the batch file is
     // tried on a running vtium before anything under /etc/vtium changes.
-    // A preview is such a trial that always goes back, and needs a vtium
-    // to show it
-    let preview = entries.contains(&Entry::Preview);
-    let mut trial = if conf.is_some() || batch.is_some() {
+    // A preview is such a trial, which only the session that asked can
+    // keep, and needs a vtium to show it
+    let mut trial = if away {
+        None
+    } else if conf.is_some() || batch.is_some() {
         stage_trial(
             &entries,
             targets,
@@ -486,6 +535,13 @@ pub(super) fn apply(
     };
     if preview && trial.is_none() {
         return Err(words::PREVIEW_NO_CONSOLE.to_owned());
+    }
+    // a preview writes nothing: where k kept it, vtium runs the candidate
+    // for the session that asked until that session ends
+    if let (Some(session), Some(mut running)) = (session, trial.take_if(|_| preview)) {
+        let kept = running.preview(session, out).map(|()| true);
+        running.end();
+        return kept;
     }
     // the files the draft adds, which nothing running names, go in before
     // the trial, since the candidate may name them; the others wait for k
@@ -521,34 +577,32 @@ pub(super) fn apply(
     for frit in &early_frits {
         write_one(frit, frits_dir.as_ref(), &mut failed, out);
     }
-    // the files the draft added go when the trial ends without k, when
-    // one of them could not be written, since then nothing is tried, and
-    // after a preview
+    // the files the draft added go when the trial ends without k, and when
+    // one of them could not be written, since then nothing is tried
     let added = Added {
         fonts: &early_fonts,
         schemes: &early_schemes,
         frits: &early_frits,
     };
-    // a preview writes nothing more: vtium always goes back, and the files
-    // the draft added are taken back, whatever key was pressed
-    if preview && let Some(mut running) = trial.take() {
-        let kept = if failed {
-            Ok(false)
-        } else {
-            running.preview(out).map(|()| true)
-        };
-        running.end();
-        added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
-        return kept;
-    }
     if let Some(mut running) = trial.take() {
         if failed {
             running.end();
             added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
         } else {
-            match running.run(super::trial::COUNT, out) {
-                Ran::Kept => trial = Some(running),
-                Ran::Older => running.end(),
+            match running.run(out) {
+                // a file changed in another editor while the trial ran is
+                // never written over: vtium goes back, and the install
+                // ends as a refused one does
+                Ran::Kept => match changed_since(&was_read)? {
+                    Some(path) => {
+                        let why = running.changed(&path, out);
+                        running.end();
+                        added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
+                        return Err(why);
+                    }
+                    None => trial = Some(running),
+                },
+                Ran::Untried => running.end(),
                 Ran::Ended(why) => {
                     running.end();
                     added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
@@ -611,6 +665,15 @@ pub(super) fn apply(
         };
         (kept.vt, reload)
     });
+    // away from the console nothing tried the files, so no running vtium
+    // reloads them: each that would have run the trial hears that they
+    // wait for its next session, which nothing restarts, and the next
+    // login on each VT takes the change
+    let waited = (away && reloads && !failed)
+        .then(|| super::trial::run_dir(targets))
+        .flatten()
+        .map(|run| crate::vts::wait_all(&run))
+        .unwrap_or_default();
     // step 6: only the system's files are read by vtium on the VTs. Each
     // other running vtium reloads them, whatever the person answered,
     // since a reload ends no session, as the trial's did as it ended; the
@@ -619,9 +682,12 @@ pub(super) fn apply(
     if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
-        let mut reloaded = crate::places::run_dir()
-            .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
-            .unwrap_or_default();
+        let mut reloaded = match away {
+            true => waited,
+            false => crate::places::run_dir()
+                .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
+                .unwrap_or_default(),
+        };
         if let Some((vt, Some(reload))) = tried {
             reloaded.insert(vt, reload);
         }
@@ -636,7 +702,11 @@ pub(super) fn apply(
             &conf,
             &targets.vtium,
             &shown,
-            reloaded,
+            crate::vts::Outcome {
+                reloaded,
+                trial: away.then_some(crate::vts::Trial::Away),
+                ..Default::default()
+            },
             &mut crate::vts::run_as_root,
             out,
         );
@@ -688,7 +758,7 @@ fn write_one(
 /// The trial of an install that writes vtium.conf, `conf`, or the batch
 /// file, `batch`, for `targets`: the candidate staged for the vtium the
 /// trial runs on, of those under the run directory, the VT the manifest's
-/// `entries` name first. The run directory is [`super::grant::run_dir`]'s:
+/// `entries` name first. The run directory is [`super::trial::run_dir`]'s:
 /// for the system, the one [`crate::places::run_dir`] names, which a test
 /// build never takes from the host; other targets have theirs in their
 /// configuration directory, and a test may name a short one, as the fake
@@ -707,7 +777,7 @@ fn stage_trial(
     preview: bool,
     out: &mut dyn Write,
 ) -> Result<Option<Trial>, String> {
-    let run = super::grant::run_dir(targets);
+    let run = super::trial::run_dir(targets);
     let own = entries.iter().find_map(|e| match e {
         Entry::TrialVt(vt) => Some(*vt),
         _ => None,

@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–15 of 27 │ ┌ the sample screen, with no filter ────────┐
                                 │ │                                           │
@@ -11,15 +11,15 @@
   sepia      admin's            │ │                                           │
  Color maps                     │ │                                           │
   sepia.cube ● active           │ │                                           │
-  warm.cube  ○ not active       │ └───────────────────────────────────────────┘
-  loose.cube not active · trust │
-  mine.cube  your own           │
- Shaders                        │
-  curvature.v… ● active         │
-  glow.vtshad… ● active         │
-  mask.vtshad… ● active         │
-  scanlines.v… ● active         │
-  sharpen.vts… ● active         │
+  warm.cube  ○ not active       │ │                                           │
+  loose.cube not active · trust │ │                                           │
+  mine.cube  your own           │ │                                           │
+ Shaders                        │ │                                           │
+  curvature.v… ● active         │ │                                           │
+  glow.vtshad… ● active         │ │                                           │
+  mask.vtshad… ● active         │ │                                           │
+  scanlines.v… ● active         │ │                                           │
+  sharpen.vts… ● active         │ └───────────────────────────────────────────┘
  Filters                        │
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit

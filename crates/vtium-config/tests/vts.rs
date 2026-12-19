@@ -27,6 +27,7 @@ use std::path::{Path, PathBuf};
 use vtium_config::draft::{After, Plan};
 use vtium_config::drafts::{Session, Unrouted};
 use vtium_config::vts::{self, Applied, Mode, Outcome, Question, Status};
+use vtium_config_core::words as cw;
 use vtium_config_tui::save::Step;
 
 /// The machine the commands act on.
@@ -42,7 +43,7 @@ struct Machine {
     others: BTreeMap<u16, String>,
     /// Every command run, with `root` before it when sudo ran it.
     ran: Vec<String>,
-    /// Whether vtium can split into a root process and a drawing process
+    /// Whether vtium can split into a root process and a rendering process
     /// here, so `vtium console enable --seat` turns on the split's seat
     /// unit, as the real one does.
     split: bool,
@@ -156,7 +157,10 @@ impl Machine {
                     &conf,
                     &VTIUM.into(),
                     &["sudo".into()],
-                    reloaded,
+                    Outcome {
+                        reloaded,
+                        ..Outcome::default()
+                    },
                     &mut as_root,
                     &mut out,
                 );
@@ -169,7 +173,7 @@ impl Machine {
                     return Ok((
                         false,
                         format!(
-                            "vtium console {words}: this needs root, because it changes systemd units. For example: sudo vtium console {words}\n"
+                            "vtium console {words}: this command needs root because the command changes systemd units. For example: sudo vtium console {words}\n"
                         ),
                     ));
                 }
@@ -183,7 +187,7 @@ impl Machine {
                     return Ok((
                         false,
                         format!(
-                            "vtium console {words}: VT {n} has a {holder}. vtium is not enabled on VT {n}, so that it never takes the VT or the display away. Give vtium another VT.\n"
+                            "vtium console {words}: VT {n} has a {holder}. vtium console does not enable vtium on VT {n}, because vtium must never take the VT or the display away. Give vtium another VT.\n"
                         ),
                     ));
                 }
@@ -200,7 +204,7 @@ impl Machine {
                 Ok((
                     true,
                     format!(
-                        "vtium is enabled in {} on VT {n}. systemd starts it there at the next boot. To start it now, run systemctl start {}.service; that ends every session on VT {n}.\n",
+                        "vtium is enabled in {} on VT {n}. systemd starts vtium there at the next boot. To start vtium now, run systemctl start {}.service. That command ends every session on VT {n}.\n",
                         mode_words(mode),
                         mode.unit(n)
                     ),
@@ -246,7 +250,7 @@ fn mode_words(mode: Mode) -> &'static str {
     match mode {
         Mode::Direct => "direct mode",
         Mode::Seat => "seat mode",
-        Mode::SeatSplit => "seat mode, split into a root process and a drawing process,",
+        Mode::SeatSplit => "seat mode, split into a root process and a rendering process,",
     }
 }
 
@@ -274,7 +278,7 @@ fn laptop() -> Machine {
     m
 }
 
-const CONF: &str = "version = 1\n[look default]\n[head desk]\n[head terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const CONF: &str = "version = 1\n[look default]\n[display-group desk]\n[display-group terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// Runs `reach` on `conf` against `machine`, answering `answer`, with no
 /// question when `answer` is `None`, where no vtium could reload: what it
@@ -312,7 +316,10 @@ fn reach_after(
         conf,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
-        reloaded,
+        Outcome {
+            reloaded,
+            ..Outcome::default()
+        },
         &mut run,
         ask,
         &mut out,
@@ -336,32 +343,29 @@ fn a_vt_a_head_names_where_vtium_is_not_enabled_is_enabled_and_started_after_a_y
     // vtium console's own words reach the person
     assert!(
         out.contains(
-            "vtium is enabled in direct mode on VT 12. systemd starts it there at the next boot."
+            "vtium is enabled in direct mode on VT 12. systemd starts vtium there at the next boot."
         ),
         "{out}"
     );
     assert!(
-        out.contains("Head terminal-1 runs on VT 12, but vtium is not enabled there."),
+        out.contains(&cw::not_enabled(12, &["terminal-1".to_owned()])),
         "{out}"
     );
-    assert!(out.contains("vtium-config enables vtium there in direct mode, the mode vtium uses on the VTs it is enabled on now:"), "{out}");
+    assert!(
+        out.contains(&cw::mode_chosen(Mode::Direct, vts::Chosen::Shared)),
+        "{out}"
+    );
     assert!(
         out.contains("sudo /usr/bin/vtium console enable --direct 12\n"),
         "{out}"
     );
     assert_eq!(asked.len(), 1);
     assert!(
-        asked[0].ends_with("Start vtium on VT 12, and restart it on VTs 2 and 3?"),
+        asked[0].ends_with(&cw::start_and_restart(&[12], &[2, 3])),
         "{asked:?}"
     );
-    assert!(
-        asked[0].contains("A restart keeps the sessions on a VT running"),
-        "{asked:?}"
-    );
-    assert!(
-        out.contains("vtium now runs with the new vtium.conf on VTs 2, 3, and 12."),
-        "{out}"
-    );
+    assert!(asked[0].contains(cw::RESTART_KEEPS_SESSIONS), "{asked:?}");
+    assert!(out.contains(&cw::running_on(&[2, 3, 12])), "{out}");
     assert_eq!(outcome.applied, Applied::Done(vec![2, 3, 12]));
     assert!(outcome.refused.is_empty());
 }
@@ -376,13 +380,16 @@ fn a_vt_vtium_is_enabled_on_already_is_not_enabled_again() {
         "{:?}\n{out}",
         m.ran
     );
-    assert!(!out.contains("A head is a terminal"), "{out}");
+    assert!(!out.contains(cw::WHAT_A_HEAD_IS), "{out}");
     // the restart is still offered: the new file applies only then
     assert_eq!(
         asked,
-        [
-            "The vtium on VTs 2 and 3 cannot reload, so only a restart applies the new file there. A restart keeps the sessions on a VT running, because systemd holds their terminals open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. Restart vtium on VTs 2 and 3?"
-        ]
+        [format!(
+            "{} {} {}",
+            cw::restart_old(&[2, 3]),
+            cw::RESTART_KEEPS_SESSIONS,
+            cw::restart_on(&[2, 3])
+        )]
     );
 }
 
@@ -392,10 +399,17 @@ fn vtium_console_s_refusal_is_shown_and_the_head_s_vt_named() {
     let conf = CONF.replace("vt = 12", "vt = 7");
     let (out, _, outcome) = reach(&conf, &mut m, Some(false));
     assert!(
-        out.contains("vtium console enable --direct 7: VT 7 has a graphical session of aaron (sddm, wayland). vtium is not enabled on VT 7"),
+        out.contains("vtium console enable --direct 7: VT 7 has a graphical session of aaron (sddm, wayland). vtium console does not enable vtium on VT 7"),
         "{out}"
     );
-    assert!(out.contains("vtium console did not enable vtium on VT 7, and the lines above say why. Head terminal-1 does not appear until VT 7 is free and vtium is enabled there. The new vtium.conf is installed all the same. Once VT 7 is free, run: sudo /usr/bin/vtium console enable --direct 7"), "{out}");
+    assert!(
+        out.contains(&cw::not_enabled_refused(
+            7,
+            &["terminal-1".to_owned()],
+            "sudo /usr/bin/vtium console enable --direct 7"
+        )),
+        "{out}"
+    );
     assert_eq!(outcome.refused, [(7, vec!["terminal-1".to_owned()])]);
     // nothing starts on the refused VT
     assert!(
@@ -405,7 +419,11 @@ fn vtium_console_s_refusal_is_shown_and_the_head_s_vt_named() {
     );
     assert_eq!(
         vts::message("desk", &outcome),
-        "Installed draft desk. The console uses it after vtium restarts. vtium is not enabled on VT 7, so head terminal-1 does not appear there."
+        format!(
+            "{} {}",
+            cw::installed("desk"),
+            cw::not_enabled_so_absent(7, &["terminal-1".to_owned()])
+        )
     );
 }
 
@@ -454,10 +472,16 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
     mixed.enabled.remove(&12);
     mixed.running.remove(&12);
     let (out, _, _) = reach(CONF, &mut mixed, None);
-    assert!(out.contains("vtium-config enables vtium there in direct mode, because vtium uses direct mode on some VTs and seat mode on others:"), "{out}");
+    assert!(
+        out.contains(&cw::mode_chosen(Mode::Direct, vts::Chosen::Mixed)),
+        "{out}"
+    );
     let mut none = Machine::default();
     let (out, asked, _) = reach(CONF, &mut none, Some(true));
-    assert!(out.contains("vtium-config enables vtium there in direct mode, because vtium is not enabled on any VT yet:"), "{out}");
+    assert!(
+        out.contains(&cw::mode_chosen(Mode::Direct, vts::Chosen::NoVt)),
+        "{out}"
+    );
     assert_eq!(asked, ["Start vtium on VT 12?"]);
 }
 
@@ -478,7 +502,7 @@ fn vtium_starts_on_the_seat_unit_vtium_console_enabled() {
     m.running.insert(4, Mode::SeatSplit);
     let (out, _, _) = reach(CONF, &mut m, Some(true));
     assert!(
-        out.contains("vtium-config enables vtium there in seat mode, the mode vtium uses on the VTs it is enabled on now:"),
+        out.contains(&cw::mode_chosen(Mode::Seat, vts::Chosen::Shared)),
         "{out}"
     );
     assert_eq!(
@@ -514,9 +538,7 @@ fn starting_vtium_where_a_getty_runs_says_it_ends_its_sessions() {
     m.others.insert(12, "getty@tty12".into());
     let (_, asked, _) = reach(CONF, &mut m, Some(false));
     assert!(
-        asked[0].contains(
-            "Starting vtium on VT 12 stops what runs there now, getty@tty12, and ends its sessions."
-        ),
+        asked[0].contains(&cw::start_stops(12, "getty@tty12")),
         "{asked:?}"
     );
 }
@@ -536,7 +558,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         CONF,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
-        BTreeMap::new(),
+        Outcome::default(),
         &mut run,
         None,
         &mut out,
@@ -566,7 +588,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
 #[test]
 fn the_real_status_table_reads_as_vtium_console_lays_it_out() {
     let text = "On a VT with no link of its own, logind starts vtium: autovt@.service links to vtium@.service.
-The display manager is sddm.service (/etc/systemd/system/display-manager.service links to it).
+The display manager is sddm.service (/etc/systemd/system/display-manager.service links to sddm.service).
 VT  at boot                                     when switched to  running
 1   getty@tty1, display manager (sddm.service)  -                 -
 2   vtium@tty2, getty to restore                vtium@tty2        vtium@tty2
@@ -716,7 +738,9 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
             .expect("installed");
         drop(run);
         let out = String::from_utf8(out).expect("UTF-8");
-        let after = out[out.find("A head is").expect("the step after the install")..]
+        let after = out[out
+            .find(cw::WHAT_A_HEAD_IS)
+            .expect("the step after the install")..]
             .replace(&*paths.vtium.to_string_lossy(), VTIUM);
         said.push((m.changes(), after, asked));
     }
@@ -790,7 +814,7 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
     );
     let after = &saved.said[saved
         .said
-        .find("A head is")
+        .find(cw::WHAT_A_HEAD_IS)
         .expect("the step after the install")..];
     assert!(
         after.contains(vtium_config_core::words::RESTART_CHOSEN),
@@ -930,7 +954,11 @@ fn a_refused_vt_leaves_the_install_in_place() {
         "{out}"
     );
     assert!(
-        out.contains("Head terminal-1 does not appear until VT 7 is free"),
+        out.contains(&cw::not_enabled_refused(
+            7,
+            &["terminal-1".to_owned()],
+            &format!("sudo {} console enable --direct 7", paths.vtium.display())
+        )),
         "{out}"
     );
 }
@@ -952,7 +980,7 @@ fn an_install_into_other_directories_leaves_the_vts_alone() {
     let mut out = Vec::new();
     let mut run = runner(&mut m, &paths.vtium);
     assert_eq!(
-        session.after(CONF, BTreeMap::new(), &mut run, None, &mut out),
+        session.after(CONF, Outcome::default(), &mut run, None, &mut out),
         None
     );
     drop(run);
@@ -988,7 +1016,7 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
         CONF,
         &console.clone().into(),
         &[],
-        BTreeMap::new(),
+        Outcome::default(),
         &mut vts::run_as_root,
         &mut out,
     );
@@ -1008,7 +1036,7 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
 #[test]
 fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
     let mut m = laptop();
-    let conf = CONF.replace("vt = 12\n", "vt = 12\n[head terminal-2]\nvt = 7\n");
+    let conf = CONF.replace("vt = 12\n", "vt = 12\n[display-group terminal-2]\nvt = 7\n");
     let mut out = Vec::new();
     let mut as_root = |argv: &[OsString]| {
         let mut argv = argv.to_vec();
@@ -1020,7 +1048,7 @@ fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
         &conf,
         &VTIUM.into(),
         &["sudo".into()],
-        BTreeMap::new(),
+        Outcome::default(),
         &mut as_root,
         &mut out,
     );
@@ -1036,7 +1064,14 @@ fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
         "{out}"
     );
     assert!(
-        out.contains("Once VT 7 is free, run: sudo /usr/bin/vtium console enable --direct 7\n"),
+        out.contains(&format!(
+            "{}\n",
+            cw::not_enabled_refused(
+                7,
+                &["terminal-2".to_owned()],
+                "sudo /usr/bin/vtium console enable --direct 7"
+            )
+        )),
         "{out}"
     );
     assert!(
@@ -1088,10 +1123,13 @@ fn serve(run: &Path, vt: u16, answer: &'static str) -> std::thread::JoinHandle<S
     })
 }
 
-/// A run directory of the test's own, empty.
+/// A run directory of the test's own, empty. It lies under the system's
+/// temporary directory, not cargo's, because a stand-in control socket
+/// under it must fit the 108 bytes of a Unix socket address, as one under
+/// the real `/run/vtium` does, wherever cargo builds.
 fn run_dir(name: &str) -> PathBuf {
-    let run = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("vts-run")
+    let run = std::env::temp_dir()
+        .join(format!("vtium-vts-{}", std::process::id()))
         .join(name);
     if run.exists() {
         std::fs::remove_dir_all(&run).expect("a fresh run directory");
@@ -1217,9 +1255,7 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
     let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded.clone());
     assert_eq!(asked.len(), 1, "{out}");
     assert!(
-        asked[0].starts_with(
-            "On VT 2, the change to cluster-width takes effect only when vtium restarts."
-        ),
+        asked[0].starts_with(&cw::restart_because(2, &reloaded[&2])),
         "{asked:?}"
     );
     assert!(asked[0].ends_with("Restart vtium on VT 2?"), "{asked:?}");
@@ -1228,10 +1264,13 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
         ["root /usr/bin/systemctl restart vtium@tty2"],
         "{out}"
     );
-    assert!(
-        out.contains("On VT 2, the change to login takes effect at each console's next session."),
-        "{out}"
-    );
+    // the reload's own lines, the change that waits for the next session
+    // among them
+    let said = cw::reload_said(2, &reloaded[&2]);
+    assert_eq!(said.len(), 2, "{said:?}");
+    for line in said {
+        assert!(out.contains(&line), "{line}\n{out}");
+    }
     assert_eq!(outcome.applied, Applied::Done(vec![2]));
     // the TUI: the question before sudo names the key from the key table
     let run = run_dir("restart-key");
@@ -1262,13 +1301,81 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
         &conf,
         &VTIUM.into(),
         &["sudo".into()],
-        reloaded,
+        Outcome {
+            reloaded,
+            ..Outcome::default()
+        },
         &mut as_root,
         &mut out,
     );
     let out = String::from_utf8(out).expect("UTF-8");
     assert_eq!(outcome.applied, Applied::Done(vec![2]), "{out}");
     assert_eq!(m.changes(), ["root /usr/bin/systemctl restart vtium@tty2"]);
+}
+
+/// Away from the console, root tells each running vtium that the new file
+/// waits for its next session, and nothing restarts: neither a key that
+/// waits for a restart, nor an older vtium that does not know the
+/// request, nor one that did not answer, since a restart would end the
+/// sessions of the people on those VTs on a file nobody tried. Save's
+/// question before sudo asks no restart either.
+///
+/// References:
+/// - The UI spec's Fonts and looks, decision 2: away from the console, Save installs with no trial and leaves the running sessions.
+#[test]
+fn away_from_the_console_no_running_vtium_restarts() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let draft = format!("display-wait = 9\n{conf}");
+    // VT 2 has no socket. Accepting a start on VT 12 must not restart it.
+    let waits = BTreeMap::from([(3, vts::Reload::Waits(None))]);
+    let mut m = laptop();
+    let mut out = Vec::new();
+    let mut as_root = |argv: &[OsString]| {
+        let mut argv = argv.to_vec();
+        argv.insert(0, "sudo".into());
+        m.run(&argv)
+    };
+    let outcome = vts::after_apply(
+        After::Restart,
+        CONF,
+        &VTIUM.into(),
+        &["sudo".into()],
+        Outcome {
+            reloaded: waits.clone(),
+            ..Outcome::read("trial away", CONF).expect("remote save")
+        },
+        &mut as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert_eq!(
+        m.changes(),
+        [
+            "root /usr/bin/vtium console enable --direct 12",
+            "root /usr/bin/systemctl start vtium@tty12",
+        ],
+        "{:?}\n{out}",
+        m.changes()
+    );
+    assert_eq!(outcome.applied, Applied::Done(vec![12]), "{out}");
+    for (vt, wait) in &waits {
+        for line in cw::reload_said(*vt, wait) {
+            assert!(out.contains(&line), "{line}\n{out}");
+        }
+    }
+    // apply's lines read back as the waits they were
+    let read = Outcome::read(&out, CONF).expect("the outcome");
+    assert_eq!(read.reloaded, waits);
+    // the TUI's question before sudo
+    let run = run_dir("away");
+    for vt in [2, 3] {
+        std::fs::create_dir_all(run.join(format!("tty{vt}"))).expect("made");
+        std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
+    }
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let q = vts::ahead(&draft, &conf, &status, Some(&run));
+    assert_eq!(q.restart, [2, 3], "on the console");
+    assert!(q.away().is_empty(), "away");
 }
 
 /// A Save that changes a key whose head a reload starts again in place,
@@ -1291,7 +1398,10 @@ fn a_save_that_changes_a_heads_mode_or_rules_asks_no_restart() {
     }
     let status = vts::read_status(&laptop().status()).expect("the table");
     let rebuilt = format!("mode = 1024x768\nno-mouse\nno-hwaccel\n{conf}")
-        .replace("[head desk]\n", "[head desk]\nconsoles = 3\n")
+        .replace(
+            "[display-group desk]\n",
+            "[display-group desk]\nconsoles = 3\n",
+        )
         .replace(
             "display * -> desk",
             "display connector:HDMI-A-1 -> terminal-1\ndisplay * -> desk",
@@ -1391,14 +1501,11 @@ fn a_refused_reload_and_a_file_not_applied_say_why_and_restart_nothing() {
     let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded.clone());
     assert!(asked.is_empty(), "{asked:?}");
     assert!(m.changes().is_empty(), "{:?}", m.ran);
-    assert!(
-        out.contains("The vtium on VT 2 refused to reload."),
-        "{out}"
-    );
-    assert!(
-        out.contains("The vtium on VT 3 did not reload, because vtium.conf has an error that drops part of it."),
-        "{out}"
-    );
+    for vt in [2, 3] {
+        for line in cw::reload_said(vt, &reloaded[&vt]) {
+            assert!(out.contains(&line), "{line}\n{out}");
+        }
+    }
     assert_eq!(outcome.reloaded, reloaded);
     let done =
         vtium_config_tui::save::done::Done::saved("Saved.".to_owned(), Some(outcome), true, out);
@@ -1465,9 +1572,7 @@ fn restore_s_install_reloads_each_running_console_as_save_does() {
     );
     for vt in vts_running {
         assert!(
-            out.contains(&format!(
-                "The vtium on VT {vt} reloaded the new files, and its sessions keep running."
-            )),
+            out.contains(&cw::reload_said(vt, &answered("ok"))[0]),
             "{out}"
         );
     }

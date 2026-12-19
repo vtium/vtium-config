@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 4 not saved
+────────────────────────────────────────────────────────────────────────────────
+ big · [u] Try it now                                                           
+   Used by        console                                                       
+   Name           big                                                           
+   Font set       mono                                                          
+   Text font      mono                                                          
+   Size           same as every look: automatic                                 
+   Color scheme   same as every look: legacy                                    
+   Effects        No filter                                                     
+   ▸ More details                                                               
+ Save gives the consoles a new size at once.                                    
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                    │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
+┌ Not saved ───────────────────────────────────────────────────────────────────┐
+│ The look new-look is new.                                                    │
+│ look new-look renamed big                                                    │
+│ The look big uses mono.                                                      │
+│ Display group console uses big.                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ 4 changes are not saved. Save them now, or quit and discard them.              
+────────────────────────────────────────────────────────────────────────────────
+ [s] Save now  [Esc] Go back                               [q] Quit and discard 

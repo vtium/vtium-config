@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 mod console;
 use console::vtium;
 
+use vtium_config_core::apply::words as aw;
+use vtium_config_core::commands::words as cmdw;
 use vtium_testscript as script;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
@@ -199,7 +201,7 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
     std::fs::write(
         f.etc().join("vtium.conf"),
         format!(
-            "font-frits={}\nversion = 1\n[look big]\nfont-name = tiny\n[head a]\nlook = big\n",
+            "font-frits={}\nversion = 1\n[look big]\nfont-name = tiny\n[display-group a]\nlook = big\n",
             fonts.display()
         ),
     )
@@ -216,16 +218,13 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
         assert_eq!(ran.status, 1, "{name}: {}", ran.out);
         assert!(ran.err.contains(says), "{name}: {}", ran.err);
     }
-    // the refusal's words, written out here so that a change to them shows,
-    // and the TUI's r refuses the catalog's set in the same words
+    // the refusal names the catalog's file, and the TUI's r refuses the
+    // catalog's set in the same words
     let why =
         vtium_config::commands::removal_refusal(Some(&fonts), "cat").expect("the catalog's set");
     assert_eq!(
         why,
-        format!(
-            "cat is a font set of vtium's catalog, {}, and vtium-config does not remove a font set of the catalog",
-            fonts.join("console/cat.vtfrit").display()
-        )
+        cmdw::catalog_not_removed("cat", fonts.join("console/cat.vtfrit").display())
     );
     assert_eq!(
         f.run(&["remove-frit", "cat"]).err,
@@ -434,7 +433,7 @@ fn new_frit_writes_its_layers_in_the_order_of_their_roles() {
         ),
         (
             &["new-frit", "x", "--layer", "arabic", "--layer", "arabic"],
-            "--layer arabic is named twice",
+            &cmdw::layer_twice("arabic"),
         ),
         (
             &[
@@ -709,7 +708,8 @@ fn check_notes_a_script_source_outside_the_range() {
         ),
     )
     .expect("a frit");
-    let ran = f.run(&["check", frit.to_str().expect("a path")]);
+    // the notes need no action, so they print with --verbose
+    let ran = f.run(&["check", "--verbose", frit.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     let notes: Vec<&str> = ran
         .out
@@ -749,7 +749,7 @@ fn check_passes_the_missing_fonts_status_through() {
     // binary, which fonts a look's font set lacks
     let conf = f.root.join("mine.conf");
     let text = format!(
-        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[display-group a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
         font_helper::program().display(),
         f.etc().join("fonts").display()
     );
@@ -769,7 +769,7 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
     let f = fixture("check", None);
     let good = f.root.join("good.vtfrit");
     std::fs::write(&good, "source=builtin:unifont\ncompress=yes\n").expect("a frit");
-    let ran = f.run(&["check", good.to_str().expect("a path")]);
+    let ran = f.run(&["check", "--verbose", good.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     assert!(
         ran.out.contains("warning\t"),
@@ -781,26 +781,48 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
         "{}",
         ran.out
     );
-    // a key vtium does not know is reported with its line and ignored,
-    // and the font set reads
+    // a key vtium does not know is a problem the person sees without
+    // --verbose, since a misspelt key does nothing: one line names the
+    // key, and the font set still reads, so the status stays 0
     let newer = f.root.join("newer.vtfrit");
     std::fs::write(&newer, "source=builtin:unifont\ncolour=red\n").expect("a frit");
-    let ran = f.run(&["check", newer.to_str().expect("a path")]);
+    let unknown = format!(
+        "{}:2: colour is not a key vtium reads. Correct the spelling, or remove the line.\n{}: 1 problem.\n",
+        newer.display(),
+        newer.display()
+    );
+    for verbose in [false, true] {
+        let mut args = vec!["check", newer.to_str().expect("a path")];
+        if verbose {
+            args.insert(1, "--verbose");
+        }
+        let ran = f.run(&args);
+        assert_eq!(ran.status, 0, "{}", ran.err);
+        assert_eq!(ran.out, unknown, "--verbose {verbose}");
+    }
+    // where one key is close in spelling, the line names it
+    let typo = f.root.join("typo.vtfrit");
+    std::fs::write(&typo, "source=builtin:unifont\nantialas=yes\n").expect("a frit");
+    let ran = f.run(&["check", typo.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     assert_eq!(
         ran.out,
         format!(
-            "warning\t{}:2: colour= is not a key vtium knows. vtium ignores this line and reads the rest of the font set.\nok\t{}\n",
-            newer.display(),
-            newer.display()
+            "{}:2: antialas is not a key vtium reads; did you mean antialias?\n{}: 1 problem.\n",
+            typo.display(),
+            typo.display()
         )
     );
-    // a value the key cannot take refuses the font set
+    // a value the key cannot take refuses the font set: the problem with
+    // its line, then the summary line
     let bad = f.root.join("bad.vtfrit");
     std::fs::write(&bad, "source=builtin:unifont\nantialias=red\n").expect("a frit");
     let ran = f.run(&["check", bad.to_str().expect("a path")]);
     assert_eq!(ran.status, 1, "{}", ran.out);
-    assert!(ran.err.contains("bad.vtfrit:2"), "{}", ran.err);
+    let lines: Vec<&str> = ran.out.lines().collect();
+    assert_eq!(lines.len(), 2, "{}", ran.out);
+    assert!(lines[0].contains("bad.vtfrit:2"), "{}", ran.out);
+    assert_eq!(lines[1], format!("{}: 1 problem.", bad.display()));
     // vtium.conf is judged by the console's own check, under its own name
     let conf = f.root.join("mine.conf");
     std::fs::write(&conf, "font-size=12\nfont-size=abc\n").expect("a conf");
@@ -812,11 +834,135 @@ fn check_judges_a_frit_and_a_vtium_conf_and_writes_nothing() {
         "{}",
         ran.out
     );
+    assert!(
+        ran.out
+            .ends_with(&format!("{}: 1 problem.\n", conf.display())),
+        "one summary line ends the problems: {}",
+        ran.out
+    );
     std::fs::write(&conf, "font-size=12\n").expect("a conf");
     let ran = f.run(&["check", conf.to_str().expect("a path")]);
     assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert_eq!(ran.out, format!("ok\t{}\n", conf.display()));
     assert!(!f.root.join("state/vtium").exists(), "check writes nothing");
+}
+
+/// The console's check writes notes outside its status, which need no
+/// action: `check` leaves them out and `check --verbose` prints them, and
+/// the summary line stays last in both.
+#[test]
+fn check_prints_the_notes_only_with_verbose() {
+    let f = fixture("check-verbose", None);
+    let conf = f.root.join("mine.conf");
+    std::fs::write(&conf, "version = 1\nfont-size=12\nfont-size=abc\n").expect("a conf");
+    let quiet = f.run(&["check", conf.to_str().expect("a path")]);
+    let verbose = f.run(&["check", "--verbose", conf.to_str().expect("a path")]);
+    assert_eq!(quiet.status, 1, "{}{}", quiet.out, quiet.err);
+    assert_eq!(verbose.status, 1, "{}{}", verbose.out, verbose.err);
+    // the real check notes the policy a file runs under on every file
+    let note = "The policy is open";
+    assert!(!quiet.out.contains(note), "{}", quiet.out);
+    assert!(verbose.out.contains(note), "{}", verbose.out);
+    for ran in [&quiet, &verbose] {
+        assert_eq!(
+            ran.out.lines().last(),
+            Some(format!("{}: 1 problem.", conf.display()).as_str()),
+            "{}",
+            ran.out
+        );
+    }
+}
+
+/// A check that ends with no word on why, as one killed by a signal,
+/// still names a problem: what happened to the check, beside the file,
+/// and then the summary line.
+#[test]
+fn check_says_what_happened_when_the_console_s_check_names_no_problem() {
+    let f = fixture("check-killed", None);
+    let conf = f.root.join("mine.conf");
+    std::fs::write(&conf, "version = 1\n").expect("a conf");
+    let killed = f.root.join("killed-vtium");
+    script::executable(&killed, "#!/bin/sh\nkill -9 $$\n");
+    let o = home::command(BIN)
+        .arg("--configdir")
+        .arg(f.etc())
+        .arg("--frits")
+        .arg(f.etc().join("fonts"))
+        .arg("--vtium")
+        .arg(&killed)
+        .args(["check", conf.to_str().expect("a path")])
+        .env("XDG_STATE_HOME", f.root.join("state"))
+        .env("XDG_CONFIG_HOME", f.root.join("config"))
+        .env("XDG_RUNTIME_DIR", f.root.join("run"))
+        .output()
+        .expect("the binary runs");
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert_eq!(o.status.code(), Some(1), "{out}");
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2, "{out}");
+    assert_eq!(
+        lines[0],
+        format!(
+            "{}: vtium check-config stopped before it named a problem (signal: 9 (SIGKILL)).",
+            conf.display()
+        )
+    );
+    assert_eq!(lines[1], format!("{}: 1 problem.", conf.display()));
+}
+
+/// `check --all` reads every font set in the font sets' directory as
+/// `check NAME.vtfrit` does: each problem with its file and line, the
+/// warnings only with `--verbose`, and one summary line that names the
+/// directory.
+#[test]
+fn check_all_judges_every_font_set_with_one_summary_line() {
+    let f = fixture("check-all", None);
+    let fonts = f.etc().join("fonts");
+    std::fs::write(
+        fonts.join("wordy.vtfrit"),
+        "source=builtin:unifont\ncolour=red\n",
+    )
+    .expect("a frit");
+    // a key vtium does not know is a problem the person sees, and the
+    // font set still reads, so the status stays 0
+    let ran = f.run(&["check", "--all"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(
+        ran.out,
+        format!(
+            "{}:2: colour is not a key vtium reads. Correct the spelling, or remove the line.\n{}: 1 problem.\n",
+            fonts.join("wordy.vtfrit").display(),
+            fonts.display()
+        )
+    );
+    std::fs::write(
+        fonts.join("wordy.vtfrit"),
+        "source=builtin:unifont\ncompress=yes\n",
+    )
+    .expect("a frit");
+    let ran = f.run(&["check", "--all"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.out, format!("ok\t{}\n", fonts.display()));
+    let ran = f.run(&["check", "--all", "--verbose"]);
+    assert!(ran.out.contains("wordy.vtfrit:2: compress="), "{}", ran.out);
+    std::fs::write(
+        fonts.join("broken.vtfrit"),
+        "source=builtin:unifont\nantialias=red\n",
+    )
+    .expect("a frit");
+    let ran = f.run(&["check", "--all"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("broken.vtfrit:2"), "{}", ran.out);
+    assert!(!ran.out.contains("compress="), "{}", ran.out);
+    assert!(
+        ran.out
+            .ends_with(&format!("{}: 1 problem.\n", fonts.display())),
+        "{}",
+        ran.out
+    );
+    // --all checks the machine's font sets, not a file beside them
+    let ran = f.run(&["check", "--all", "x.conf"]);
+    assert_eq!(ran.status, 2, "{}{}", ran.out, ran.err);
 }
 
 /// A file holding only sections, as `heads.conf` did, is a vtium.conf like
@@ -831,7 +977,7 @@ fn check_judges_a_file_of_sections_as_the_console_reads_it() {
     let heads = dir.join("heads.conf");
     std::fs::write(
         &heads,
-        "version = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
+        "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
     )
     .expect("a head file");
     let ran = f.run(&["check", heads.to_str().expect("a path")]);
@@ -839,7 +985,7 @@ fn check_judges_a_file_of_sections_as_the_console_reads_it() {
     assert_eq!(ran.out, format!("ok\t{}\n", heads.display()));
     std::fs::write(
         &heads,
-        "version = 1\n[head desk]\nfrobnicate = 2\n[rules]\ndisplay * -> desk\n",
+        "version = 1\n[display-group desk]\nfrobnicate = 2\n[rules]\ndisplay * -> desk\n",
     )
     .expect("a head file");
     let ran = f.run(&["check", heads.to_str().expect("a path")]);
@@ -996,7 +1142,7 @@ fn fonts_names_each_missing_or_different_font_and_its_page() {
             "Font set want needs the font No Such Family Anywhere, version 2.304 or later, and no font of that name is installed.".to_owned(),
             "You can get the font from https://example.org/nsfa.".to_owned(),
             format!(
-                "Font set want needs the font {}. The font file at that path lacks the character U+E0B0, so it is a different font, and vtium does not use it.",
+                "Font set want needs the font {}. The font file at that path is a different font, because that font lacks the character U+E0B0. vtium does not use that font.",
                 plain.display()
             ),
             // a font named by its path is a file, not an installed font
@@ -1004,14 +1150,11 @@ fn fonts_names_each_missing_or_different_font_and_its_page() {
             "Font set want needs the font Gone Layer Nowhere, version 1.5 or later, and no font of that name is installed.".to_owned(),
             "You can get the font from https://example.org/layer.".to_owned(),
             format!(
-                "Font set want asks for the font {}, version 3.1 or later, and the installed font is version 3.000. vtium still uses it.",
+                "Font set want asks for the font {}, version 3.1 or later. The installed font is version 3.000. vtium still uses the installed font.",
                 older.display()
             ),
             "You can get the font from https://example.org/older.".to_owned(),
-            format!(
-                "The font file {} that font set want names has a different SHA-256 from the one the font set gives, so it may be another version of the font. vtium still uses it.",
-                older.display()
-            ),
+            vtium_settings::messages::words::font_other_file(older.display(), "want"),
             "You can get the font from https://example.org/older.".to_owned(),
             "To install a font that a font set needs, see https://vtium.github.io/vtium/fonts/#install-a-missing-font.".to_owned(),
         ]
@@ -1052,7 +1195,6 @@ fn a_font_frits_that_is_no_absolute_path_fails_every_frits_command() {
             &["remove-frit", "tiny"],
             &["fonts"],
             &["preview", "tiny"],
-            &["use-frit", "tiny"],
         ] {
             let ran = f.run_bare(&cwd, args);
             assert_eq!(ran.status, 1, "{name} {args:?}: {}{}", ran.out, ran.err);
@@ -1213,7 +1355,10 @@ fn fonts_keeps_the_answers_that_came_and_marks_the_rest_unknown() {
             ran.out
         );
         assert!(
-            lines[1].starts_with("tiny\treads\tunknown: the font helper did not answer in time"),
+            lines[1].starts_with(&format!(
+                "tiny\treads\tunknown: {}",
+                vtium_config_core::words::HELPER_TOO_SLOW
+            )),
             "{name}: {}",
             ran.out
         );
@@ -1550,14 +1695,17 @@ fn apply_installs_only_a_font_the_font_helper_describes() {
     let applied = f.apply_printed(&ran);
     assert_eq!(applied.status, 1, "{}{}", applied.out, applied.err);
     assert!(
-        applied.err.starts_with(
-            "vtium-config: system-font/MyMono.ttf: vtium-config does not install this file as a system font, because the font helper cannot read it as a font: "
-        ),
+        applied.err.starts_with(&format!(
+            "vtium-config: {}",
+            aw::not_a_font("system-font/MyMono.ttf", "")
+        )),
         "{}",
         applied.err
     );
     assert!(
-        applied.err.ends_with("\nNothing was installed.\n"),
+        applied
+            .err
+            .ends_with(&format!("\n{}\n", aw::NOTHING_INSTALLED)),
         "{}",
         applied.err
     );
@@ -1608,8 +1756,10 @@ fn a_name_with_an_escape_sequence_is_refused_as_text() {
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(!ran.err.contains('\u{1b}'), "{:?}", ran.err);
     assert!(
-        ran.err
-            .contains("\u{fffd}[31mred\u{fffd}[0m.ttf: this file's name holds a control character"),
+        ran.err.contains(&format!(
+            "\u{fffd}[31mred\u{fffd}[0m.ttf: {}",
+            aw::NAME_CONTROL
+        )),
         "{:?}",
         ran.err
     );
@@ -1696,7 +1846,12 @@ fn a_file_that_is_no_font_or_a_target_changed_since_installs_nothing() {
     std::fs::write(&notes, "just text").expect("the file");
     let ran = f.run(&["fonts", "--install-system", notes.to_str().expect("a path")]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    assert!(ran.err.contains("cannot read it as a font"), "{}", ran.err);
+    assert!(
+        ran.err
+            .contains(&cmdw::not_a_font(notes.to_str().expect("a path"), "")),
+        "{}",
+        ran.err
+    );
     assert!(!f.etc().join("local-fonts").exists());
     // the draft the helper read the copy from is removed
     assert!(drafts_left(&f).is_empty(), "{:?}", drafts_left(&f));
@@ -1943,10 +2098,11 @@ fn install_names_the_setting_that_uses_a_font_set_it_would_remove() {
     let ran = f.run(&["install", "--force"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(&format!(
-            "{} is not removed: font-name in vtium.conf uses it",
-            f.etc().join("fonts/tiny.vtfrit").display()
-        )),
+        ran.err
+            .contains(&vtium_config_core::words::not_removed_in_use(
+                f.etc().join("fonts/tiny.vtfrit").display(),
+                &aw::named_at_top("font-name")
+            )),
         "{}",
         ran.err
     );

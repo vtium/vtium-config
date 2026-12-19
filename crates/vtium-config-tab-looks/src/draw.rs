@@ -46,13 +46,25 @@ pub struct Panes {
 }
 
 impl Panes {
-    /// The panes of the viewer `area`.
+    /// The panes of the viewer `area`. Below 100 columns the list takes
+    /// two fifths of the width, so the line of the section of font sets
+    /// and pointer themes shows whole at 80 columns.
     pub fn of(area: Rect) -> Panes {
         let list_width = if area.width >= 100 {
             LIST_WIDTH
         } else {
-            (area.width / 3).max(LIST_MIN).min(area.width)
+            (area.width.saturating_mul(2) / 5)
+                .max(LIST_MIN)
+                .min(area.width)
         };
+        Panes::with_list(area, list_width)
+    }
+
+    /// The panes of the viewer `area` with a list `list_width` columns
+    /// wide, as the font picker lays them out, whose fonts' names need
+    /// more room.
+    pub fn with_list(area: Rect, list_width: u16) -> Panes {
+        let list_width = list_width.min(area.width);
         let list = Rect::new(area.x, area.y, list_width, area.height);
         let rule = Rect::new(area.x.saturating_add(list_width), area.y, 1, area.height);
         let right_x = rule.x.saturating_add(2);

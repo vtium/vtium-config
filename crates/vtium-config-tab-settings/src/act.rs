@@ -3,7 +3,8 @@
 //! the keys of a value being typed, the moves among a kept filter's
 //! matches, and Find's request to highlight a key. The navigation module
 //! hands the tab an action by its row of the key table, so each arm here
-//! answers rows of the tab's nodes. The shell feeds the keys of the `?`
+//! answers rows of the tab's nodes, and says whether the action acted on
+//! the highlighted line: Enter and a click on the highlighted row do. The shell feeds the keys of the `?`
 //! search row to its own search, and hands the tab a copy of it.
 //!
 //! References:
@@ -14,6 +15,8 @@
 //! - ADR-1403 D11, "The list box": its keys and clicks.
 //! - ADR-1206 D4: Find's Enter is a request to the item's tab to
 //!   highlight it, which the tab answers as it answers a move.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+//!   search's filter closes once the person acts on a line it found.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::ui::{Action, Carries, Command, Shared};
@@ -22,24 +25,25 @@ use vtium_config_widgets::keys::{Code, Key, Mods};
 use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::Acted;
 
-use crate::layout::Panes;
 use crate::value::{self, Pick, Values};
 use crate::{Focus, NODE_LIST, Open, Settings, keys, position, sections};
 
 /// The step of Home and End: past either end of any list.
 const FAR: isize = isize::MAX / 2;
 
-/// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Vec<Command> {
+/// Acts on `action` and returns the commands it makes, and whether it
+/// acted on the highlighted line.
+pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Acted<Command> {
     mend(tab);
     if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
         go_to(tab, *at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     let out = match &tab.open {
-        Open::Typing(_) => typing(tab, shared, &action),
-        Open::Values { .. } => values(tab, shared, &action),
+        Open::Typing(_) => Acted::elsewhere(typing(tab, shared, &action)),
+        Open::Values { .. } => Acted::elsewhere(values(tab, shared, &action)),
         Open::Nothing => browse(tab, shared, &action),
     };
     tab.settle();
@@ -124,7 +128,7 @@ fn click(action: &Action) -> Option<Position> {
 
 /// The rows a page holds in the pane that has the focus.
 fn page(tab: &Settings) -> isize {
-    let panes = Panes::of(tab.seen.get());
+    let panes = tab.panes();
     let rows = match tab.focus {
         Focus::Sections => sections::rows(panes.left),
         Focus::Keys => keys::rows(panes.right),
@@ -132,8 +136,10 @@ fn page(tab: &Settings) -> isize {
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
 
-/// The keys of the list of sections and of a section's keys.
-fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys and clicks of the list of sections and of a section's keys.
+/// Enter and a click on the highlighted row act on the highlighted line;
+/// the moves, Esc and a first click act on none.
+fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
         return clicked(tab, shared, at);
     }
@@ -141,7 +147,7 @@ fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> 
         && verb(action).starts_with("click")
     {
         go_to(tab, at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     match verb(action) {
         "up" => step(tab, -1),
@@ -150,11 +156,11 @@ fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> 
         "end" => step(tab, FAR),
         "pgup" => step(tab, -page(tab)),
         "pgdn" => step(tab, page(tab)),
-        "enter" | "list" => return enter(tab, shared),
+        "enter" | "list" => return Acted::on_line(enter(tab, shared)),
         "esc" => back(tab),
         _ => {}
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Enter: on a section, moves into its keys; on a key, opens its values
@@ -262,11 +268,11 @@ pub fn follow(tab: &mut Settings, back: bool) {
 
 /// A click on a section or a key: the first highlights it, and a click on
 /// what is highlighted acts as Enter does.
-fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
+fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     if let Some(&(_, section)) = places.sections.iter().find(|(r, _)| r.contains(at)) {
         if tab.focus == Focus::Sections && tab.section == section {
-            return enter(tab, shared);
+            return Acted::on_line(enter(tab, shared));
         }
         tab.focus = Focus::Sections;
         tab.section = section;
@@ -278,11 +284,11 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
             filter.highlight(first);
             follow(tab, false);
         }
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     }
     if let Some(&(_, key)) = places.keys.iter().find(|(r, _)| r.contains(at)) {
         if tab.focus == Focus::Keys && tab.key == key {
-            return enter(tab, shared);
+            return Acted::on_line(enter(tab, shared));
         }
         tab.focus = Focus::Keys;
         tab.key = key;
@@ -290,12 +296,12 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
             filter.highlight(key);
         }
     }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Find's Enter on a key: the key is highlighted in its section, and the
 /// filter, if any, is cleared so the key shows.
-fn go_to(tab: &mut Settings, at: usize) {
+pub(crate) fn go_to(tab: &mut Settings, at: usize) {
     let Some(e) = tab.table.entry(at) else { return };
     tab.section = e.section;
     tab.key = at;

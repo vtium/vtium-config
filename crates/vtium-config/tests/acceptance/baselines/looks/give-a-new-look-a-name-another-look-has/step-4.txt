@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           mine · LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ new-look · [u] Try it now                                                                          
+   Used by        no display group  [Enter] Make it the console's look                              
+   Name           big                                                                               
+   Font set       same as every look: vtium-builtin                                                 
+   Text font      vtium-builtin, built in                                                           
+   Size           same as every look: automatic                                                     
+   Color scheme   same as every look: legacy                                                        
+   Effects        No filter                                                                         
+   ▸ More details                                                                                   
+ Save gives the consoles a new size at once.                                                        
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐ 
+ │user@desk:~/notes$ ls -l                                                                        │ 
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │ 
+ │user@desk:~/notes$ colors                                                                       │ 
+ │red green yellow magenta cyan white                                                             │ 
+ │grey red green yellow magenta cyan white                                                        │ 
+ │Bold text and italic text beside plain text.                                                    │ 
+ │┌──────────┬──────────┐                                                                         │ 
+ ││ name     │ size     │                                                                         │ 
+ │├──────────┼──────────┤                                                                         │ 
+ ││ plan.txt │ 1.8 KiB  │                                                                         │ 
+ │└──────────┴──────────┘                                                                         │ 
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
+ Another look is named big. Type another name, or press [Esc] to keep new-look.                     
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 

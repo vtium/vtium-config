@@ -1,0 +1,56 @@
+kind i-want-to
+title I want to use a bigger font on the console.
+intro A bigger font means a look with a bigger size. This is the example that the scenarios README walks through.
+see looks/make-a-look-and-use-it-on-the-console
+
+Given
+# The display holds 160×50 characters of the built-in font, 8×16, so it
+# still holds the 80×25 that vtium-config needs in mono's 16×32 cells.
+terminal 160x50
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose New look.
+3. Type big.
+4. Press Enter.
+5. Set Text font to mono.
+6. Set Size to 24 pt.
+Then
+at the look's font and size
+check field "Text font" shows "mono"
+check field "Size" shows "24 pt"
+
+When
+7. Press u.
+8. Press k on the console to keep the look.
+note The console draws big, and the configuration gives big to the console's display group, as one change that is not saved.
+Then
+at the console draws big
+check console draws mono
+check console cell 16x32
+check draft head console look big
+
+When
+9. Press Ctrl-S to save.
+10. Press Ctrl-S to save.
+note The console already runs the look, so Save installs it with no second banner.
+Then
+at the install
+check installed head console look big
+check installed head console font-name mono
+check installed head console font-size 24
+check console draws mono
+check console cell 16x32

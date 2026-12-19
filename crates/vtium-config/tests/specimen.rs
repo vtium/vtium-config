@@ -153,7 +153,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
     for font in ["vtium-builtin", "unifont-icons"] {
-        let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), 16, back)) {
+        let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), None, 16, back)) {
             Helped::Celled { cell, .. } => cell.unwrap_or_else(|e| panic!("{font}: {e}")),
             other => panic!("{font}: a cell: {other:?}"),
         };
@@ -168,6 +168,75 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
         let lit = p.rgba.chunks(4).filter(|px| px[0] > 0x40).count();
         assert!(lit > 0, "{font}: the text has ink");
     }
+}
+
+/// A bold source with a different shape must replace the synthetic bold.
+#[test]
+fn the_style_card_draws_the_assigned_bold_face() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-bold-{}.ttf", std::process::id()));
+    let mut bold = vtium_testfont::ttf::test_mono();
+    // Only the bold strike maps this character. The regular row never asks for it.
+    bold.cmap.push((0xe123, 2));
+    bold.cmap.sort_unstable();
+    std::fs::write(&path, bold.build()).expect("bold face");
+    let mut shot = screen_shot(
+        "t",
+        vtium_config_core::preview::Cell {
+            width: 8,
+            height: 16,
+        },
+        16,
+    );
+    shot.screen.truncate(2);
+    for row in &mut shot.screen {
+        row[0].text = "A".to_owned();
+    }
+    shot.screen[1][0].text = "\u{e123}".to_owned();
+    shot.screen[1][0].style.bold = true;
+    let regular = "source=builtin:unscii-8\n";
+    let styled = format!("{regular}source=outline:{}\nstyle=bold\n", path.display());
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    shot.draft = Some(regular.into());
+    let synthetic = painted(&tools, &shot).expect("synthetic bold");
+    shot.draft = Some(styled.into());
+    let assigned = painted(&tools, &shot).expect("assigned bold");
+    std::fs::remove_file(path).expect("remove the outline font");
+    let half = synthetic.rgba.len() / 2;
+    assert_eq!(&synthetic.rgba[..half], &assigned.rgba[..half]);
+    assert!(synthetic.rgba[half..] != assigned.rgba[half..]);
+}
+
+/// A draft changes just the group it names, as on the console (ADR-1200 D1).
+#[test]
+fn the_card_obeys_the_sets_drawing_choice() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let mut shot = screen_shot(
+        "t",
+        vtium_config_core::preview::Cell {
+            width: 8,
+            height: 16,
+        },
+        16,
+    );
+    shot.screen.truncate(2);
+    shot.screen[0][0].text = "█".into();
+    shot.screen[1][0].text = "─".into();
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    shot.draft = Some("source=builtin:unscii-8\nglyph-source=sprites\n".into());
+    let sprites = painted(&tools, &shot).expect("sprites");
+    shot.draft =
+        Some("source=builtin:unscii-8\nglyph-source=sprites\nglyph-source-box=none\n".into());
+    let missing = painted(&tools, &shot).expect("missing");
+    let half = sprites.rgba.len() / 2;
+    assert_eq!(&sprites.rgba[..half], &missing.rgba[..half]);
+    assert!(sprites.rgba[half..] != missing.rgba[half..]);
 }
 
 /// A shot of a 640×480 display in `font` at 16 pixels, whose cell is
@@ -188,6 +257,8 @@ fn screen_shot(
         raw: false,
     }];
     vtium_config::specimen::Shot {
+        drawing: Default::default(),
+        draft: None,
         font: font.to_owned(),
         height: 16,
         cell,
@@ -200,7 +271,6 @@ fn screen_shot(
         ),
         color: true,
         max: (320, 300),
-        fill: false,
         filter: None,
     }
 }
@@ -475,7 +545,7 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
     let (cell, face_height) =
-        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), 16, back)) {
+        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), None, 16, back)) {
             Helped::Celled { cell, .. } => cell.expect("the built-in font's cell"),
             other => panic!("a cell: {other:?}"),
         };
@@ -513,26 +583,28 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     let _ = std::fs::remove_dir_all(&looks);
 }
 
-/// A cursor theme file in the Xcursor format with one image of `size`
-/// pixels a side, every pixel opaque red.
-fn xcursor(size: u32) -> Vec<u8> {
+/// A cursor file with a red square at each nominal size.
+fn xcursor(sizes: &[u32]) -> Vec<u8> {
     let mut out = b"Xcur".to_vec();
     let mut put = |v: u32| out.extend_from_slice(&v.to_le_bytes());
-    // the header: its length, the version, one table entry
     put(16);
     put(0x1_0000);
-    put(1);
-    // the table entry: an image of nominal size `size`, after the table
-    put(0xfffd_0002);
-    put(size);
-    put(28);
-    // the image's header: its length, type, size, version, sides, hotspot
-    // and delay, then its pixels as ARGB
-    for v in [36, 0xfffd_0002, size, 1, size, size, 0, 0, 0] {
-        put(v);
+    let count = u32::try_from(sizes.len()).expect("test sizes");
+    put(count);
+    let mut offset = 16 + count * 12;
+    for &size in sizes {
+        put(0xfffd_0002);
+        put(size);
+        put(offset);
+        offset += 36 + size * size * 4;
     }
-    for _ in 0..size * size {
-        put(0xffff_0000);
+    for &size in sizes {
+        for v in [36, 0xfffd_0002, size, 1, size, size, 0, 0, 0] {
+            put(v);
+        }
+        for _ in 0..size * size {
+            put(0xffff_0000);
+        }
     }
     out
 }
@@ -581,7 +653,7 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     // five squares side by side in one row, each with a pointer in it
     let square = p.width / 5;
     assert!(
-        square >= 16 && p.height == square,
+        square >= 64 && p.height == square,
         "{}×{}",
         p.width,
         p.height
@@ -601,10 +673,10 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
         .join(format!("vtium-config-pointer-theme-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&theme);
     std::fs::create_dir_all(theme.join("cursors")).expect("the folder");
-    std::fs::write(theme.join("cursors/default"), xcursor(24)).expect("the arrow");
+    std::fs::write(theme.join("cursors/default"), xcursor(&[24, 48])).expect("the arrow");
     // the text pointer's first file does not draw, so its second serves
     std::fs::write(theme.join("cursors/text"), b"not a cursor").expect("the text pointer");
-    std::fs::write(theme.join("cursors/xterm"), xcursor(24)).expect("the text pointer");
+    std::fs::write(theme.join("cursors/xterm"), xcursor(&[24])).expect("the text pointer");
     std::fs::write(theme.join("cursors/pointer"), b"not a cursor").expect("the hand");
     let folder = card(theme.clone(), 24);
     let _ = std::fs::remove_dir_all(&theme);
@@ -620,6 +692,16 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     assert!(matches!(got(PointerShape::Pointer), Some(Got::Refused(_))));
     assert_eq!(got(PointerShape::Wait), Some(Got::Missing));
     assert_eq!(got(PointerShape::EwResize), Some(Got::Missing));
+    // The sample takes the 48-pixel strike even on a 24-pixel console.
+    let red = folder
+        .picture
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|&&px| px == [255, 0, 0, 255])
+        .count();
+    assert_eq!(red, 48 * 48 + 24 * 24);
     // the arrow's red fills the middle of the first square
     let p = &folder.picture;
     let square = p.width / 5;
@@ -706,4 +788,171 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
         "a changed font goes to the font helper: {changed:?}"
     );
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// This bitmap has Latin letters and no box drawing, CJK, or emoji.
+/// The Fonts tab shows only the font's own ink and keeps its actual grid
+/// when the picture grows.
+#[test]
+fn the_fonts_card_fits_the_pane_and_keeps_the_grid() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-card-{}.psf", std::process::id()));
+    let bytes = vtium_testfont::small8x16()
+        .expect("bitmap")
+        .psf1()
+        .expect("PSF");
+    std::fs::write(&path, bytes).expect("write the bitmap");
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let card = |max, display| {
+        let name = path.to_string_lossy().into_owned();
+        match answer(|back| tools.specimen(name, 16, (max, display), Default::default(), back)) {
+            Helped::Detailed { result, .. } => result.expect("a sample"),
+            other => panic!("a sample: {other:?}"),
+        }
+    };
+    let (small, _) = card((320, 96), (1920, 1080));
+    let (large, summary) = card((920, 198), (1920, 1080));
+    let (limited, _) = card((920, 198), (320, 96));
+    std::fs::remove_file(path).expect("remove the bitmap");
+    assert_eq!(summary.grid, Some((240, 67)));
+    assert!(summary.covered < summary.of);
+    assert!(small == limited);
+    assert!(small.width <= 320 && small.height <= 96);
+    assert!((640..=920).contains(&large.width), "{}", large.width);
+    assert!((144..=198).contains(&large.height), "{}", large.height);
+    let pixels = large.rgba.as_chunks::<4>().0;
+    assert!(pixels.contains(&[255; 4]));
+    assert!(
+        pixels
+            .iter()
+            .all(|p| *p == [0, 0, 0, 255] || *p == [255; 4])
+    );
+    let rows = pixels.chunks_exact(large.width as usize);
+    for pair in rows.collect::<Vec<_>>().as_chunks::<2>().0 {
+        assert_eq!(pair[0], pair[1]);
+        assert!(pair[0].as_chunks::<2>().0.iter().all(|p| p[0] == p[1]));
+    }
+}
+
+/// Only A and W are mapped. The tab draws them side by side at the
+/// larger outline size without a single fallback glyph between them.
+#[test]
+fn the_fonts_card_uses_only_the_outline_letters_that_exist() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-card-{}.ttf", std::process::id()));
+    let mut face = vtium_testfont::ttf::test_mono();
+    face.cmap
+        .retain(|&(code, _)| matches!(code, 0x20 | 0x41 | 0x57));
+    std::fs::write(&path, face.build()).expect("write the outline font");
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let name = path.to_string_lossy().into_owned();
+    let card = vtium_config::specimen::CardAsk {
+        sentences: &[vtium_script_samples::Sentence {
+            text: "Aእ",
+            english: "",
+            source: vtium_script_samples::Source::Vtium,
+        }],
+        after: vtium_script_samples::After::Nothing,
+        max: (160, 64),
+        cluster_width: vtium_term::ClusterWidth::Double,
+        braille: None,
+    };
+    let text = (String::new(), vec![card]);
+    let ((sample, summary), other) =
+        match answer(|back| tools.specimen(name, 16, ((920, 198), (1920, 1080)), text, back)) {
+            Helped::Detailed {
+                result, mut cards, ..
+            } => (result.expect("a sample"), cards.remove(0).expect("a card")),
+            other => panic!("a sample: {other:?}"),
+        };
+    std::fs::remove_file(path).expect("remove the outline font");
+    assert_eq!(summary.covered, 2);
+    assert_eq!(summary.cell.height, 16);
+    assert_eq!(sample.height, 32);
+    assert_eq!(sample.width, 32);
+    assert!(other.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+    for line in other.rgba.as_chunks::<4>().0.chunks(other.width as usize) {
+        assert!(line[16..].iter().all(|p| *p == [0, 0, 0, 255]));
+    }
+    assert!(sample.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+}
+
+/// A face with only spaces and Carian letters has no character in the
+/// standard sample. Its description can arrive after the first preview.
+#[test]
+fn the_fonts_card_uses_the_faces_own_coverage() {
+    use vtium_config_core::fixture::padnoir;
+    use vtium_config_core::found::Fonts;
+    use vtium_config_core::preview::{Facts, Machine, Pictures, Place, Preview, Source};
+    use vtium_config_core::ui::{Effect, Live, Shared};
+
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-carian-{}.ttf", std::process::id()));
+    let mut face = vtium_testfont::ttf::test_mono();
+    face.cmap = vec![(0x20, 1), (0xa0, 1)];
+    face.cmap.extend((0x102a0..=0x102d0).map(|c| (c, 2)));
+    std::fs::write(&path, face.build()).expect("write the outline font");
+
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    let mut shared = padnoir::shared();
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = true;
+    let mut file = shared.found.fonts.files()[0].clone();
+    file.resource.path = path.clone();
+    file.described = None;
+    shared.found.fonts = Fonts::new(vec![file]);
+    let facts = Facts::of(&Machine::default(), (100, 30), Some((8, 16)), true, None);
+    let ask = |shared: &Shared, pictures: &mut Pictures| {
+        let preview = Preview::of(
+            shared,
+            &facts,
+            Source::Font {
+                font: path.to_str(),
+                detail: true,
+            },
+        );
+        let asked = pictures.ask(&preview, Place::new(1, 10, 60, 8));
+        pictures.unanswered();
+        asked.effects
+    };
+    let mut pictures = Pictures::default();
+    assert_eq!(ask(&shared, &mut pictures).len(), 1);
+    shared
+        .found
+        .fonts
+        .describe(described(&tools, vec![path.clone()]));
+    let Some(Effect::Specimen {
+        font,
+        height,
+        max,
+        display,
+        extra,
+        cards,
+    }) = ask(&shared, &mut pictures).pop()
+    else {
+        panic!("the description refreshes the preview");
+    };
+    assert_eq!(extra.chars().count(), 32);
+    assert!(
+        extra
+            .chars()
+            .all(|c| (0x102a0..=0x102d0).contains(&u32::from(c)))
+    );
+    let got = answer(|back| tools.specimen(font, height, (max, display), (extra, cards), back));
+    std::fs::remove_file(path).expect("remove the outline font");
+    let Helped::Detailed { result, .. } = got else {
+        panic!("a sample")
+    };
+    let (picture, summary) = result.expect("a sample of Carian");
+    assert_eq!(summary.covered, 0);
+    assert!(picture.rgba.as_chunks::<4>().0.contains(&[255; 4]));
 }

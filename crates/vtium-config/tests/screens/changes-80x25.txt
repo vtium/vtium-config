@@ -1,6 +1,6 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Changes not saved  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file
+ Unsaved changes  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file
 
  @@ [look big]
      3  [look big]

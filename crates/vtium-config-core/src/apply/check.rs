@@ -180,12 +180,16 @@ fn check_config(
 /// person accepted, or found problems the person chose to save anyway
 /// (`accepts`). `Err` is the refusal, which ends
 /// with the command that gives the same verdict when the person runs it
-/// on the bundle in `dir`.
+/// on the bundle in `dir`. `apply` asks nothing, at a terminal or not,
+/// since it runs as root: a refusal of problems the check found also
+/// names `vtium config install`, which asks the person whether to install
+/// the draft anyway.
 ///
 /// References:
 /// - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 /// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's; the one problem the person may accept.
 /// - ADR-1403 D8, its note of 2026-11-28: after Save anyway, every problem the check reports.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: the commands that install ask the one question; `apply` runs as root and asks nothing.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn console_check(
     dir: &Path,
@@ -265,6 +269,22 @@ pub(super) fn console_check(
     drop(held);
     drop(scratch);
     let checked_path = file.as_ref().unwrap_or(&installed);
+    // what the check refused, and the command that shows the full report
+    let refusal = |said: &str| {
+        format!(
+            "{}\n{}\n{}",
+            words::REFUSED_DRAFT_LIST,
+            summarize(said, &copies),
+            words::full_report(&same_check(
+                dir,
+                targets,
+                (frits, removals),
+                schemes,
+                active,
+                theirs.as_deref()
+            ))
+        )
+    };
     match checked {
         Ok((Verdict::Passed, _)) => Ok(()),
         // check-config's own status for a draft whose only problems are
@@ -295,19 +315,15 @@ pub(super) fn console_check(
             let _ = writeln!(out, "{}", words::ACCEPTED_NO_ROUTE);
             Ok(())
         }
-        Ok((Verdict::Failed, said)) | Err(said) => Err(format!(
-            "{}\n{}\n{}",
-            words::REFUSED_DRAFT_LIST,
-            summarize(&said, &copies),
-            words::full_report(&same_check(
-                dir,
-                targets,
-                (frits, removals),
-                schemes,
-                active,
-                theirs.as_deref()
-            ))
+        // apply asks nothing, since it runs as root. Its refusal of
+        // problems names the command that asks the person, as the
+        // person, whether to install the draft anyway
+        Ok((Verdict::Failed, said)) => Err(format!(
+            "{}\n{}",
+            refusal(&said),
+            words::INSTALL_ANYWAY_ASKS
         )),
+        Err(said) => Err(refusal(&said)),
     }
 }
 

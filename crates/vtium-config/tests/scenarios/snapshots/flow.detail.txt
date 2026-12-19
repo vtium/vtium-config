@@ -1,17 +1,17 @@
-== map machine, 100×30: flow.detail (keys: End PgUp Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+== map machine, 100×30: flow.detail (keys: e Down Enter)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › HDMI-A-2                                                                                    
+ Flow › DP-8                                                                                        
                                                                                                     
- DISPLAY PART  HDMI-A-2                                                                             
-   Label     none, [Enter] adds one     shown on the display when you identify the displays         
-                                                                                                    
- CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one       
+ DISPLAY PART DP-8                                                                                  
+   Label                                                                                            
+             shown on the display when you identify the displays                                    
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest; [Enter] picks one        
    ○ All displays   every display, connected now or later                                           
    ○ DP-8           by its connector                                                                
    ○ HDMI-A-2       by its connector                                                                
-   ○ DP-8           LARGE00001 · by EDID                                                            
-   ● HDMI-A-2       SMALL00001 · by EDID                                                            
+   ● DP-8           LARGE00001 · by EDID                                                            
+   ○ HDMI-A-2       SMALL00001 · by EDID                                                            
                                                                                                     
                                                                                                     
                                                                                                     
@@ -28,13 +28,13 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find                         [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B.......................................
+.B.......B.............B...B.......B....rrrXrrB........B............................................
 ....................................................................................................
-........bbbbbbbb....................................................................................
+........bbbb........................................................................................
 ....................................................................................................
-.bbbbbbbbbbbb..bbbbbbbb.............................................................................
+.bbbbbbbbbbbb.bbbb..................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................................................
@@ -59,22 +59,22 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
-== map machine, 80×25: flow.detail (keys: End PgUp Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+== map machine, 80×25: flow.detail (keys: e Down Enter)
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Flow › HDMI-A-2                                                                
+ Flow › DP-8                                                                    
                                                                                 
- DISPLAY PART  HDMI-A-2                                                         
-   Label     none, [Enter] adds one     shown on the display when you identify… 
-                                                                                
- CHOOSE WHICH DISPLAYS THIS PART MATCHES  from the widest to the narrowest; [E… 
+ DISPLAY PART DP-8                                                              
+   Label                                                                        
+             shown on the display when you identify the displays                
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest;      
+                                         [Enter] picks one                      
    ○ All displays   every display, connected now or later                       
    ○ DP-8           by its connector                                            
    ○ HDMI-A-2       by its connector                                            
-   ○ DP-8           LARGE00001 · by EDID                                        
-   ● HDMI-A-2       SMALL00001 · by EDID                                        
-                                                                                
+   ● DP-8           LARGE00001 · by EDID                                        
+   ○ HDMI-A-2       SMALL00001 · by EDID                                        
                                                                                 
                                                                                 
                                                                                 
@@ -85,13 +85,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find     [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save    [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B....rrrXrrB........B........................
+.B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
-........bbbbbbbb................................................................
+........bbbb....................................................................
 ................................................................................
-.bbbbbbbbbbbb..bbbbbbbb.........................................................
+.bbbbbbbbbbbb.bbbb..............................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........................................
@@ -111,47 +111,47 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
-== large machine, 100×30: flow.detail (keys: End PgUp Enter)
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
+== large machine, 100×30: flow.detail (keys: e Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › Keyboard 09                                                                                 
+ Flow › DP-2                                                                                        
                                                                                                     
- INPUT PART  Keyboard 09                                                                            
-   Label     none, [Enter] adds one     shown in vtium-config                                       
-                                                                                                    
- CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one         
-   ○ All keyboards         every keyboard, connected now or later                                   
-   ○ inputs on USB 0       every input on that port                                                 
-   ○ Keyboard 00 (by id)   id 046d:c300                                                             
-   ○ Keyboard 01 (by id)   id 046d:c301                                                             
-   ○ Keyboard 02 (by id)   id 046d:c302                                                             
-   ○ Keyboard 03 (by id)   id 046d:c303                                                             
-   ○ Keyboard 04 (by id)   id 046d:c304                                                             
-   ○ Keyboard 05 (by id)   id 046d:c305                                                             
-   ○ Keyboard 06 (by id)   id 046d:c306                                                             
-   ○ Keyboard 07 (by id)   id 046d:c307                                                             
-   ○ Keyboard 08 (by id)   id 046d:c308                                                             
-   ○ Keyboard 09 (by id)   id 046d:c309                                                             
-   ○ Keyboard 10 (by id)   id 046d:c30a                                                             
-   ○ Keyboard 11 (by id)   id 046d:c30b                                                             
-   ○ Keyboard 12 (by id)   id 046d:c30c                                                             
-   ○ Keyboard 13 (by id)   id 046d:c30d                                                             
-   ○ Keyboard 14 (by id)   id 046d:c30e                                                             
-   ○ Keyboard 15 (by id)   id 046d:c30f                                                             
-   ○ Keyboard 16 (by id)   id 046d:c310                                                             
-   ○ Keyboard 17 (by id)   id 046d:c311                                                             
+ DISPLAY PART DP-2                                                                                  
+   Label                                                                                            
+             shown on the display when you identify the displays                                    
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest; [Enter] picks one        
+   ○ All displays   every display, connected now or later                                           
+   ○ DP-1           by its connector                                                                
+   ○ DP-2           by its connector                                                                
+   ○ DP-3           by its connector                                                                
+   ○ DP-4           by its connector                                                                
+   ○ DP-1           by its connector                                                                
+   ○ DP-2           by its connector                                                                
+   ○ DP-3           by its connector                                                                
+   ○ DP-4           by its connector                                                                
+   ○ DP-1           by its connector                                                                
+   ○ DP-2           by its connector                                                                
+   ○ DP-3           by its connector                                                                
+   ○ DP-4           by its connector                                                                
+   ○ DP-1           by its connector                                                                
+   ○ DP-2           by its connector                                                                
+   ○ DP-3           by its connector                                                                
+   ○ DP-4           by its connector                                                                
+   ○ DP-1           by its connector                                                                
+   ○ DP-2           by its connector                                                                
+   ○ DP-3           by its connector                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find                         [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
-........bbbbbbbbbbb.................................................................................
+........bbbb........................................................................................
 ....................................................................................................
-.bbbbbbbbbb..bbbbbbbbbbb............................................................................
+.bbbbbbbbbbbb.bbbb..................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,42 +173,42 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
-== large machine, 80×25: flow.detail (keys: End PgUp Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+== large machine, 80×25: flow.detail (keys: e Down Enter)
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Flow › Keyboard 09                                                             
+ Flow › DP-2                                                                    
                                                                                 
- INPUT PART  Keyboard 09                                                        
-   Label     none, [Enter] adds one     shown in vtium-config                   
-                                                                                
- CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Ent… 
-   ○ All keyboards         every keyboard, connected now or later               
-   ○ inputs on USB 0       every input on that port                             
-   ○ Keyboard 00 (by id)   id 046d:c300                                         
-   ○ Keyboard 01 (by id)   id 046d:c301                                         
-   ○ Keyboard 02 (by id)   id 046d:c302                                         
-   ○ Keyboard 03 (by id)   id 046d:c303                                         
-   ○ Keyboard 04 (by id)   id 046d:c304                                         
-   ○ Keyboard 05 (by id)   id 046d:c305                                         
-   ○ Keyboard 06 (by id)   id 046d:c306                                         
-   ○ Keyboard 07 (by id)   id 046d:c307                                         
-   ○ Keyboard 08 (by id)   id 046d:c308                                         
-   ○ Keyboard 09 (by id)   id 046d:c309                                         
-   ○ Keyboard 10 (by id)   id 046d:c30a                                         
-   ○ Keyboard 11 (by id)   id 046d:c30b                                         
-   ○ Keyboard 12 (by id)   id 046d:c30c                                         
+ DISPLAY PART DP-2                                                              
+   Label                                                                        
+             shown on the display when you identify the displays                
+ CHOOSE WHICH DISPLAYS THIS PART MATCHES from the widest to the narrowest;      
+                                         [Enter] picks one                      
+   ○ All displays   every display, connected now or later                       
+   ○ DP-1           by its connector                                            
+   ○ DP-2           by its connector                                            
+   ○ DP-3           by its connector                                            
+   ○ DP-4           by its connector                                            
+   ○ DP-1           by its connector                                            
+   ○ DP-2           by its connector                                            
+   ○ DP-3           by its connector                                            
+   ○ DP-4           by its connector                                            
+   ○ DP-1           by its connector                                            
+   ○ DP-2           by its connector                                            
+   ○ DP-3           by its connector                                            
+   ○ DP-4           by its connector                                            
+   ○ DP-1           by its connector                                            
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back, keep changes  [Enter] Label  [F1] Help  [Ctrl+F] Find     [q] Quit 
+ [Esc] Back  [Enter] Label  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save    [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B....rrrXrrB........B........................
+.B.....B...........B...B.......B....rrrXrrB........B............................
 ................................................................................
-........bbbbbbbbbbb.............................................................
+........bbbb....................................................................
 ................................................................................
-.bbbbbbbbbb..bbbbbbbbbbb........................................................
+.bbbbbbbbbbbb.bbbb..............................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..........................................
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr

@@ -1,22 +1,22 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                  │
+│  What saving changes:                                                        │
+│    The look big uses JetBrains Mono at 11 pt.                                │
 │                                                                              │
-│  A font set names a font this machine lacks:                                 │
+│  A font required by a font set is missing:                                   │
 │    JetBrains Mono, in the font set proof                                     │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                 │
-│  Saved anyway, vtium draws the set's text from its other fonts.              │
-│                                                                              │
-│  @@ [look big]                                                               │
-│      3  [look big]                                                           │
-│      4  font-name = proof                                                    │
-│      5 +font-size = 11                                                       │
+│  If you save anyway, vtium draws the text from the set's other fonts.        │
 │                                                                              │
 │                                                                              │
-│  Running vtiums reload the new vtium.conf.                                   │
-│  Before saving, vtium-config offers a restart where a change needs one.      │
-│  sudo asks for your password once.                                           │
+│  vtium on each VT reloads the new vtium.conf.                                │
+│  Before the install, vtium-config offers a restart where a change needs one. │
+│  Save runs sudo vtium-config apply and asks for your password if needed.     │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │

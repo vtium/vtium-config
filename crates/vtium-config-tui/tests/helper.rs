@@ -88,6 +88,7 @@ impl Tab<Shared, Action, Command> for Previewing {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some((*self.font.borrow()).to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
@@ -145,7 +146,7 @@ fn pixel() -> Picture {
 /// the density gives the document's size.
 fn asked_cell(app: &mut App) -> (String, u32) {
     let effects = press(app, plain(Code::Down));
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the preview asks for the cell first: {effects:?}");
     };
     assert!(app.shared().pictures.drawing);
@@ -303,9 +304,14 @@ fn a_terminal_that_shows_no_pictures_gets_the_summary_s_line() {
             .on(app.shared(), &facts)
             .line(&app.shared().pictures)
             .expect("a line");
+        // the line says what the font can show, and F1 the grid too
         assert!(
             line.line.starts_with("This terminal shows no pictures")
-                && line.line.contains("80×30 characters"),
+                && line.line.contains("40 of the 51")
+                && line
+                    .more
+                    .as_deref()
+                    .is_some_and(|m| m.contains("80×30 characters")),
             "{}: {line:?}",
             machine.name()
         );
@@ -341,7 +347,12 @@ fn the_line_beside_the_preview_follows_each_step_and_stays_under_a_sheet() {
             summary: Ok(summary),
         }));
         let said = app.shared().pictures.line.clone().expect("a line");
-        assert!(said.line.contains("80×30 characters"), "{said:?}");
+        assert!(
+            said.more
+                .as_deref()
+                .is_some_and(|m| m.contains("80×30 characters")),
+            "{said:?}"
+        );
         press(&mut app, plain(Code::F(1)));
         assert_eq!(app.node(), "any.about");
         assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
@@ -430,7 +441,11 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
     assert_eq!(app.shared().found.fonts.waiting().count(), 0);
     assert_eq!(
         app.shared().message.as_ref().map(|m| m.line.as_str()),
-        Some("Read fonts again: no font file came or went.")
+        Some(
+            vtium_config_tui::live::words::fonts_read(0, 0)
+                .line
+                .as_str()
+        )
     );
     let family = described.files()[0].family().expect("a family");
     assert!(
@@ -464,7 +479,13 @@ impl Desk for Slow {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err("no".to_owned())
     }
-    fn cell(&mut self, font: String, height: u32, back: &Back) {
+    fn cell(
+        &mut self,
+        font: String,
+        _draft: Option<std::sync::Arc<str>>,
+        height: u32,
+        back: &Back,
+    ) {
         back.send(Helped::Celled {
             font,
             height,
@@ -615,6 +636,7 @@ impl Tab<Shared, Action, Command> for Placing {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some("vtium-builtin".to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
@@ -714,6 +736,7 @@ fn a_vtium_console_s_text_area_and_the_machine_s_facts_reach_the_previews() {
         })
     );
     let machine = preview::Machine {
+        densities: Vec::new(),
         dpi: 150,
         locale: "ta_IN.UTF-8".to_owned(),
         display: Some((1280, 720)),

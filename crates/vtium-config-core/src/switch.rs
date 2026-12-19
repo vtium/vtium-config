@@ -1,94 +1,15 @@
-//! `use-frit NAME` (ADR-1200 D5): switches the running console among the frits
-//! and the built-in fonts through xterm's font operation, OSC 50, on the
-//! controlling terminal.
+//! The font sets on the machine, as the console finds them: the frits'
+//! directory that vtium.conf names ([`frits_dir`]), a set by its name in
+//! that directory and its category folders ([`frit_file`]), and whether a
+//! `font-name` gives a font that the console loads ([`font_found`]).
 //!
-//! NAME is checked first, as the console checks it: a built-in font, or a
-//! frit's name with `NAME.vtfrit` a regular file in the frits' directory;
-//! the command fails naming that file when it is neither. It then asks the
-//! terminal what it is, with XTVERSION and DA1 ([`is_vtium`]), and sends
-//! nothing more to a terminal that does not name vtium, since another
-//! terminal may act on OSC 50, as xterm looks for an X font of that name
-//! (ADR-1201 D4). To vtium it writes
-//! `OSC 50 ; NAME ST`, the query `OSC 50 ; ? ST` and DA1 to `/dev/tty`, and
-//! reads in raw mode until DA1's reply, or for at most [`WAIT`] from a
-//! terminal that does not answer DA1, putting the terminal's mode back
-//! after. SIGTERM, SIGHUP, SIGINT and SIGQUIT are
-//! held while the terminal is raw, so one that comes then acts once the
-//! mode is back; input left unread, such as a reply that came late, is
-//! dropped first, so it never reaches the shell's prompt. It prints
-//! `set NAME` and exits 0 when the reply names NAME; otherwise it says
-//! what the console kept, or that no reply came: font operations are off
-//! (`allow-font-ops`), or the terminal is not vtium.
+//! References:
+//! - ADR-1204 D9: the directory itself first, then each category folder.
 
-use std::fs::OpenOptions;
-use std::io::{self, Read, Write};
-use std::os::fd::{AsFd, BorrowedFd};
+use std::os::fd::AsFd;
 use std::path::{Path, PathBuf};
-use std::time::Instant;
-
-use vtium_config_terminal::query::XTVERSION;
-use vtium_config_terminal::raw::{Timed, ask};
-use vtium_config_terminal::reply::Reply;
-// The raw-mode guard and the wait, which `use-frit` asks its batches with,
-// at the paths they had in this module.
-pub use vtium_config_terminal::raw::{Raw, WAIT, deadline};
 
 use crate::frit::{RESERVED, valid_name};
-
-/// What the terminal answered the query.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Answer {
-    /// The font in use, as the reply names it.
-    Named(String),
-    /// No reply before DA1's, or none within the wait.
-    Silent,
-}
-
-/// Asks the terminal behind `tty`, already raw, what it is, with XTVERSION
-/// and DA1, and reads until DA1's reply or `deadline`: whether XTVERSION
-/// named vtium. Every terminal of the VT100 line answers DA1, and replies
-/// come in the order of the requests, so no reply comes after DA1's.
-pub fn is_vtium(tty: &mut (impl Read + Write), deadline: Instant) -> io::Result<bool> {
-    let answers = ask(tty, XTVERSION, deadline)?;
-    Ok(answers
-        .version()
-        .is_some_and(vtium_config_terminal::reply::is_vtium))
-}
-
-/// Asks the terminal on `tty`, already raw, whether it is vtium, and when
-/// it is, to switch to `name`, each within the wait and each read ending
-/// at its deadline. `None` when the terminal is not vtium. A terminal that
-/// hung up ends the reading with an error, before the deadline.
-fn ask_console(tty: BorrowedFd<'_>, name: &str) -> io::Result<Option<Answer>> {
-    if !is_vtium(&mut Timed::new(tty, deadline()), deadline())? {
-        return Ok(None);
-    }
-    switch(&mut Timed::new(tty, deadline()), name, deadline()).map(Some)
-}
-
-/// Asks the terminal behind `tty`, already raw, for `name`, and reads the
-/// reply to the query until DA1's reply or `deadline`.
-pub fn switch(tty: &mut (impl Read + Write), name: &str, deadline: Instant) -> io::Result<Answer> {
-    let request = format!("\x1b]50;{name}\x1b\\\x1b]50;?\x1b\\");
-    let answers = ask(tty, request.as_bytes(), deadline)?;
-    Ok(answers
-        .replies
-        .into_iter()
-        .find_map(|r| match r {
-            Reply::Font(name) => Some(Answer::Named(name)),
-            _ => None,
-        })
-        .unwrap_or(Answer::Silent))
-}
-
-#[cfg(test)]
-use std::time::Duration;
-
-#[cfg(test)]
-#[expect(clippy::disallowed_methods, reason = "a test bounds the wait in time")]
-fn now() -> Instant {
-    Instant::now()
-}
 
 /// The frits' directory, or why vtium-config knows of none: the commands
 /// that list, write or remove frits fail with the reason, and the others
@@ -268,13 +189,6 @@ pub fn frit_files(frits: &Path) -> Vec<(String, PathBuf)> {
         .collect()
 }
 
-/// Whether the console takes `name`: a built-in font, or a frit's name
-/// whose file in `frits` is a regular file.
-fn known(name: &str, frits: &Path) -> bool {
-    RESERVED.contains(&name)
-        || frit_file(frits, name).is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.is_file()))
-}
-
 /// Whether a `font-name` of `name` gives a font that the console loads,
 /// with a draft's font set changes `draft`, as `vtium check-config` finds
 /// it: a font file's path, which starts with `/`; a built-in font; a frit
@@ -315,56 +229,6 @@ fn kbd_font(name: &str, folder: &Path) -> bool {
             .iter()
             .any(|z| is_file(&folder.join(format!("{name}{suffix}{z}"))))
     })
-}
-
-/// `set` with its words and the frits' directory, writing to `out` and
-/// `err`; returns the exit status.
-pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    let [name] = words else {
-        let _ = writeln!(
-            err,
-            "{}\n{}",
-            crate::words::program_error(crate::words::USE_FRIT_TAKES_ONE),
-            crate::words::TRY_HELP
-        );
-        return 2;
-    };
-    let fail = |err: &mut dyn Write, why: &str| {
-        let _ = writeln!(err, "{}", crate::words::program_error(why));
-        1
-    };
-    if !known(name, frits) {
-        return fail(
-            err,
-            &crate::words::no_font_set_here(name, frits.display(), &RESERVED),
-        );
-    }
-    let tty = match OpenOptions::new().read(true).write(true).open("/dev/tty") {
-        Ok(tty) => tty,
-        Err(e) => {
-            return fail(err, &crate::words::use_frit_needs_console(e));
-        }
-    };
-    let answer = Raw::new(&tty).and_then(|_raw| ask_console(tty.as_fd(), name));
-    match answer {
-        Ok(None) => {
-            let _ = writeln!(out, "{}", crate::words::use_frit_not_a_console(name));
-            1
-        }
-        Ok(Some(Answer::Named(n))) if n == *name => {
-            let _ = writeln!(out, "set\t{name}");
-            0
-        }
-        Ok(Some(Answer::Named(n))) => {
-            let _ = writeln!(out, "{}", crate::words::use_frit_kept(name, n));
-            1
-        }
-        Ok(Some(Answer::Silent)) => {
-            let _ = writeln!(out, "{}", crate::words::use_frit_no_reply(name));
-            1
-        }
-        Err(e) => fail(err, &format!("/dev/tty: {e}")), // not on screen: a path and the error, which no words surround
-    }
 }
 
 #[cfg(test)]
@@ -480,71 +344,5 @@ mod tests {
             Some(dir.join("console/terminus.vtfrit"))
         );
         assert_eq!(category_file(&dir, "absent"), None);
-    }
-
-    /// A terminal that answers the query with `name`, and DA1, once it has
-    /// read the request, the query and DA1.
-    struct Answering {
-        name: &'static [u8],
-        written: Vec<u8>,
-    }
-
-    impl Write for Answering {
-        fn write(&mut self, b: &[u8]) -> io::Result<usize> {
-            self.written.extend_from_slice(b);
-            Ok(b.len())
-        }
-        fn flush(&mut self) -> io::Result<()> {
-            Ok(())
-        }
-    }
-
-    impl Read for Answering {
-        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-            let reply = [b"\x1b]50;", self.name, b"\x07\x1b[?62;4c"].concat();
-            let n = reply.len().min(buf.len());
-            buf.get_mut(..n)
-                .unwrap()
-                .copy_from_slice(reply.get(..n).unwrap());
-            Ok(n)
-        }
-    }
-
-    #[test]
-    fn the_request_and_the_query_are_written_and_the_reply_read() {
-        let mut t = Answering {
-            name: b"tiny",
-            written: Vec::new(),
-        };
-        let deadline = now() + WAIT;
-        assert_eq!(
-            switch(&mut t, "tiny", deadline).unwrap(),
-            Answer::Named("tiny".into())
-        );
-        assert_eq!(t.written, b"\x1b]50;tiny\x1b\\\x1b]50;?\x1b\\\x1b[c");
-    }
-
-    // A console that hangs up ends use-frit's reading at once, with the
-    // hangup as the error, where the reads of a plain file would go on
-    // until the deadline. A socket whose peer has shut down its writing
-    // stands in for the console: it reads empty at once, and takes writes.
-    #[test]
-    fn a_console_that_hangs_up_ends_the_reading_before_the_deadline() {
-        let (tty, peer) = std::os::unix::net::UnixStream::pair().unwrap();
-        peer.shutdown(std::net::Shutdown::Write).unwrap();
-        let began = now();
-        let error = ask_console(tty.as_fd(), "tiny").unwrap_err();
-        assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
-        assert!(began.elapsed() < WAIT / 2, "the reading ended early");
-    }
-
-    #[test]
-    fn with_no_reply_the_wait_ends() {
-        let mut silent = io::Cursor::new(Vec::new());
-        let deadline = now() + Duration::from_millis(50);
-        assert_eq!(
-            switch(&mut silent, "tiny", deadline).unwrap(),
-            Answer::Silent
-        );
     }
 }

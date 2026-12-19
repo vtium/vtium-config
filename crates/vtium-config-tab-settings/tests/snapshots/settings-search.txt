@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright           │ Displays                                    1 of 17 settings 
+ Settings matching *bright           │ Displays · 1 of 17 settings                                  
                                      │                                                              
    Displays                       1  │ Display colors and density                                   
                                      │   display-depth            auto                    default   
@@ -61,9 +61,9 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright│ Displays                           1 of 17 settings 
+ Settings matching *bright│ Displays · 1 of 17 settings                         
                           │                                                     
    Displays            1  │ Display colors and density                          
                           │   display-depth            auto             default 
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbb............................................
 ................................................................................
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright           │ Displays                                    1 of 17 settings 
+ Settings matching *bright           │ Displays · 1 of 17 settings                                  
                                      │                                                              
    Displays                       1  │ Display colors and density                                   
                                      │   display-depth            auto                    default   
@@ -175,9 +175,9 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright│ Displays                           1 of 17 settings 
+ Settings matching *bright│ Displays · 1 of 17 settings                         
                           │                                                     
    Displays            1  │ Display colors and density                          
                           │   display-depth            auto             default 
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbb............................................
 ................................................................................

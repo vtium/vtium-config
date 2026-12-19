@@ -1,27 +1,27 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set
 
-   Text font          none
-   Box drawing        vtium's own lines, unless the text font has them all
-   Scripts            none
-   Symbols and icons  none
-   Emoji              none
-   Fallback           none
+ Text font
+   Regular            Choose a font
+   Bold               Synthetic (from regular)
+   Italic             Synthetic (from regular)
+   Bold italic        Synthetic (from regular)
+ Additional fonts     Each font adds characters the ones above lack.
+   Scripts            No extra font
+   Symbols and icons  No extra font
+   Emoji              No extra font
+   Fallback           None
+ Drawing
+   Box drawing        vtium sprites (inherited)
+   Block elements     vtium sprites (inherited)
+   Braille            vtium sprites (inherited)
+   Sextants           vtium sprites (inherited)
+   Octants            vtium sprites (inherited)
+   Legacy computing   vtium sprites (inherited)
+
    Name               x
    Add this font set
-
- vtium tries the fonts in row order; each one supplies what those above lack.
-
-
-
-
-
-
-
-
-
-
 
 
 

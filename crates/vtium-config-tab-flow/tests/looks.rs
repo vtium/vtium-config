@@ -33,7 +33,7 @@ use vtium_config_widgets::tab::Tab;
 /// built-in look `vt-console`, and three terminals: `desk` draws `big`,
 /// `panel` draws `builtin`, which has no section, and `side` draws
 /// `vt-console`.
-const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[look vt-console]\nfont-size = 20\n[head desk]\nlook = big\n[head panel]\nlook = builtin\n[head side]\nlook = vt-console\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\ninput path:pci-0:3.3 -> panel\ninput path:pci-0:9.9 -> side\n";
+const TEXT: &str = "version = 1\n[look big]\nfont-name = proof\n[look vt-console]\nfont-size = 20\n[display-group desk]\nlook = big\n[display-group panel]\nlook = builtin\n[display-group side]\nlook = vt-console\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\ninput path:pci-0:3.3 -> panel\ninput path:pci-0:9.9 -> side\n";
 
 fn model() -> Model {
     let shared = machine("flow-looks", TEXT, fixture::padnoir::present());
@@ -153,14 +153,57 @@ fn the_card_of_a_terminal_on_a_built_in_look_names_the_look_and_its_font() {
             !text.contains(&edit_words::missing_look("builtin")),
             "{cols}×{rows}:\n{text}"
         );
-        // the subflow names the font the look draws: `builtin` names the
-        // built-in font, which the top level's font-name does not change
+        // the subflow's chain starts with the font the look draws:
+        // `builtin` names the built-in font, which the top level's
+        // font-name does not change
         assert!(
-            text.contains(&edit_words::font_set_box("builtin")),
+            text.contains("builtin \u{2192} builtin \u{2192} "),
             "{cols}×{rows}:\n{text}"
         );
         assert!(
-            !text.contains(edit_words::FONT_SET_FROM_CONF),
+            !text.contains("same as every look"),
+            "{cols}×{rows}:\n{text}"
+        );
+    }
+}
+
+/// A terminal on the default look, where neither a look nor vtium.conf
+/// names a font, draws the default look's first font: the subflow's chain
+/// names that font, as the Looks tab names it, and does not leave the
+/// person to decode where a font set comes from.
+#[test]
+fn the_chain_of_a_terminal_whose_font_nothing_names_starts_with_the_default_font() {
+    const PLAIN: &str = "version = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> desk\n";
+    let shared = machine("flow-plain", PLAIN, fixture::padnoir::present());
+    let default = vtium_settings::looks::BuiltinLook::Default
+        .chain(option_env!("VTIUM_DEFAULT_FONT") == Some("terminus"))
+        .first()
+        .map(|link| link.font.name())
+        .expect("the default look's first font");
+    for (cols, rows) in SIZES {
+        let mut tab = FlowTab::new(true);
+        let _ = screen(&shared, &tab, cols, rows, true);
+        assert!(press(&shared, &mut tab, "ctrl-f.view").is_empty());
+        let items = tab.find_items(&shared);
+        let desk = items
+            .iter()
+            .find(|i| i.fact == "terminal" && i.name == "desk")
+            .expect("the terminal desk");
+        assert!(common::go_to(
+            &shared,
+            &mut tab,
+            &desk.name,
+            "CONFIGURATION"
+        ));
+        press(&shared, &mut tab, "enter.view.flow");
+        assert_eq!(tab.node(), "flow.card");
+        let text = text_of(&screen(&shared, &tab, cols, rows, true));
+        assert!(
+            text.contains(&format!("{default} \u{2192} {}", edit_words::DEFAULT_LOOK)),
+            "{cols}×{rows}:\n{text}"
+        );
+        assert!(
+            !text.contains("same as every look"),
             "{cols}×{rows}:\n{text}"
         );
     }

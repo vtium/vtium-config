@@ -5,14 +5,19 @@
 //! Ctrl+Y its after. A new change after an undo drops the steps the undo
 //! took back, as a word processor drops them.
 //!
-//! The history lives only while vtium-config runs. The draft keeps the
-//! document across a quit, but the command line may edit the same draft
-//! between two runs, and a history kept across a quit could then undo onto
-//! text it never recorded.
+//! The draft keeps its history beside it ([`super::steps`]), written as
+//! the draft is written, so the TUI and the commands take back and make
+//! again the same steps. A history whose draft no longer holds what its
+//! last step left, because the draft changed outside vtium-config, is not
+//! replayed ([`History::matches`]). A document that opens with changes not
+//! saved and no history that matches names each of them as Save's review
+//! counts it, so the top row counts them and the question before quitting
+//! names them, and no step of the history holds them.
 //!
 //! References:
-//! - ADR-1403 D11, "Undo and redo": one change is one step, redo, undo past a Save, and the history lasting while vtium-config runs.
+//! - ADR-1403 D11, "Undo and redo": one change is one step, redo, and undo past a Save.
 //! - ADR-1206 D3, "The undo history lives in `shared`": what a step keeps.
+//! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo` read the steps the draft keeps beside it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -42,19 +47,20 @@ pub struct History {
     /// The last step that the saved document and the open one share: the
     /// saved document itself while no new change has left it behind.
     fork: usize,
-    /// How many steps the saved document lies past [`History::fork`] on
-    /// a line of steps the history no longer holds, which a change after
-    /// an undo dropped.
-    lost: usize,
+    /// The changes not saved that no step the history holds stands for,
+    /// by their names: those the document opened with, and the steps
+    /// between the saved document and [`History::fork`] that a change
+    /// after an undo dropped, taken back.
+    lost: Vec<String>,
 }
 
 impl History {
-    /// The history of a document that opens holding changes that are not
-    /// saved, when `changed`. No step of this run made those changes, so
-    /// together they count as one step before the first.
-    pub fn opened(changed: bool) -> History {
+    /// The history of a document that opens holding the changes not saved
+    /// that `changes` names. No step of this run made them, so each counts
+    /// as one step before the first.
+    pub fn opened(changes: Vec<String>) -> History {
         History {
-            lost: usize::from(changed),
+            lost: changes,
             ..History::default()
         }
     }
@@ -65,9 +71,13 @@ impl History {
         // the saved document was past this step: the steps that led to it
         // go, and it stays that many steps away
         if self.made < self.fork {
-            self.lost = self
-                .lost
-                .saturating_add(self.fork.saturating_sub(self.made));
+            let dropped = self.steps.get(self.made..self.fork).unwrap_or_default();
+            self.lost.extend(
+                dropped
+                    .iter()
+                    .rev()
+                    .map(|s| super::words::taken_back(&s.name)),
+            );
             self.fork = self.made;
         }
         self.steps.truncate(self.made);
@@ -76,15 +86,56 @@ impl History {
     }
 
     /// How many steps of Undo or Redo the open document is from the saved
-    /// one, counting the changes it opened with as one step.
+    /// one, counting each change it opened with as one step.
     pub fn away(&self) -> usize {
-        self.made.abs_diff(self.fork).saturating_add(self.lost)
+        self.made
+            .abs_diff(self.fork)
+            .saturating_add(self.lost.len())
+    }
+
+    /// The name of each change between the saved document and the open
+    /// one, oldest first, as many as [`History::away`] counts: the changes
+    /// that no step holds, then the steps made since the saved document,
+    /// or each step an undo took back past it.
+    pub fn unsaved(&self) -> Vec<String> {
+        let (from, to) = (self.fork.min(self.made), self.fork.max(self.made));
+        let steps = self.steps.get(from..to).unwrap_or_default();
+        let named: Vec<String> = if self.made >= self.fork {
+            steps.iter().map(|s| s.name.clone()).collect()
+        } else {
+            steps
+                .iter()
+                .rev()
+                .map(|s| super::words::taken_back(&s.name))
+                .collect()
+        };
+        self.lost.iter().cloned().chain(named).collect()
     }
 
     /// Records that the open document is now the saved one.
     pub(super) fn saved_here(&mut self) {
         self.fork = self.made;
-        self.lost = 0;
+        self.lost.clear();
+    }
+
+    /// Marks the step Save installed when a command has since changed the draft or undone the saved step.
+    pub(super) fn saved_at(&mut self, saved: &Content) -> bool {
+        let states = self
+            .steps
+            .iter()
+            .map(|step| &step.before)
+            .chain(self.steps.last().map(|step| &step.after));
+        let Some(fork) = states
+            .enumerate()
+            .filter(|(_, content)| content.holds_same(saved))
+            .map(|(at, _)| at)
+            .min_by_key(|at| at.abs_diff(self.made))
+        else {
+            return false;
+        };
+        self.fork = fork;
+        self.lost.clear();
+        true
     }
 
     /// The step Ctrl+Z would take back.
@@ -115,6 +166,43 @@ impl History {
     /// How many steps are made, which undo can take back.
     pub fn made(&self) -> usize {
         self.made
+    }
+
+    /// What the document holds where the history stands: the content the
+    /// last step made left, or with every step taken back, what the first
+    /// one found; `None` for a history of no step.
+    pub fn current(&self) -> Option<&Content> {
+        match self.made.checked_sub(1) {
+            Some(last) => self.steps.get(last).map(|s| &s.after),
+            None => self.steps.first().map(|s| &s.before),
+        }
+    }
+
+    /// Whether `draft`, what the draft holds now, is where the history
+    /// stands ([`Content::holds_same`]), so its steps can be taken back and
+    /// made again. A history of no step matches any draft.
+    pub fn matches(&self, draft: &Content) -> bool {
+        self.current().is_none_or(|c| c.holds_same(draft))
+    }
+
+    /// How many steps the saved document and the open one share.
+    pub(super) fn fork(&self) -> usize {
+        self.fork
+    }
+
+    /// Reads the history from the file's records. A count past the last step gives `None`.
+    pub(super) fn of_parts(
+        steps: Vec<Step>,
+        made: usize,
+        fork: usize,
+        lost: Vec<String>,
+    ) -> Option<History> {
+        (made <= steps.len() && fork <= steps.len()).then_some(History {
+            steps,
+            made,
+            fork,
+            lost,
+        })
     }
 
     /// Changes what every step keeps before and after it with `f`.
@@ -148,8 +236,10 @@ pub(super) fn rebase(content: &mut Content, saved: &Changes, was: &Installed, no
     );
     // a font the save installed as a system font stays installed, so no
     // step installs it again or takes the install back
-    for (source, _) in saved.installs() {
-        content.active.set_install(source.to_path_buf(), None);
+    for (source, target) in saved.installs() {
+        if content.active.install_of(source) == Some(target) {
+            content.active.set_install(source.to_path_buf(), None);
+        }
     }
     // a resource is active or not, so the save's change tells what the
     // system held before it

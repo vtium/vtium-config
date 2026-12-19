@@ -8,9 +8,9 @@
      3  [look big]                                                                                  
      4  font-name = proof                                                                           
    5 +font-size = 11                                                                                
-     6  [head desk]                                                                                 
+     6  [display-group desk]                                                                        
      7  look = big                                                                                  
-     8  [head panel]                                                                                
+     8  [display-group panel]                                                                       
      9  [rules]                                                                                     
     10  display * -> desk                                                                           
     11  input path:pci-0:3.3 -> panel                                                               
@@ -70,9 +70,9 @@
      3  [look big]                                                              
      4  font-name = proof                                                       
    5 +font-size = 11                                                            
-     6  [head desk]                                                             
+     6  [display-group desk]                                                    
      7  look = big                                                              
-     8  [head panel]                                                            
+     8  [display-group panel]                                                   
      9  [rules]                                                                 
     10  display * -> desk                                                       
     11  input path:pci-0:3.3 -> panel                                           

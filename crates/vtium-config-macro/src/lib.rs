@@ -1,9 +1,11 @@
 //! vtium-config-macro reads and writes vtium-config's macros. A macro is a
 //! short UTF-8 text file with one step on each line: a key to press, text
 //! to type, a label to click or choose, a field's choice to pick, the
-//! text being typed to erase, a check of the screen or of the TUI's
-//! state, a pause, a screenshot, or a request for a live run. Comments and
-//! blank lines are kept as lines of the macro too.
+//! text being typed to erase, the place where the TUI should rest, a
+//! pause, a screenshot, or a request for a live run. Comments and blank
+//! lines are kept as lines of the macro too. A macro acts: a check of
+//! what vtium-config delivers belongs in an acceptance test case, and the
+//! parser refuses the steps that made one.
 //!
 //! ```
 //! use vtium_config_macro::{Macro, Step};
@@ -34,6 +36,7 @@
 //! - ADR-1208 D3: a key as a terminal sends it.
 //! - ADR-1208 D6: the key path that names a failure.
 //! - ADR-1208 D7: the format's crate, with no dependency beyond std.
+//! - ADR-1518 D1: a macro acts, with `Expect At` as its one check.
 
 #![forbid(unsafe_code)]
 // A macro is untrusted input, so nothing in it may panic the parser.
@@ -109,10 +112,9 @@ pub mod bounds {
     pub const TYPE_MAX: usize = 1000;
 
     /// The most characters in a label that `Click`, `Click Mouse` and
-    /// `Choose` look for, and in a text that `Expect` looks for. A label is a few words
-    /// on one row, and a text that `Expect` checks spans a few rows at
-    /// most, so a longer one is a mistake. It also bounds the player's
-    /// search of the screen for the label.
+    /// `Choose` look for. A label is a few words on one row, so a longer
+    /// one is a mistake. It also bounds the player's search of the screen
+    /// for the label.
     pub const LABEL_MAX: usize = 256;
 
     /// The longest `Sleep`. A typo such as `Sleep 600s` then fails to
@@ -419,8 +421,8 @@ impl Text {
     }
 }
 
-/// A label that `Click`, `Click Mouse` and `Choose` look for, or a text
-/// that `Expect` looks for on the screen.
+/// A label that `Click`, `Click Mouse` and `Choose` look for on the
+/// screen.
 ///
 /// The player reads the screen with one space between each word, so a
 /// label holds words with one space between each, and no space at its
@@ -550,21 +552,21 @@ impl Pause {
     }
 }
 
-/// What an `Expect` step checks.
+/// What an `Expect` step makes sure of: the place where the TUI rests.
+///
+/// `Expect At` is the one check a macro makes, a synchronization point:
+/// when the TUI rests at another place, the run stops, so the keys after
+/// it reach only the screen they were written for. A check of what
+/// vtium-config delivers belongs in an acceptance test case, and the
+/// parser refuses the steps that made one.
+///
+/// References:
+/// - ADR-1518 D1: a macro acts, with `Expect At` as its one check.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Expectation {
-    /// `Expect "TEXT"`: the screen shows the text.
-    Shows(Label),
-    /// `Expect Not "TEXT"`: the screen does not show the text.
-    ShowsNot(Label),
-    /// `Expect At NODE`: the TUI is at that place of its interface tree.
+    /// `Expect At NODE`: the TUI rests at that place of its interface
+    /// tree.
     At(Node),
-    /// `Expect Saved`: the TUI holds no change that waits to be saved.
-    Saved,
-    /// `Expect Unsaved`: the TUI holds a change that waits to be saved.
-    Unsaved,
-    /// `Expect Exited N`: the TUI has exited with status N.
-    Exited(u8),
 }
 
 /// A comment's text, everything after the `#`, as the macro wrote it. It
@@ -610,7 +612,7 @@ pub enum Step {
     ChooseFor { value: Label, field: Label },
     /// `Erase`: presses Backspace until the text being typed is empty.
     Erase,
-    /// `Expect ...`: checks the screen or the TUI's state.
+    /// `Expect At NODE`: makes sure the TUI rests at that place.
     Expect(Expectation),
     /// `Sleep 500ms`, `Sleep 2s` or `Sleep 0.5`: waits in visible play.
     Sleep(Pause),

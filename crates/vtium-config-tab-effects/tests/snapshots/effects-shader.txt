@@ -3,12 +3,12 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–20 of 27 │ Shader scanlines.vtshader                                         
                                 │                                                                   
- vtlooks                        │ file    /usr/share/vtium/shaders/scanlines.vtshader               
-  No filter  built in           │ state   ● active · trusted                                        
-  amber      preset             │ used by no look                                                   
-  crt        preset             │ dialect vtium's own format                                        
-  green      preset, hidden     │ license MIT                                                       
-  green      admin's, error     │ runs    on the CPU and GPU paths                                  
+ vtlooks                        │ file     /usr/share/vtium/shaders/scanlines.vtshader              
+  No filter  built in           │ state    ● active · trusted                                       
+  amber      preset             │ used by  no look                                                  
+  crt        preset             │ dialect  vtium's own format                                       
+  green      preset, hidden     │ license  MIT                                                      
+  green      admin's, error     │ runs     on the CPU and GPU paths                                 
   sepia      admin's            │                                                                   
  Color maps                     │                                                                   
   sepia.cube ● active           │                                                                   
@@ -61,17 +61,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–15 of 27 │ Shader scanlines.vtshader                     
                                 │                                               
- vtlooks                        │ file    /usr/share/vtium/shaders/scanlines.v… 
-  No filter  built in           │ state   ● active · trusted                    
-  amber      preset             │ used by no look                               
-  crt        preset             │ dialect vtium's own format                    
-  green      preset, hidden     │ license MIT                                   
-  green      admin's, error     │ runs    on the CPU and GPU paths              
-  sepia      admin's            │                                               
+ vtlooks                        │ file     /usr/share/vtium/shaders/scanlines.  
+  No filter  built in           │          vtshader                             
+  amber      preset             │ state    ● active · trusted                   
+  crt        preset             │ used by  no look                              
+  green      preset, hidden     │ dialect  vtium's own format                   
+  green      admin's, error     │ license  MIT                                  
+  sepia      admin's            │ runs     on the CPU and GPU paths             
  Color maps                     │                                               
   sepia.cube ● active           │                                               
   warm.cube  ○ not active       │                                               
@@ -87,7 +87,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 ..................................bbbbbbbbbbbbbbbbbbbbbbbbb.....................
 ................................................................................
@@ -117,11 +117,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾     223–245 of 274 │ Shader shader-03.glsl                                             
                                 │                                                                   
-  map-21.cube ● active          │ file    /etc/vtium/shaders/shader-03.glsl                         
-  map-22.cube ○ not active      │ state   ○ not active · trusted                                    
-  map-23.cube ○ not active      │ used by no look                                                   
-  map-24.cube ● active          │ dialect Ghostty's, which vtium translates                         
-  map-25.cube ○ not active      │ runs    on desktop OpenGL GPUs, once active                       
+  map-21.cube ● active          │ file     /etc/vtium/shaders/shader-03.glsl                        
+  map-22.cube ○ not active      │ state    ○ not active · trusted                                   
+  map-23.cube ○ not active      │ used by  no look                                                  
+  map-24.cube ● active          │ dialect  Ghostty's, which vtium translates                        
+  map-25.cube ○ not active      │ runs     on desktop OpenGL GPUs, once active                      
   map-26.cube ○ not active      │                                                                   
   map-27.cube ● active          │                                                                   
   map-28.cube ○ not active      │                                                                   
@@ -175,15 +175,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾     228–245 of 274 │ Shader shader-03.glsl                         
                                 │                                               
-  map-26.cube ○ not active      │ file    /etc/vtium/shaders/shader-03.glsl     
-  map-27.cube ● active          │ state   ○ not active · trusted                
-  map-28.cube ○ not active      │ used by no look                               
-  map-29.cube ○ not active      │ dialect Ghostty's, which vtium translates     
-  map-30.cube ● active          │ runs    on desktop OpenGL GPUs, once active   
+  map-26.cube ○ not active      │ file     /etc/vtium/shaders/shader-03.glsl    
+  map-27.cube ● active          │ state    ○ not active · trusted               
+  map-28.cube ○ not active      │ used by  no look                              
+  map-29.cube ○ not active      │ dialect  Ghostty's, which vtium translates    
+  map-30.cube ● active          │ runs     on desktop OpenGL GPUs, once active  
   map-31.cube ○ not active      │                                               
   map-32.cube ○ not active      │                                               
   map-33.cube ● active          │                                               
@@ -201,7 +201,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 ..................................bbbbbbbbbbbbbbbbbbbbb.........................
 ................................................................................

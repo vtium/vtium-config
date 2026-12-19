@@ -1,26 +1,24 @@
 # Chapter 3's screens: padnoir opened again with font-size = 11 in My-Look
-# not saved, then Show changes, Save's review, Save's last screen and the
-# tab after the save.
+# not saved, then Show changes, Save's review, and the tab after the save,
+# where the message row says that the configuration is saved.
 Set Live
 Expect At flow
 Screenshot 03-flow
 Alt+F
-Expect "Revert to saved"
+Expect At any.menu.file
 Screenshot 03-file
 c
-Expect "Changes not saved"
+Expect At any.changes
 Screenshot 03-changes
 w
 Screenshot 03-whole
 Escape
 Expect At flow
 Ctrl+S
-Expect "Save to /etc/vtium/vtium.conf"
+Expect At any.save
 Screenshot 03-review
 Ctrl+S
-Expect Saved
-Screenshot 03-done
-Enter
+Expect At flow
 Screenshot 03-saved
 Alt+F
 Screenshot 03-nothing

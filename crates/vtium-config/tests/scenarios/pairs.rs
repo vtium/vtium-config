@@ -15,7 +15,9 @@
 //! given the same values. Every link of the key table has its pair here,
 //! or is listed in [`APART`] with the reason it has nothing to compare,
 //! and the test fails on a link that is neither. A pair whose key changes
-//! nothing fails too, since it would prove nothing.
+//! nothing fails too, since it would prove nothing. A link may have a
+//! second pair on a machine of its own, as Save has for a vtium.conf that
+//! changed on disk after the draft was made.
 //!
 //! Beside a link's pair, [`REFUSED`] may list a change that the key and
 //! the command both refuse, such as the removal of a font set of vtium's
@@ -42,6 +44,7 @@ use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::found::{Fonts, Kind, Origin, Resource};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
+use vtium_config_core::ui::Shared;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 use vtium_config_widgets::contract;
@@ -104,14 +107,33 @@ enum Seed {
     Installed(&'static str),
 }
 
+/// One line of a pair's tape: a line of the macro that does the row's key,
+/// or a check of the TUI where the macro's lines before it have brought
+/// it to rest. The macro itself only acts, and the test checks the screen
+/// between its lines.
+#[derive(Clone, Copy, Debug)]
+enum Tape {
+    /// A line of the macro.
+    Act(&'static str),
+    /// The screen shows this text, read with one space between each word.
+    Shows(&'static str),
+    /// The screen shows the text that a words item gives, called with the
+    /// TUI's state where the text counts something of it.
+    ShowsWords(fn(&Shared) -> String),
+    /// No change waits to be saved.
+    Saved,
+}
+
+use Tape::{Act, Saved, Shows, ShowsWords};
+
 /// One link of the key table: its row, the command it names, the machine
-/// it starts from, the macro that does the row's key in the TUI, and the
-/// words that run the command.
+/// it starts from, the macro that does the row's key in the TUI with the
+/// checks between its lines, and the words that run the command.
 struct Pair {
     row: &'static str,
     command: &'static str,
     seed: &'static [Seed],
-    tape: &'static [&'static str],
+    tape: &'static [Tape],
     words: &'static [&'static str],
 }
 
@@ -122,14 +144,14 @@ const PAIRS: &[Pair] = &[
         command: "set",
         seed: &[],
         tape: &[
-            "Alt+S",
-            "Expect At settings",
-            "Enter",
-            "Expect At settings.section",
-            "Enter",
-            "Expect At settings.section.typing",
-            "Type \"cullet-mono\"",
-            "Enter",
+            Act("Alt+S"),
+            Act("Expect At settings"),
+            Act("Enter"),
+            Act("Expect At settings.section"),
+            Act("Enter"),
+            Act("Expect At settings.section.typing"),
+            Act("Type \"cullet-mono\""),
+            Act("Enter"),
         ],
         words: &["set", "font-name", "cullet-mono"],
     },
@@ -138,13 +160,13 @@ const PAIRS: &[Pair] = &[
         command: "look.add",
         seed: &[],
         tape: &[
-            "Alt+L",
-            "Expect At looks",
-            "n",
-            "Expect At looks.look.typing",
-            "Enter",
-            "Expect At looks.look",
-            "Escape",
+            Act("Alt+L"),
+            Act("Expect At looks"),
+            Act("n"),
+            Act("Expect At looks.look.typing"),
+            Act("Enter"),
+            Act("Expect At looks.look"),
+            Act("Escape"),
         ],
         words: &["look", "add", "new-look"],
     },
@@ -153,36 +175,40 @@ const PAIRS: &[Pair] = &[
         command: "new-frit",
         seed: &[],
         tape: &[
-            "Alt+L",
-            "Expect At looks",
-            "Expect \"my-look\"",
-            "Down",
-            "Expect \"Font set a-pair\"",
-            "n",
-            "Expect \"New font set\"",
-            "Enter",
-            "Expect \"○ Other…\"",
-            "Enter",
-            "Type \"outline:{font}\"",
-            "Enter",
-            "Expect \"pairmono-regular-ttf, made from the text font\"",
-            "Click \"Add this font set\"",
-            "Enter",
-            "Expect \"pairmono-regular-ttf · new\"",
+            Act("Alt+L"),
+            Act("Expect At looks"),
+            Shows("my-look"),
+            Act("Click \"a-pair\""),
+            Shows("Font set a-pair"),
+            Act("n"),
+            Shows(vtium_config_tab_fonts::words::NEW_FONT_SET),
+            Act("Enter"),
+            Shows("○ Other…"),
+            Act("Enter"),
+            Act("Type \"outline:{font}\""),
+            Act("Enter"),
+            // the set has its default name from the moment the form opens
+            Shows("Name new-font-set"),
+            Act("Click \"Add this font set\""),
+            Act("Enter"),
+            // the list marks the new set in a column of its own, on the
+            // set's own line, and the card beside it names the set
+            Shows("Font set new-font-set"),
+            Shows("new-font-set new, not saved"),
         ],
-        words: &["new-frit", "outline:{font}"],
+        words: &["new-frit", "outline:{font}", "--name", "new-font-set"],
     },
     Pair {
         row: "r.view.looks",
         command: "look.rm",
         seed: &[],
         tape: &[
-            "Alt+L",
-            "Expect At looks",
-            "Expect \"my-look\"",
-            "r",
-            "Expect \"Delete the look my-look?\"",
-            "y",
+            Act("Alt+L"),
+            Act("Expect At looks"),
+            Shows("my-look"),
+            Act("r"),
+            Shows("Delete the look my-look?"),
+            Act("y"),
         ],
         words: &["look", "rm", "my-look", "--force"],
     },
@@ -191,83 +217,106 @@ const PAIRS: &[Pair] = &[
         command: "remove-frit",
         seed: &[],
         tape: &[
-            "Alt+L",
-            "Expect At looks",
-            "Expect \"my-look\"",
-            "Down",
-            "Expect \"Font set a-pair\"",
-            "r",
-            "Expect \"Font set a-pair is removed at the next save.\"",
+            Act("Alt+L"),
+            Act("Expect At looks"),
+            Shows("my-look"),
+            Act("Click \"a-pair\""),
+            Shows("Font set a-pair"),
+            Act("r"),
+            ShowsWords(|_| vtium_config_tab_looks::forms::words::removal_marked("a-pair")),
         ],
         words: &["remove-frit", "a-pair"],
+    },
+    // Delete on the Flow tab removes the console's route, its display
+    // group and its rules, as route rm does
+    Pair {
+        row: "delete.view.flow",
+        command: "route.rm",
+        seed: &[],
+        tape: &[
+            Act("Alt+O"),
+            Act("Expect At flow"),
+            Act("Click \"console\""),
+            Act("Delete"),
+            Shows("Remove console?"),
+            Act("y"),
+        ],
+        words: &["route", "rm", "console"],
+    },
+    // c on the Flow tab sets the policy to closed, as set policy closed
+    // does
+    Pair {
+        row: "c.view.flow",
+        command: "set",
+        seed: &[],
+        tape: &[
+            Act("Alt+O"),
+            Act("Expect At flow"),
+            Act("c"),
+            Act("Expect At flow.policy"),
+            Act("Down"),
+            Act("Enter"),
+            Shows("policy closed"),
+        ],
+        words: &["set", "policy", "closed"],
     },
     Pair {
         row: "ctrl-s.view",
         command: "install",
         seed: &[Seed::Run(&["set", "font-size", "14"])],
-        tape: &["Ctrl+S", "Expect At any.save", "Ctrl+S", "Expect Saved"],
+        tape: &[
+            Act("Ctrl+S"),
+            Act("Expect At any.save"),
+            Act("Ctrl+S"),
+            Saved,
+        ],
         words: &["install"],
     },
+    // Ctrl+Z takes back the step a command made, as undo does: the steps
+    // are kept beside the draft, so the TUI and the command read the same
     Pair {
-        row: "o.layer.save-changed",
+        row: "ctrl-z.view",
+        command: "undo",
+        seed: &[Seed::Run(&["set", "font-size", "14"])],
+        tape: &[Act("Ctrl+Z"), Shows("Undone: The setting font-size is 14.")],
+        words: &["undo"],
+    },
+    Pair {
+        row: "ctrl-y.view",
+        command: "redo",
+        seed: &[Seed::Run(&["set", "font-size", "14"]), Seed::Run(&["undo"])],
+        tape: &[Act("Ctrl+Y"), Shows("Redone: The setting font-size is 14.")],
+        words: &["redo"],
+    },
+    // Save over a file changed on disk installs what vtium-config shows,
+    // as install --overwrite does: a second pair of the same link, on a
+    // machine whose vtium.conf changed after the draft was made
+    Pair {
+        row: "ctrl-s.view",
         command: "install",
         seed: &[
             Seed::Run(&["set", "font-size", "14"]),
             Seed::Installed(HAND_EDITED),
         ],
         tape: &[
-            "Ctrl+S",
-            "Expect At any.save.changed",
-            "o",
-            "Expect At any.save",
-            "Ctrl+S",
-            "Expect Saved",
+            Act("Ctrl+S"),
+            Act("Expect At any.save"),
+            Act("Ctrl+S"),
+            Saved,
         ],
         words: &["install", "--overwrite"],
-    },
-    Pair {
-        row: "u.layer.save-changed",
-        command: "update",
-        seed: &[
-            Seed::Run(&["set", "font-size", "14"]),
-            Seed::Installed(HAND_EDITED),
-        ],
-        tape: &[
-            "Ctrl+S",
-            "Expect At any.save.changed",
-            "u",
-            "Expect At any.save",
-            "Escape",
-        ],
-        words: &["update"],
-    },
-    Pair {
-        row: "r.layer.save-changed",
-        command: "revert",
-        seed: &[
-            Seed::Run(&["set", "font-size", "14"]),
-            Seed::Installed(HAND_EDITED),
-        ],
-        tape: &[
-            "Ctrl+S",
-            "Expect At any.save.changed",
-            "r",
-            "Expect \"Reload the file from disk and drop your changes?\"",
-            "y",
-        ],
-        words: &["revert"],
     },
     Pair {
         row: "e.layer.changes",
         command: "edit",
         seed: &[Seed::Run(&["set", "font-size", "14"])],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Show changes\"",
-            "Expect At any.changes",
-            "e",
-            "Expect \"Edit as text: 1 line added\"",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Show changes\""),
+            Act("Expect At any.changes"),
+            Act("e"),
+            Shows("Edit as text: 1 line added"),
         ],
         words: &["edit"],
     },
@@ -279,13 +328,13 @@ const PAIRS: &[Pair] = &[
             Seed::Run(&["draft", "switch", "desk"]),
         ],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Open\"",
-            "Expect \"spare\"",
-            "Down",
-            "Enter",
-            "Expect \"Opened spare.\"",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Open\""),
+            Shows("spare"),
+            Act("Down"),
+            Act("Enter"),
+            Shows("Opened spare."),
         ],
         words: &["draft", "switch", "spare"],
     },
@@ -297,15 +346,15 @@ const PAIRS: &[Pair] = &[
             Seed::Run(&["draft", "switch", "desk"]),
         ],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Open\"",
-            "Up",
-            "Enter",
-            "Expect At any.menu.file.manage",
-            "Down",
-            "Enter",
-            "Expect \"Opened spare.\"",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Open\""),
+            Act("Up"),
+            Act("Enter"),
+            Act("Expect At any.menu.file.manage"),
+            Act("Down"),
+            Act("Enter"),
+            Shows("Opened spare."),
         ],
         words: &["draft", "switch", "spare"],
     },
@@ -317,19 +366,19 @@ const PAIRS: &[Pair] = &[
             Seed::Run(&["draft", "switch", "desk"]),
         ],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Open\"",
-            "Up",
-            "Enter",
-            "Expect At any.menu.file.manage",
-            "Down",
-            "F2",
-            "Expect \"spare_\"",
-            "Backspace 5",
-            "Type \"other\"",
-            "Enter",
-            "Expect \"other\"",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Open\""),
+            Act("Up"),
+            Act("Enter"),
+            Act("Expect At any.menu.file.manage"),
+            Act("Down"),
+            Act("F2"),
+            Shows("spare_"),
+            Act("Backspace 5"),
+            Act("Type \"other\""),
+            Act("Enter"),
+            Shows("other"),
         ],
         words: &["draft", "rename", "spare", "other"],
     },
@@ -341,16 +390,16 @@ const PAIRS: &[Pair] = &[
             Seed::Run(&["draft", "switch", "desk"]),
         ],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Open\"",
-            "Up",
-            "Enter",
-            "Expect At any.menu.file.manage",
-            "Down",
-            "Delete",
-            "Expect \"Delete spare?\"",
-            "y",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Open\""),
+            Act("Up"),
+            Act("Enter"),
+            Act("Expect At any.menu.file.manage"),
+            Act("Down"),
+            Act("Delete"),
+            ShowsWords(|_| vtium_config_tui::sheets::words::delete("spare", 0)),
+            Act("y"),
         ],
         words: &["draft", "rm", "spare"],
     },
@@ -362,13 +411,13 @@ const PAIRS: &[Pair] = &[
             Seed::Run(&["install"]),
         ],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "h",
-            "Expect At any.menu.file.history",
-            "Enter",
-            "Expect At any.history.version",
-            "a",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("h"),
+            Act("Expect At any.menu.file.history"),
+            Act("Enter"),
+            Act("Expect At any.history.version"),
+            Act("a"),
         ],
         words: &["restore"],
     },
@@ -377,13 +426,13 @@ const PAIRS: &[Pair] = &[
         command: "draft.new",
         seed: &[],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Enter",
-            "Expect At any.new",
-            "Expect \"Name north\"",
-            "Expect \"● from what is saved\"",
-            "Enter",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Enter"),
+            Act("Expect At any.new"),
+            Shows("Name north"),
+            Shows("● from the installed configuration"),
+            Act("Enter"),
         ],
         words: &["draft", "new", "north"],
     },
@@ -392,15 +441,15 @@ const PAIRS: &[Pair] = &[
         command: "activate",
         seed: &[],
         tape: &[
-            "Alt+N",
-            "Expect At fonts",
-            "Type \"?\"",
-            "Type \"Pair Mono\"",
-            "Enter",
-            "Click \"Pair Mono\"",
-            "Expect \"[Space] activates its 1 font\"",
-            "Space",
-            "Expect \"[Space] deactivates its 1 font\"",
+            Act("Alt+N"),
+            Act("Expect At fonts"),
+            Act("Type \"?\""),
+            Act("Type \"Pair Mono\""),
+            Act("Enter"),
+            Act("Click \"Pair Mono\""),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(false).to_owned()),
+            Act("Space"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::AVAILABLE.to_owned()),
         ],
         words: &["activate", "{font}"],
     },
@@ -409,15 +458,15 @@ const PAIRS: &[Pair] = &[
         command: "deactivate",
         seed: &[Seed::Run(&["activate", "{font}"]), Seed::Run(&["install"])],
         tape: &[
-            "Alt+N",
-            "Expect At fonts",
-            "Type \"?\"",
-            "Type \"Pair Mono\"",
-            "Enter",
-            "Click \"Pair Mono\"",
-            "Expect \"[Space] deactivates its 1 font\"",
-            "Space",
-            "Expect \"[Space] activates its 1 font\"",
+            Act("Alt+N"),
+            Act("Expect At fonts"),
+            Act("Type \"?\""),
+            Act("Type \"Pair Mono\""),
+            Act("Enter"),
+            Act("Click \"Pair Mono\""),
+            ShowsWords(|_| vtium_config_tab_fonts::words::AVAILABLE.to_owned()),
+            Act("Space"),
+            ShowsWords(|_| vtium_config_tab_fonts::words::family_hint(false).to_owned()),
         ],
         words: &["deactivate", "{font}"],
     },
@@ -426,10 +475,10 @@ const PAIRS: &[Pair] = &[
         command: "activate",
         seed: &[Seed::Run(&["look", "set", "my-look", "--frit", "a-pair"])],
         tape: &[
-            "Alt+N",
-            "Expect At fonts",
-            "A",
-            "Expect \"Activated 1 font the configuration uses.\"",
+            Act("Alt+N"),
+            Act("Expect At fonts"),
+            Act("A"),
+            ShowsWords(|_| vtium_config_core::fontuse::activate::words::activated(1)),
         ],
         words: &["activate", "--needed"],
     },
@@ -438,13 +487,15 @@ const PAIRS: &[Pair] = &[
         command: "activate",
         seed: &[Seed::Run(&["look", "set", "my-look", "--frit", "a-pair"])],
         tape: &[
-            "Alt+L",
-            "Expect At looks",
-            "Enter",
-            "Expect At looks.look",
-            "Expect \"1 font not active\"",
-            "A",
-            "Expect \"● all active\"",
+            Act("Alt+L"),
+            Act("Expect At looks"),
+            Act("Enter"),
+            Act("Expect At looks.look"),
+            Act("Click \"More details\""),
+            Act("Enter"),
+            Shows("1 font not active"),
+            Act("A"),
+            Shows(vtium_config_tab_looks::words::ALL_ACTIVE),
         ],
         words: &["activate", "--needed"],
     },
@@ -453,12 +504,12 @@ const PAIRS: &[Pair] = &[
         command: "activate",
         seed: &[],
         tape: &[
-            "Alt+E",
-            "Expect At effects",
-            "Click \"pair.cube\"",
-            "Expect \"pair.cube ○ not active\"",
-            "Space",
-            "Expect \"pair.cube ● active\"",
+            Act("Alt+E"),
+            Act("Expect At effects"),
+            Act("Click \"pair.cube\""),
+            Shows("pair.cube ○ not active"),
+            Act("Space"),
+            Shows("pair.cube ● active"),
         ],
         words: &["activate", "{map}"],
     },
@@ -467,12 +518,12 @@ const PAIRS: &[Pair] = &[
         command: "deactivate",
         seed: &[Seed::Run(&["activate", "{map}"]), Seed::Run(&["install"])],
         tape: &[
-            "Alt+E",
-            "Expect At effects",
-            "Click \"pair.cube\"",
-            "Expect \"pair.cube ● active\"",
-            "Space",
-            "Expect \"pair.cube ○ not active\"",
+            Act("Alt+E"),
+            Act("Expect At effects"),
+            Act("Click \"pair.cube\""),
+            Shows("pair.cube ● active"),
+            Act("Space"),
+            Shows("pair.cube ○ not active"),
         ],
         words: &["deactivate", "{map}"],
     },
@@ -481,11 +532,11 @@ const PAIRS: &[Pair] = &[
         command: "revert",
         seed: &[Seed::Run(&["set", "font-size", "14"])],
         tape: &[
-            "Alt+F",
-            "Expect At any.menu.file",
-            "Click \"Revert to saved\"",
-            "Expect \"Drop every change since the last save?\"",
-            "y",
+            Act("Alt+F"),
+            Act("Expect At any.menu.file"),
+            Act("Click \"Revert to saved\""),
+            Shows(vtium_config_core::versions::words::REVERT_QUESTION),
+            Act("y"),
         ],
         words: &["revert"],
     },
@@ -507,19 +558,40 @@ const REFUSED: &[Pair] = &[Pair {
     command: "remove-frit",
     seed: &[],
     tape: &[
-        "Alt+L",
-        "Expect At looks",
-        "Expect \"my-look\"",
-        "Click \"cullet-mono\"",
-        "Expect \"Font set cullet-mono\"",
-        "r",
+        Act("Alt+L"),
+        Act("Expect At looks"),
+        Shows("my-look"),
+        Act("Click \"cullet-mono\""),
+        Shows("Font set cullet-mono"),
+        Act("r"),
     ],
     words: &["remove-frit", "cullet-mono"],
 }];
 
 /// The links whose key and command change nothing, each with the reason,
-/// so the store holds nothing to compare.
+/// so the store holds nothing to compare, and the links that this test
+/// cannot play, each with the reason and where they are checked instead.
 const APART: &[(&str, &str, &str)] = &[
+    (
+        "a.view.flow",
+        "route.add",
+        "the pairs' machine has no display or input device for PARTS to offer; route add's test in tests/flow.rs checks the command's change and words",
+    ),
+    (
+        "e.view.flow",
+        "route.set",
+        "the pairs' machine has no display or input device for PARTS to offer; heads-and-rules/change-the-parts-of-a-route runs the key and the command on one machine",
+    ),
+    (
+        "enter.layer.flow-detail",
+        "label",
+        "the pairs' machine has no display or input device to label; heads-and-rules/label-a-keyboard runs the key and the command on one machine",
+    ),
+    (
+        "p.view.flow",
+        "route.use",
+        "the live trial of a route runs on a console through sudo, which the pairs' machine lacks; heads-and-rules/try-a-route-before-adding-it runs the key and the command on the stand-in console",
+    ),
     (
         "file.changes",
         "diff",
@@ -872,11 +944,49 @@ fn font_file(path: &Path, origin: Origin) -> FontFile {
 }
 
 /// Plays `tape` on `sim`, with `{font}` and `{map}` read as
-/// [`Home::words`] reads them on `home`, until it ends; the failure, with
-/// the screen, when it does not pass.
-fn play(sim: &mut Sim, home: &Home, name: &str, tape: &[&str]) -> Result<(), String> {
+/// [`Home::words`] reads them on `home`, until it ends, and makes each
+/// check where it stands; the failure, with the screen, when a line does
+/// not pass or a check fails. The lines between two checks play as one
+/// macro, with a blank line in place of each line played before them, so
+/// a failure names its line in the whole tape.
+fn play(sim: &mut Sim, home: &Home, name: &str, tape: &[Tape]) -> Result<(), String> {
     sim.scratch_copy = true;
-    let tape = tape.join("\n");
+    let mut played = 0usize;
+    let mut lines: Vec<&str> = Vec::new();
+    for step in tape {
+        match *step {
+            Act(line) => lines.push(line),
+            check => {
+                play_lines(sim, home, name, played, &lines)?;
+                played = played.saturating_add(lines.len());
+                lines.clear();
+                judge(sim, check).map_err(|why| {
+                    format!(
+                        "{name}, after line {played}: {why}\n{}",
+                        sim.screen().join("\n")
+                    )
+                })?;
+            }
+        }
+    }
+    play_lines(sim, home, name, played, &lines)
+}
+
+/// Plays `lines`, the lines of a tape after the first `played`, as the
+/// port's loop asks the player for each once the TUI rests. The player's
+/// report of the end is not handed to the TUI, since it would take the
+/// message line that a check reads.
+fn play_lines(
+    sim: &mut Sim,
+    home: &Home,
+    name: &str,
+    played: usize,
+    lines: &[&str],
+) -> Result<(), String> {
+    if lines.is_empty() {
+        return Ok(());
+    }
+    let tape = format!("{}{}", "\n".repeat(played), lines.join("\n"));
     let tape = home.words(&[tape.as_str()]).concat();
     let m = vtium_config_macro::parse(&tape).map_err(|e| e.in_file(name).to_string())?;
     let mut player = Player::new(&m, Options::new(name, Pace::Off)).map_err(|r| r.why)?;
@@ -890,6 +1000,7 @@ fn play(sim: &mut Sim, home: &Home, name: &str, tape: &[&str]) -> Result<(), Str
             break;
         }
         match player.rested(&sim.app) {
+            Next::Event(_) if *player.outcome() != Outcome::Playing => break,
             Next::Event(event) => {
                 let _ = sim.hand(event);
             }
@@ -908,9 +1019,26 @@ fn play(sim: &mut Sim, home: &Home, name: &str, tape: &[&str]) -> Result<(), Str
     }
 }
 
+/// Whether the TUI, at rest, holds what `check` says, or why not.
+fn judge(sim: &Sim, check: Tape) -> Result<(), String> {
+    match check {
+        Act(_) => Ok(()),
+        Shows(text) if sim.shows(text) => Ok(()),
+        Shows(text) => Err(format!("the screen does not show {text:?}")),
+        ShowsWords(words) => match words(sim.app.shared()) {
+            text if sim.shows(&text) => Ok(()),
+            text => Err(format!("the screen does not show {text:?}")),
+        },
+        Saved => match sim.app.shared().document().count() {
+            0 => Ok(()),
+            n => Err(format!("{n} changes wait to be saved")),
+        },
+    }
+}
+
 /// Runs `pair` on two fresh copies; where they differ, why.
 fn compare(pair: &Pair) -> Result<(), String> {
-    let name = format!("{}--{}", pair.row, pair.command);
+    let name = format!("{}--{}", pair.row, pair.words.join("-"));
     let by_key = Home::new(&name, "key");
     let by_command = Home::new(&name, "command");
     by_key.seed(pair.seed);
@@ -953,8 +1081,8 @@ fn refused(pair: &Pair) -> Result<(), String> {
     by_command.seed(pair.seed);
     let (key_before, command_before) = (by_key.held(), by_command.held());
     let mut sim = tui(&by_key);
-    let Some((key, reach)) = pair.tape.split_last() else {
-        return Err("the tape has no key".to_owned());
+    let Some((&Act(key), reach)) = pair.tape.split_last() else {
+        return Err("the tape does not end with a key".to_owned());
     };
     play(&mut sim, &by_key, &name, reach)?;
     sim.press(crate::explore::press_of(key));
@@ -1091,9 +1219,10 @@ fn each_key_that_names_a_command_does_what_the_command_does() {
             links.insert((row.id, command));
         }
     }
-    let mut paired: BTreeSet<(&str, &str)> = BTreeSet::new();
-    let apart = APART.iter().map(|(row, command, _)| (*row, *command));
-    for link in PAIRS.iter().map(|p| (p.row, p.command)).chain(apart) {
+    // a link may have more than one pair, each on a machine of its own,
+    // but a link set apart has none
+    let mut paired: BTreeSet<(&str, &str)> = PAIRS.iter().map(|p| (p.row, p.command)).collect();
+    for link in APART.iter().map(|(row, command, _)| (*row, *command)) {
         assert!(paired.insert(link), "{link:?} is paired twice");
     }
     for p in REFUSED {

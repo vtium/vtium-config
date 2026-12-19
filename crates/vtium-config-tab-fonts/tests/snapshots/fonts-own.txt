@@ -1,17 +1,17 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine-Regular.ttf  Mine Regular, version 2.37                                                       
+ Mine-Regular.ttf · Mine Regular, version 2.37                                                      
                                                                                                     
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder                         
    Kind        OpenType, outline, proportional                                                      
-               Proportional: the console draws each character in its grid cell, so text in this font
-               looks uneven.                                                                        
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.                                                                
    Covers      3000 characters: Latin                                                               
-   Sizes       any size, since it has outlines                                                      
+   Sizes       any size because the font has outlines                                               
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.                                                                       
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -32,7 +32,7 @@
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -61,19 +61,19 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Mine-Regular.ttf  Mine Regular, version 2.37                                   
+ Mine-Regular.ttf · Mine Regular, version 2.37                                  
                                                                                 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder     
    Kind        OpenType, outline, proportional                                  
-               Proportional: the console draws each character in its grid cell, 
-               so text in this font looks uneven.                               
+               Proportional: text in this font looks uneven because the console 
+               draws each character in its own grid cell.                       
    Covers      3000 characters: Latin                                           
-   Sizes       any size, since it has outlines                                  
+   Sizes       any size because the font has outlines                           
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               vtium draws only fonts installed for everyone. [Enter] installs  
+               this one for everyone when you save.                             
    Used by     no look                                                          
                                                                                 
                                                                                 
@@ -87,9 +87,9 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B...................
+.B.......B..........rrrXrrrB.......B.......B..B........B........................
 ................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,15 +115,15 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine-0002.ttf  Family 0002 Regular, version 2.37                                                   
+ Mine-0002.ttf · Family 0002 Regular, version 2.37                                                  
                                                                                                     
    File        /home/user/.local/share/fonts/Mine-0002.ttf   your folder                            
    Kind        OpenType, outline, monospaced · belongs to color emoji                               
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                                          
-   Sizes       any size, since it has outlines                                                      
+   Sizes       any size because the font has outlines                                               
    State       not usable yet                                                                       
-               This font is in your own folder. vtium uses a font from there once you install it as 
-               a system font.                                                                       
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.                                                                       
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -146,7 +146,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -175,17 +175,17 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Mine-0002.ttf  Family 0002 Regular, version 2.37                               
+ Mine-0002.ttf · Family 0002 Regular, version 2.37                              
                                                                                 
    File        /home/user/.local/share/fonts/Mine-0002.ttf   your folder        
    Kind        OpenType, outline, monospaced · belongs to color emoji           
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                      
-   Sizes       any size, since it has outlines                                  
+   Sizes       any size because the font has outlines                           
    State       not usable yet                                                   
-               This font is in your own folder. vtium uses a font from there    
-               once you install it as a system font.                            
+               vtium draws only fonts installed for everyone. [Enter] installs  
+               this one for everyone when you save.                             
    Used by     no look                                                          
                                                                                 
                                                                                 
@@ -201,9 +201,9 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B..........rrrXrrr.B........B........B...B.........B...................
+.B.......B..........rrrXrrrB.......B.......B..B........B........................
 ................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
 ................................................................................
 ................................................................................
 ................................................................................

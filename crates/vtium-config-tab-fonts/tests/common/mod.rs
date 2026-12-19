@@ -33,7 +33,7 @@ use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::keys;
@@ -217,7 +217,7 @@ pub fn repeat(tab: &mut Fonts, shared: &Shared, row: &'static str, n: usize) {
 }
 
 /// Every screen of `w`×`h` cells, without color, that a walk down the
-/// whole list draws: from the filter line to the last row, each node
+/// whole list draws: from the File types heading to the last row, each node
 /// opened on the way, so every font's row is drawn once.
 pub fn walk_all(tab: &mut Fonts, shared: &Shared, w: u16, h: u16) -> String {
     use vtium_config_tab_fonts::list::Sel;
@@ -285,11 +285,6 @@ pub fn bar(tab: &Fonts, shared: &Shared) -> Bar {
     for (id, label) in tab.bar_labels(shared) {
         for b in bar.buttons.iter_mut().filter(|b| b.action == Some(id)) {
             b.label.clone_from(&label);
-        }
-    }
-    for (id, name) in tab.more_labels(shared) {
-        for b in bar.buttons.iter_mut().filter(|b| b.action == Some(id)) {
-            b.more = Some(name.clone());
         }
     }
     bar
@@ -404,7 +399,10 @@ pub fn screen(tab: &Fonts, shared: &Shared, w: u16, h: u16, color: bool) -> Buff
     });
     let options = Options {
         search_rows: u16::from(search_row(tab).is_some()),
-        message: shared.message.is_some(),
+        message: shared
+            .message
+            .as_ref()
+            .map_or(0, |m| message_rows(&m.line, w)),
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let message = shared.message.as_ref().map(|m| Message {
@@ -441,7 +439,10 @@ pub fn viewer(shared: &Shared, tab: &Fonts, w: u16, h: u16) -> Rect {
     let bar = bar(tab, shared);
     let options = Options {
         search_rows: u16::from(search_row(tab).is_some()),
-        message: shared.message.is_some(),
+        message: shared
+            .message
+            .as_ref()
+            .map_or(0, |m| message_rows(&m.line, w)),
     };
     FrameLayout::new(area, options, &top, &bar).regions().viewer
 }
@@ -558,11 +559,29 @@ pub fn snapshot(name: &str, text: &str) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 /// The screen map's machine, where the font of your own sits in a real

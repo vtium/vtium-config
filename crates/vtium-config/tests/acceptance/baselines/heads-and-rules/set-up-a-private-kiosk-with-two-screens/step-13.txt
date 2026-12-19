@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     LIVE · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't    
+                 identify                                                       
+ DISPLAYS               DISPLAY GROUPS                           INPUTS         
+ ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐                        
+ ┃ eDP-1        ┃━━━━━━▶│ console                      │                        
+ ┃ by its conn… ┃       │ default look · VT 5          │                        
+ ┗━━━━━━━━━━━━━━┛       └──────────────────────────────┘                        
+                                                                                
+ ┌──────────────┐       ┌──────────────────────────────┐         ┌────────────┐ 
+ │ HDMI-A-1     │──────►│ display-group-1              │◄────────│ Left keyb… │ 
+ │ LEFT0001 · … │       │ default look · every VT      │         │ id 046d:c… │ 
+ └──────────────┘       └──────────────────────────────┘         └────────────┘ 
+                                                                                
+ ↓ 1 more route ─────────────────────────────────────────────────────────────── 
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.   
+ ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗    
+ ║ Display ║            ║ Display group                ║         ║ Input   ║    
+ ║ [Enter] ║            ║ new: display-group-3         ║         ║ [Enter] ║    
+ ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝    
+ Saved etc/../etc/vtium/vtium.conf: 3 changes. History keeps the old file. [F1] 
+ More                                                                           
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit 

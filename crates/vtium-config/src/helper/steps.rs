@@ -47,7 +47,7 @@ pub struct Tools {
 /// an effect, each with what it was asked for.
 #[derive(Default)]
 pub struct Kept {
-    cell: Option<(String, u32, (Cell, u32))>,
+    cell: Option<(crate::serve::FritText, u32, (Cell, u32))>,
     picture: Option<(Shot, Picture)>,
 }
 
@@ -82,11 +82,11 @@ impl Tools {
 
     /// The character cell of `font` at `height`, sent as
     /// [`Helped::Celled`].
-    pub fn cell(&self, font: String, height: u32, back: &Back) {
+    pub fn cell(&self, font: String, draft: Option<Arc<str>>, height: u32, back: &Back) {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let cell = tools.measured(&font, height);
+            let cell = tools.measured(&font, draft.as_deref(), height);
             back.send(Helped::Celled { font, height, cell });
         });
     }
@@ -108,14 +108,26 @@ impl Tools {
         font: String,
         height: u32,
         (max, display): ((u32, u32), (u32, u32)),
-        cards: Vec<crate::specimen::CardAsk>,
+        (extra, cards): (String, Vec<crate::specimen::CardAsk>),
         back: &Back,
     ) {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
             let sample = frit_text(&tools.frits, &font).and_then(|frit| {
-                crate::specimen::detail(&tools.helper, &frit, height, &tools.locale, cards)
+                let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
+                let mut cards = cards;
+                for card in &mut cards {
+                    card.max = limit(card.max);
+                }
+                crate::specimen::font_sample(
+                    &tools.helper,
+                    &frit,
+                    height,
+                    &tools.locale,
+                    limit(max),
+                    (extra, cards),
+                )
             });
             let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
             let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
@@ -146,9 +158,8 @@ impl Tools {
         });
     }
 
-    /// The card of the pointer theme at `theme`, its pointers drawn by the
-    /// font helper at `size` pixels in at most `max` pixels, sent as
-    /// [`Helped::Pointers`].
+    /// The helper draws the pointer card at preview resolution. Its
+    /// [`Helped::Pointers`] reply keeps the console size for the caption.
     pub fn pointers(&self, theme: PathBuf, size: u32, max: (u32, u32), back: &Back) {
         let helper = self.helper.clone();
         let back = back.clone();
@@ -234,20 +245,45 @@ impl Tools {
         });
     }
 
+    /// Ask for the same set when measuring and drawing. Resolve a draft's
+    /// layers from the same directory as an installed set's.
+    fn preview_set(
+        &self,
+        font: &str,
+        draft: Option<&str>,
+    ) -> Result<crate::serve::FritText, String> {
+        let Some(text) = draft else {
+            return frit_text(&self.frits, font);
+        };
+        let layers = self.frits.join(vtium_font::set::layer::DIR);
+        let expanded = vtium_font::set::layer::expand(text, &mut |name| {
+            crate::frit::read_layer(&layers, name)
+        });
+        Ok(crate::serve::FritText {
+            name: font.to_owned(),
+            text: expanded.text,
+        })
+    }
+
     /// The cell of `font` at `height`, kept where the last measure asked
     /// the same, else from the font helper, which is then kept.
-    fn measured(&self, font: &str, height: u32) -> Result<(Cell, u32), String> {
+    fn measured(
+        &self,
+        font: &str,
+        draft: Option<&str>,
+        height: u32,
+    ) -> Result<(Cell, u32), String> {
+        let frit = self.preview_set(font, draft)?;
         if let Ok(k) = self.kept.lock()
             && let Some((f, h, cell)) = &k.cell
-            && f == font
+            && f == &frit
             && *h == height
         {
             return Ok(*cell);
         }
-        let frit = frit_text(&self.frits, font)?;
         let cell = crate::specimen::own_cell(&self.helper, &frit, height)?;
         if let Ok(mut k) = self.kept.lock() {
-            k.cell = Some((font.to_owned(), height, cell));
+            k.cell = Some((frit, height, cell));
         }
         Ok(cell)
     }
@@ -272,7 +308,8 @@ impl Tools {
         let painted = match again {
             Some(picture) => Ok(picture),
             None => {
-                let painted = frit_text(&self.frits, &plain.font)
+                let painted = self
+                    .preview_set(&plain.font, plain.draft.as_deref())
                     .and_then(|frit| crate::specimen::screen(&self.helper, &frit, &plain));
                 if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
                     k.picture = Some((plain, picture.clone()));
@@ -444,7 +481,7 @@ mod tests {
         let back = Back::new(Some(Arc::new(move || {
             let _ = sent.send(());
         })));
-        tools.cell("proof".to_owned(), 16, &back);
+        tools.cell("proof".to_owned(), None, 16, &back);
         came.recv_timeout(Duration::from_secs(10))
             .expect("the step answers");
         assert_eq!(

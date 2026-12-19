@@ -1,0 +1,58 @@
+kind how-do-i
+title How do I take the effect off a look?
+intro A look's card names the look's effects, the vtlook that the look draws with. Set Effects to No filter, and the look then draws with no filter. The change waits to be saved.
+intro On the command line, `vtium-config look set NAME --unset vtlook` makes the same change.
+see effects/give-a-look-a-vtlook
+
+Given
+# Two looks draw with an effect: plain with amber and warm with green.
+# vtium.conf's top level names no vtlook, so a look that names none
+# draws with no filter.
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look plain]
+    palette = legacy
+    vtlook = amber
+    [look warm]
+    vtlook = green
+    [display-group console]
+    vt = 5
+    look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+file etc/looks/amber.vtlook
+    version = 1
+    [color tint]
+    color = 255,176,0
+    amount = 1.0
+    floor = 0.0
+file etc/looks/green.vtlook
+    version = 1
+    [color tint]
+    color = 51,255,102
+    amount = 1.0
+    floor = 0.0
+
+When
+1. Run `vtium-config look set warm --unset vtlook`.
+Then
+at the effect off from the command line
+check command exited 0
+check draft lacks "vtlook = green"
+check draft look plain vtlook amber
+
+When
+2. Go to the Looks tab.
+3. Choose plain.
+4. Set Effects to No filter.
+Then
+at the effect off
+check field "Effects" shows "No filter"
+check draft lacks "vtlook = amber"
+check changes wait to be saved
+check the screen matches its baseline

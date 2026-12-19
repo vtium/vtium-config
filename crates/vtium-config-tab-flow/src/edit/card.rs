@@ -1,16 +1,17 @@
 //! A terminal's card. Enter on the terminal of a path in CONFIGURATION
 //! opens its card, which changes in place what allocates no display or
 //! input: the terminal's name, its look, its consoles, its login, what
-//! happens when its screen is unplugged, and Switch on Enter. Each change
-//! there is one change to the document. Enter on NEW PATH's terminal opens
-//! the same card for the path being built, which also sets its VTs and
-//! takes its parts out, and changes NEW PATH alone.
+//! happens when its screen is unplugged, Switch on Enter, and its pixel
+//! density. Each edit is one change to the document. While the person
+//! builds a new route, the card edits its parts and VTs. They can set
+//! the density once they add the route.
 //!
 //! Up and Down move between the lines. A line with two choices shows them
 //! in place, Left and Right step between them, and Enter sets the one
-//! under the cursor. A line with more choices opens the list box under
-//! itself, and a kept pick is one change. Enter on the name, or on the
-//! login's Other…, types a value. Under the lines, the card shows what the
+//! under the cursor. A line with more choices opens a list. Enter on
+//! the name, density, or login's Other… lets the person type a value.
+//! Typing replaces the existing name or density. Clearing the density
+//! restores the inherited value. Under the lines, the card shows what the
 //! highlighted line means, how the rest of the path changes, and what the
 //! terminal draws: its font set, its look and its displays, and its
 //! effects.
@@ -23,21 +24,26 @@
 //!   as one change, and Esc closing it unchanged.
 //! - ADR-1401 D3, "Enter on a head's own keyboard (`switch-on-enter`)":
 //!   when the key has no effect.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: a
+//!   display group keeps its default name or takes the one typed in its
+//!   place, and a name another has is said and offered for a rename.
 
 use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::flow::Kind;
+use vtium_config_core::names::Typed as Name;
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
-use vtium_config_widgets::canvas::{cells, fit};
+use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
 use vtium_settings::looks::BuiltinLook;
 
 use super::plan;
-use super::{Typed, entry, is_enter, typing, verb, words};
+use super::{Typed, cursor_at, entry, is_enter, naming, typing, verb, words};
 use crate::page::Model;
 use crate::page::colors::marked;
 use crate::page::draw::Sheet;
@@ -58,13 +64,14 @@ const VALUE_X: usize = 34;
 /// the heading.
 const TOP: usize = 3;
 
-/// The rows under a card's lines: a blank row, what the line means in up
-/// to two rows, the note, a blank row, and what the terminal draws in
-/// three rows.
+/// The rows under a card's lines where the note takes one row: a blank
+/// row, what the line means in up to two rows, the note, a blank row, and
+/// what the terminal draws in three rows. A note that wraps onto a second
+/// row takes the blank row under it, and a row more for each row after
+/// that ([`note_rows`]).
 const UNDER: usize = 9;
 
-/// The most characters a typed value holds: a terminal's name, or a login
-/// command.
+/// The most characters a name, login command, or density can hold.
 const TYPED_MAX: usize = 200;
 
 /// One line of a terminal's card.
@@ -88,7 +95,9 @@ pub enum Open {
     Nothing,
     /// The list box of the line's choices.
     List(ListBox),
-    /// A value being typed: the name, or a login command.
+    /// The first character typed replaces the current name or density.
+    Replace(Name),
+    /// A login command being typed.
     Typing(String),
 }
 
@@ -123,7 +132,7 @@ impl Card {
         match (&self.open, self.editor()) {
             (Open::List(list), _) if list.filter().is_some_and(|f| f.typing()) => SEARCH_NODE,
             (Open::List(_), _) => LIST_NODE,
-            (Open::Typing(_), _) => "flow.card.typing",
+            (Open::Replace(_) | Open::Typing(_), _) => "flow.card.typing",
             (Open::Nothing, true) => "flow.new-card",
             (Open::Nothing, false) => "flow.card",
         }
@@ -182,6 +191,8 @@ pub fn lines(path: &Path, editor: bool) -> Vec<Line> {
         if path.no_input {
             out.push(Line::Part(Piece::NoInput));
         }
+    } else {
+        out.push(Line::Setting("display-dpi"));
     }
     out
 }
@@ -258,7 +269,7 @@ pub fn choices(model: &Model, path: &Path, line: &Line) -> LineChoices {
             }
         }
         Line::Vts => {
-            add(crate::words::EVERY_VT.to_owned(), String::new());
+            add(route::words::EVERY_VT.to_owned(), String::new());
             for n in 1u16..=12 {
                 add(crate::words::vt_words(&[n]), n.to_string());
             }
@@ -319,6 +330,7 @@ fn label(model: &Model, line: &Line) -> String {
         Line::Vts => words::VTS.to_owned(),
         Line::Setting("consoles") => words::CONSOLES.to_owned(),
         Line::Setting("login") => words::LOGIN.to_owned(),
+        Line::Setting("display-dpi") => words::DPI.to_owned(),
         Line::Setting("when-display-lost") => words::WHEN_UNPLUGGED.to_owned(),
         Line::Setting("switch-on-enter") => words::SWITCH.to_owned(),
         Line::Setting(k) => (*k).to_owned(),
@@ -337,12 +349,19 @@ fn label(model: &Model, line: &Line) -> String {
 }
 
 /// A line's value in a reader's words.
-fn shown(model: &Model, path: &Path, line: &Line) -> String {
+fn shown(shared: &Shared, model: &Model, path: &Path, line: &Line) -> String {
     match line {
         Line::Name => value(path, line),
+        Line::Setting("display-dpi") if path.setting("display-dpi").is_empty() => {
+            words::inherited_dpi(vtium_config_core::preview::dpi(
+                shared,
+                path.name.as_deref(),
+                path.look.as_deref().unwrap_or("default"),
+            ))
+        }
         Line::Setting("login") if !path.setting("login").is_empty() => path.setting("login"),
         Line::Part(p) if parts::connected(&model.flow, p) => words::CONNECTED.to_owned(),
-        Line::Part(_) => crate::words::NOT_PLUGGED.to_owned(),
+        Line::Part(_) => route::words::NOT_PLUGGED.to_owned(),
         _ => {
             let c = choices(model, path, line);
             c.current
@@ -355,13 +374,23 @@ fn shown(model: &Model, path: &Path, line: &Line) -> String {
 /// What the highlighted line means, in one or two rows under the card:
 /// the Login line's program, a look the draft does not hold, and Switch
 /// on Enter with why it has no effect now, as vtium decides.
-fn about(model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
+fn about(shared: &Shared, model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
     match line {
         Line::Look => missing_look(model, path)
             .map(words::missing_look_about)
             .into_iter()
             .collect(),
         Line::Setting("login") => vec![words::LOGIN_ABOUT.to_owned()],
+        Line::Setting("display-dpi") => {
+            let mut lines = vec![words::DPI_ABOUT.to_owned()];
+            if let Some(name) = &path.name {
+                let displays = vtium_config_core::preview::group_displays(shared, name);
+                if !displays.is_empty() {
+                    lines.push(words::densities(&displays));
+                }
+            }
+            lines
+        }
         Line::Setting("switch-on-enter") => {
             let vts = path.vts();
             let why = if model.flow.policy == "closed" {
@@ -385,10 +414,32 @@ fn about(model: &Model, path: &Path, line: &Line, editor: bool) -> Vec<String> {
     }
 }
 
-/// Where a card's lines are drawn in a viewer `rows` rows tall: the first
-/// line shown, and how many lines show.
-fn window(card: &Card, count: usize, rows: usize) -> (usize, usize) {
-    let room = rows.saturating_sub(TOP).saturating_sub(UNDER).max(3);
+/// The note under the lines of a card, in the rows it takes in a viewer
+/// `width` cells wide: it wraps inside its column, so it ends with its
+/// last word. The new route's card says how its parts join and leave, and
+/// a route's card how to revise it.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a hint never ends in an ellipsis.
+fn note_rows(editor: bool, width: usize) -> Vec<String> {
+    let note = if editor {
+        words::NEW_PATH_NOTE
+    } else {
+        crate::words::REVISE_NOTE
+    };
+    wrap(note, width.saturating_sub(4), usize::MAX)
+}
+
+/// Where a card's lines are drawn in `area`, the viewer: the first line
+/// shown, and how many lines show.
+fn window(card: &Card, count: usize, area: Rect) -> (usize, usize) {
+    let note = note_rows(card.editor(), usize::from(area.width)).len();
+    let under = UNDER.saturating_add(note.saturating_sub(2));
+    let room = usize::from(area.height)
+        .saturating_sub(TOP)
+        .saturating_sub(under)
+        .max(3);
     let first = card.line.saturating_add(1).saturating_sub(room);
     (first, room.min(count.saturating_sub(first)))
 }
@@ -396,7 +447,7 @@ fn window(card: &Card, count: usize, rows: usize) -> (usize, usize) {
 /// The place of the list box under the card's highlighted line, in
 /// `area`, the viewer.
 fn list_rect(card: &Card, list: &ListBox, c: &LineChoices, count: usize, area: Rect) -> Rect {
-    let (first, _) = window(card, count, usize::from(area.height));
+    let (first, _) = window(card, count, area);
     let row = TOP.saturating_add(card.line).saturating_sub(first);
     let line = area
         .y
@@ -434,6 +485,21 @@ impl FlowTab {
         };
         let area = self.viewer();
         match std::mem::replace(&mut card.open, Open::Nothing) {
+            Open::Replace(mut entry) => match naming(&mut entry, action, TYPED_MAX) {
+                Typed::Edited | Typed::Ignored => {
+                    card.open = Open::Replace(entry);
+                    self.level = Level::Card(Box::new(card));
+                    Vec::new()
+                }
+                Typed::Keep if line != Line::Name || !entry.text().trim().is_empty() => {
+                    let value = entry.text().trim().to_owned();
+                    self.card_set(shared, model, card, &path, &line, value)
+                }
+                Typed::Keep | Typed::Cancel => {
+                    self.level = Level::Card(Box::new(card));
+                    vec![Command::Change(Change::Quiet)]
+                }
+            },
             Open::Typing(mut typed) => match typing(&mut typed, action, TYPED_MAX) {
                 Typed::Edited | Typed::Ignored => {
                     card.open = Open::Typing(typed);
@@ -444,7 +510,7 @@ impl FlowTab {
                     self.level = Level::Card(Box::new(card));
                     vec![Command::Change(Change::Quiet)]
                 }
-                Typed::Keep if line == Line::Setting("login") => match plan::check_login(&typed) {
+                Typed::Keep => match plan::check_login(&typed) {
                     Ok(command) => self.card_set(shared, model, card, &path, &line, command),
                     Err(why) => {
                         card.open = Open::Typing(typed);
@@ -452,10 +518,6 @@ impl FlowTab {
                         say(why)
                     }
                 },
-                Typed::Keep => {
-                    let name = typed.trim().to_owned();
-                    self.card_set(shared, model, card, &path, &line, name)
-                }
             },
             Open::List(mut list) => {
                 let c = choices(model, &path, &line);
@@ -549,7 +611,7 @@ impl FlowTab {
             return Vec::new();
         };
         let area = self.viewer();
-        let (first, shown) = window(&card, all.len(), usize::from(area.height));
+        let (first, shown) = window(&card, all.len(), area);
         let Some(row) = y
             .checked_sub(usize::from(area.y).saturating_add(TOP))
             .filter(|r| *r < shown)
@@ -584,8 +646,8 @@ impl FlowTab {
     ) -> Vec<Command> {
         let c = choices(model, path, line);
         let out = match line {
-            Line::Name => {
-                card.open = Open::Typing(value(path, line));
+            Line::Name | Line::Setting("display-dpi") => {
+                card.open = Open::Replace(Name::offer(value(path, line)));
                 vec![Command::Change(Change::Quiet)]
             }
             Line::Vts if !card.editor() => say(words::VTS_READ_ONLY),
@@ -615,7 +677,8 @@ impl FlowTab {
     /// card's path is; on an added path, as one change to the document,
     /// which [`plan::plan`] makes from the configuration with the path
     /// changed. A name another terminal has, or one no terminal can take,
-    /// is refused in one line, and the entry stays to be fixed.
+    /// is refused in one line, and the name stays typed and offered again,
+    /// so the next name typed replaces it.
     fn card_set(
         &mut self,
         shared: &Shared,
@@ -626,21 +689,30 @@ impl FlowTab {
         value: String,
     ) -> Vec<Command> {
         let own = path.name.clone().unwrap_or_default();
-        if *line == Line::Name && value != own {
-            let taken = model.full.path(&value).is_some()
-                || model.flow.heads.iter().any(|h| h.name == value);
-            let why = if !plan::valid_name(&value) {
-                Some(words::name_invalid(&value))
-            } else if taken {
-                Some(words::name_taken(&value))
-            } else {
-                None
-            };
-            if let Some(why) = why {
-                card.open = Open::Typing(value);
-                self.level = Level::Card(Box::new(card));
-                return say(why);
+        let why = match line {
+            Line::Name if value != own && !plan::valid_name(&value) => {
+                Some(route::words::name_invalid(&value))
             }
+            Line::Name
+                if value != own
+                    && (model.full.path(&value).is_some()
+                        || model.flow.heads.iter().any(|h| h.name == value)) =>
+            {
+                Some(route::words::name_taken(&value))
+            }
+            Line::Setting("display-dpi")
+                if !value.is_empty()
+                    && vtium_settings::table_value(&vtium_settings::keys::DISPLAY_DPI, &value)
+                        .is_err() =>
+            {
+                Some(words::DPI_INVALID.to_owned())
+            }
+            _ => None,
+        };
+        if let Some(why) = why {
+            card.open = Open::Replace(Name::offer(value));
+            self.level = Level::Card(Box::new(card));
+            return say(why);
         }
         let mut changed = path.clone();
         match line {
@@ -665,15 +737,25 @@ impl FlowTab {
         {
             *slot = changed.clone();
         }
-        let shown_value = shown(model, &changed, line);
+        let shown_value = if *line == Line::Setting("display-dpi") && value.is_empty() {
+            // The draft still contains the old value until the shell applies the edit.
+            words::INHERITED.to_owned()
+        } else {
+            shown(shared, model, &changed, line)
+        };
         let name = changed.name.clone().unwrap_or_else(|| own.clone());
         let line_label = label(model, line);
         let edits = plan::plan_with_rename(&model.flow, &doc, &own, &name);
+        let said = if *line == Line::Name {
+            words::renamed(&own, &name)
+        } else {
+            words::card_set(&line_label, &shown_value, &name)
+        };
         match super::changed(
             shared,
             words::setting(&line_label, &shown_value, &own),
             edits,
-            words::card_set(&line_label, &shown_value, &name),
+            said,
         ) {
             Ok(out) => {
                 if *line == Line::Name {
@@ -702,6 +784,8 @@ fn position(x: usize, y: usize) -> Position {
 /// Draws the card `card` into `area`: its heading, its lines, what the
 /// highlighted line means, how the rest of the path changes, and what the
 /// terminal draws; with the list box under its line, while it is open.
+/// Returns where the console's cursor goes while a value is typed, on
+/// the entry's `_`.
 pub fn draw(
     shared: &Shared,
     model: &Model,
@@ -710,14 +794,12 @@ pub fn draw(
     buf: &mut Buffer,
     area: Rect,
     color: bool,
-) {
-    let Some(path) = path_of(card, new, model) else {
-        return;
-    };
+) -> Option<Position> {
+    let path = path_of(card, new, model)?;
+    let mut cursor = None;
     let editor = card.editor();
     let all = lines(&path, editor);
     let width = usize::from(area.width);
-    let rows = usize::from(area.height);
     let name = path.name.clone().unwrap_or_default();
     let mut s = Sheet::new(buf, area, color);
     s.crumb(if editor {
@@ -738,7 +820,7 @@ pub fn draw(
         let x = s.put_bold(x.saturating_add(1), 2, &name, Role::Terminal);
         s.put(x, 2, &format!(" · {vts}"), Role::Heading);
     }
-    let (first, count) = window(card, all.len(), rows);
+    let (first, count) = window(card, all.len(), area);
     let value_room = width.saturating_sub(VALUE_X).saturating_sub(1);
     for (i, line) in all.iter().enumerate().skip(first).take(count) {
         let y = TOP.saturating_add(i.saturating_sub(first));
@@ -755,8 +837,14 @@ pub fn draw(
             dim,
         );
         match (&card.open, here) {
-            (Open::Typing(t), true) => {
-                s.put(VALUE_X, y, &entry(t, value_room), row);
+            (Open::Replace(_) | Open::Typing(_), true) => {
+                let t = match &card.open {
+                    Open::Replace(entry) => entry.text(),
+                    Open::Typing(t) => t.as_str(),
+                    _ => "",
+                };
+                let x = s.put(VALUE_X, y, &entry(t, value_room), row);
+                cursor = cursor_at(area, x, y);
             }
             (_, true) if inline(line) => {
                 let c = choices(model, &path, line);
@@ -776,7 +864,7 @@ pub fn draw(
                 let x = s.put(
                     VALUE_X,
                     y,
-                    &fit(&shown(model, &path, line), value_room),
+                    &fit(&shown(shared, model, &path, line), value_room),
                     row,
                 );
                 s.put(
@@ -790,7 +878,7 @@ pub fn draw(
                 s.put(
                     VALUE_X,
                     y,
-                    &fit(&shown(model, &path, line), value_room),
+                    &fit(&shown(shared, model, &path, line), value_room),
                     row,
                 );
             }
@@ -798,36 +886,45 @@ pub fn draw(
     }
     let mut y = TOP.saturating_add(count).saturating_add(1);
     if let Some(line) = all.get(card.line) {
-        for a in about(model, &path, line, editor) {
+        for a in about(shared, model, &path, line, editor) {
             s.put(3, y, &fit(&a, width.saturating_sub(4)), Role::Dim);
             y = y.saturating_add(1);
         }
     }
-    let note = if editor {
-        words::NEW_PATH_NOTE
-    } else {
-        crate::words::REVISE_NOTE
-    };
-    s.put(3, y, &fit(note, width.saturating_sub(4)), Role::Waiting);
+    let note = note_rows(editor, width);
+    // a note of one row has a blank row under it, which a longer note
+    // takes
+    let blank = usize::from(note.len() < 2);
+    for line in note {
+        s.put(3, y, &line, Role::Waiting);
+        y = y.saturating_add(1);
+    }
     if !path.active && !path.none {
-        subflow(&mut s, shared, model, &path, y.saturating_add(2), width);
+        subflow(&mut s, shared, model, &path, y.saturating_add(blank), width);
     }
     if let (Open::List(list), Some(line)) = (&card.open, all.get(card.line)) {
         let c = choices(model, &path, line);
         let rect = list_rect(card, list, &c, all.len(), area);
         list.draw(&c, buf, rect, color);
     }
+    cursor
 }
 
-/// The terminal's subflow under its card, from row `y`: its look's font
-/// set, then the look, then its displays, left to right, and a line under
-/// them that names the vtlook the look draws, as the Effects tab found
-/// it. The font set is the section's `font-name`, else the first font of
-/// a built-in look that names its fonts, else vtium.conf's.
+/// The terminal's subflow under its card, from row `y`: under a heading
+/// of its own, one chain of names, such as `mono → warm → Virtual-1`: its
+/// look's font set, then the look, then its displays. A line under the
+/// chain names the vtlook the look draws, as the Effects tab found it.
+/// The font set is the section's `font-name`, else the first font of a
+/// built-in look that names its fonts, else vtium.conf's top-level
+/// `font-name`, else the first font of the default look, which vtium
+/// draws where nothing names a font. The chain's names stand one space from each arrow, so it
+/// reads as one line and never as a label and its value.
 ///
 /// References:
 /// - ADR-1204 D16: `vt-console` and `builtin` name their fonts, which win
 ///   over the top level's `font-name`; `default` names none.
+/// - The UI spec's every-screen.md, rule 14: a chain such as
+///   `mono → warm → Virtual-1` is not a field.
 fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: usize, width: usize) {
     let flow = &model.flow;
     s.put_bold(1, y, words::SUBFLOW_TITLE, Role::Heading);
@@ -844,17 +941,27 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
         .map(|l| l.frit.clone())
         .filter(|f| !f.is_empty())
         .or_else(|| {
-            let first = built_in?.chain(false).first()?;
+            let first = vtium_config_core::look::chain(built_in?).first()?;
             Some(first.font.name().to_owned())
         })
-        .map_or_else(
-            || words::FONT_SET_FROM_CONF.to_owned(),
-            |f| words::font_set_box(&f),
-        );
+        .or_else(|| {
+            flow.base
+                .set
+                .iter()
+                .rev()
+                .find(|(k, _)| k == "font-name")
+                .map(|(_, v)| v.clone())
+        })
+        // nothing names a font: the default look draws its own first font
+        .or_else(|| {
+            let first = vtium_config_core::look::chain(BuiltinLook::Default).first()?;
+            Some(first.font.name().to_owned())
+        })
+        .unwrap_or_default();
     let look = match &path.look {
         None => words::DEFAULT_LOOK.to_owned(),
-        Some(l) if parts::has_look(flow, l) => words::look_box(l),
-        Some(l) => words::look_box(&words::missing_look(l)),
+        Some(l) if parts::has_look(flow, l) => l.clone(),
+        Some(l) => words::missing_look(l),
     };
     let displays: Vec<String> = path
         .displays
@@ -877,7 +984,7 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
     .enumerate()
     {
         if i > 0 {
-            x = s.put(x, row, "  \u{2192}  ", Role::Dim);
+            x = s.put(x, row, " \u{2192} ", Role::Dim);
         }
         x = s.put(
             x,
@@ -914,11 +1021,15 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
 
 /// The full text behind the card's highlighted line, for F1: its label,
 /// its value, and what it means.
-pub fn full_text(model: &Model, new: &Path, card: &Card) -> Option<String> {
+pub fn full_text(shared: &Shared, model: &Model, new: &Path, card: &Card) -> Option<String> {
     let path = path_of(card, new, model)?;
     let line = lines(&path, card.editor()).into_iter().nth(card.line)?;
-    let mut text = format!("{}: {}.", label(model, &line), shown(model, &path, &line));
-    for a in about(model, &path, &line, card.editor()) {
+    let mut text = format!(
+        "{}: {}.",
+        label(model, &line),
+        shown(shared, model, &path, &line)
+    );
+    for a in about(shared, model, &path, &line, card.editor()) {
         text.push(' ');
         text.push_str(&a);
     }

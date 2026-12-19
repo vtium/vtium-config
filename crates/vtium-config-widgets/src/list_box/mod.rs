@@ -140,6 +140,20 @@ impl ListBox {
         }
     }
 
+    /// Reopen the box on a new set of choices, keeping an open search.
+    pub fn replace_choices<C>(&mut self, choices: &dyn Choices<C>) {
+        let mut next = Self::open(self.node, choices);
+        if let Some(mut filter) = self.filter.take() {
+            filter.replace_list(&ChoiceList {
+                node: self.node,
+                choices,
+            });
+            next.highlight = filter.highlighted().unwrap_or(0);
+            next.filter = Some(filter);
+        }
+        *self = next;
+    }
+
     /// The highlighted choice.
     pub fn highlight(&self) -> usize {
         self.highlight

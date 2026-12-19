@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Looks                    │ big                       used by the terminal desk
-   default · built in     │
-   vt-console · built in  │ Font set       proof
-   builtin · built in     │ Size           11 pt
-   big · 1 font missing   │ Color scheme   legacy, from vtium.conf
- Font sets                │ vtlook         No filter
-   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
-   latin1                 │ Smallest cell  any
-   minspec-16             │ Fonts          ○ 1 font missing
-   proof · 1 font missing │                [Enter] says which and why
-   tiny5                  │ ┌ as the console draws it ────────────────────────┐
- Color schemes            │ │user@desk:~/notes$ ls -l                         │
-   legacy                 │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   vga                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
-   nord                   │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
-   solarized              │ │user@desk:~/notes$ colors                        │
-   solarized-black        │ │red green yellow magenta cyan white              │
-   solarized-white        │ │grey red green yellow magenta cyan white         │
-   soft-black             │ │Bold text and italic text beside plain text.     │
-   base16-dark            │ └─────────────────────────────────────────────────┘
-   base16-light           │ Saving applies a size to the consoles at once.
+ Looks                          │ big
+   big  this console · 1 font … │ Used by        desk
+     11 pt JetBrains Mono       │ Font set       proof
+   default             built in │ Text font      JetBrains Mono
+     12 pt cullet-mono, then t… │ Size           11 pt
+   vt-console          built in │ Color scheme   same as every look: legacy
+     12 pt terminus, built in   │ Effects        No filter
+   builtin             built in │ Fonts          ○ 1 font missing
+     12 pt vtium-builtin, buil… │                [Enter] says which and why
+ ▾ Font sets and pointer themes │
+ Font sets                      │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐
+   broken                       │ │user@desk:~/notes$ ls -l                   │
+   latin1                       │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│
+   minspec-16                   │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│
+   proof         1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│
+   tiny5                        │ │user@desk:~/notes$ colors                  │
+ Color schemes                  │ │red green yellow magenta cyan white        │
+   legacy                       │ │grey red green yellow magenta cyan white   │
+   vga                          │ │Bold text and italic text beside plain text│
+   nord                         │ └───────────────────────────────────────────┘
+   solarized                    │ Save gives the consoles a new size at once.
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

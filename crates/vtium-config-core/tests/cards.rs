@@ -226,15 +226,11 @@ fn every_key_that_names_a_command_has_a_place_on_its_card() {
     );
     assert_eq!(
         card::in_the_tui(node("revert")).as_deref(),
-        Some(
-            "In the TUI: File › Revert to saved…; [r] Revert, in Save's review when vtium.conf changed on disk"
-        )
+        Some("In the TUI: File › Revert to saved…")
     );
     assert_eq!(
         card::in_the_tui(node("install")).as_deref(),
-        Some(
-            "In the TUI: [Ctrl+S] Save, on any tab; [o] Overwrite, in Save's review when vtium.conf changed on disk"
-        )
+        Some("In the TUI: [Ctrl+S] Save, on any tab")
     );
     assert_eq!(card::in_the_tui(node("report")), None);
 }

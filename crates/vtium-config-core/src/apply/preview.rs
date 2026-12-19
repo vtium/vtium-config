@@ -5,23 +5,29 @@
 //! The draft is the one a save writes ([`super::write_draft`]) for the
 //! configuration with the path applied, with the manifest line `preview`
 //! last. `apply` checks it as it checks any draft, stages its vtium.conf
-//! and batch file as a trial's candidate, puts the files it adds in place,
-//! and sends `preview` in place of `trial`. vtium applies the candidate,
-//! counts down 10 s, and always goes back. `apply` writes nothing under
-//! `/etc`, takes back the files it added, and prints `preview wait N`,
-//! then one of `preview kept N`, `preview reverted N`, `preview closed N`,
-//! `preview stopped N`, `preview older N`, `preview refused N ANSWER`, or
-//! `preview none` where no vtium with a control socket runs.
+//! and batch file as a trial's candidate, and sends `preview` in place of
+//! `trial`, with the session vtium-config runs in, which the manifest's
+//! `preview` line names. vtium applies the candidate and counts down 10 s.
+//! `k` keeps it running for that session until the person logs out, and
+//! any other key goes back. `apply` writes nothing under `/etc`: it
+//! refuses a draft that installs a font set, a color scheme or a font,
+//! which waits for Save, as `p` and `route use` say before they ask
+//! ([`crate::route::guard`]). It prints `preview wait N`, then one of
+//! `preview kept N`, `preview reverted N`, `preview closed N`, `preview
+//! stopped N`, `preview older N`, `preview refused N ANSWER`, or `preview
+//! none` where no vtium with a control socket runs.
 //!
 //! References:
-//! - ADR-1401 D12, "A preview is a trial that always goes back": vtium-config stages the draft with the path applied, sends `preview`, and keeps the path only on `ok`.
+//! - ADR-1401 D12, "A preview is a trial that always goes back", and its dated note of 2026-12-16: vtium-config stages the draft with the path applied, sends `preview`, and keeps the path only on `ok`.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed route lasts as long as a confirmed look.
 //! - ADR-1403 D7, "A complete path can be previewed first": `k` on the console keeps the path, as `a` would add it.
 
-use std::path::PathBuf;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 
 use vtium_settings::control::Answer;
 
-use crate::drafts::{Over, Session};
+use crate::drafts::{Over, Session, Unchanged};
 
 use super::trial::PREVIEW_LINE;
 use super::words;
@@ -105,7 +111,14 @@ impl Previewed {
 fn plan(session: &Session<'_>, name: &str, text: &str) -> Result<crate::draft::Plan, String> {
     let mut sink = Vec::new();
     let ready = session
-        .prepare_over(name, text, Over::Overwrite, false, &mut sink)
+        .prepare_over(
+            name,
+            text,
+            Over::Overwrite,
+            Unchanged::Skip,
+            false,
+            &mut sink,
+        )
         .map_err(|f| f.text().to_owned())?;
     ready
         .map(|r| r.plan)
@@ -132,6 +145,49 @@ pub fn write_root(
 ) -> Result<super::RootDraft, String> {
     let plan = plan(session, name, text)?;
     super::RootDraft::preview(&plan, &session.paths.targets())
+}
+
+/// The command that asks root to preview `text`, the configuration
+/// `name` with a route applied, and the draft it reads, which stays until
+/// this is dropped.
+pub struct Ask {
+    /// The command: `sudo vtium-config apply DIR` for the system's
+    /// configuration, `vtium-config apply DIR` with no sudo as root, and
+    /// the options and `apply DIR` for a folder the person named.
+    pub argv: Vec<OsString>,
+    /// Whether the command runs through sudo, which may ask for the
+    /// password.
+    pub sudo: bool,
+    /// The draft in a folder of root's own, which `argv` reads, when root
+    /// runs this.
+    _root: Option<super::RootDraft>,
+}
+
+/// The command that asks root to preview `text`, the configuration `name`
+/// with a route applied, with `program` this binary. As root it writes the
+/// draft into a folder of root's own and runs `apply DIR` itself; as the
+/// person it writes the draft among the install bundles and runs it as a
+/// save does. `Err` says why there is nothing to preview.
+///
+/// `p` on the Flow tab and `vtium-config route use` both ask through this.
+pub fn ask(session: &Session<'_>, name: &str, text: &str, program: &Path) -> Result<Ask, String> {
+    if rustix::process::geteuid().is_root() {
+        let draft = write_root(session, name, text)?;
+        return Ok(Ask {
+            argv: draft.argv(program),
+            sudo: false,
+            _root: Some(draft),
+        });
+    }
+    let targets = session.paths.targets();
+    let draft = write(session, name, text)?;
+    let route = super::route(&targets, &session.paths.sudo);
+    let argv = super::save_argv(&route, program, &targets, &draft);
+    Ok(Ask {
+        sudo: argv.first() == Some(&session.paths.sudo),
+        argv,
+        _root: None,
+    })
 }
 
 #[cfg(test)]

@@ -1,90 +1,20 @@
 # Looks and effects
 
-Where this chapter starts: the save of 2026-11-28 at 10:20 holds `osd = full` and My-Look at 12 pt, and the console draws 12 pt: `padnoir · 4 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.
+Where this chapter starts: the save of 2026-11-28 at 10:20 holds My-Look at 12 pt without root's `osd = full`, and the console draws 12 pt: `padnoir · 3 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.
 
 A look puts together what the console draws with: a font set and its size, a color scheme, a vtlook that holds the frame's filters, and a pointer theme. The pieces are resources. A look can use a resource only while it is active: root trusts it, and the batch, the list of active resources, holds it. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) decides how a look is assembled. The person wants a second look for the evening, with darker colors.
 
 ## The Looks tab's lists
 
-Alt+L opens the Looks tab. Its list holds the looks, then the font sets, the color schemes and the pointer themes, and the card beside it shows the highlighted entry. The looks start with vtium's three built-in looks, default, vt-console and builtin. My-Look's row counts 1 font missing and 2 not active, and its card says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
+Alt+L opens the Looks tab. Its list holds the looks first: My-Look, which this console draws, then vtium's three built-in looks, default, vt-console and builtin. A line under each look gives its size and font. The font sets, color schemes, and pointer themes follow in a section that starts open. The card beside the list shows the highlighted entry. My-Look's card counts 1 font missing and 2 not active, and says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
 
-With a color scheme highlighted, the card shows where the scheme comes from, its state and the looks that use it. Below that come its 16 colors and a line of text in its own foreground and background. vga is built in, so it is always active.
+A color scheme's card shows where the scheme comes from, whether it is active, and which looks use it. Below the 16 colors, a sample uses the scheme's foreground and background. The built-in schemes, including vga, are always active.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Color scheme vga
-   default · built in             │
-   vt-console · built in          │ File      built in
-   builtin · built in             │ State     ● always active
-   My-Look · 1 font missing, 2 n… │ Used by   My-Look
- Font sets                        │
-   broken                         │
-   cullet-mono · 1 font missing   │
-   latin1                         │
-   minspec-16                     │
-   proof                          │ ┌ vga's colors ───────────────────────────────────────────────┐
-   tiny5                          │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00   3 ██ #aa5500  │
- Color schemes                    │ │  4 ██ #0000aa   5 ██ #aa00aa   6 ██ #00aaaa   7 ██ #aaaaaa  │
-   legacy                         │ │  8 ██ #555555   9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55  │
-   vga                            │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff  15 ██ #ffffff  │
-   nord                           │ │                                                             │
-   solarized                      │ │  ~/notes $ ls -l todo.txt error done                        │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ └─────────────────────────────────────────────────────────────┘
-   broken                         │
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [c] Copy  [e] Edit  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
-```
+The file's location identifies who supplies the scheme. For example, paper ships with vtium in `/usr/share/vtium/palettes`, and the administrator keeps dusk in `/etc/vtium/palettes`. vtium cannot use loose because it fails the trust rule, or broken because it cannot read the file.
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 17, `vga`.*
+Pointer themes come last. The card previews the pointers at the console's pointer size, here 16 px. On a terminal that cannot display images, the card describes the five shapes and where each appears. For example, the hand marks a link or a button.
 
-The built-in schemes run from legacy to base16-light. paper ships with vtium in /usr/share/vtium/palettes, and dusk is the administrator's, in /etc/vtium/palettes. loose fails the trust rule, and broken does not read, so neither can be active. Enter on a scheme opens the same facts as a page of their own.
-
-The pointer themes come last. A pointer theme's card shows its pointers at the console's pointer size, here 16 px. This terminal shows no pictures, so the box names the five shapes in words and says where the console shows each one. In a terminal that shows pictures, the font helper draws the theme's own pointers in the box. Adwaita is installed and trusted, and not active. Space activates it, with every file in its folder.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Pointer theme Adwaita
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Folder    /usr/share/icons/Adwaita
-   broken                         │           every file in it is active while the folder is
-   cullet-mono · 1 font missing   │ State     ○ not active · trusted
-   latin1                         │ Used by   no look
-   minspec-16                     │
-   proof                          │
-   tiny5                          │
- Color schemes                    │
-   legacy                         │ ┌ its pointers at 16 px ──────────────────────────────────────┐
-   vga                            │ │ arrow   the usual pointer                                   │
-   nord                           │ │ text    over text you can select                            │
-   solarized                      │ │ hand    over a link or a button                             │
-   solarized-black                │ │ wait    while a program is busy                             │
-   solarized-white                │ │ resize  over an edge you can drag sideways                  │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ This terminal shows no pictures, so the box names the theme's …
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 28, `Adwaita`.*
-
-Below Adwaita is stray, which can never be active. Its card says why: "/usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves the theme's folder." Under that, it says "vtium treats a theme that fails the trust rule as missing."
+On Adwaita, Space would activate every file in the theme's folder. The next theme, stray, fails the trust rule because one of its symbolic links points outside the folder.
 
 ## Color schemes of your own
 
@@ -95,98 +25,63 @@ The person wants nord a little darker for the evening. A color scheme of the per
 - `[F2] Rename` gives a scheme a new name, and the looks that name it follow.
 - `[r] Remove` takes a scheme away, and asks first.
 
-Rename and Remove sit behind `[.] More`, with `[e] Edit`. Each act is one change, which Undo takes back and Save makes real. The person highlights nord and presses `c`. The form offers the name nord-copy, and the person makes it nord-dark.
+The person highlights nord and presses `c`. The form shows the original colors and suggests a name for the copy.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Copy of nord
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Name         nord-dark
-   broken                         │ Colors from  nord
-   cullet-mono · 1 font missing   │
-   latin1                         │
-   minspec-16                     │ [Enter] keeps it, as one change. [Esc] cancels.
-   proof                          │
-   tiny5                          │
- Color schemes                    │
-   legacy                         │ ┌ nord's colors ──────────────────────────────────────────────┐
-   vga                            │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
-   nord                           │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
-   solarized                      │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
-   solarized-black                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │  ~/notes $ ls -l todo.txt error done                        │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │
+ Looks                            │ Copy of nord
+   My-Look  this console · 1 fon… │
+     12 pt Cullet Mono            │ Name         nord-copy
+   default               built in │ Colors from  nord
+     automatic size, cullet-mono… │
+   vt-console            built in │
+     automatic size, terminus, b… │ [Enter] keeps the name as one change. [Esc] cancels.
+   builtin               built in │
+     automatic size, vtium-built… │
+ ▾ Font sets and pointer themes   │
+ Font sets                        │ ┌ nord's colors ──────────────────────────────────────────────┐
+   broken                         │ │  0 ██ #3b4252  1 ██ #bf616a  2 ██ #a3be8c  3 ██ #ebcb8b     │
+   cullet-mono     1 font missing │ │  4 ██ #81a1c1  5 ██ #b48ead  6 ██ #88c0d0  7 ██ #e5e9f0     │
+   latin1                         │ │  8 ██ #4c566a  9 ██ #bf616a 10 ██ #a3be8c 11 ██ #ebcb8b     │
+   minspec-16                     │ │ 12 ██ #81a1c1 13 ██ #b48ead 14 ██ #8fbcbb 15 ██ #eceff4     │
+   proof                          │ │                                                             │
+   tiny5                          │ │  ~/notes  todo.txt   Open folder                            │
+ Color schemes                    │ │  Copying   ████████████░░░░  75%                            │
+   legacy                         │ │   ✓ plan.txt       complete                                 │
+   vga                            │ │   ! draft.md       newer copy                               │
+   nord                           │ │   × budget.csv     access denied                            │
+   solarized                      │ │     Retry   Skip    View log                                │
+   solarized-black                │ │ ────────────────────────────────────                        │
+   solarized-white                │ └─────────────────────────────────────────────────────────────┘
+   soft-black                     │
+ Type a name for the copy of nord, then press [Enter].
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete  [Ctrl+S] Save                        [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 15, `nord`, row 5, `Name  nord-dark`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 23, `nord`, and row 5, `Name  nord-copy`.*
 
-Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card gives the file that Save writes. vtium draws a scheme's file only while the batch holds it, so the copy is active from the start. The top row counts one change.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Color scheme nord-dark
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ new, not saved
-   broken                         │ File      /etc/vtium/palettes/nord-dark.palette
-   cullet-mono · 1 font missing   │ State     ● active
-   latin1                         │ Used by   no look
-   minspec-16                     │
-   proof                          │
-   tiny5                          │
- Color schemes                    │
-   legacy                         │ ┌ nord-dark's colors ─────────────────────────────────────────┐
-   vga                            │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
-   nord                           │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
-   solarized                      │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
-   solarized-black                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │  ~/notes $ ls -l todo.txt error done                        │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
-   nord-dark · new, not saved     │ │                                                             │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 26, `nord-dark · new, not saved`.*
+The person types `nord-dark` and presses Enter. The draft activates the new scheme so a look can use it. The card shows the file that Save writes, `/etc/vtium/palettes/nord-dark.palette`. Ctrl+Z undoes the copy and its activation together.
 
 `e` opens the editor. A built-in or shipped scheme is copied before it is edited, so `e` on nord would have made the copy too. The editor lists the 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value. The arrows move between the colors. Enter opens the highlighted color's list box: Type a color first, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. `#` types the color as `#` and six hex digits. Each color kept is one change, which Ctrl+Z takes back.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme dusk › Edit
+ Color scheme nord-dark › Edit · new, not saved
 
   The 16 colors
-   0 black          ██ #182028      8 bright black   ██ #788088
-   1 red            ██ #dc5028      9 bright red     ██ #848c94
-   2 green          ██ #303840     10 bright green   ██ #9098a0
-   3 yellow         ██ #3c444c     11 bright yellow  ██ #9ca4ac
-   4 blue           ██ #485058     12 bright blue    ██ #a8b0b8
-   5 magenta        ██ #545c64     13 bright magenta ██ #b4bcc4
-   6 cyan           ██ #606870     14 bright cyan    ██ #c0c8d0
-   7 white          ██ #6c747c     15 bright white   ██ #ccd4dc
+   0 black          ██ #3b4252      8 bright black   ██ #4c566a
+   1 red            ██ #bf616a      9 bright red     ██ #bf616a
+   2 green          ██ #a3be8c     10 bright green   ██ #a3be8c
+   3 yellow         ██ #ebcb8b     11 bright yellow  ██ #ebcb8b
+   4 blue           ██ #81a1c1     12 bright blue    ██ #81a1c1
+   5 magenta        ██ #b48ead     13 bright magenta ██ #b48ead
+   6 cyan           ██ #88c0d0     14 bright cyan    ██ #8fbcbb
+   7 white          ██ #e5e9f0     15 bright white   ██ #eceff4
 
-  Foreground        ██ #d8d8d8     Background        ██ #181818
+  Foreground        ██ #d8dee9     Background        ██ #2e3440
   Cursor            not set        Selection         not set
 
 
@@ -201,320 +96,225 @@ Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More          [q] Quit
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More          [q] Quit
 ```
 
-*This block is the Looks tab's screen golden `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
+*Marks: The Looks tab and color 0, black, are highlighted.*
 
-The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the color scheme nord-night? No look uses it." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
+The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The Used by line reads “no look”, so renaming the scheme changes no look. Then `r` asks "Remove the scheme nord-night? No look uses the scheme." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
 
 ## Two questions on the way
 
-`w` in Looks lets programs resize the grid, which changes a setting, so it asks first. The question takes the line above the action bar, and the bar holds the answers. The person presses Esc, and nothing changes.
+The person highlights My-Look and presses `w`. vtium-config asks whether to let programs set the console's rows and columns. The question explains that vtium resizes the font to match. Esc cancels.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ My-Look                            used by the terminal console
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Font set       cullet-mono
-   broken                         │ Size           12 pt
-   cullet-mono · 1 font missing   │ Color scheme   vga
-   latin1                         │ vtlook         No filter
-   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Smallest cell  any
-   tiny5                          │ Fonts          ○ 1 font missing, 2 not active
- Color schemes                    │                [Enter] says which and why
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
-   vga                            │ │user@desk:~/notes$ ls -l                                     │
-   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-white                │ │user@desk:~/notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
- Turn on Text area size set by programs? This sets allow-window-ops = on, so a program can set the …
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Yes  [Esc] Cancel
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font missing, 2 n…`.*
-
-`r` on a look deletes it, so it asks first too: "Delete the look My-Look? The terminal console then takes the default look." The person presses Esc again.
+`r` on a look deletes it, so it asks first too: "Delete the look My-Look? The display group console then uses the default look." The person presses Esc again.
 
 ## Removing a font set
 
-The font set broken does not read: its card says "It does not read: broken.vtfrit:2: antialias= takes auto or no". No look uses it. `r` on it marks it for removal at the next save, without a question, and `r` again takes the mark back. The mark is one change.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Font set broken                                 used by no look
-   default · built in             │
-   vt-console · built in          │ removed at the next save
-   builtin · built in             │ No font set of this name is installed or added.
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Fonts by role
-   broken · removed at the next … │   No look uses it, so vtium-config does not check its fonts.
-   cullet-mono · 1 font missing   │
-   latin1                         │
-   minspec-16                     │
-   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
-   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
- Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   nord                           │ │user@desk:~/notes$ colors                                    │
-   solarized                      │ │red green yellow magenta cyan white                          │
-   solarized-black                │ │grey red green yellow magenta cyan white                     │
-   solarized-white                │ │Bold text and italic text beside plain text.                 │
-   soft-black                     │ │┌──────────┬──────────┐                                      │
-   base16-dark                    │ ││ name     │ size     │                                      │
-   base16-light                   │ │├──────────┼──────────┤                                      │
-   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   dusk                           │ └─────────────────────────────────────────────────────────────┘
-   loose                          │ Pictures need a terminal with kitty graphics.
- Font set broken is removed at the next save. [r] again takes the mark back.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `broken · removed at the next …`.*
+The card for the font set broken points to line 2 of `broken.vtfrit`, where `antialias=` needs `auto` or `no`. No look uses this font set. Pressing `r` marks it for removal and shows “Save removes the font set broken. [r] again cancels the removal.” The person presses `r` again to leave the file in place.
 
 ## A new look
 
-`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 2 not saved while the name is typed: the removal of broken and the new look. Enter keeps the name, which is the third step. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors. `c` (Copy) would instead start from the highlighted look, a built-in one included, with every key that look sets.
+`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 1 not saved while the name is typed: the new look. Enter keeps the name, which is the second step. Each choice starts as what vtium.conf gives a look that sets nothing: no font, the automatic size, and legacy's colors. `c` (Copy) would instead start from the highlighted look, a built-in one included, with every key that look sets.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       used by no terminal
-
+ new-look · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font set       none, from vtium.conf
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
-   vtlook         No filter
-   Pointer theme  vtium's own pictures, from vtium.conf
-   Smallest cell  any
- Saving applies a size to the consoles at once.
-
- Fonts by role                                                                         ● all active
-   The font set names no font file vtium-config can check.
-
-
-
-
-
-
-
-
-
-
-
-
-
+   Font set       built in
+   Text font      cullet-mono, then terminus, built in
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
+   Effects        No filter
+   ▸ More details
+ Save gives the consoles a new size at once.
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐
+ │user@desk:~/notes$ ls -l                                                                        │
+ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
+ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
+ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh                                              │
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  Evening`.*
 
-Enter on Font set opens a list box of the font sets, and the person picks cullet-mono. Once the look has a font set, the card lists its fonts by role. The person leaves the size automatic. Enter on Color scheme opens the schemes, and the person picks nord.
+The person chooses Text font and picks DejaVu Sans Mono from the active families. No existing set matches, so vtium-config creates `dejavu-sans-mono` and shows that name on the Font set line. The person leaves the size automatic and picks nord under Color scheme.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                        used by no terminal
-
+ Evening · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font set       cullet-mono
-   Size           automatic, from vtium.conf
-   Color scheme   legacy, from vtium.conf
-   vtlook        ┌───────────────────────────┐
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf
-   Smallest cell │ ○ legacy                  │
- Saving applies a│ ○ vga                     │.
-                 │ ○ nord                    │
- Fonts by role   │ ○ solarized               │                     1 font not active · [A] Activate
-   Text          │ ○ solarized-black         │                   ● active
-   Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates it
-   Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text          │ ○ base16-dark             │                   ✗ missing  [Enter] says why
-                 │ ○ base16-light            │
-                 │ ○ custom                  │
-                 │ ○ paper                   │
-                 │ ○ dusk                    │
-                 └───────────────────────────┘
-
-
-
-
-
+   Font set       dejavu-sans-mono
+   Text font      DejaVu Sans Mono
+   Size           same as every look: automatic
+   Color scheme   same as every look: legacy
+                 ┌──────────────────────────────┐
+                 │ ● same as every look: legacy │
+                 │ ○ legacy                     │
+                 │ ○ vga                        │
+                 │ ○ nord                       │
+                 │ ○ solarized                  │
+                 │ ○ solarized-black            │
+                 │ ○ solarized-white            │
+                 │ ○ soft-black                 │
+                 │ ○ base16-dark                │
+                 │ ○ base16-light               │
+                 │ ○ custom                     │
+                 │ ○ paper                      │
+                 │ ○ dusk                       │
+                 └──────────────────────────────┘
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `Color scheme  same as every look: legacy`, row 14, `○ nord`.*
 
-The vtlook line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line lists only the active themes, so Adwaita is not in it, and the person keeps vtium's own pictures with Esc.
+The Effects line lists the vtlooks, and the box marks the one that does not read. The person picks sepia, the administrator's vtlook, for the third choice. The Pointer theme line, under More details, lists only the active themes, so Adwaita is not in it, and the person leaves it at vtium's own pictures.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 4 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Evening                                                                        used by no terminal
-
+ Evening · [u] Try it now
+   Used by        no display group  [Enter] Make it the console's look
    Name           Evening
-   Font set       cullet-mono
-   Size           automatic, from vtium.conf
+   Font set       dejavu-sans-mono
+   Text font      DejaVu Sans Mono
+   Size           same as every look: automatic
    Color scheme   nord
-   vtlook         No filter
-   Pointer theme ┌────────────────────────┐m vtium.conf
-   Smallest cell │ ● No filter            │
- Saving applies a│ ○ amber                │nce.
+   Effects        No filter
+                 ┌────────────────────────┐
+                 │ ● No filter            │
+                 │ ○ amber                │
                  │ ○ crt                  │
- Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
-   Text          │ ○ sepia                │                      ● active
-   Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
-   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-
-
-
-
-
-
-
-
-
-
+                 │ ○ green, does not read │
+                 │ ○ sepia                │
+                 └────────────────────────┘
+ │user@desk:~/notes$ colors                                                                       │
+ │red green yellow magenta cyan white                                                             │
+ │grey red green yellow magenta cyan white                                                        │
+ │Bold text and italic text beside plain text.                                                    │
+ │┌──────────┬──────────┐                                                                         │
+ ││ name     │ size     │                                                                         │
+ │├──────────┼──────────┤                                                                         │
+ ││ plan.txt │ 1.8 KiB  │                                                                         │
+ │└──────────┴──────────┘                                                                         │
+ │Accents: café, naïve, Ångström, Straße, žluťoučký                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 10, `Effects  No filter`, row 16, `○ sepia`.*
 
-Each choice adds a line to the look, so the top row counts 6 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look, after the three built-in looks. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
+The top row now counts five changes. Esc returns to the list, where Evening appears below My-Look. The preview names both the set `dejavu-sans-mono` and its text font, DejaVu Sans Mono. The list marks the set `new, not saved`. No terminal uses Evening yet. [Chapter 6](06-flow.md) gives looks to terminals.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Evening                                     used by no terminal
-   default · built in             │
-   vt-console · built in          │ Font set       cullet-mono
-   builtin · built in             │ Size           automatic, from vtium.conf
-   My-Look · 1 font missing, 2 n… │ Color scheme   nord
-   Evening · 1 font missing, 2 n… │ vtlook         sepia
- Font sets                        │ Pointer theme  vtium's own pictures, from vtium.conf
-   broken · removed at the next … │ Smallest cell  any
-   cullet-mono · 1 font missing   │ Fonts          ○ 1 font missing, 2 not active
-   latin1                         │                [Enter] says which and why
-   minspec-16                     │ ┌ as the console draws it ────────────────────────────────────┐
-   proof                          │ │user@desk:~/notes$ ls -l                                     │
-   tiny5                          │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
- Color schemes                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   legacy                         │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   vga                            │ │user@desk:~/notes$ colors                                    │
-   nord                           │ │red green yellow magenta cyan white                          │
-   solarized                      │ │grey red green yellow magenta cyan white                     │
-   solarized-black                │ │Bold text and italic text beside plain text.                 │
-   solarized-white                │ │┌──────────┬──────────┐                                      │
-   soft-black                     │ ││ name     │ size     │                                      │
-   base16-dark                    │ │├──────────┼──────────┤                                      │
-   base16-light                   │ ││ plan.txt │ 1.8 KiB  │                                      │
-   paper                          │ │└──────────┴──────────┘                                      │
-   dusk                           │ └─────────────────────────────────────────────────────────────┘
-   loose                          │ Pictures need a terminal with kitty graphics.
+ Looks                            │ Evening
+   My-Look  this console · 1 fon… │ Used by        no display group
+     12 pt Cullet Mono            │ Font set       dejavu-sans-mono
+   Evening                        │ Text font      DejaVu Sans Mono
+     automatic size, DejaVu Sans… │ Size           same as every look: automatic
+   default               built in │ Color scheme   nord
+     automatic size, cullet-mono… │ Effects        sepia
+   vt-console            built in │
+     automatic size, terminus, b… │
+   builtin               built in │
+     automatic size, vtium-built… │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
+ ▾ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
+ Font sets                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   broken                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   cullet-mono     1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   dejavu-sans-m…  new, not saved │ │user@desk:~/notes$ colors                                    │
+   latin1                         │ │red green yellow magenta cyan white                          │
+   minspec-16                     │ │grey red green yellow magenta cyan white                     │
+   proof                          │ │Bold text and italic text beside plain text.                 │
+   tiny5                          │ │┌──────────┬──────────┐                                      │
+ Color schemes                    │ ││ name     │ size     │                                      │
+   legacy                         │ │├──────────┼──────────┤                                      │
+   vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
+   nord                           │ │└──────────┴──────────┘                                      │
+   solarized                      │ └─────────────────────────────────────────────────────────────┘
+   solarized-black                │ Font set dejavu-sans-mono is unsaved. Press [Ctrl+S] to save a…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Evening · 1 font missing, 2 n…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 6, `Evening`.*
 
 ## A new font set
 
-The Looks tab also makes font sets: `n` among the font sets opens the form. A font set names a font for each role, and vtium tries the roles in row order, so each later font supplies what the ones before it lack. `[F1] About font sets` explains font sets and each role.
+The person highlights cullet-mono under Font sets and presses `n` for New font set. Under Text font, Regular is the face the console uses for ordinary text. The first choice fills in the active styles from the same family. The person can change each style separately.
+
+A style without its own font shows `Synthetic (from regular)`. To draw bold, vtium thickens the regular letter. For italic, it slants the letter. For bold italic, it does both, even when Bold has a font of its own. If a chosen style lacks a letter, vtium draws that letter the same way.
+
+Regular describes a style. Under Additional fonts, Scripts can hold several fonts for different writing systems. For example, a person who writes mostly in Arabic can choose an Arabic font for Regular. Someone who uses Cullet Mono for Regular can add an Arabic font under Scripts for letters Cullet Mono lacks.
+
+`No extra font` leaves the characters of that role to the fonts already in the set. Fallback is the last font vtium tries.
+
+Under Drawing, each row covers a group of characters. An inherited row shows the set's choice. The default is vtium's own shapes, called sprites. Auto uses sprites where the font lacks a character. None shows the missing character marker for the whole group. A setting in `vtium.conf` takes priority.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set
 
-   Text font          none
-   Box drawing        vtium's own lines, unless the text font has them all
-   Scripts            none
-   Symbols and icons  none
-   Emoji              none
-   Fallback           none
-   Name               made from the text font
+ Text font
+   Regular            Choose a font
+   Bold               Synthetic (from regular)
+   Italic             Synthetic (from regular)
+   Bold italic        Synthetic (from regular)
+ Additional fonts     Each font adds characters the ones above lack.
+   Scripts            No extra font
+   Symbols and icons  No extra font
+   Emoji              No extra font
+   Fallback           None
+ Drawing
+   Box drawing        vtium sprites (inherited)
+   Block elements     vtium sprites (inherited)
+   Braille            vtium sprites (inherited)
+   Sextants           vtium sprites (inherited)
+   Octants            vtium sprites (inherited)
+   Legacy computing   vtium sprites (inherited)
+
+   Name               new-font-set
    Add this font set
 
- vtium tries the fonts in row order; each one supplies what those above lack.
-
-
-
-
-
-
-
-
-
-
-
 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] About font sets  [Ctrl+F] Find            [q] Quit
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] About font sets  [Ctrl+S] Save  [.] More  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Bold headings on rows 5, 10, and 15. Highlighted: the Looks tab, row 6, `Regular  Choose a font`.*
 
-Enter on a role opens Other… first, then the active fonts that can fill it, the font built into vtium among them.
+Enter on a font role lists active fonts. The list shows the file type and spacing and marks fonts in use. Ctrl+A includes hidden families. F1 gives the file path. Other… lets the person type a name. Enter on the last row adds the set to the draft. Here the person presses Esc to leave the form unchanged.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- New font set
+To edit a set for Evening alone, the person opens Evening's card and presses `e` for Edit set. When another look shares the set or a package supplies it, keeping the edit gives Evening its own copy. Undo takes back the copy and the assignment together.
 
-   Text font          none
-   Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ Other…                                                    │
-   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Fallback          │ ○ vtium-builtin     built in                                │
-   Name              └─────────────────────────────────────────────────────────────┘
-   Add this font set
-
- vtium tries the fonts in row order; each one supplies what those above lack.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
-
-The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
+To change a personal set for all its looks, the person opens the set under Font sets and chooses `[e] Edit roles`. Editing a packaged set here makes a copy without assigning it to a look.
 
 ## Effects
 
@@ -523,7 +323,7 @@ Alt+E opens Effects. A vtlook chooses filters in two layers. The color layer is 
 The list has four groups: the vtlooks, the color maps, the shaders and the filters. Each filter's row says which paths draw it. Enter on "Show: All ▾" shows one group or all of them. padnoir has the five shaders active, and the box beside the list says that this terminal shows no pictures.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
@@ -536,21 +336,21 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
-  mine.cube  your own           │
- Shaders                        │
-  curvature.v… ● active         │
-  glow.vtshad… ● active         │
-  mask.vtshad… ● active         │
-  scanlines.v… ● active         │
-  sharpen.vts… ● active         │
- Filters                        │
-  gamma       color: CPU+GPU    │
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
+  warm.cube  ○ not active       │ │                                                               │
+  loose.cube not active · trust │ │                                                               │
+  mine.cube  your own           │ │                                                               │
+ Shaders                        │ │                                                               │
+  curvature.v… ● active         │ │                                                               │
+  glow.vtshad… ● active         │ │                                                               │
+  mask.vtshad… ● active         │ │                                                               │
+  scanlines.v… ● active         │ │                                                               │
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
+  color-blind color: CPU+GPU    │ This terminal cannot display images, so effects cannot be
+  cube        color: CPU+GPU    │ previewed here.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help        [F10] Menu  [q] Quit
 ```
@@ -560,9 +360,9 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
 Enter on a vtlook opens its detail: its file, whether it reads, its filters in order with their settings, and the color maps it names. The detail does not show the requirements or which displays meet them yet. sepia, the vtlook that Evening uses, reads the color map sepia.cube.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook sepia   administrator's   used by Evening
+ vtlook sepia · administrator's · used by Evening
 
    File      /etc/vtium/looks/sepia.vtlook
    Reads     without errors
@@ -571,7 +371,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
  Color layer, in order
    1  cube       file sepia.cube
 
- Color maps it names
+ Color maps used by this vtlook
    /etc/vtium/looks/sepia.cube   ● active
 
  Requires   in the file's [requires] section, not shown here yet
@@ -589,21 +389,21 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A head that names this vtlook draws the built-in vtlook instead, and its log says where."
+The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A display group that names this vtlook draws the built-in vtlook instead. vtium's log says where the error is."
 
 Enter on scanlines shows its layer, what it does, which paths draw it, its shader file, and its settings with their defaults. The crt preset is the one vtlook that names it here. vtium also declares a filter named crt, which has no shader file, so its row says `no file`. A vtlook can name it, and vtium checks its settings and leaves it out of the picture.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter scanlines   spatial filter · CPU+GPU   in vtlooks crt
+ Filter scanlines · spatial filter · CPU+GPU · in vtlooks crt
 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.
    Does      Darkens the last row of every period rows of the picture.
    State     drawn on the CPU path and the GPU path
    File      /usr/share/vtium/shaders/scanlines.vtshader
@@ -612,7 +412,7 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
    period     3        integer, 2 to 8: Rows from one dark line to the next.
    strength   0.3      number, 0 to 1: How much each line darkens: 0 leaves it, 1 makes it black.
 
- vtlooks that name it
+ vtlooks that name this filter
    crt
 
 
@@ -628,21 +428,21 @@ Enter on scanlines shows its layer, what it does, which paths draw it, its shade
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-A filter needs no activating, and Space on one says so: "A filter needs no activating: a vtlook uses one by naming it in a section." A color map does need it. Space on a color map that a look uses asks first and names that look, and the person presses Esc.
+A filter needs no activating, and Space on one says so: "You do not activate a filter. A vtlook names each filter in a section." A color map does need it. Space on a color map that a look uses asks first and names that look, and the person presses Esc.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         2–21 of 27 │ Color map sepia.cube
+ Show: All ▾         2–20 of 27 │ Color map sepia.cube
                                 │
-  amber      preset             │ file    /etc/vtium/looks/sepia.cube
-  crt        preset             │ state   ● active · trusted
-  green      preset, hidden     │ used by Evening, through the vtlook sepia
+  amber      preset             │ file     /etc/vtium/looks/sepia.cube
+  crt        preset             │ state    ● active · trusted
+  green      preset, hidden     │ used by  Evening, through the vtlook sepia
   green      admin's, error     │
   sepia      admin's            │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐
  Color maps                     │ │                                                               │
@@ -655,15 +455,15 @@ A filter needs no activating, and Space on one says so: "A filter needs no activ
   glow.vtshad… ● active         │ │                                                               │
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
-  sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ This terminal shows no pictures, so vtium-config cannot show eff…
-  gamma       color: CPU+GPU    │
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
-  levels      color: CPU+GPU    │
- Deactivate the color map sepia.cube? Evening uses it through the vtlook sepia; once saved, those l…
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
+  color-blind color: CPU+GPU    │ This terminal cannot display images, so effects cannot be
+  cube        color: CPU+GPU    │ previewed here.
+ Deactivate the color map sepia.cube? Evening uses the color map through the vtlook sepia. After you
+ save, these looks draw with no filter.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
@@ -683,36 +483,36 @@ The Effects tab reads vtlooks and shaders and does not yet make or change them. 
 
 ## Saving the evening look
 
-The person presses Ctrl+S. Save's review counts the six changes, shows the new look's lines, and lists the font set it removes. The check's four warnings stay, since none of them stops a save. [Chapter 3](03-saving.md) walks through the review.
+The person presses Ctrl+S. Save's review says in words what saving changes: Evening uses DejaVu Sans Mono, sets its vtlook to sepia, and uses the color scheme nord. A line under them counts the one font set that the save writes. The check's three warnings stay, since none of them stops a save. [Chapter 3](03-saving.md) walks through the review.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  6 changes · 1 font set change                                                                   │
+│  What saving changes:                                                                            │
+│    The look Evening uses DejaVu Sans Mono.                                                       │
+│    The look Evening sets vtlook to sepia.                                                        │
+│    The look Evening uses the color scheme nord.                                                  │
+│    1 font set                                                                                    │
 │                                                                                                  │
-│  A font set names a font this machine lacks:                                                     │
+│  A font required by a font set is missing:                                                       │
 │    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
 │  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
-│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
 │                                                                                                  │
-│  @@ [look Evening]                                                                               │
-│      7 +[look Evening]                                                                           │
-│      8 +vtlook = sepia                                                                           │
-│      9 +palette = nord                                                                           │
-│     10 +font-name = cullet-mono                                                                  │
-│     11 +                                                                                         │
-│  Font sets it changes                                                                            │
-│         -broken  (removed)                                                                       │
-│                                                                                                  │
-│  3 warnings: you can save with them, or fix them first.                                          │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
+│  2 warnings: you can save with them, or fix them first.                                          │
+│    Fonts       A font that the configuration uses is not active.                                 │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Running vtiums reload the new vtium.conf and font sets.                                         │
-│  Before saving, vtium-config offers a restart where a change needs one.                          │
+│  vtium on each VT reloads the new vtium.conf and font sets.                                      │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
@@ -720,6 +520,6 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-Ctrl+S again saves through sudo, as in [chapter 3](03-saving.md). A new look, a font set that goes and a color scheme all take effect when vtium reloads, so Save asks nothing about a restart. Save's last screen says that VT 1 reloaded the new file, and that its sessions keep running. Enter goes back to the tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
+Ctrl+S again saves through sudo, as in [chapter 3](03-saving.md). A new look, a new font set and a color scheme all take effect when vtium reloads, so Save asks nothing about a restart. The save has nothing more to say, so Save closes its review and goes back to the Effects tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 5 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
 
-Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.
+Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with DejaVu Sans Mono in the new font set dejavu-sans-mono, nord and the vtlook sepia: `padnoir · 3 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.

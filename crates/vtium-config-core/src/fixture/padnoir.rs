@@ -1,5 +1,5 @@
 //! The screen map's machine, as the old TUI's fixture holds it: the
-//! installed vtium.conf of the goldens that open a draft, with two heads,
+//! installed vtium.conf of the baselines that open a draft, with two heads,
 //! a look and three rules; the configuration workstation, which adds one
 //! line to that file and is not saved; a second configuration, spare, the
 //! same as the installed file; one version in the installed history; five
@@ -19,18 +19,18 @@ use crate::ui::Shared;
 
 /// The installed vtium.conf: two heads, a look, and three rules, the
 /// second naming the keyboard at `pci-0:3.3`.
-pub const INSTALLED: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
+pub const INSTALLED: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[display-group desk]\nlook = big\n[display-group panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
 
 /// The open configuration's name.
 pub const NAME: &str = "workstation";
 
 /// The open configuration's vtium.conf: the installed file with one line
 /// more, a size for the look big, which is the one change not saved.
-pub const DRAFT: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
+pub const DRAFT: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[display-group desk]\nlook = big\n[display-group panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
 
 /// The version in the installed history, which the save before this one
 /// replaced.
-pub const VERSION: &str = "# mine\nfont-name=vtium-builtin\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[head desk]\nlook = proof\n[head panel]\n[rules]\ndisplay * -> desk\n"; // not on screen: the fixture's stand-in for a machine
+pub const VERSION: &str = "# mine\nfont-name=vtium-builtin\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[display-group desk]\nlook = proof\n[display-group panel]\n[rules]\ndisplay * -> desk\n"; // not on screen: the fixture's stand-in for a machine
 
 /// When that version was replaced, in seconds since 1970: 2026-11-27 at
 /// 09:00 UTC.

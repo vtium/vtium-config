@@ -1,7 +1,7 @@
 == map machine, 100×30: settings.section (keys: 5 Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              unset                   default     
@@ -28,9 +28,9 @@
                                      │   blink-text             partial                 default     
   font-name: the console's font.                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes            [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB............................................
 ....................................................................................................
 .bbbbbbbb..............................bbbbbbbbbbbbbb...............................................
 ....................................................................................................
@@ -59,11 +59,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr...........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..........bbbrrrrrr
 == map machine, 80×25: settings.section (keys: 5 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              unset              default 
@@ -85,9 +85,9 @@
                           │   glyph-source-legacy    unset              default 
   font-name: the console's font.                                                
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [Ctrl+S] Save  [.] More              [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -111,11 +111,11 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbrrrrrr.......bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr
 == large machine, 100×30: settings.section (keys: 5 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              unset                   default     
@@ -142,7 +142,7 @@
                                      │   blink-text             partial                 default     
   font-name: the console's font.                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes            [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,11 +173,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr...........bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..........bbbrrrrrr
 == large machine, 80×25: settings.section (keys: 5 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              unset              default 
@@ -199,9 +199,9 @@
                           │   glyph-source-legacy    unset              default 
   font-name: the console's font.                                                
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [Ctrl+F] Search  [F1] About this key  [.] More        [q] Quit 
+ [Enter] Change  [Ctrl+F] Search  [Ctrl+S] Save  [.] More              [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbrrrrrr.......bbbrrrrrr
+.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr

@@ -82,23 +82,14 @@ fn step(rng: &mut Rng) -> Step {
             1 => Text::new(&text(rng, TYPE_MAX)).map(Step::Type),
             2 => Label::new(&text(rng, LABEL_MAX)).map(Step::Click),
             3 => Label::new(&text(rng, LABEL_MAX)).map(Step::ClickMouse),
-            4 => Label::new(&text(rng, LABEL_MAX)).map(|l| {
-                Step::Expect(if rng.below(2) == 0 {
-                    Expectation::Shows(l)
-                } else {
-                    Expectation::ShowsNot(l)
-                })
-            }),
-            5 => Node::new(rng.pick(&["fonts", "looks.look", "a-b.c_d.0"]))
-                .map(|n| Step::Expect(Expectation::At(n))),
-            6 => {
-                let status = rng.below(256) as u8;
-                Some(Step::Expect(rng.pick(&[
-                    Expectation::Saved,
-                    Expectation::Unsaved,
-                    Expectation::Exited(status),
-                ])))
-            }
+            4..=6 => Node::new(rng.pick(&[
+                "fonts",
+                "looks.look",
+                "a-b.c_d.0",
+                "any.save.done",
+                "any.question.system-font",
+            ]))
+            .map(|n| Step::Expect(Expectation::At(n))),
             7 => Pause::from_millis(1 + rng.below(60_000) as u32).map(Step::Sleep),
             8 => Name::new(rng.pick(&["a", "after-save", "v1.2_b"])).map(Step::Screenshot),
             9 => Comment::new(&text(rng, 200)).map(Step::Comment),

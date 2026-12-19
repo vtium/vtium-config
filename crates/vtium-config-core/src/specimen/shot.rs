@@ -16,9 +16,9 @@ use std::path::PathBuf;
 
 use vtium_font::Cell;
 
+use super::Picture;
 use super::draw::whole_cells;
 use super::gpu::{self, GlAt, Gpu};
-use super::{PICTURE_MAX, Picture};
 
 /// A picture of the console with a change applied (ADR-1201 D4): the TUI's
 /// screen laid out at the grid the change gives on the display, drawn in
@@ -29,14 +29,18 @@ use super::{PICTURE_MAX, Picture};
 pub struct Shot {
     /// The font, a frit's name or a built-in font's.
     pub font: String,
+    /// The set's text before Save, where the document changes it.
+    pub draft: Option<std::sync::Arc<str>>,
+    /// The console settings that override this set's drawing choices.
+    pub drawing: vtium_settings::glyph::Drawing,
     /// The pixel height the font is asked for.
     pub height: u32,
-    /// The font's cell at that height, and the height its faces draw at.
+    /// The helper's native cell and the height its faces draw at.
     pub cell: Cell,
     pub face_height: u32,
     /// The display's size in pixels.
     pub display: (u32, u32),
-    /// The columns and rows `cell` gives on `display`.
+    /// The columns and rows the scaled cell gives on `display`.
     pub grid: (usize, usize),
     /// The TUI's screen at `grid`.
     pub screen: Vec<vtium_config_widgets::canvas::Row>,
@@ -48,11 +52,6 @@ pub struct Shot {
     /// The most pixels the picture takes, across and down: the preview
     /// area.
     pub max: (u32, u32),
-    /// Whether the picture takes the whole of `max`, as the Looks tab's
-    /// picture of a look fills its frame: the screen's content from the
-    /// top left, and the rest in the palette's background. Otherwise the
-    /// picture is whole character cells of the content ([`shown`]).
-    pub fill: bool,
     /// The effect the picture is drawn through, which the Effects tab
     /// previews, or none.
     pub filter: Option<Filtered>,
@@ -80,9 +79,25 @@ impl SchemeColors {
         }
     }
 
-    /// The palette of these colors, over xterm's cube and grey ramp.
-    pub fn palette(&self) -> vtium_term::Palette {
-        vtium_term::Palette::custom(self.sixteen, self.fg, self.bg)
+    /// Resolve a sample span to its final ink and paper, including reverse video.
+    /// The scheme list and the rendered test card use the same colors.
+    pub fn pair(
+        &self,
+        style: vtium_config_widgets::color::Style,
+        color: bool,
+    ) -> (vtium_term::Rgb, vtium_term::Rgb) {
+        let pick = |c: vtium_config_widgets::color::Color| {
+            self.sixteen.get(usize::from(c.index())).copied()
+        };
+        let (fg, bg) = if color {
+            (
+                style.fg.and_then(pick).unwrap_or(self.fg),
+                style.bg.and_then(pick).unwrap_or(self.bg),
+            )
+        } else {
+            (self.fg, self.bg)
+        };
+        if style.reverse { (bg, fg) } else { (fg, bg) }
     }
 }
 
@@ -393,20 +408,13 @@ fn level(x: f32) -> u8 {
 /// The size of the picture of `shot`, as the detailed specimen is sized:
 /// whole character cells of the screen's content, from its top left, as
 /// many columns and rows as the shot's `max` holds and at most
-/// [`PICTURE_MAX`] (see `whole_cells`). Each glyph keeps its own pixel
-/// size, so a bigger cell gives a bigger picture. A shot that fills its
-/// frame takes the whole of `max`, at most [`PICTURE_MAX`], where one
-/// character cell fits in it.
+/// [`super::PICTURE_MAX`]. The preview fits the content to the frame.
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
-    let (cell, (dw, dh)) = (shot.cell, shot.display);
+    let (cell, (dw, dh)) = (super::drawn_cell(shot.cell, shot.face_height), shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
-    let cells = whole_cells(cell, content(shot), shot.max)?;
-    if !shot.fill {
-        return Ok(cells);
-    }
-    Ok((shot.max.0.min(PICTURE_MAX.0), shot.max.1.min(PICTURE_MAX.1)))
+    whole_cells(cell, content(shot), shot.max)
 }
 
 /// The columns and rows of `shot`'s screen that hold something to see:
@@ -418,11 +426,9 @@ fn content(shot: &Shot) -> (u32, u32) {
     for (row, line) in shot.screen.iter().take(shot.grid.1).enumerate() {
         let mut col = 0usize;
         for span in line {
-            let filled = span.style.bg.is_some() || span.style.reverse;
+            let filled = span.style.bg.is_some() || span.style.reverse || span.style.underline;
             for c in shown_text(span).chars() {
-                col = col.saturating_add(
-                    vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2),
-                );
+                col = col.saturating_add(usize::from(super::columns(c)));
                 if filled || (c != ' ' && !c.is_control()) {
                     cols = cols.max(col);
                     rows = row.saturating_add(1);

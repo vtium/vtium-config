@@ -1,0 +1,55 @@
+kind how-do-i
+title How do I remove a look?
+intro r on the Looks tab removes the highlighted look of your own, as one change that is not saved. vtium-config asks once first, and names the display groups that use the look. A built-in look stays.
+intro On the command line, `vtium-config look rm` removes a look.
+see looks/create-a-new-look
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 24
+    [look small]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    look = big
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Highlight default.
+3. Press r.
+Then
+at a built-in look
+check screen shows "You cannot delete default, which is built into vtium."
+check no change waits to be saved
+
+When
+4. Highlight big.
+5. Press r.
+Then
+at the question
+check screen shows "Delete the look big?"
+check screen shows "The display group console then uses the default look."
+check draft has "[look big]"
+
+When
+6. Press y.
+Then
+at the removal
+check draft lacks "[look big]"
+check draft lacks "look = big"
+check draft has "[look small]"
+check changes wait to be saved
+check the screen matches its baseline
+look-for The Looks tab with big gone from the looks, and the top row counting one change that is not saved.

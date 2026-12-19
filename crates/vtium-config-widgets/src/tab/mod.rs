@@ -39,6 +39,10 @@
 //!   effect as a picture of the console.
 //! - ADR-1403 D11, "Problems and their fixes": a look's card, a font set's
 //!   detail and a setting's row that show a problem offer `[f] Fix`.
+//! - The UI spec's every-screen.md, rule 14: a field is a label and its
+//!   value, and a list's line, a heading, a title, a hint and a chain are
+//!   none, so [`Tab::reading`] tells the player's field read what the
+//!   screen alone does not.
 
 mod choices;
 mod fixes;
@@ -50,7 +54,7 @@ pub use fixes::{FIX_ROWS, Fixes};
 pub use previews::Previews;
 pub use search::{Haystack, Searchable};
 
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 
 use crate::contract::{self, Row};
@@ -94,6 +98,21 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// commands it returns.
     fn update(&mut self, shared: &S, action: A) -> Vec<C>;
 
+    /// Acts on `action` as [`Tab::update`] does, and says whether the
+    /// action acted on the highlighted line of the tab's list, as Enter
+    /// and Space do, rather than only moving the highlight, changing what
+    /// the tab shows, such as `p`'s picture, or doing nothing. The shell
+    /// calls this in place of `update`, and closes a kept `?` filter once
+    /// the tab acted on a line it found. A tab with no search answers that
+    /// it acted on no line.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a search's filter closes once the person acts on a line it found.
+    fn act(&mut self, shared: &S, action: A) -> Acted<C> {
+        Acted::elsewhere(self.update(shared, action))
+    }
+
     /// The rows a key line and F1's list of keys show on the tab's node,
     /// in order of priority, from the compiled tables.
     fn key_line(&self) -> Vec<&'static Row> {
@@ -108,18 +127,10 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     }
 
     /// The labels the tab gives its buttons on `shared` in place of their
-    /// rows' own, by the row's id, such as `Activate needed (3)` for
-    /// `shift-a.view.fonts`. A tab whose buttons say what their rows say
+    /// rows' own, by the row's id, such as `Deactivate` for
+    /// `space.view.fonts`. A tab whose buttons say what their rows say
     /// gives none.
     fn bar_labels(&self, _shared: &S) -> Vec<(&'static str, String)> {
-        Vec::new()
-    }
-
-    /// The names the More menu gives the tab's buttons on `shared` where
-    /// the bar's label is a shorter one, by the row's id, such as
-    /// `Activate needed fonts (3)` for the bar's `Activate needed (3)`. A
-    /// tab whose bar says each name in full gives none.
-    fn more_labels(&self, _shared: &S) -> Vec<(&'static str, String)> {
         Vec::new()
     }
 
@@ -170,6 +181,26 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// where it is.
     fn show(&mut self, _shared: &S, _name: &str) {}
 
+    /// The groups over each line named `name`, where a closed group
+    /// holds one of them: for each such line, every group over it from
+    /// the list's first level in, by the names their own lines show, and
+    /// whether each is closed, such as the Fonts tab's `Bitmap`, open,
+    /// and its class `Built into vtium`, closed, over the font
+    /// `vtium-builtin`. Two lines in the same groups count once. A step
+    /// that reaches the line by its name goes to the outermost group and
+    /// down from each group to the next under it, opening each closed
+    /// one on its way with Right, as a person opens a group to reach what
+    /// is inside it. Two answers name two lines in different groups, and
+    /// the step cannot tell which one it names. A tab with no such line,
+    /// a line in no closed group, or no groups at all answers none.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13:
+    ///   a line inside a closed group opens the group.
+    fn closed_over(&self, _shared: &S, _name: &str) -> Vec<Vec<Group>> {
+        Vec::new()
+    }
+
     /// What the tab previews on `shared` and where: a font or an effect
     /// as the shared state's [`Previews::Preview`] names it. A tab that
     /// previews nothing, or nothing now, answers `None`.
@@ -202,14 +233,79 @@ pub trait Tab<S: Previews + Fixes, A, C> {
         None
     }
 
-    /// The fix of the problem the tab's screen shows on `shared`, such as
-    /// the fonts a look's card says are not active, which `[f] Fix` plays.
-    /// The action bar offers `[f] Fix` only while the tab answers one, and
-    /// the shell, not the tab, plays it, as the Problems list's line plays
-    /// its fix. A tab whose screen shows no problem answers `None`.
+    /// The fix the tab offers beside the problem it shows, if any.
     fn fix(&self, _shared: &S) -> Option<S::Fix> {
         None
     }
+
+    /// Open the item that needs a choice, as the Problems list asks.
+    /// Some fixes need only the tab itself.
+    fn show_problem(&mut self, _shared: &S, _fix: &S::Fix) -> Vec<C> {
+        Vec::new()
+    }
+
+    /// What the player's field read cannot tell from the screen the tab
+    /// draws in `area`, as it stands: where the tab draws a list, and
+    /// where a field shows an empty value. A tab that draws neither
+    /// answers the default, which leaves the read to the screen alone.
+    fn reading(&self, _shared: &S, _area: Rect) -> Reading {
+        Reading::default()
+    }
+}
+
+/// What a tab tells the player's field read about its screen. A list's
+/// line names one thing and its state in columns, as a field shows its
+/// label and its value, so the screen alone cannot tell a list from a
+/// card. A field whose value is empty shows its label alone, as a
+/// heading shows its words, so the screen alone cannot tell the two
+/// apart either.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Reading {
+    /// The parts of the tab's area that hold no field: a list, whose
+    /// lines each name one thing, or a diagram, such as the Flow tab's
+    /// routes. The field read takes no line that starts there.
+    pub lists: Vec<Rect>,
+    /// The first cell of each label whose field shows an empty value.
+    pub empty: Vec<Position>,
+}
+
+/// What a tab did with an action, as [`Tab::act`] answers: the commands
+/// its update returns, and whether it acted on the highlighted line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Acted<C> {
+    pub commands: Vec<C>,
+    /// Whether the action acted on the highlighted line of the list.
+    pub on_line: bool,
+}
+
+impl<C> Acted<C> {
+    /// An action that acted on the highlighted line, with its commands.
+    pub fn on_line(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: true,
+        }
+    }
+
+    /// An action that acted on no line: one that moved the highlight,
+    /// changed what the tab shows, acted on the tab as a whole, or did
+    /// nothing, with its commands.
+    pub fn elsewhere(commands: Vec<C>) -> Acted<C> {
+        Acted {
+            commands,
+            on_line: false,
+        }
+    }
+}
+
+/// A group of a tab's list over a line, as [`Tab::closed_over`] names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+    /// The name the group's own line shows, such as `Symbols and glyphs`.
+    pub name: String,
+    /// Whether the group is closed, so the lines under it show only once
+    /// it opens.
+    pub closed: bool,
 }
 
 /// An item a tab adds to the Actions menu.

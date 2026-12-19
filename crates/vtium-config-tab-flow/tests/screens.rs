@@ -24,6 +24,7 @@ use common::*;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::style::Modifier;
 use vtium_config_core::fixture;
+use vtium_config_core::route;
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_flow::inputs::Sort;
 use vtium_config_tab_flow::page::Model;
@@ -76,7 +77,7 @@ fn the_page_shows_its_three_sections_and_the_highlight_on_each_machine() {
             for must in [
                 "CONFIGURATION",
                 "DISPLAYS",
-                "TERMINALS",
+                words::TERMINALS,
                 "INPUTS",
                 "[Space] Pick",
                 "[Enter] Open",
@@ -117,13 +118,14 @@ fn the_six_example_pages_draw_as_the_catalog_does() {
                     .unwrap_or_default();
                 assert_eq!(
                     line,
-                    "eDP-1 is already in the terminal console on VT 1: one path for each VT."
+                    route::words::display_taken("eDP-1", "console", Some(1)).0
                 );
             }
             let plain = check(&shared, &mut tab, &format!("example-{name}"), cols, rows);
             let text = text_of(&plain);
+            let held = route::words::in_terminal("console");
             let must = if name == "vt-clash" {
-                "already in the terminal console"
+                held.as_str()
             } else {
                 "CONFIGURATION"
             };
@@ -153,8 +155,8 @@ fn a_page_with_no_path_gives_each_line_its_own_row() {
                     )
                 })
         };
-        let none = at("No paths yet.");
-        let waiting = at("in no path yet.");
+        let none = at("No routes yet.");
+        let waiting = at("in no route yet.");
         assert_eq!(
             waiting,
             none.saturating_add(1),
@@ -272,7 +274,7 @@ fn a_part_of_a_path_says_what_matches_it_and_where_it_goes() {
         (
             "info-workstation",
             fixture::padnoir::shared(),
-            words::ANY_DISPLAY,
+            route::words::ANY_DISPLAY,
         ),
         ("info-large", fixture::large::shared(), "Mouse 42"),
     ] {
@@ -352,19 +354,23 @@ fn without_color_each_state_of_a_box_keeps_its_word_or_its_glyph() {
     let said = press(&shared, &mut tab, "space.view.flow");
     with_message(&mut shared, &said);
     let plain = screen(&shared, &tab, 100, 30, false);
-    assert!(text_of(&plain).contains("already in the terminal console on every VT"));
+    let (taken, _) = route::words::display_taken("eDP-1", "console", None);
+    assert!(text_of(&plain).contains(&taken));
 }
 
 #[test]
 fn a_display_a_path_matches_by_a_glob_is_in_that_path() {
     // the rule names eDP-1 on any card, as a person writes it by hand
-    let text = "version = 1\n[head console]\n[rules]\ndisplay connector:*/eDP-1 -> console\ninput * -> console\n";
+    let text = "version = 1\n[display-group console]\n[rules]\ndisplay connector:*/eDP-1 -> console\ninput * -> console\n";
     let shared = machine("padnoir", text, examples::roaming().present.clone());
     let mut tab = tab_at(&shared, 100, 30);
     assert!(go_to(&shared, &mut tab, "eDP-1", "PARTS"));
     let text = text_of(&screen(&shared, &tab, 100, 30, true));
-    assert!(text.contains("in the terminal console"), "{text}");
-    assert!(!text.contains("display is in no path"), "{text}");
+    assert!(
+        text.contains(&route::words::in_terminal("console")),
+        "{text}"
+    );
+    assert!(!text.contains("display is in no route"), "{text}");
 }
 
 /// The display parts PARTS shows on `shared`'s page, laid out 100 columns
@@ -414,14 +420,14 @@ fn demo_screens(shared: &Shared, name: &str, part: &str) -> String {
 fn the_demo_s_gpu_image_shows_virtual_1_once_and_fb_turned_off() {
     let shared = common::demo::gpu();
     let (shown, waiting) = display_parts(&shared);
-    let terminal = words::in_terminal("demo");
+    let terminal = route::words::in_terminal("demo");
     assert_eq!(
         shown,
         [
             ("Virtual-1".to_owned(), terminal, Mood::Placed),
             ("fb".to_owned(), words::TURNED_OFF.to_owned(), Mood::Aside),
             (
-                words::ANY_DISPLAY.to_owned(),
+                route::words::ANY_DISPLAY.to_owned(),
                 words::TURNED_OFF.to_owned(),
                 Mood::Aside
             ),
@@ -439,22 +445,22 @@ fn the_demo_s_gpu_image_shows_virtual_1_once_and_fb_turned_off() {
 fn the_demo_s_cpu_image_shows_fb_in_the_terminal_and_virtual_1_not_connected() {
     let shared = common::demo::cpu();
     let (shown, waiting) = display_parts(&shared);
-    let terminal = words::in_terminal("demo");
+    let terminal = route::words::in_terminal("demo");
     assert_eq!(
         shown,
         [
             ("fb".to_owned(), terminal.clone(), Mood::Placed),
             (
                 "Virtual-1".to_owned(),
-                words::NOT_PLUGGED.to_owned(),
+                route::words::NOT_PLUGGED.to_owned(),
                 Mood::Aside
             ),
-            (words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
+            (route::words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
         ]
     );
     assert_eq!(waiting, [], "no display waits for a path");
     let text = demo_screens(&shared, "demo-cpu", "fb");
-    assert!(text.contains(&words::in_terminal("demo")), "{text}");
+    assert!(text.contains(&route::words::in_terminal("demo")), "{text}");
 }
 
 // vtium sends a display by the first rule that matches it, so a display
@@ -468,7 +474,7 @@ fn a_display_whose_first_rule_turns_it_off_is_turned_off() {
     let present = common::demo::gpu().present.clone();
     let shared = machine(common::demo::NAME, &text, present);
     let (shown, waiting) = display_parts(&shared);
-    let terminal = words::in_terminal("demo");
+    let terminal = route::words::in_terminal("demo");
     assert_eq!(
         shown,
         [
@@ -478,7 +484,7 @@ fn a_display_whose_first_rule_turns_it_off_is_turned_off() {
                 Mood::Aside
             ),
             ("fb".to_owned(), terminal.clone(), Mood::Placed),
-            (words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
+            (route::words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
         ]
     );
     assert_eq!(waiting, []);

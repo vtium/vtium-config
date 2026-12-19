@@ -76,6 +76,8 @@ ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"
 ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# the reader of the screens' and the walk's unapproved lists
+vtium-unapproved = { path = "../../tools/unapproved" }
 # The parser's wall-clock bound that tests/common/parser.rs kills it past.
 vtium-font-helper = { workspace = true, features = ["test-hooks"] }
 # A pty for `set`'s and the banner's tests, and the stand-in vtium's
@@ -109,12 +111,12 @@ proptest = { version = "=1.12.0", default-features = false, features = ["std", "
 proptest-state-machine = "=0.9.0"
 
 # The TUI's screens as text snapshots of ratatui's TestBackend, one per
-# node of the interface tree, provisional until the maintainer accepts the
+# node of the interface tree, unapproved until the maintainer approves the
 # layout. insta is Apache-2.0; a dev-dependency, so the release binary does
 # not change.
 insta = "=1.49.0"
 
-# The use-case reader, which turns each case under tests/scenarios/cases/
+# The use-case reader, which turns each case under tests/acceptance/
 # into the plan the stand-in runner of tests/scenarios/ plays, and judges
 # the files a case expects. A dev-dependency, so the release binary does
 # not change.

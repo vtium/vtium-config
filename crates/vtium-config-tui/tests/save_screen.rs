@@ -90,7 +90,7 @@ fn saving_the_system_s_file_asks_before_sudo_and_y_or_n_saves_with_the_answer() 
         // the first step asks, and nothing is saved yet
         assert_eq!(
             review_and_save(&mut app),
-            [Effect::Install(Plan::default())]
+            [Effect::Install(reviewed_plan(&app, Plan::default()))]
         );
         app.event(asks(&app));
         assert_eq!(app.node(), "any.save.restart");
@@ -115,15 +115,18 @@ fn saving_the_system_s_file_asks_before_sudo_and_y_or_n_saves_with_the_answer() 
         for (key, after) in [('y', After::Restart), ('n', After::Enable)] {
             assert_eq!(
                 press(&mut app, Key::ctrl('s')),
-                [Effect::Install(Plan::default())]
+                [Effect::Install(reviewed_plan(&app, Plan::default()))]
             );
             app.event(asks(&app));
             assert_eq!(
                 press(&mut app, Key::char(key)),
-                [Effect::Install(Plan {
-                    after,
-                    ..Plan::default()
-                })],
+                [Effect::Install(reviewed_plan(
+                    &app,
+                    Plan {
+                        after,
+                        ..Plan::default()
+                    }
+                ))],
                 "{key}"
             );
             assert!(app.shared().installs.running);
@@ -296,7 +299,8 @@ fn the_last_screen_says_what_the_save_did_and_o_shows_everything_it_printed() {
 
 /// A save that installs fonts of the person's own as system fonts says on
 /// its last screen how many it installed and how many of them it
-/// activated: all of them after the install's yes, none after its no.
+/// activated: all of them after the install's yes, none after its
+/// Install only.
 ///
 /// References:
 /// - ADR-1205 D5, its note of 2026-11-28: the install travels with the draft, and Save makes it real.
@@ -310,7 +314,7 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
         placement: Placement::New,
     };
     for size in SIZES {
-        for (key, activated) in [('y', 2), ('n', 0)] {
+        for (key, activated) in [('y', 2), ('i', 0)] {
             let (mut app, ..) = app(Machine::Map, size);
             app.event(Event::FontReady(Ok(Readied {
                 name: "Mine".to_owned(),
@@ -326,7 +330,20 @@ fn the_last_screen_counts_the_fonts_of_your_own_the_save_installed() {
                 ],
             })));
             assert!(press(&mut app, Key::char(key)).is_empty(), "{key}");
-            review_and_save(&mut app);
+            assert_eq!(
+                press(&mut app, Key::ctrl('s')),
+                vec![Effect::Desk(Op::Prepare)]
+            );
+            app.event(Event::Save(Came::Read(Ok(installed(&app)))));
+            let review = text(&app);
+            for file in ["Mine-Regular.ttf", "Mine-Bold.ttf"] {
+                assert!(
+                    review.contains(&format!("/usr/local/share/fonts/{file}")),
+                    "{review}"
+                );
+            }
+            press(&mut app, Key::ctrl('s'));
+
             app.event(asks(&app));
             press(&mut app, Key::char('y'));
             app.event(restarted(&app, vec![3, 4, 5, 6, 12]));
@@ -373,8 +390,8 @@ fn vt_numbers_read_as_runs() {
 }
 
 /// A vtium console's state as the TUI found it at start, drawing
-/// `unifont`, and then Enter kept a look in Terminus, which is not saved
-/// yet.
+/// `unifont`, and then vtium's banner kept a look in Terminus, which is not
+/// saved yet.
 fn kept_terminus() -> App {
     let mut shared = Machine::Map.shared();
     shared.console.live = Live::On;
@@ -383,14 +400,14 @@ fn kept_terminus() -> App {
     app_on(shared, (100, 30), true).0
 }
 
-/// The bytes of a switch to `font` and its query, DA1 last.
-fn switch(font: &str) -> Vec<u8> {
-    format!("\x1b]50;{font}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
-}
-
+// Leaving gives the console nothing back, after a save that went through
+// and after one that failed: a look kept in vtium's banner stays in the
+// session until the person logs out.
+//
+// References:
+// - The UI spec's rules on every screen, rules 4 and 10 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed Use stays for the session, and leaving gives nothing back.
 #[test]
-fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
-    // the save went through: the console's font is the saved one now
+fn quitting_after_a_save_or_a_failed_one_puts_no_font_back() {
     let mut app = kept_terminus();
     review_and_save(&mut app);
     app.event(asks(&app));
@@ -398,14 +415,15 @@ fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
     app.event(restarted(&app, vec![3, 4, 5, 6, 12]));
     press(&mut app, plain(Code::Enter));
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
-    // the save failed: the font Enter kept goes back, on Ctrl+C, which
-    // quits without asking
     let mut app = kept_terminus();
     review_and_save(&mut app);
     app.event(Event::Save(Came::Saved(Err("stand-in".to_owned()))));
     press(&mut app, plain(Code::Enter));
     let effects = press(&mut app, Key::ctrl('c'));
-    assert_eq!(effects.first(), Some(&Effect::Write(switch("unifont"))));
+    assert!(
+        effects.iter().all(|e| !matches!(e, Effect::Write(_))),
+        "{effects:?}"
+    );
 }
 
 /// A machine whose step needs sudo's password until the loop steps
@@ -413,11 +431,19 @@ fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
 /// terminal was handed back.
 struct Password {
     calls: Vec<bool>,
+    authorized: bool,
     aside: std::rc::Rc<std::cell::Cell<bool>>,
     installed: Installed,
 }
 
 impl Loop for Password {
+    fn check_sudo(&self, reply: Box<dyn FnOnce(bool) + Send>) {
+        reply(self.authorized);
+    }
+    fn forget_sudo(&mut self) -> bool {
+        self.authorized = false;
+        true
+    }
     fn devices(&mut self) -> Option<Present> {
         None
     }
@@ -436,7 +462,9 @@ impl Loop for Password {
         let aside = self.aside.get();
         self.calls.push(aside);
         let mut saved = Saved::done(self.installed.clone(), "wrote".to_owned());
-        if !aside {
+        if aside {
+            self.authorized = true;
+        } else if !self.authorized {
             saved.step = Step::Password;
         }
         Ok(saved)
@@ -480,6 +508,7 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let aside = std::rc::Rc::new(std::cell::Cell::new(false));
     let mut machine = Password {
         calls: Vec::new(),
+        authorized: false,
         aside: std::rc::Rc::clone(&aside),
         installed,
     };
@@ -489,13 +518,33 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     let mut port = Aside {
         script: common::Script::new(
             Size::grid(100, 30),
-            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r"), wake(b"\x03")],
+            vec![
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x13"),
+                wake(b"\x13"),
+                wake(b"\r"),
+                wake(b"\x1ba"),
+                wake(b"f"),
+                wake(b"\x03"),
+            ],
         ),
         aside: std::rc::Rc::clone(&aside),
     };
     let left = port::drive_on(&mut port, &mut machine, app).expect("the loop");
-    assert_eq!(left.status, 0);
-    assert_eq!(machine.calls, [false, true], "once on screen, once aside");
+    assert_eq!(left.status, 130);
+    let written = String::from_utf8_lossy(&port.script.written);
+    assert!(
+        written.contains("sudo active"),
+        "Save shows the authorization"
+    );
+    assert_eq!(
+        machine.calls,
+        [false, true, false],
+        "the next save reuses sudo"
+    );
+    assert!(!machine.authorized, "Actions forgets the authorization");
     assert_eq!(port.script.asides, 1);
 }
 
@@ -519,8 +568,7 @@ fn went_back_said() -> String {
         "trial wait 3".to_owned(),
         apply::trial_switch(3),
         "trial shown 3".to_owned(),
-        apply::trial_shown(3, 10),
-        apply::trial_left(1),
+        apply::trial_shown(3),
         "trial reverted 3".to_owned(),
         "vtium-config: The vtium on VT 3 went back.".to_owned(),
         apply::NOTHING_INSTALLED.to_owned(),
@@ -529,17 +577,18 @@ fn went_back_said() -> String {
 }
 
 /// Save's screen follows the trial `apply` runs before it writes: which
-/// VT to switch to while it waits, the seconds left to press k once that
-/// VT shows it, and Esc that ends it. A trial that went back saves
+/// VT to switch to while it waits, that k there keeps the configuration
+/// once that VT shows it, with no count of its own, and Esc that ends it. A trial that went back saves
 /// nothing, says so in the words `vtium config install` prints, and the
 /// document keeps its changes, unsaved; one that k kept says so beside
 /// the save. The trial screen is the key table's node `any.save.trial`.
 ///
 /// References:
-/// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", the count, and a trial that goes back installs nothing.
+/// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", and a trial that goes back installs nothing.
+/// - The UI spec's rules on every screen, rule 5: vtium counts the countdown, and vtium-config draws none of its own.
 #[test]
 fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
-    use vtium_config_core::vts::{TRIAL_COUNT, Trial};
+    use vtium_config_core::vts::Trial;
     use vtium_settings::control::Answer;
     for size in SIZES {
         let (mut app, ..) = app(Machine::Map, size);
@@ -556,28 +605,23 @@ fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
         let screen = words_on(&app);
         for line in [
             words::trying_title(3),
-            words::trial_switch(3, TRIAL_COUNT.as_secs()),
+            words::trial_switch(3),
             words::TRIAL_ESC.to_owned(),
         ] {
             assert!(screen.contains(&line), "{line}\n{}", text(&app));
         }
         rows_fit(&draw(&app), "the trial's wait");
-        // the VT shows the trial: the count runs
+        // the VT shows the trial: vtium's banner counts there, and Save
+        // shows no seconds of its own
         app.event(Event::Save(Came::Trial(Trial::Shown(3))));
         let screen = words_on(&app);
         assert!(
-            screen.contains(&vtium_config_core::apply::words::trial_shown(3, 10)),
+            screen.contains(&vtium_config_core::apply::words::trial_shown(3)),
             "{}",
             text(&app)
         );
-        assert!(screen.contains("10 s left to press k."), "{}", text(&app));
-        app.event(Event::Save(Came::Left(4)));
-        assert!(
-            words_on(&app).contains("4 s left to press k."),
-            "{}",
-            text(&app)
-        );
-        rows_fit(&draw(&app), "the trial's count");
+        assert!(!screen.contains(" s left"), "{}", text(&app));
+        rows_fit(&draw(&app), "the trial's banner");
         // the trial went back: nothing is saved, and the changes stay
         app.event(Event::Save(Came::Saved(Err(went_back_said()))));
         assert_eq!(app.node(), "any.save.done");
@@ -813,7 +857,7 @@ impl port::Port for Shrinking {
         let mut rest = bytes;
         while !rest.is_empty() {
             let taken = self.term.input(rest);
-            let _ = self.term.take_font_switch();
+            let _ = self.term.take_font_request();
             rest = rest.get(taken..).unwrap_or_default();
         }
         self.replies.extend(self.term.take_replies());
@@ -957,4 +1001,13 @@ fn reads_whole(screen: &str, line: &str) -> bool {
     let rows: Vec<&str> = screen.lines().collect();
     let shown = rows.iter().take_while(|r| !r.is_empty()).count();
     rows[..shown].join(" ") == line && rows[shown..].iter().all(|r| r.is_empty())
+}
+
+/// `plan`, as Save hands it to the loop from a review of `app`'s open
+/// document: with the draft the review showed.
+fn reviewed_plan(app: &App, plan: Plan) -> Plan {
+    Plan {
+        reviewed: Some(Box::new(app.shared().document().content().clone())),
+        ..plan
+    }
 }

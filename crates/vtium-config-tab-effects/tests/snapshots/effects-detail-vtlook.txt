@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook amber   preset   used by no look                                                            
+ vtlook amber · preset · used by no look                                                            
                                                                                                     
    File      /usr/share/vtium/looks/amber.vtlook                                                    
    Reads     without errors                                                                         
@@ -13,8 +13,8 @@
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
                                                                                                     
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
+ To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the   
+ copy.                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -61,9 +61,9 @@ bbbbbbbbbbbbb...................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook amber   preset   used by no look                                        
+ vtlook amber · preset · used by no look                                        
                                                                                 
    File      /usr/share/vtium/looks/amber.vtlook                                
    Reads     without errors                                                     
@@ -75,8 +75,8 @@ bbbbbbbbbbbbb...................................................................
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
                                                                                 
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
- reads the copy.                                                                
+ To change a preset, copy the preset to /etc/vtium/looks with the same name.    
+ vtium then reads the copy.                                                     
                                                                                 
                                                                                 
                                                                                 
@@ -87,7 +87,7 @@ bbbbbbbbbbbbb...................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbb...................................................................
 ................................................................................
@@ -115,7 +115,7 @@ bbbbbbbbbbbbb...................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook look-004   preset   used by no look                                                         
+ vtlook look-004 · preset · used by no look                                                         
                                                                                                     
    File      /usr/share/vtium/looks/look-004.vtlook                                                 
    Reads     without errors                                                                         
@@ -129,8 +129,8 @@ bbbbbbbbbbbbb...................................................................
  Requires   in the file's [requires] section, not shown here yet                                    
  Displays   not shown here yet                                                                      
                                                                                                     
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
+ To change a preset, copy the preset to /etc/vtium/looks with the same name. vtium then reads the   
+ copy.                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -175,9 +175,9 @@ bbbbbbbbbbbbbbbb................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook look-004   preset   used by no look                                     
+ vtlook look-004 · preset · used by no look                                     
                                                                                 
    File      /usr/share/vtium/looks/look-004.vtlook                             
    Reads     without errors                                                     
@@ -191,8 +191,8 @@ bbbbbbbbbbbbbbbb................................................................
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
                                                                                 
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
- reads the copy.                                                                
+ To change a preset, copy the preset to /etc/vtium/looks with the same name.    
+ vtium then reads the copy.                                                     
                                                                                 
                                                                                 
                                                                                 
@@ -201,7 +201,7 @@ bbbbbbbbbbbbbbbb................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbbbbbb................................................................
 ................................................................................

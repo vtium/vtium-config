@@ -21,6 +21,7 @@ pub const LOOKS: &str = "Looks";
 pub fn group(g: Group) -> &'static str {
     match g {
         Group::Looks => "Looks",
+        Group::Section => PARTS,
         Group::FontSets => "Font sets",
         Group::Schemes => "Color schemes",
         Group::Pointers => "Pointer themes",
@@ -29,7 +30,14 @@ pub fn group(g: Group) -> &'static str {
 
 /// `[u]` on an item of the list that is not a look: Use acts on a look,
 /// and a font set reaches the console only through a look.
-pub const USE_A_LOOK: &str = "Use acts on a look. Highlight one under Looks, then press [u].";
+pub const USE_A_LOOK: &str =
+    "Use acts only on a look. Highlight a look under Looks, then press [u].";
+
+/// `[n]`'s label on the bar while a look is highlighted in the list.
+pub const NEW_LOOK: &str = "New look";
+
+/// `[n]`'s label on the bar while a font set is highlighted in the list.
+pub const NEW_FONT_SET: &str = "New font set";
 
 /// The pointer theme of vtium's own pictures.
 pub const POINTER_OWN: &str = "vtium's own pictures";
@@ -43,16 +51,119 @@ pub const NEW_NOT_SAVED: &str = "new, not saved";
 /// A color scheme of the person's own whose colors the document changes.
 pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
 
-/// Where in a palette file the strict reader stops, and why.
-pub fn on_line(line: usize, why: &str) -> String {
-    format!("line {line}: {why}")
-}
-
 /// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
 
 /// The label of the card's line that picks the look's font set.
 pub const LINE_FONT_SET: &str = "Font set";
+
+/// The label of the card's line that names the look's font, and opens
+/// the font picker.
+pub const LINE_FONT: &str = "Text font";
+
+/// The card's line that opens the font set, the pointer theme, the
+/// smallest cell and the fonts by role, and closes them again.
+pub const MORE_DETAILS: &str = "More details";
+
+/// The mark before More details while the lines after it are closed.
+pub const CLOSED_MARK: &str = "▸";
+
+/// The mark before More details, and before the closed section of the
+/// list, while the lines after it are open.
+pub const OPEN_MARK: &str = "▾";
+
+/// The closed section at the end of the list, which holds the font sets,
+/// the color schemes and the pointer themes, the parts a look is made of.
+pub const PARTS: &str = "Font sets and pointer themes";
+
+/// The mark beside the look that this console draws, in the list.
+pub const THIS_CONSOLE: &str = "this console";
+
+/// A look's size and font, under its name in the list, as `16 pt mono`.
+/// The size comes first, so the line never begins with a font's name,
+/// which a font set's row may also have.
+pub fn size_and_font(points: u32, font: &str) -> String {
+    match points {
+        0 => format!("automatic size, {font}"),
+        n => format!("{n} pt {font}"),
+    }
+}
+
+/// The font picker's title, over its search line.
+pub fn picker_title(look: &str) -> String {
+    format!("Choose a font set for {look}")
+}
+
+/// The current look shares its set with other looks.
+pub const COPY_SHARED: &str =
+    "Other looks use this set. Keeping the changes makes a copy for this look.";
+
+/// A look can use a built-in font with no editable font set.
+pub const CHOOSE_SET: &str = "Choose a font set to edit its roles.";
+
+/// The label of the font picker's search line, before the name typed.
+pub const PICKER_SEARCH: &str = "Name";
+
+/// The font picker can show more matches as the font helper answers.
+pub const READING_FONTS: &str = "Reading fonts…";
+
+/// Where to find fonts the look cannot use yet.
+pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
+
+/// The visibility switch in the font picker and the role lists.
+pub fn visibility(show_all: bool) -> &'static str {
+    if show_all {
+        "[Ctrl+A] Exclude hidden"
+    } else {
+        "[Ctrl+A] Show all"
+    }
+}
+
+/// No visible family matches while some active fonts are hidden.
+pub const NO_VISIBLE_FONT: &str = "No visible match.";
+
+/// The keys of the font picker, beside its list.
+pub const PICKER_KEYS: &str = "Type a name to search. [Enter] selects a matching set. To change one role, press [Esc] then [e].";
+
+/// The title of the box beside the font picker's list, over the sample
+/// of the highlighted font where this terminal shows pictures.
+pub const FONT_PICTURE_TITLE: &str = "drawn with this font";
+
+/// What the section's line is, in Find's list.
+pub const KIND_SECTION: &str = "section";
+
+/// The hint at the end of the line Used by on a look's card, where the
+/// console draws another look: Enter on the line makes this look the
+/// console's look in the draft, and Save installs it.
+pub const MAKE_CONSOLE_S: &str = "[Enter] Make it the console's look";
+
+/// The hint at the end of the line Used by on a look's card, where vtium
+/// can draw the look's trial: Use tries the look on the console now.
+pub const TRY_NOW: &str = "[u] Try it now";
+
+/// The hint at the end of the line Used by on a look's card, in a
+/// terminal that is no vtium console: only vtium's console draws a
+/// trial.
+pub const TRY_NEEDS_CONSOLE: &str = "Trying a look needs vtium's console.";
+
+/// What the message line says once Enter on the line Used by made the
+/// look `look` the look of the console's display group `head`, in the
+/// draft: Save installs it.
+pub fn made_console_s(look: &str, head: &str) -> String {
+    let changed = vtium_config_core::using::words::changed(look, head);
+    format!("{changed} [Ctrl+S] Save installs it.")
+}
+
+/// What the message line says on Enter on the line Used by of the look
+/// `look`, which the console's display group already draws.
+pub fn console_s_already(look: &str) -> String {
+    format!("The console's display group already uses {look}.")
+}
+
+/// What the message line says on Enter on the line Used by where the
+/// configuration has several display groups and none is known to be the
+/// console's.
+pub const NO_CONSOLE_GROUP: &str = "vtium-config cannot tell which display group is the console's. Give the look to one on the Flow tab's card.";
 
 /// The label of the card's line that picks the look's font size.
 pub const LINE_SIZE: &str = "Size";
@@ -60,8 +171,9 @@ pub const LINE_SIZE: &str = "Size";
 /// The label of the card's line that picks the look's color scheme.
 pub const LINE_PALETTE: &str = "Color scheme";
 
-/// The label of the card's line that picks the look's vtlook.
-pub const LINE_VTLOOK: &str = "vtlook";
+/// The label of the card's line that picks the look's vtlook, the file
+/// that lists the effects the look draws with.
+pub const LINE_VTLOOK: &str = "Effects";
 
 /// The label of the card's line that picks the look's pointer theme.
 pub const LINE_POINTER: &str = "Pointer theme";
@@ -77,22 +189,34 @@ pub const LINE_FONTS: &str = "Fonts";
 /// The mark at the right of the highlighted line that Left and Right step.
 pub const STEPS: &str = "◂ ▸";
 
-/// The line under the card about when a size applies: a Save reloads the
-/// running consoles, which take a new size at once.
-pub const SIZE_APPLIES: &str = "Saving applies a size to the consoles at once.";
+/// The line under the card about when a size applies: at the console, a
+/// Save reloads the running consoles, which take a new size at once.
+pub const SIZE_APPLIES: &str = "Save gives the consoles a new size at once.";
+
+/// The line under the card about when a size applies away from the
+/// console, as over ssh: Save installs with no trial and leaves the
+/// running sessions as they are, so each VT takes a new size at its next
+/// login.
+pub const SIZE_NEXT_LOGIN: &str = "The next login on each VT takes a new size.";
 
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
 
-/// The role of a font set's own sources.
-pub const ROLE_TEXT: &str = "Text";
-
-/// The role of a layer's fonts, by the layer's name.
-pub fn layer_role(layer: &str) -> String {
-    let mut chars = layer.chars();
-    chars.next().map_or_else(String::new, |c| {
-        c.to_uppercase().chain(chars).collect::<String>()
-    })
+/// A source's job, independent of its file name and layer name.
+pub fn role(place: vtium_config_core::fontset::roles::Place) -> &'static str {
+    use vtium_config_core::fontset::{
+        SetRole,
+        roles::{Place, Style},
+    };
+    match place {
+        // The detail column is fourteen cells wide.
+        Place::Role(SetRole::Symbols) => "Symbols",
+        Place::Role(role) => vtium_config_core::fontset::words::role_name(role),
+        Place::Styled(Style::Bold) => "Bold",
+        Place::Styled(Style::Italic) => "Italic",
+        Place::Styled(Style::BoldItalic) => "Bold italic",
+        Place::Extra => "Additional",
+    }
 }
 
 /// How a font set names a font, as a row shows it: a family by its name
@@ -139,22 +263,24 @@ pub fn activate_line(n: usize) -> String {
 pub const ENTER_FOR_WHICH: &str = "[Enter] says which and why";
 
 /// Beside a font that is missing or fails the trust rule.
-pub const SAYS_WHY: &str = "[Enter] says why";
+pub const SAYS_WHY: &str = "[Enter] Details";
 
 /// Beside a font that Activate activates.
-pub const ACTIVATES_IT: &str = "[A] activates it";
+pub const ACTIVATES_IT: &str = "[A] activates the font";
 
 /// The card's line where its font set names no font file.
-pub const NO_FONT_FILES: &str = "The font set names no font file vtium-config can check.";
+pub const NO_FONT_FILES: &str = "This font set lists no font files that vtium-config can check.";
 
 /// The card's line for a font built into vtium.
 pub fn built_in_text(name: &str) -> String {
-    format!("{ROLE_TEXT}  vtium's built-in font {name}  ● always active")
+    let role =
+        vtium_config_core::fontset::words::role_name(vtium_config_core::fontset::SetRole::Text);
+    format!("{role}  vtium's built-in font {name}  ● always active")
 }
 
 /// The title of what a look still misses.
 pub fn misses_title(look: &str) -> String {
-    format!("{look} › What it still misses")
+    format!("{look} › What the look still misses")
 }
 
 /// One line of what a look misses.
@@ -163,28 +289,29 @@ pub fn miss(role: &str, font: &str, why: &str) -> String {
 }
 
 /// Why a font that is installed and trusted is not active.
-pub const MISS_NOT_ACTIVE: &str = "is installed and ○ not active. [A] activates it.";
+pub const MISS_NOT_ACTIVE: &str = "is installed but ○ not active. [A] activates the font.";
 
 /// Why a font turned off on purpose stays off.
-pub const MISS_TURNED_OFF: &str =
-    "is ○ turned off on purpose, so Activate leaves it off. Space in the Fonts tab turns it on.";
+pub const MISS_TURNED_OFF: &str = "is ○ turned off on purpose. Activate leaves the font off. [Space] on the Fonts tab turns the font on.";
 
 /// Why a font that is not installed is missing.
-pub const MISS_NOT_INSTALLED: &str = "is ✗ missing: it is not installed.";
+pub const MISS_NOT_INSTALLED: &str = "is ✗ missing: the font is not installed.";
 
 /// Why a font that fails the trust rule is never activated.
 pub fn miss_trust(check: &str) -> String {
-    format!("is ○ not active: it fails trust, so vtium never activates it. {check}")
+    format!(
+        "is ○ not active and fails the trust rule. vtium never activates a font that fails the trust rule. {check}"
+    )
 }
 
 /// A look that misses no font.
-pub const MISSES_NOTHING: &str = "It misses nothing: every font it uses is active.";
+pub const MISSES_NOTHING: &str = "Every font of this look is active.";
 
 /// What `[A]` does on the screen of what a look misses.
 pub fn activate_hint(n: usize) -> String {
     match n {
-        1 => "[A] activates the 1 font that can be activated.".to_owned(),
-        n => format!("[A] activates the {n} fonts that can be activated."),
+        1 => "[A] activates the 1 font that vtium-config can activate.".to_owned(),
+        n => format!("[A] activates the {n} fonts that vtium-config can activate."),
     }
 }
 
@@ -193,15 +320,42 @@ pub fn points(n: u32) -> String {
     format!("{n} pt")
 }
 
+/// A size in the size list of a look's card, with the character cell a
+/// bitmap font draws at that size beside it, and the grid that cell gives
+/// on the first display, where one is connected. `size` comes padded, so
+/// the cells of every size stand in one column.
+pub fn size_with_cell(size: &str, cell: (u32, u32), grid: Option<(u32, u32)>) -> String {
+    let (w, h) = cell;
+    match grid {
+        Some((cols, rows)) => {
+            format!("{size}  {w}×{h} px character cells, {cols}×{rows} characters")
+        }
+        None => format!("{size}  {w}×{h} px character cells"),
+    }
+}
+
+/// A size in the size list of a look's card whose character cell is
+/// smaller than the look's smallest cell, its `min-cell` (`min`), so
+/// vtium draws the look's text at that size in the next font of the
+/// look's chain, and the grid is that font's. `size` comes padded, as in
+/// [`size_with_cell`].
+pub fn size_under_min_cell(size: &str, cell: (u32, u32), min: (u32, u32)) -> String {
+    let ((w, h), (min_w, min_h)) = (cell, min);
+    format!(
+        "{size}  {w}×{h} px character cells, smaller than the smallest cell {min_w}×{min_h}, so another font draws this size"
+    )
+}
+
 /// A size of 0, which vtium picks for each display.
 pub const AUTOMATIC: &str = "automatic";
 
 /// A value vtium.conf leaves unset.
 pub const NONE: &str = "none";
 
-/// The choice, and the line, that leave the look's key to vtium.conf.
+/// The choice, and the line, that leave the look's key to the value
+/// `value` that vtium.conf gives every look.
 pub fn from_conf(value: &str) -> String {
-    format!("{value}, from vtium.conf")
+    format!("same as every look: {value}")
 }
 
 /// A value the look sets that the usual choices lack.
@@ -222,13 +376,7 @@ pub fn does_not_read(name: &str) -> String {
     format!("{name}, does not read")
 }
 
-/// The name of the change that sets or unsets a look's key.
-pub fn change_name(key: &str, value: Option<&str>, look: &str) -> String {
-    match value {
-        Some(v) => format!("{key} = {v} in {look}"),
-        None => format!("{key} from vtium.conf in {look}"),
-    }
-}
+pub use vtium_config_core::look::words::change_name;
 
 /// The name of the change that renames a look.
 pub fn renamed(old: &str, new: &str) -> String {
@@ -237,18 +385,15 @@ pub fn renamed(old: &str, new: &str) -> String {
 
 /// The card's title line when its look is gone, as after an undo.
 pub fn look_gone(name: &str) -> String {
-    format!("The look {name} is no longer in the configuration. [Esc] goes back.")
+    format!("The look {name} is no longer in the configuration. Press [Esc] to go back.")
 }
 
-/// Which terminals draw a look.
-pub fn drawn_by(terminals: &[String]) -> String {
-    match terminals {
-        [] => "used by no terminal".to_owned(),
-        [one] => format!("used by the terminal {one}"),
-        many => {
-            let names = many.join(", ");
-            format!("used by the terminals {names}")
-        }
+/// The display groups that draw a look, after the label Used by on the
+/// look's card and beside the list.
+pub fn display_groups(groups: &[String]) -> String {
+    match groups {
+        [] => "no display group".to_owned(),
+        many => many.join(", "),
     }
 }
 
@@ -286,15 +431,27 @@ pub fn user(look: Option<&str>) -> String {
 /// The preview's title under the card where this terminal shows no
 /// pictures: in a vtium console, over the console's own text in its
 /// current font.
-pub const SAMPLE_TITLE: &str = "as the console draws it";
+pub const SAMPLE_TITLE: &str = "Current VT font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.
-pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+pub const LOOK_PICTURE_TITLE: &str = "Look preview";
+
+/// The page and the key that turns it on a look or font set.
+pub fn page_title(article: vtium_config_core::preview::Article, drawn: &str) -> String {
+    use vtium_config_core::preview::Article;
+    let page = match article {
+        Article::Standard | Article::Matched { .. } => "1/4 Shell",
+        Article::Styles => "2/4 Styles",
+        Article::Symbols => "3/4 Symbols",
+        Article::Scripts => "4/4 Scripts",
+    };
+    format!("{page} · {drawn} [s] Next")
+}
 
 /// The preview's title under a font set's facts while it holds the
 /// picture of the sample drawn with the font set.
-pub const SET_PICTURE_TITLE: &str = "drawn with this font set";
+pub const SET_PICTURE_TITLE: &str = "Font set preview";
 
 /// The preview's title under the card while it holds a picture of the
 /// console, which the shell draws there.
@@ -303,17 +460,17 @@ pub const PICTURE_TITLE: &str = "picture of the console";
 /// The title of a pointer theme's box of its pointers, drawn at `size`
 /// pixels.
 pub fn pointers_title(size: u32) -> String {
-    format!("its pointers at {size} px")
+    format!("pointer sample · {size} px on the console")
 }
 
 /// Each shape a pointer theme's box names where this terminal shows no
 /// pictures, after the shape's word: where the console shows it.
 pub const POINTER_SHAPES: [&str; 5] = [
     "the usual pointer",
-    "over text you can select",
+    "over text that you can select",
     "over a link or a button",
     "while a program is busy",
-    "over an edge you can drag sideways",
+    "over an edge that you can drag sideways",
 ];
 
 /// The title of a color scheme's box of colors.
@@ -322,22 +479,13 @@ pub fn colors_title(title: &str) -> String {
     format!("{name}'s colors")
 }
 
-/// A line of text in a scheme's foreground on its background.
-pub const SAMPLE_LINE: &str = " ~/notes $ ls -l todo.txt error done ";
-
-/// The sample line's words without color.
-pub fn sample_words(fg: &str, bg: &str) -> String {
-    let line = SAMPLE_LINE.trim();
-    format!("{line} in {fg} on {bg}")
-}
-
 /// A scheme's foreground and background.
 pub fn fg_bg(fg: &str, bg: &str) -> String {
     format!("foreground {fg}, background {bg}")
 }
 
 /// The heading of a scheme's colors.
-pub const COLORS_HEADING: &str = "Its 16 colors, then its foreground and background";
+pub const COLORS_HEADING: &str = "16 colors, then foreground and background";
 
 /// The mark of a resource built into vtium, which is always active.
 pub const ALWAYS_ACTIVE: &str = "● always active";
@@ -393,12 +541,12 @@ pub fn partial_mark(layers: &[String]) -> String {
 pub fn partial_stack(layers: &[String]) -> String {
     let named = listed(layers);
     let last = layers.last().map(String::as_str).unwrap_or_default();
-    let (layer, it) = match layers {
-        [_] => ("layer", "it"),
-        _ => ("layers", "them"),
+    let layer = match layers {
+        [_] => "layer",
+        _ => "layers",
     };
     format!(
-        "The font set names the {layer} {named} with no unifont layer after {it}, so Han, kana and Hangul draw as hollow boxes wherever {named} cannot draw them. Adding the layer unifont after {last} completes the font set. vtium still installs and draws the look."
+        "The font set names the {layer} {named} and no unifont layer after {last}. Han, kana and Hangul then draw as hollow boxes where {named} cannot draw them. Add the layer unifont after {last} to complete the font set. vtium still installs and draws the look."
     )
 }
 
@@ -434,18 +582,20 @@ pub fn not_a_cell(typed: &str) -> String {
 
 /// Enter on a built-in look's name, which stays as it is.
 pub fn cannot_rename_built_in(name: &str) -> String {
-    format!(
-        "The look {name} is built into vtium, so its name stays. [c] makes a look of your own from it."
-    )
+    format!("You cannot rename {name}, which is built into vtium. [c] copies it.")
 }
 
-/// Why a look cannot take the name `name`, which a built-in look has.
-pub fn name_is_built_in(name: &str) -> String {
-    format!("{name} is the name of a look built into vtium. Type another name.")
+/// Why the look `own` cannot take the name `name`, which another look
+/// has.
+pub fn another_look_has(name: &str, own: &str) -> String {
+    format!("Another look is named {name}. Type another name, or press [Esc] to keep {own}.")
 }
+
+pub use vtium_config_core::look::words::name_is_built_in;
 
 /// A pointer theme's folder, activated with every file in it.
-pub const WHOLE_FOLDER: &str = "          every file in it is active while the folder is";
+pub const WHOLE_FOLDER: &str =
+    "          each file in the folder is active while the folder is active";
 
 /// A resource that fails the trust rule.
 pub const FAILS_COUNTS_MISSING: &str = "vtium treats a theme that fails the trust rule as missing.";
@@ -467,21 +617,22 @@ pub fn pointer_title(name: &str) -> String {
 }
 
 /// A font set the console reads.
-pub const READS: &str = "The console reads it without errors.";
+pub const READS: &str = "The console reads this font set without errors.";
 
 /// Why a font set or a scheme does not read.
 pub fn does_not_read_why(why: &str) -> String {
-    format!("It does not read: {why}")
+    format!("Not readable: {why}")
 }
 
 /// A font set that the document neither has nor adds.
-pub const NO_SUCH_SET: &str = "No font set of this name is installed or added.";
+pub const NO_SUCH_SET: &str = "No font set with this name is installed or added to the draft.";
 
 /// A font set no look uses, whose fonts the walk did not reach.
-pub const NOT_CHECKED: &str = "  No look uses it, so vtium-config does not check its fonts.";
+pub const NOT_CHECKED: &str =
+    "  vtium-config does not check these fonts. No look uses this font set.";
 
 /// The heading of what a font set still misses.
-pub const STILL_MISSES: &str = "What it still misses";
+pub const STILL_MISSES: &str = "What the font set still misses";
 
 /// Space on a built-in scheme.
 pub fn always_active(name: &str) -> String {
@@ -490,7 +641,7 @@ pub fn always_active(name: &str) -> String {
 
 /// Space on a resource vtium cannot use.
 pub fn cannot_activate(name: &str) -> String {
-    format!("{name} cannot be activated: it fails the trust rule ([F1]).")
+    format!("You cannot activate {name}: the file fails the trust rule ([F1]).")
 }
 
 /// The name of the change Space makes when it activates a resource,
@@ -523,12 +674,12 @@ pub fn no_match(entry: &str) -> String {
 }
 
 /// F1's heading of a line's choices.
-pub const ITS_CHOICES: &str = "Its choices:";
+pub const ITS_CHOICES: &str = "Choices:";
 
 /// `w`'s question, before it lets programs resize the grid. It names the
 /// switch by the Settings tab's title for its group, Fonts and text ›
 /// Text area size set by programs, and by its key.
-pub const WINDOW_OPS_QUESTION: &str = "Turn on Text area size set by programs? This sets allow-window-ops = on, so a program can set the console's rows and columns, and the font size follows.";
+pub const WINDOW_OPS_QUESTION: &str = "Turn on Text area size set by programs? The switch sets allow-window-ops = on. A program can then set the rows and columns of the console. The font size changes to match.";
 
 /// What `w` says on the message line where the document already lets
 /// programs resize the grid.

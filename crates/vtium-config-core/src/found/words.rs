@@ -78,15 +78,24 @@ pub const UNREADABLE: &str = "Cannot be read";
 /// The note of the list of font files when vtium-config cannot read the
 /// mount table, which the trust rule needs.
 pub fn no_mount_table(e: &dyn std::fmt::Display) -> String {
-    format!(
-        "vtium-config cannot judge the font files, because it cannot read the mount table: {e}."
-    )
+    format!("vtium-config cannot check the font files because it cannot read the mount table: {e}.")
 }
 
 /// Why vtium never reads a color scheme file whose name a look cannot
 /// name, beside the file in the Looks tab.
-pub const BAD_SCHEME_NAME: &str = "The name before .palette is not one a look can name. A color scheme's name holds 1 to 64 of the letters A to Z and a to z, the digits 0 to 9, and the characters . _ + and -.";
+pub const BAD_SCHEME_NAME: &str = "A look cannot name the color scheme in this file. A color scheme's name is the part before .palette. The name holds 1 to 64 characters. Each character is a letter from A to Z or a to z, a digit from 0 to 9, or one of . _ + and -.";
 
 /// Why the Effects tab shows no header for a shader file: the file of
 /// its name is a pipe, a device or a socket, which vtium does not read.
-pub const NOT_A_REGULAR_FILE: &str = "it is not a regular file";
+pub const NOT_A_REGULAR_FILE: &str = "this path is not a regular file";
+
+/// A face's kind: drawn with outlines or bitmaps, and its spacing.
+pub fn drawn(outline: bool, monospaced: bool) -> String {
+    let drawn = if outline { "outline" } else { "bitmap" };
+    let spacing = if monospaced {
+        "monospaced"
+    } else {
+        "proportional"
+    };
+    format!("{drawn}, {spacing}")
+}

@@ -87,7 +87,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
 
 use list::{Groups, Item, Line};
 
@@ -102,9 +102,6 @@ const NODE_SEARCH: &str = "any.search.list";
 
 /// The left pane's width: the list's columns, before the rule.
 pub const LIST_CELLS: u16 = 32;
-
-/// The most rows the picture's frame takes, its borders included.
-pub const PICTURE_ROWS: u16 = 12;
 
 /// The fewest rows the picture's frame is drawn in.
 const PICTURE_MIN: u16 = 4;
@@ -263,16 +260,27 @@ impl Effects {
         self.offset = self.settled(shared);
     }
 
-    /// The side pane's lines for the highlighted item.
+    /// The side pane's lines for the highlighted item, each wrapped
+    /// inside the pane with a cell to spare at its right, so a description
+    /// or a setting's help ends with its last word.
+    ///
+    /// References:
+    /// - The UI spec's every-screen.md, rules 15 and 16: a text wraps
+    ///   inside its column, and a message never ends in an ellipsis.
     fn side(&self, shared: &Shared, width: usize) -> Vec<chain::Spans> {
+        let width = width.saturating_sub(1);
         chain::lines(shared, self.highlighted(shared), width)
+            .into_iter()
+            .flat_map(|line| detail::wrap(line, width))
+            .collect()
     }
 
     /// The picture's frame in the side pane, under its lines, where the
     /// highlighted item has a picture and the pane has the rows for it: a
     /// vtlook, a color map, or the filter line's plain sample screen. The
-    /// row under the frame stays free for the line that says what the
-    /// picture shows, such as the filters it leaves out where no GPU works.
+    /// rows under the frame stay free for the line that says what the
+    /// picture shows, such as the filters it leaves out where no GPU works,
+    /// wrapped inside the pane.
     fn picture_frame(&self, shared: &Shared) -> Option<Rect> {
         if self.open != Open::Nothing {
             return None;
@@ -289,11 +297,8 @@ impl Effects {
         let used =
             u16::try_from(self.side(shared, usize::from(side.width)).len()).unwrap_or(u16::MAX);
         let top = if used == 0 { 0 } else { used.saturating_add(1) };
-        let rows = side
-            .height
-            .saturating_sub(top)
-            .saturating_sub(1)
-            .min(PICTURE_ROWS);
+        let under = u16::try_from(caption(shared, side.width).len().max(1)).unwrap_or(u16::MAX);
+        let rows = side.height.saturating_sub(top).saturating_sub(under);
         (rows >= PICTURE_MIN)
             .then(|| Rect::new(side.x, side.y.saturating_add(top), side.width, rows))
     }
@@ -350,6 +355,18 @@ impl Effects {
         let lines = chain::lines(shared, Some(item), usize::MAX);
         Some(chain::plain(&lines))
     }
+}
+
+/// The line under the picture, wrapped to `width` cells: what the
+/// picture shows, or why none shows; none where the preview says nothing.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 16: a message never ends in an
+///   ellipsis, and wraps where it does not fit on one line.
+fn caption(shared: &Shared, width: u16) -> Vec<String> {
+    shared.pictures.line.as_ref().map_or_else(Vec::new, |c| {
+        vtium_config_widgets::canvas::wrap(&c.line, usize::from(width), usize::MAX)
+    })
 }
 
 /// The font the preview draws the sample screen in: the font of the
@@ -412,6 +429,18 @@ impl Tab<Shared, Action, Command> for Effects {
             Open::Groups(list) if list.filter().is_some_and(Search::typing) => NODE_SEARCH,
             Open::Groups(_) => NODE_GROUPS,
             Open::Nothing => NODE_LIST,
+        }
+    }
+
+    /// The list of effects, with its line of filters, holds no field. An
+    /// effect's detail does.
+    fn reading(&self, _shared: &Shared, area: Rect) -> Reading {
+        if matches!(self.open, Open::Detail { .. }) {
+            return Reading::default();
+        }
+        Reading {
+            lists: vec![Panes::of(area).list],
+            ..Reading::default()
         }
     }
 
@@ -478,14 +507,13 @@ impl Tab<Shared, Action, Command> for Effects {
                 .title(format!(" {title} "))
                 .border_style(Role::Row.style(color).cell())
                 .render(rect, buf);
-            // the line beside the picture, on the row under its frame
-            let under = rect.bottom();
-            if let (Some(caption), true) = (&shared.pictures.line, under < panes.side.bottom()) {
-                let text =
-                    vtium_config_widgets::canvas::fit(&caption.line, usize::from(rect.width));
+            // the line beside the picture, on the rows under its frame,
+            // wrapped so it ends with its last word
+            let rows = (rect.bottom()..panes.side.bottom()).zip(caption(shared, rect.width));
+            for (y, text) in rows {
                 buf.set_stringn(
                     rect.x,
-                    under,
+                    y,
                     text,
                     usize::from(rect.width),
                     Role::Dim.style(color).cell(),
@@ -498,10 +526,14 @@ impl Tab<Shared, Action, Command> for Effects {
         }
     }
 
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.act(shared, action).commands
+    }
+
     /// Acts on `action`. The names the search matches are read before
     /// and after it, so a pick of another group lists that group's items
     /// at once, for the shell to see that its search no longer fits.
-    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+    fn act(&mut self, shared: &Shared, action: Action) -> Acted<Command> {
         self.refresh(shared);
         let out = act::update(self, shared, action);
         self.refresh(shared);
@@ -611,6 +643,7 @@ impl Tab<Shared, Action, Command> for Effects {
             )
         });
         Some(Previewed {
+            article: Default::default(),
             font: font(shared, shared.machine.head.as_deref()),
             shows: Shows::Effect(effect),
             in_document: None,

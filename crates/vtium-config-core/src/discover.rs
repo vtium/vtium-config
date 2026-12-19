@@ -232,7 +232,9 @@ pub struct Found {
     /// The folder it was found under, and what kind of folder that is.
     pub folder: Folder,
     /// Whether the file passes the trust rule, or why it fails, file first,
-    /// in the words of `vtium check-config`.
+    /// in the words of `vtium check-config`. A file in a user's own
+    /// folder is never judged by the rule: its `Err` says that vtium draws
+    /// only fonts installed for everyone ([`crate::words::OWN_FOLDER`]).
     pub trust: Result<(), String>,
     /// Where the file stands in the current draft's batch.
     pub state: State,
@@ -372,14 +374,25 @@ pub fn scan(
     let mut out = Vec::new();
     for folder in &folders.folders {
         for path in files_under(&folder.path, &mut budget) {
+            // kbd's notes on PSF fonts have the same suffix as the fonts.
+            if folder.place == Place::Console && path.ends_with("README.psfu") {
+                continue;
+            }
             let Ok(meta) = std::fs::metadata(&path) else {
                 continue;
             };
             if !seen.insert((meta.dev(), meta.ino())) {
                 continue;
             }
-            let trust = vtium_settings::cullet::check(&path, rule, mounts)
-                .map_err(|refused| refused.to_string());
+            // a font in a user's own folder is no trust problem: vtium
+            // draws only fonts installed for everyone, and the trust
+            // rule's advice would give the user's home folder to root
+            let trust = if folder.place == Place::User {
+                Err(crate::words::OWN_FOLDER.to_owned())
+            } else {
+                vtium_settings::cullet::check(&path, rule, mounts)
+                    .map_err(|refused| refused.to_string())
+            };
             out.push(Found {
                 state: state(&path),
                 trust,
@@ -798,6 +811,7 @@ mod tests {
         let s = Scratch::new("discover-once");
         let a = put(&s, "usr/share/fonts/TTF/A.ttf", b"a");
         put(&s, "usr/share/fonts/README", b"not a font");
+        put(&s, "kbd/README.psfu", b"console font documentation");
         let b = put(&s, "kbd/ter-v16n.psf.gz", b"b");
         // the same file again, by a second name in a later folder
         std::fs::create_dir_all(s.join("home/.local/share/fonts")).unwrap();
@@ -820,6 +834,12 @@ mod tests {
         assert!(!got[0].usable());
         let row = row(&got[0], &Described::Unknown("x".to_owned()));
         assert!(row.contains(crate::words::NOT_USABLE), "{row}");
+        // the scratch folder belongs to the user running the test, as a
+        // home folder does, and a font there is no trust problem: no
+        // advice to give the folder to root, and the reason in a
+        // person's words
+        assert!(!row.contains("chown"), "{row}");
+        assert_eq!(got[0].trust, Err(crate::words::OWN_FOLDER.to_owned()));
     }
 
     #[test]

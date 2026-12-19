@@ -12,13 +12,17 @@
 //! `remove`, the file's name in the draft, and the SHA-256 of the installed
 //! file it replaces as it was when the draft was made, or `new`. A last
 //! line, `accept` and `no-complete-route`, records that the person
-//! confirmed a vtium.conf that wires no complete route, or ran `install
-//! --force`. A line `after` and `enable` or `restart` records the
+//! confirmed a vtium.conf that wires no complete route in Save's review,
+//! and `accept` and `problems` records the person's yes to the one
+//! question, or an install with `--force`. A line `after` and `enable` or `restart` records the
 //! person's answer to Save's question in the TUI: once every file is
 //! written, `apply` enables vtium on each VT a head names, and after a yes
 //! starts and restarts it there ([`crate::vts::after_apply`]). A line
 //! `trial` and a VT, as `tty3`, names the VT of the console the draft was
-//! saved from, where the trial of the install runs first.
+//! saved from, where the trial of the install runs first. A line `away`
+//! records that the person saved away from the console, as over
+//! ssh ([`at_console`]): `apply` then runs no trial and asks no
+//! running vtium to reload, so the next login on a VT takes the change.
 //!
 //! `apply` runs as root through `sudo vtium-config apply DIR`, or, where
 //! vtium-config already runs as root, as a child of its own on a draft in
@@ -97,10 +101,6 @@
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
-//! A draft whose manifest asks for root's grant of a live trial holds
-//! nothing else, and `apply` writes only the grant, under `/run/vtium`
-//! ([`write_grant_draft`], [`TrialGrant`]).
-//!
 //! A draft whose manifest ends with the line `preview` asks for a preview
 //! of a path ([`preview`]): `apply` checks it as in steps 1 to 3, tries it
 //! as in step 4 with `preview` in place of `trial`, then takes back the
@@ -109,7 +109,6 @@
 //!
 //! References:
 //! - ADR-1201 D5: the draft a save becomes, and `apply` as the privileged step.
-//! - ADR-1205 D4, its note of 2026-11-30: the draft that asks root for a trial's grant.
 //! - ADR-1205 D5: the system font's draft, its folder, and the trust check after the write.
 //! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
 //! - ADR-1401 D12, its note of 2026-12-03: the trial of an install onto a running vtium.
@@ -117,11 +116,11 @@
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
+//! - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): a Save away from the console installs with no trial and leaves the running sessions.
 
 pub mod words;
 
 mod check;
-mod grant;
 mod held;
 mod install;
 mod manifest;
@@ -140,10 +139,9 @@ use crate::draft::Plan;
 use crate::specimen::Helper;
 
 pub(crate) use check::walk_problem;
-pub use grant::{TrialGrant, grant_now, run_dir, write_grant_draft};
 pub use held::Copy;
 pub use install::naming;
-pub use manifest::{MANIFEST, write_draft, write_preview_draft};
+pub use manifest::{MANIFEST, at_console, runs_at_console, write_draft, write_preview_draft};
 pub use owners::{invoking_tool, invoking_user, owner_trusted, trusted_owners};
 pub use system_font::{
     Installer, Placement, SystemFont, font_name_refusal, local_fonts, owned_font_folders,

@@ -2,10 +2,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Keyboard 07                                                                                 
                                                                                                     
- INPUT PART  Keyboard 07                                                                            
-   Label     none, [Enter] adds one     shown in vtium-config                                       
-                                                                                                    
- CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one         
+ INPUT PART Keyboard 07                                                                             
+   Label                                                                                            
+             shown in vtium-config                                                                  
+ CHOOSE WHICH INPUTS THIS PART MATCHES from the widest to the narrowest; [Enter] picks one          
    ○ Keyboard 10 (by id)   id 046d:c30a                                                             
    ○ Keyboard 11 (by id)   id 046d:c30b                                                             
    ○ Keyboard 12 (by id)   id 046d:c30c                                                             

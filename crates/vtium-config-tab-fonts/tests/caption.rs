@@ -52,7 +52,7 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
     for (machine, build) in machines() {
         for (w, h) in SIZES {
             let mut shared = build();
-            let mut tab = Fonts::new(true);
+            let mut tab = Fonts::by_file_type(true);
             screen(&tab, &shared, w, h, true);
             let font = tab
                 .find_items(&shared)
@@ -101,7 +101,7 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
                 "{machine} at {w}×{h}"
             );
             let text = tab.full_text(&shared).expect("F1's text");
-            assert!(text.contains("folder  /usr/"), "{text}");
+            assert!(text.contains("folder   /usr/"), "{text}");
             assert!(text.ends_with(MORE), "{machine} at {w}×{h}: {text}");
         }
     }
@@ -143,7 +143,7 @@ fn the_sample_characters_card_says_what_grey_and_a_box_mean() {
                 let mut shared = build();
                 shared.console.graphics = graphics;
                 shared.console.live = Live::NotVtium;
-                let mut tab = Fonts::new(true);
+                let mut tab = Fonts::by_file_type(true);
                 screen(&tab, &shared, w, h, true);
                 let font = tab
                     .find_items(&shared)
@@ -172,7 +172,14 @@ fn the_sample_characters_card_says_what_grey_and_a_box_mean() {
                 let text = words(&text);
                 assert!(text.starts_with(&words(&line)), "{what}: {text}");
                 if graphics {
-                    assert_eq!(text, words(&format!("{line} {DETAIL_MARKS}")), "{what}");
+                    // the marks follow as far as the pane's rows reach: at
+                    // 80×25 the facts, wrapped in the pane, leave too few
+                    let whole = words(&format!("{line} {DETAIL_MARKS}"));
+                    if w >= 100 {
+                        assert_eq!(text, whole, "{what}");
+                    } else {
+                        assert!(whole.starts_with(&text), "{what}: {text}");
+                    }
                 } else {
                     assert!(!text.contains("grey"), "{what}: {text}");
                 }
@@ -218,7 +225,7 @@ fn the_fonts_tab_s_caption_says_how_the_font_makes_superscripts() {
         let mut shared = vtium_config_core::fixture::padnoir::shared();
         shared.console.live = Live::NotVtium;
         shared.console.graphics = false;
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
         screen(&tab, &shared, 100, 30, true);
         let summary = Summary {
@@ -237,13 +244,17 @@ fn the_fonts_tab_s_caption_says_how_the_font_makes_superscripts() {
             .iter()
             .map(|r| r.rsplit_once('│').map_or("", |(_, p)| p).trim().to_owned())
             .collect();
+        // the pane says what the font can show, and keeps the character
+        // cell and the grid behind F1
+        let joined = pane.join(" ");
         assert!(
-            pane.join(" ")
-                .contains("This terminal shows no pictures: 8×16 px character cells"),
+            joined.contains("This terminal shows no pictures. The font can show 40 of the 51"),
             "{}",
             pane.join("\n")
         );
+        assert!(!joined.contains("8×16"), "{}", pane.join("\n"));
         let text = tab.full_text(&shared).expect("F1's text");
+        assert!(text.contains("8×16 pixels, 240×67 characters"), "{text}");
         let covers = text.find("40 of the 51").expect("what the font covers");
         match script {
             Some(_) => {

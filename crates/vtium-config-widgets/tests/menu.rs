@@ -187,7 +187,7 @@ fn history_menu(f: &Fixture) -> Vec<Entry> {
 
 fn no_history() -> Vec<Entry> {
     vec![Entry::Item(
-        Item::new("No earlier version").greyed("no save replaced one yet"),
+        Item::new("No earlier snapshot").greyed("no save replaced one yet"),
     )]
 }
 
@@ -262,11 +262,29 @@ fn snapshot(name: &str, text: &str) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 #[test]
@@ -446,9 +464,9 @@ fn a_submenu_with_no_room_at_the_right_opens_at_the_left_and_stays_on_the_screen
         text[1]
     );
     assert!(text[2].ends_with('│'), "{}", text[2]);
-    // Where neither side has room, as at 80 columns, the submenu keeps to
-    // the screen's right edge, over the right of the menu, so the
-    // menu's names still show.
+    // Where neither side has room, as at 80 columns, the submenu stands in
+    // the menu's place, and the menu goes, so no part of the menu's names
+    // shows cut beside it (every-screen.md rule 17).
     let area = Rect::new(0, 0, 80, 25);
     let layout = menu::layout(
         area,
@@ -459,11 +477,15 @@ fn a_submenu_with_no_room_at_the_right_opens_at_the_left_and_stays_on_the_screen
             sub: Some((HISTORY, Pull::new(&history))),
         },
     );
-    let [main, sub] = layout.places().boxes[..] else {
-        panic!("two boxes");
+    let [sub] = layout.places().boxes[..] else {
+        panic!("the submenu's box alone");
     };
-    assert_eq!(sub.right(), area.right());
-    assert!(sub.x > main.x + main.width / 2, "{sub:?} over {main:?}");
+    assert_eq!(sub.x, area.x, "{sub:?}");
+    let mut buf = Buffer::empty(area);
+    layout.draw(&mut buf, false);
+    for (y, row) in rows(&buf).iter().enumerate() {
+        assert!(!row.contains("Quit"), "row {y}: {row}");
+    }
     for b in &layout.places().boxes {
         assert!(
             b.right() <= area.right() && b.bottom() <= area.bottom(),

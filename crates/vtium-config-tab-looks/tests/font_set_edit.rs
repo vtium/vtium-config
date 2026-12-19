@@ -98,8 +98,13 @@ fn edit_s_form_counts_the_top_level_font_name_as_a_use() {
     ));
     assert!(done.is_ok(), "{done:?}");
     let mut tab = on_set(&shared, "proof");
-    // the set's detail beside the list says so too
-    let detail = vtium_config_tab_looks::words::used_by(true, &[]);
+    // the set's detail beside the list says so too, on its line Used by
+    let looks_words = vtium_config_tab_looks::words::looks;
+    let detail = format!(
+        "{:<10}{}",
+        vtium_config_tab_looks::words::USED_BY,
+        looks_words(&[vtium_config_tab_looks::words::user(None)])
+    );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     assert!(
         rows.iter().any(|r| r.contains(&detail)),
@@ -143,14 +148,14 @@ fn edit_opens_the_form_on_a_set_of_your_own_and_its_last_row_writes_it_back() {
     assert_eq!(tab.node(), "looks.new-frit");
     // box drawing from the font, then the last row writes the set back
     act(&mut tab, &shared, "home.layer.new-frit");
-    act(&mut tab, &shared, "down.layer.new-frit");
+    common::repeat(&mut tab, &shared, "down.layer.new-frit", Field::Box.row());
     act(&mut tab, &shared, "list.system-fonts");
     let frit = tab.form().map(|f| f.frit.clone()).unwrap_or_default();
     let c = new_frit::choices(&shared, Field::Box, &frit);
     let at = c
         .choices
         .iter()
-        .position(|c| c.value == Value::Box(Some("font")))
+        .position(|c| c.value == Value::Drawing(Some("font")))
         .expect("the font's own lines");
     act(&mut tab, &shared, "home.layer.list");
     for _ in 0..at {
@@ -235,21 +240,36 @@ fn before_the_first_read_a_set_that_ships_with_vtium_is_still_copied_and_kept_fr
 #[test]
 fn every_catalog_set_reads_into_the_form_and_writes_back_every_source() {
     let shared = fixture::fresh::shared();
-    let sets: Vec<String> = list::font_sets(&shared);
-    assert!(sets.len() > 10, "{sets:?}");
-    for name in sets {
-        let Some(bytes) = shared.document().installed().frits.get(&name) else {
-            continue;
-        };
+    let sets = &shared.document().installed().frits;
+    assert!(sets.len() >= 39);
+    for (name, bytes) in sets {
         let text = String::from_utf8_lossy(bytes);
-        let frit = set_read::read(&shared, &name).unwrap_or_else(|| panic!("{name} reads"));
-        let mut was = sources(&text);
-        let mut now = sources(&frit.text());
-        was.sort();
-        now.sort();
-        assert_eq!(now, was, "{name}");
-        let file = std::path::Path::new(&name).with_extension("vtfrit");
-        let again = vtium_font_helper::frit::Frit::parse(frit.text().as_bytes(), &file, &name);
+        let frit = set_read::read(&shared, name).unwrap_or_else(|| panic!("{name} reads"));
+        assert_eq!(sources(&frit.text()), sources(&text), "{name}");
+        assert!(frit.text.is_some(), "{name}");
+        assert_eq!(
+            frit.bold.is_some(),
+            matches!(name.as_str(), "cullet-mono" | "terminus"),
+            "{name}"
+        );
+        assert!(
+            frit.italic.is_none() && frit.bold_italic.is_none(),
+            "{name}"
+        );
+        assert_eq!(
+            frit.symbols.is_some(),
+            text.contains("layer=nerd-symbols"),
+            "{name}"
+        );
+        assert_eq!(frit.emoji.is_some(), name != "terminus", "{name}");
+        assert_eq!(frit.fallback.is_some(), name != "unifont-icons", "{name}");
+        assert_eq!(
+            frit.scripts.len(),
+            usize::from(name.starts_with("noto-") && name != "noto-vietnamese"),
+            "{name}"
+        );
+        let file = std::path::Path::new(name).with_extension("vtfrit");
+        let again = vtium_font_helper::frit::Frit::parse(frit.text().as_bytes(), &file, name);
         assert!(again.is_ok(), "{name}: {again:?}");
     }
 }
@@ -262,7 +282,7 @@ fn copy_types_a_free_name_and_enter_makes_the_copy_as_one_change() {
     assert_eq!(said(&made), [words::type_copy("proof")]);
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(tab.node(), set_name::NODE);
-    assert_eq!(tab.naming().map(|n| n.text.as_str()), Some("proof-copy"));
+    assert_eq!(tab.naming().map(|n| n.text.text()), Some("proof-copy"));
     // a taken name is refused and stays typed
     for _ in 0.."proof-copy".len() {
         act(&mut tab, &shared, "backspace.typing");
@@ -288,13 +308,41 @@ fn copy_types_a_free_name_and_enter_makes_the_copy_as_one_change() {
     );
 }
 
+/// Copy and Rename refuse a name a font set cannot have and a name
+/// another font set has, and offer the refused name again, so the next
+/// character typed replaces it whole (every screen rule 8).
+#[test]
+fn a_refused_copy_or_rename_name_is_offered_again_for_the_next_character_to_replace() {
+    let shared = fixture::padnoir::shared();
+    for row in [set_name::COPY, set_name::RENAME] {
+        for (name, why) in [
+            ("tiny5", words::set_taken("tiny5")),
+            ("my set", words::BAD_NAME.to_owned()),
+        ] {
+            let mut tab = on_set(&shared, "proof");
+            act(&mut tab, &shared, row);
+            type_in(&mut tab, &shared, "char.typing", name);
+            let made = act(&mut tab, &shared, "enter.typing");
+            assert_eq!(said(&made), [why], "{row} {name}");
+            assert_eq!(tab.node(), set_name::NODE, "{row} {name}");
+            type_in(&mut tab, &shared, "char.typing", "x");
+            assert_eq!(
+                tab.naming().map(|n| n.text.text()),
+                Some("x"),
+                "{row} {name}"
+            );
+        }
+    }
+}
+
 #[test]
 fn rename_moves_the_looks_that_name_the_set_in_one_change() {
     let mut shared = fixture::padnoir::shared();
     let mut tab = on_set(&shared, "proof");
     let made = act(&mut tab, &shared, set_name::RENAME);
     assert_eq!(said(&made), [words::type_rename("proof")]);
-    type_in(&mut tab, &shared, "char.typing", "ed");
+    // the name typed replaces the set's own name whole
+    type_in(&mut tab, &shared, "char.typing", "proofed");
     let made = act(&mut tab, &shared, "enter.typing");
     assert_eq!(
         one_change(&made).name,
@@ -319,7 +367,7 @@ fn rename_moves_the_looks_that_name_the_set_in_one_change() {
 }
 
 #[test]
-fn edit_and_rename_on_a_look_say_that_they_act_on_a_font_set() {
+fn edit_on_a_look_says_that_it_acts_on_a_font_set() {
     let shared = fixture::padnoir::shared();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
@@ -328,20 +376,14 @@ fn edit_and_rename_on_a_look_say_that_they_act_on_a_font_set() {
         &shared,
         |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
     );
-    for row in [set_name::EDIT, set_name::RENAME] {
-        let made = act(&mut tab, &shared, row);
-        assert_eq!(said(&made), [words::SET_KEYS_ON_LOOK], "{row}");
-        assert_eq!(tab.node(), "looks");
-    }
-    // the bar names Copy, which makes a look of your own from a look, and
-    // neither Edit nor Rename
+    let made = act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(said(&made), [words::EDIT_ON_LOOK]);
+    assert_eq!(tab.node(), "looks");
+    // the bar names Copy and Rename, which act on the look, and not Edit
     let bar: Vec<&str> = tab.bar(&shared).iter().map(|r| r.id).collect();
     assert!(bar.contains(&set_name::COPY), "{bar:?}");
-    assert!(
-        !bar.iter()
-            .any(|r| [set_name::EDIT, set_name::RENAME].contains(r)),
-        "{bar:?}"
-    );
+    assert!(bar.contains(&set_name::RENAME), "{bar:?}");
+    assert!(!bar.contains(&set_name::EDIT), "{bar:?}");
     let tab = on_set(&shared, "proof");
     screen(&tab, &shared, 100, 30, true);
     let bar: Vec<&str> = tab.bar(&shared).iter().map(|r| r.id).collect();
@@ -504,7 +546,11 @@ fn keeping_an_unchanged_set_writes_nothing() {
     assert_eq!(tab.form().and_then(|f| f.editing.as_deref()), Some("tiny5"));
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
-    assert_eq!(said(&made), [words::set_unchanged("tiny5")], "{made:?}");
+    assert_eq!(
+        said(&made),
+        [fontset::words::unchanged("tiny5")],
+        "{made:?}"
+    );
     assert!(
         !made
             .iter()
@@ -512,4 +558,37 @@ fn keeping_an_unchanged_set_writes_nothing() {
         "{made:?}"
     );
     assert!(tab.form().is_none(), "the form stays open");
+}
+
+#[test]
+fn a_shipped_family_offers_only_its_active_styles_for_the_copy() {
+    use vtium_config_core::batch::Change as Batch;
+    use vtium_config_core::document::Change;
+
+    let mut shared = fixture::fresh::shared();
+    let name = "jetbrains-mono";
+    let mut tab = on_set(&shared, name);
+    act(&mut tab, &shared, set_name::EDIT);
+    assert!(tab.form().unwrap().frit.bold.is_none());
+    act(&mut tab, &shared, "esc.layer");
+    for style in ["Regular", "Bold"] {
+        shared
+            .change(Change::new(
+                "activate",
+                Edit::Active {
+                    path: format!("/usr/share/fonts/TTF/JetBrainsMono-{style}.ttf").into(),
+                    change: Some(Batch::Activate),
+                },
+            ))
+            .unwrap();
+    }
+    act(&mut tab, &shared, set_name::EDIT);
+    let set = &tab.form().unwrap().frit;
+    assert_eq!(set.bold.as_ref().unwrap().shown, "JetBrains Mono Bold");
+    assert!(
+        set.text()
+            .contains("source=outline:/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf\nstyle=bold\n")
+    );
+    assert!(set.italic.is_none() && set.bold_italic.is_none());
+    assert!(set_read::read(&shared, name).unwrap().bold.is_none());
 }

@@ -30,7 +30,7 @@ const LABEL: usize = 13;
 pub fn draw(tab: &Looks, form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
     match form {
         Form::Naming { act, text } => {
-            let cursor = naming(tab, shared, act, text, frame.buffer_mut(), area);
+            let cursor = naming(tab, shared, act, text.text(), frame.buffer_mut(), area);
             if let Some(at) = cursor {
                 frame.set_cursor_position(at);
             }
@@ -127,14 +127,20 @@ fn naming(
             r,
         );
     }
-    put(
-        buf,
-        r.x,
-        name_y.saturating_add(4),
-        words::NAMING_KEYS,
-        Role::Dim.style(color).cell(),
-        r,
-    );
+    // the keys' line wraps in the form's column, so it ends with its last
+    // word (every-screen.md rule 16)
+    let keys =
+        vtium_config_widgets::canvas::wrap(words::NAMING_KEYS, usize::from(r.width), usize::MAX);
+    for (dy, line) in (4u16..).zip(keys) {
+        put(
+            buf,
+            r.x,
+            name_y.saturating_add(dy),
+            &line,
+            Role::Dim.style(color).cell(),
+            r,
+        );
+    }
     if let (Some(s), Some(rect)) = (from, panes.preview) {
         let used = shared.fonts.used();
         if let Some(d) = resources::detail(shared, &Item::Scheme(s), used) {

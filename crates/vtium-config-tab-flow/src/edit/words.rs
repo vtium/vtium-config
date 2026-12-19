@@ -1,14 +1,16 @@
-//! What the Flow tab's editing says on screen: the terminal's card and
-//! what it draws, the part makers' headings, questions and choices, the
-//! pickers, the labels' editor, the message line's sentences for adding,
-//! clearing and revising a path, and the names of the changes they make,
-//! which the message line, Undo and the File menu show. The words of the
-//! page itself are in the crate's `words.rs`.
+//! What the Flow tab's editing says on screen: the display group's card
+//! and what it draws, the part makers' headings, questions and choices,
+//! the pickers, the labels' editor, the message line's sentences for
+//! adding, clearing and revising a route, and the names of the changes
+//! they make, which the message line, Undo and the File menu show. The
+//! words of the page itself are in the crate's `words.rs`.
 //!
 //! Each message is one line at 80 columns, and each key it names is in
 //! brackets.
 //!
 //! References:
+//! - ADR-1520 D2 to D4: vtium's terms, the two allowances for labels and
+//!   names, and the rules inside a sentence.
 //! - ADR-1514 D1 and D2: the words beside the code that shows them, each
 //!   a constant or a function whose arguments are named inside its text,
 //!   with a comment that says what it is for and where it shows.
@@ -16,6 +18,7 @@
 //!   say.
 //! - ADR-1403 D11, "The action bar": keys written in brackets.
 
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::fit;
 
 use crate::parts::Stage;
@@ -26,110 +29,69 @@ fn quoted(text: &str) -> String {
     fit(text, 18)
 }
 
-/// `text` with its first letter a capital.
-fn capital(text: &str) -> String {
-    let mut c = text.chars();
-    c.next()
-        .map(|f| f.to_uppercase().chain(c).collect())
-        .unwrap_or_default()
+// adding, clearing and revising a route
+
+/// The message line for `e` where the cursor is on no route.
+pub const REVISE_WHERE: &str = "Highlight a route in CONFIGURATION, then press [e] to revise it.";
+/// The message line for Delete where the cursor is on no display group's
+/// route.
+pub const REMOVE_WHERE: &str =
+    "Highlight a display group in CONFIGURATION, then press [Delete] to remove its route.";
+
+/// The name of the change that removes the route of `head`, which Undo
+/// and the File menu name.
+pub fn removing(head: &str) -> String {
+    let group = route::words::terminal(head);
+    format!("the removal of the route of {group}")
 }
 
-// adding, clearing and revising a path
-
-/// The message line for `e` where the cursor is on no path.
-pub const REVISE_WHERE: &str = "Highlight a path in CONFIGURATION, then [e] revises it.";
-/// The message line for `e` while NEW PATH holds parts.
+/// The message line for `e` while NEW ROUTE holds parts.
 pub const EDITOR_BUSY: &str =
-    "NEW PATH holds parts: [a] adds them or [Esc] clears them, then [e] again.";
-/// The message line once `e` has taken the roaming inputs into NEW PATH.
+    "NEW ROUTE holds parts. Press [a] to add them or [Esc] to clear them first.";
+/// The message line once `e` has taken the roaming inputs into NEW ROUTE.
 pub const ACTIVE_REVISED: &str =
-    "Revising the roaming inputs: change them, then [a] adds them back.";
-/// The message line once `e` has taken the path to Nowhere into NEW PATH.
-pub const NONE_REVISED: &str = "Revising the path to Nowhere: change it, then [a] adds it back.";
-/// The message line once Esc has cleared a revised path, which leaves the
+    "Change the roaming inputs in NEW ROUTE. Press [a] to add them back.";
+/// The message line once `e` has taken the route to Nowhere into NEW ROUTE.
+pub const NONE_REVISED: &str =
+    "Change the route to Nowhere in NEW ROUTE. Press [a] to add the route back.";
+/// The message line once Esc has cleared a revised route, which leaves the
 /// configuration without it.
-pub const REVISED_DROPPED: &str = "Took the path you were revising out of the configuration.";
-/// The message line for `a` when the roaming inputs are as they were.
-pub const SAME_ACTIVE: &str = "These inputs roam already, so nothing changed.";
-/// The message line for `a` when the path to Nowhere is as it was.
-pub const SAME_NONE: &str = "These displays are off and these inputs aside already: no change.";
-/// The message line once `a` has put the roaming inputs back.
-pub const ACTIVE_BACK: &str = "The roaming inputs are in CONFIGURATION.";
-/// The message line once `a` has put the path to Nowhere back.
-pub const NONE_BACK: &str = "The path to Nowhere is in CONFIGURATION.";
-
-/// What `e` says once the path of the terminal `head` is in NEW PATH.
+pub const REVISED_DROPPED: &str = "Took the revised route out of the configuration.";
+/// What `e` says once the route of the display group `head` is in NEW
+/// ROUTE.
 pub fn path_revised(head: &str) -> String {
-    let head = quoted(head);
-    format!("Revising {head}'s path: change a part, then [a] adds it back.")
+    let group = quoted(head);
+    format!("Change {group}'s route in NEW ROUTE. Press [a] to add it back.")
 }
 
-/// What `a` says once it added the path of `head`.
-pub fn path_added(head: &str) -> String {
-    let terminal = crate::words::terminal(&quoted(head));
-    format!("Added the path of {terminal}.")
-}
-
-/// What `a` says when the configuration holds the path already.
-pub fn same_path(head: &str) -> String {
-    let terminal = capital(&crate::words::terminal(&quoted(head)));
-    format!("{terminal} has this path already: nothing changed.")
-}
-
-/// Why `a` refuses a path whose parts another path holds with another
-/// look.
-pub fn path_other_look(head: &str) -> String {
-    let terminal = capital(&crate::words::terminal(&quoted(head)));
-    format!("{terminal} holds them with another look: [e] revises it.")
-}
-
-/// Why a display in the path to Nowhere cannot join another path.
-pub fn display_off(display: &str) -> String {
-    let display = quoted(display);
-    format!("{display} is off in the path to Nowhere: revise that path first.")
-}
-
-/// Why a terminal cannot take the name `name`, taken by another.
-pub fn name_taken(name: &str) -> String {
-    let name = quoted(name);
-    format!("The name {name} is another terminal's: choose another name.")
-}
-
-/// Why no terminal can take the name `name`.
-pub fn name_invalid(name: &str) -> String {
-    let name = quoted(name);
-    format!("{name:?} cannot name a terminal: use letters, digits, . _ + or -.")
-}
-
-/// What `p` says while the console previews NEW PATH.
+/// What `p` says while the console runs a live trial of NEW ROUTE. vtium's
+/// banner counts down there, so this line names no time.
 pub const PREVIEWING: &str =
-    "Previewing the path on the console: [k] there within 10 seconds keeps it.";
+    "The console runs the new configuration with this route. Press [k] there to keep the route.";
 
-/// What the message line says once `k`, pressed on the console during
-/// the preview, kept the path, `added` being what `a` says once it added
-/// the path.
-pub fn preview_kept(added: &str) -> String {
-    format!("[k] on the console kept the preview. {added}")
-}
-
-/// What the message line says when the preview ended without `k`.
-pub const PREVIEW_NOT_KEPT: &str = "The preview ended without [k]: the path stays in NEW PATH.";
-
-/// What the message line says when no preview ran, as when sudo refused
-/// or no vtium answered.
-pub const PREVIEW_NOT_RUN: &str = "No preview ran: the path stays in NEW PATH.";
-
-/// The name of the change that adds the path of `head`, which Undo and
+/// The name of the change that adds the route of `head`, which Undo and
 /// the File menu name.
 pub fn adding(head: &str) -> String {
-    let terminal = crate::words::terminal(head);
-    format!("adding the path of {terminal}")
+    let group = route::words::terminal(head);
+    format!("the new route of {group}")
 }
 
-/// The name of the change that takes a revised path out.
-pub const REMOVING: &str = "removing the path being revised";
+/// The message line once the list box of the policies set the policy
+/// `policy`.
+pub fn policy_set(policy: &str) -> String {
+    format!("The policy is now {policy}.")
+}
 
-// the terminal's card
+/// The name of the change that sets the policy to `policy`, which Undo
+/// and the File menu name.
+pub fn policy_setting(policy: &str) -> String {
+    format!("the change of the policy to {policy}")
+}
+
+/// The name of the change that takes a revised route out.
+pub const REMOVING: &str = "the removal of the revised route";
+
+// the display group's card
 
 /// The card's line of the terminal's name.
 pub const NAME: &str = "Name";
@@ -141,24 +103,53 @@ pub const VTS: &str = "VTs";
 pub const CONSOLES: &str = "Consoles";
 /// The card's line of the program each console starts.
 pub const LOGIN: &str = "Login";
-/// The card's line of what happens to the sessions when the terminal's
-/// screen is unplugged.
-pub const WHEN_UNPLUGGED: &str = "When its screen is unplugged";
+/// The card's line of what happens to the sessions when the display
+/// group's display is unplugged.
+pub const WHEN_UNPLUGGED: &str = "If its display is unplugged";
 /// The card's line of whether Enter on the terminal's own keyboard
 /// switches to its VT.
 pub const SWITCH: &str = "Switch on Enter";
-/// The card's line of a display of the path.
+/// The density all displays in the group use for text sizes in points.
+pub const DPI: &str = "Pixel density (DPI)";
+/// The display group's own density is unset.
+pub const INHERITED: &str = "Inherited";
+/// The group's effective pixel density while the field is empty.
+pub fn inherited_dpi(dpi: u32) -> String {
+    format!("{dpi} (inherited)")
+}
+/// The displays that share this grid, with their reported densities.
+pub fn densities(displays: &[&vtium_config_core::preview::DisplayDpi]) -> String {
+    displays
+        .iter()
+        .map(|d| {
+            let port = &d.connector;
+            match d.measured {
+                Some(dpi) => format!("{port} {dpi} DPI"),
+                None => format!("{port} 96 DPI (assumed)"),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Under the density field while the person chooses a value.
+pub const DPI_ABOUT: &str =
+    "Set 20 to 1000 DPI for this group. Clear the field to inherit the density.";
+/// A number outside the range or a value other than a number.
+pub const DPI_INVALID: &str = "Enter a whole number from 20 to 1000 or clear the field.";
+/// The card's line of a display of the route.
 pub const DISPLAY: &str = "Display";
-/// The card's line of an input of the path.
+/// The card's line of an input of the route.
 pub const INPUT: &str = "Input";
-/// The heading of the new path's card, before its terminal has a path.
-pub const NEW_TERMINAL: &str = "THE NEW PATH'S TERMINAL";
-/// The heading of a terminal's card.
-pub const TERMINAL: &str = "TERMINAL";
-/// The choice of When its screen is unplugged that leaves the sessions
+/// The heading of the new route's card, before its display group has a
+/// route.
+pub const NEW_TERMINAL: &str = "NEW ROUTE'S DISPLAY GROUP";
+/// The heading of a display group's card.
+pub const TERMINAL: &str = "DISPLAY GROUP";
+/// The choice of If its display is unplugged that leaves the sessions
 /// running.
-pub const KEEP_SESSIONS: &str = "keep the sessions running";
-/// The choice of When its screen is unplugged that ends the sessions.
+pub const KEEP_SESSIONS: &str = "keep the sessions";
+/// The choice of If its display is unplugged that ends the sessions.
 pub const END_SESSIONS: &str = "end the sessions";
 /// Switch on Enter's choice that is off.
 pub const SWITCH_OFF: &str = "off";
@@ -171,54 +162,37 @@ pub const CONNECTED: &str = "connected";
 /// The Look line's choice that leaves the terminal at the default look,
 /// and the subflow's look box while the terminal has no look of its own.
 pub const DEFAULT_LOOK: &str = "default look";
-/// The foot of the new path's card: how its parts join and leave.
+/// The foot of the new route's card: how its parts join and leave.
 pub const NEW_PATH_NOTE: &str =
-    "[Space] on a part in PARTS joins it; [Enter] on a part here takes it out.";
-/// The message line for Enter on the VTs line of a path's card.
-pub const VTS_READ_ONLY: &str = "The VTs change only when you revise the path: [e].";
+    "Press [Space] in PARTS to add a part or [Enter] here to remove the selected part.";
+/// The message line for Enter on the VTs line of a route's card.
+pub const VTS_READ_ONLY: &str = "Press [e] to revise the route and change the VTs.";
 /// Beside the Name line while it is highlighted.
 pub const NAME_HINT: &str = "[Enter] types a new name";
 /// The message line for the Login line.
-pub const LOGIN_ABOUT: &str = "Login: the program each console of this terminal starts.";
+pub const LOGIN_ABOUT: &str = "Login: the program that each console of this display group starts.";
 /// The message line for the Switch on Enter line.
-pub const SWITCH_ABOUT: &str = "Switch on Enter: [Enter] on its own keyboard switches to its VT.";
-/// Beside Switch on Enter while the policy is closed.
-pub const SWITCH_CLOSED: &str = "No effect while the policy is closed.";
-/// Beside Switch on Enter while the terminal is isolated.
-pub const SWITCH_ISOLATED: &str = "No effect: this terminal is isolated, so it switches no VT.";
-/// Beside Switch on Enter while a path's terminal runs on every VT.
-pub const SWITCH_EVERY_VT: &str = "No effect while it runs on every VT: press [e] and choose a VT.";
-/// Beside Switch on Enter while the new path's terminal runs on every VT.
-pub const SWITCH_EVERY_VT_NEW: &str = "No effect while it runs on every VT: choose a VT above.";
-/// Beside Switch on Enter while the terminal's VT is past 12.
-pub const SWITCH_PAST_12: &str = "No effect: [Enter] switches only to VTs 1 to 12.";
-/// Why the card refuses an empty login command.
-pub const LOGIN_EMPTY: &str = "The login command is empty: type a program's full path.";
-/// Why the card refuses a login command that holds `#`.
-pub const LOGIN_HASH: &str = "The login command holds #, which vtium.conf reads as a comment.";
-
+pub const SWITCH_ABOUT: &str =
+    "Switch on Enter: [Enter] on a keyboard of this route switches to its VT.";
+/// Beside Switch on Enter while the policy is closed. Each of these lines
+/// says "does nothing", because effect names a filter on vtium's screens.
+pub const SWITCH_CLOSED: &str = "Unavailable while the policy is closed.";
+/// Beside Switch on Enter while the display group is isolated.
+pub const SWITCH_ISOLATED: &str =
+    "Unavailable because this display group is isolated and cannot switch VTs.";
+/// Beside Switch on Enter while a route's display group runs on every VT.
+pub const SWITCH_EVERY_VT: &str =
+    "This group uses all VTs. Press [e] and select a VT to use Switch on Enter.";
+/// Beside Switch on Enter while the new route's display group runs on
+/// every VT.
+pub const SWITCH_EVERY_VT_NEW: &str =
+    "This group uses all VTs. Select a VT above to use Switch on Enter.";
+/// Beside Switch on Enter while the display group's VT is past 12.
+pub const SWITCH_PAST_12: &str = "[Enter] can only switch to VTs 1 through 12.";
 /// The first choice of the Login line, which leaves the head's `login`
 /// unset, naming the command vtium runs then.
 pub fn login_default(command: &str) -> String {
     format!("Default: {command}")
-}
-
-/// Why the login program `program` cannot run: not a full path.
-pub fn login_not_absolute(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} is not a full path: start it with /.")
-}
-
-/// Why the login program `program` cannot run: it does not exist.
-pub fn login_missing(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} does not exist on this machine.")
-}
-
-/// Why the login program `program` cannot run: not an executable file.
-pub fn login_not_runnable(program: &str) -> String {
-    let program = quoted(program);
-    format!("The login program {program} is not an executable file.")
 }
 
 /// The Look line of a terminal that names a look the draft does not
@@ -230,43 +204,40 @@ pub fn missing_look(name: &str) -> String {
 /// What the Look line says while its look is not in the draft.
 pub fn missing_look_about(name: &str) -> String {
     let name = quoted(name);
-    format!("The draft has no look {name}: vtium draws the top of vtium.conf.")
+    format!("The draft has no look {name}. vtium uses the default look.")
 }
 
-/// What a card's line says once it is set, and the name of that change.
+/// What a card's line says once it is set. The card's heading names the
+/// display group, so the line gives its name alone.
 pub fn card_set(line: &str, value: &str, head: &str) -> String {
     let value = quoted(value);
-    let terminal = crate::words::terminal(&quoted(head));
-    format!("{line} is now {value} for {terminal}.")
+    let group = quoted(head);
+    format!("{line} is now {value} for {group}.")
+}
+
+/// What the message line says once the Name line renames the display
+/// group `old` to `new`.
+pub fn renamed(old: &str, new: &str) -> String {
+    let old = quoted(old);
+    let new = quoted(new);
+    format!("The display group {old} is now named {new}.")
 }
 
 /// The name of the change a card's line makes.
 pub fn setting(line: &str, value: &str, head: &str) -> String {
-    let terminal = crate::words::terminal(head);
-    format!("setting {line} to {value} for {terminal}")
+    let group = route::words::terminal(head);
+    format!("the change of {line} to {value} for {group}")
 }
 
-// what the terminal draws
+// what the display group draws
 
 /// The heading of the card's subflow: the font set, the look and the
-/// effects the terminal draws with.
-pub const SUBFLOW_TITLE: &str = "WHAT THIS TERMINAL DRAWS";
-/// The subflow's font set box while the look names no font set.
-pub const FONT_SET_FROM_CONF: &str = "Font set from vtium.conf";
-/// The subflow's display box while the path has no display.
+/// effects the display group draws with.
+pub const SUBFLOW_TITLE: &str = "WHAT THIS DISPLAY GROUP DRAWS";
+/// The subflow's display while the route has no display.
 pub const NO_DISPLAY_BOX: &str = "no display";
 /// The subflow's effects line while the look names no vtlook.
 pub const NO_VTLOOK: &str = "Effects: No filter, the built-in vtlook, which changes no color.";
-
-/// The font set box of the subflow.
-pub fn font_set_box(name: &str) -> String {
-    format!("Font set {name}")
-}
-
-/// The look box of the subflow.
-pub fn look_box(name: &str) -> String {
-    format!("look {name}")
-}
 
 /// The effects line of the subflow, for the vtlook `name`: read, broken,
 /// or not on this machine.
@@ -274,9 +245,11 @@ pub fn vtlook_line(name: &str, read: Option<bool>) -> String {
     match read {
         Some(true) => format!("Effects: the vtlook {name}. The Effects tab shows its filters."),
         Some(false) => {
-            format!("Effects: the vtlook {name} has an error, so vtium draws the built-in one.")
+            format!("Effects: vtium draws the built-in vtlook. The vtlook {name} has an error.")
         }
-        None => format!("Effects: no vtlook {name} here, so vtium draws the built-in one."),
+        None => {
+            format!("Effects: vtium draws the built-in vtlook. This machine has no vtlook {name}.")
+        }
     }
 }
 
@@ -284,21 +257,23 @@ pub fn vtlook_line(name: &str, read: Option<bool>) -> String {
 
 /// The heading over a maker's choices that match by one key.
 pub const OR_CHOOSE_BY: &str = "OR CHOOSE BY";
-/// The terminal maker's choice that makes a terminal of its own.
-pub const NEW_TERMINAL_CHOICE: &str = "New terminal\u{2026}";
+/// The display group maker's choice that makes a display group of its
+/// own.
+pub const NEW_TERMINAL_CHOICE: &str = "New display group\u{2026}";
 /// A picker's last line, where a value is typed.
 pub const OTHER: &str = "Other\u{2026}";
 /// Beside the maker's choice that matches by a udev property.
 pub const ADVANCED: &str = "(advanced)";
 /// A picker's line while no connected device gives a value for its key.
-pub const NO_VALUES: &str = "No device connected now gives a value: [Enter] on Other… types one.";
+pub const NO_VALUES: &str =
+    "No connected device gives a value. Press [Enter] on Other… to type one.";
 /// Why a picker refuses an empty typed value.
-pub const TYPED_EMPTY: &str = "The value is empty: type one, such as id:046d:c31c.";
+pub const TYPED_EMPTY: &str = "The value is empty. Type a value, such as id:046d:c31c.";
 
-/// A display maker's choice that matches one monitor by its EDID.
-pub const THIS_MONITOR: &str = "This monitor";
-/// What This monitor catches.
-pub const THIS_MONITOR_ABOUT: &str = "one monitor by its EDID, on any port";
+/// A display maker's choice that matches one display by its EDID.
+pub const THIS_MONITOR: &str = "This display";
+/// What This display catches.
+pub const THIS_MONITOR_ABOUT: &str = "one display by its EDID, on any port";
 /// A display maker's choice that matches by the connector.
 pub const CONNECTOR: &str = "Connector";
 /// What Connector catches.
@@ -344,10 +319,13 @@ pub const UDEV_PROPERTY_ABOUT: &str = "devices with a given udev property";
 /// A maker's heading and its question, for the stage `stage`.
 pub fn maker_heading(stage: Stage) -> (&'static str, &'static str) {
     match stage {
-        Stage::Display => ("ADD A DISPLAY", "Which displays should this include?"),
-        Stage::Input => ("ADD AN INPUT", "Which inputs should this include?"),
-        Stage::Terminal => ("ADD A TERMINAL", "Where should this path go?"),
-        Stage::Look => ("ADD A LOOK", "Which look should the terminal use?"),
+        Stage::Display => ("ADD A DISPLAY", "Which displays should this route include?"),
+        Stage::Input => (
+            "ADD AN INPUT",
+            "Which input devices should this route include?",
+        ),
+        Stage::Terminal => ("ADD A DISPLAY GROUP", "Where should this route go?"),
+        Stage::Look => ("ADD A LOOK", "Which look should the display group use?"),
     }
 }
 
@@ -361,7 +339,7 @@ pub fn typed_full(label: &str) -> String {
 pub fn picker_about(key: &str) -> &'static str {
     match key {
         "path" => "each port lists what is plugged into it now",
-        "edid" => "each monitor lists what matches it now",
+        "edid" => "each display lists what matches it now",
         "connector" => "each connector lists what matches it now",
         "connector-path" => "each hub port lists what matches it now",
         "card" => "each graphics card lists what matches it now",
@@ -374,58 +352,48 @@ pub fn picker_about(key: &str) -> &'static str {
     }
 }
 
-/// What making a part says, as `Added DP-9: [Space] puts it in NEW
-/// PATH.`
+/// What making a part says, as `Added DP-9. Press [Space] to put it in
+/// NEW ROUTE.`
 pub fn part_made(title: &str) -> String {
     let title = quoted(title);
-    format!("Added {title}: [Space] puts it in NEW PATH.")
+    format!("Added {title}. Press [Space] to put it in NEW ROUTE.")
 }
 
 /// A typed value that holds a mark a rule's match cannot.
 pub fn typed_bad_mark(typed: &str) -> String {
     let typed = quoted(typed);
-    format!("The value {typed} holds # or ->: type the value alone.")
+    format!("The value {typed} contains # or ->. Enter only the value.")
 }
 
 /// A typed value vtium.conf cannot read, by the picker's match key: what
-/// it is not, and what one looks like.
+/// it is not, and an example of a valid one.
 pub fn typed_refused(key: &str) -> &'static str {
     match key {
-        "path" => "This USB port is not a port path: one looks like pci-0000:00:14.0-usb-0:3.4.",
-        "serial" => "This serial number is not valid: one looks like 046d:c52b:0123ABCD.",
-        "id" => "This model is not valid: one looks like 046d:c31c.",
-        "bluetooth" => "This Bluetooth address is not valid: one looks like 00:1a:7d:da:71:13.",
-        "name" => "This device name is not valid: one looks like Logitech?USB?Receiver.",
-        "class" => "This device type is not one vtium knows: one looks like touchscreen.",
-        "udev" => "This udev property is not valid: one looks like ID_INPUT_JOYSTICK=1.",
-        "edid" => "This EDID is not valid: one looks like AAA:0x0001:LARGE00001.",
-        "connector" => "This connector is not valid: one looks like card1/HDMI-A-1.",
-        "connector-path" => "This hub port is not valid: one looks like card1/DP-1-1.",
-        _ => "This graphics card is not valid: one looks like pci-0000:03:00.0.",
+        "path" => "This USB port is not a port path. Example: pci-0000:00:14.0-usb-0:3.4.",
+        "serial" => "This serial number is not valid. Example: 046d:c52b:0123ABCD.",
+        "id" => "This model is not valid. Example: 046d:c31c.",
+        "bluetooth" => "This Bluetooth address is not valid. Example: 00:1a:7d:da:71:13.",
+        "name" => "This device name is not valid. Example: Logitech?USB?Receiver.",
+        "class" => "This device type is not one that vtium knows. Example: touchscreen.",
+        "udev" => "This udev property is not valid. Example: ID_INPUT_JOYSTICK=1.",
+        "edid" => "This EDID is not valid. Example: AAA:0x0001:LARGE00001.",
+        "connector" => "This connector is not valid. Example: card1/HDMI-A-1.",
+        "connector-path" => "This hub port is not valid. Example: card1/DP-1-1.",
+        _ => "This graphics card is not valid. Example: pci-0000:03:00.0.",
     }
 }
 
 // labels
 
-/// Beside the label's editor: what Enter and a blank label do.
-pub const LABEL_HINT: &str = "[Enter] keeps it; blank removes it";
-/// The message line once a blank label has removed the part's label.
-pub const LABEL_REMOVED: &str = "This part has no label now.";
-/// Why the label's editor refuses a label that starts with `#`.
-pub const LABEL_HASH: &str = "A label cannot start with #, which vtium.conf reads as a comment.";
-
-/// What setting a label says.
-pub fn label_set(label: &str) -> String {
-    let label = quoted(label);
-    format!("The label is now \u{201c}{label}\u{201d}.")
-}
-
+/// Beside the label's editor: what a blank label does. The action bar
+/// shows what Enter does.
+pub const LABEL_HINT: &str = "Leave blank to remove";
 /// The name of the change that labels the part `part`.
 pub fn labelling(part: &str, label: &str) -> String {
     if label.is_empty() {
-        format!("removing the label of {part}")
+        format!("the removal of the label of {part}")
     } else {
-        format!("labelling {part} \u{201c}{label}\u{201d}")
+        format!("the label \u{201c}{label}\u{201d} on {part}")
     }
 }
 
@@ -445,20 +413,23 @@ mod tests {
             ACTIVE_REVISED,
             NONE_REVISED,
             REVISED_DROPPED,
-            SAME_ACTIVE,
-            SAME_NONE,
-            ACTIVE_BACK,
-            NONE_BACK,
+            route::words::SAME_ACTIVE,
+            route::words::SAME_NONE,
+            route::words::ACTIVE_BACK,
+            route::words::NONE_BACK,
             VTS_READ_ONLY,
             LOGIN_ABOUT,
+            DPI_ABOUT,
+            DPI_INVALID,
             SWITCH_ABOUT,
             SWITCH_EVERY_VT,
-            LOGIN_EMPTY,
-            LOGIN_HASH,
+            route::words::LOGIN_EMPTY,
+            route::words::LOGIN_HASH,
             NO_VALUES,
             TYPED_EMPTY,
-            LABEL_REMOVED,
-            LABEL_HASH,
+            route::words::LABEL_REMOVED,
+            route::words::LABEL_HASH,
+            route::words::LABEL_CONTROL,
             NO_VTLOOK,
         ]
         .iter()
@@ -466,20 +437,21 @@ mod tests {
         .collect();
         lines.extend([
             path_revised(long),
-            path_added(long),
-            same_path(long),
-            path_other_look(long),
-            display_off(long),
-            name_taken(long),
-            name_invalid(long),
-            login_not_absolute(long),
-            login_missing(long),
-            login_not_runnable(long),
+            route::words::path_added(long),
+            route::words::same_path(long),
+            route::words::path_other_look(long),
+            route::words::display_off(long),
+            route::words::name_taken(long),
+            route::words::name_invalid(long),
+            route::words::login_not_absolute(long),
+            route::words::login_missing(long),
+            route::words::login_not_runnable(long),
             missing_look_about(long),
             card_set(SWITCH, long, long),
+            renamed(long, long),
             part_made(long),
             typed_bad_mark(long),
-            label_set(long),
+            route::words::label_set(long),
             vtlook_line("crt-amber", Some(false)),
             vtlook_line("crt-amber", None),
         ]);

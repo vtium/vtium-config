@@ -40,13 +40,32 @@ use crate::canvas::printable;
 use crate::color::Style;
 use crate::roles::Role;
 
-/// A message on the viewer's last row, such as what the last action did.
+/// A message at the foot of the viewer, such as what the last action did.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Message {
-    /// The message, one line. A longer one is cut with `…`.
+    /// The message. One wider than the screen wraps onto the rows above
+    /// the action bar that [`message_rows`] counts.
     pub text: String,
     /// The role it is drawn in, such as [`Role::Problems`] for a refusal.
     pub role: Role,
+}
+
+/// The cells a message's words take on a screen `width` cells wide: all
+/// but the blank before them.
+fn message_width(width: u16) -> u16 {
+    width.saturating_sub(1)
+}
+
+/// The rows `text` takes as a message on a screen `width` cells wide,
+/// broken between words, so it ends with its last word at 80 columns as at
+/// 100: the value of [`Options::message`] while it shows.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a message wraps, and
+///   never ends in an ellipsis.
+pub fn message_rows(text: &str, width: u16) -> u16 {
+    let lines = crate::canvas::wrap(text, usize::from(message_width(width)), usize::MAX);
+    u16::try_from(lines.len()).unwrap_or(u16::MAX)
 }
 
 /// Where everything of the frame goes on a screen, worked out once from
@@ -108,17 +127,16 @@ impl FrameLayout {
         }
         if let (Some(area), Some(message)) = (self.regions.message, message) {
             clear(buf, area);
-            let text = cut(&message.text, area.width.saturating_sub(1));
-            paint(
-                buf,
-                &[Run::new(
-                    area.x.saturating_add(1),
-                    area.y,
-                    text,
-                    &[message.role],
-                )],
-                color,
+            let lines = crate::canvas::wrap(
+                &message.text,
+                usize::from(message_width(area.width)),
+                usize::from(area.height),
             );
+            let runs: Vec<Run> = (area.y..)
+                .zip(lines)
+                .map(|(y, line)| Run::new(area.x.saturating_add(1), y, line, &[message.role]))
+                .collect();
+            paint(buf, &runs, color);
         }
         paint(buf, &self.bar.runs, color);
     }
@@ -230,6 +248,18 @@ pub(crate) fn clear(buf: &mut Buffer, area: Rect) {
             }
         }
     }
+}
+
+/// Blanks each row that the box `area` sits on, from the screen's left
+/// edge to its right, so that no part of a word or a column's label
+/// beneath the box shows beside it.
+///
+/// References:
+/// - The UI spec's every-screen.md, rule 17: a box over a screen covers each line it
+///   sits on from edge to edge.
+pub(crate) fn cover(buf: &mut Buffer, area: Rect) {
+    let rows = Rect::new(buf.area.x, area.y, buf.area.width, area.height);
+    clear(buf, rows);
 }
 
 /// The cells `text` takes, as ratatui measures it when it fills the

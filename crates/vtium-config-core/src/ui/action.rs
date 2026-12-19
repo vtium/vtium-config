@@ -34,6 +34,10 @@ pub enum Carries {
     /// How the preview of NEW PATH ended, which the loop hands the Flow
     /// tab: how vtium answered, or why no preview ran.
     Previewed(Result<crate::apply::preview::Previewed, String>),
+    /// The item the action acts on, by its name, where a question's yes
+    /// comes back after the person may have changed the list meanwhile:
+    /// the display group whose route Delete on the Flow tab removes.
+    Named(String),
 }
 
 impl Action {
@@ -58,6 +62,14 @@ impl Action {
         Action {
             row,
             carries: Carries::Item(item),
+        }
+    }
+
+    /// The action of the row `row` on the item named `name`.
+    pub fn named(row: &'static str, name: impl Into<String>) -> Action {
+        Action {
+            row,
+            carries: Carries::Named(name.into()),
         }
     }
 

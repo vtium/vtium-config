@@ -677,10 +677,10 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
     // e, c and F2 act on a font set, after r (ADR-1403 D11, its note of
     // 2026-11-29), and the bar leaves them out on a look
     assert_eq!(
-        keys("looks").get(..12),
+        keys("looks").get(..13),
         Some(
             &[
-                "Enter", "n", "r", "e", "c", "F2", "Ctrl+F", "u", "p", "w", "Ctrl+S", "Ctrl+Z"
+                "Enter", "n", "r", "e", "c", "F2", "Ctrl+F", "u", "p", "s", "w", "Ctrl+S", "Ctrl+Z"
             ][..]
         )
     );
@@ -688,7 +688,8 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("flow").get(..6),
         Some(&["Space", "Enter", "a", "e", "Esc", "Ctrl+S"][..])
     );
-    assert_eq!(keys("any.problems").get(..3), Some(&["f", "F1", "Esc"][..]));
+    // each problem's line names its own [f], so the bar has no button for it
+    assert_eq!(keys("any.problems").get(..3), Some(&["F1", "Esc", "q"][..]));
     assert_eq!(
         labels("any.menu.file.manage").get(..4),
         Some(&["Open", "Rename…", "Delete…", "Close"][..])
@@ -921,7 +922,8 @@ fn the_clicks_and_the_new_sheet_the_cards_found_missing_have_rows() -> Result<()
             "Ctrl-Z",
             "Ctrl-Y",
             "Ctrl-C",
-            "any other key"
+            "any other key",
+            "Ctrl-S"
         ]
     );
     let bar: Vec<&str> = contract::buttons("any.new")
@@ -957,7 +959,7 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
         let digit = format!("{}.view", i + 1);
         let row = contract::row(&digit).ok_or(format!("no row {digit}"))?;
         let view = col(tab, "view");
-        assert_eq!(row.means, format!("Goes straight to the {view} tab."));
+        assert_eq!(row.means, format!("Opens the {view} tab."));
         assert_eq!(col(tab, "letter"), alt, "{view}");
     }
     Ok(())
@@ -965,10 +967,12 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
 
 // Try live is gone: no screen of a tab answers `t` or `k`, and the Actions
 // menu's letters no longer hold `t`. Use, on `u`, acts on the Looks tab's
-// list and on a look's card, and its countdown keeps a look on Enter.
+// list and on a look's card, and vtium's banner, not an Enter of
+// vtium-config's, keeps the look.
 //
 // References:
 // - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live, and the Fonts and Effects tabs' previews alone.
+// - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): vtium's banner confirms Use, and vtium-config asks nothing of its own.
 #[test]
 fn no_tab_answers_t_or_k_and_u_uses_a_look() {
     let letters = |key: &str| -> Vec<String> {
@@ -987,7 +991,7 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
         "help",
     ];
     for node in contract::nodes() {
-        // the tabs' screens, Use's countdown and the Actions menu; a value
+        // the tabs' screens, Use's wait and the Actions menu; a value
         // being typed takes every letter, and Show changes' k scrolls
         let tab = node.id.split('.').next().is_some_and(|t| tabs.contains(&t));
         let shell = matches!(node.id, "any.use" | "any.menu.actions");
@@ -1014,8 +1018,9 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
         let n = contract::node(node).expect("the node");
         assert!(n.rows().any(|r| r.id == row), "{node} offers {row}");
     }
-    let enter = contract::row("enter.use").expect("Use's Enter");
-    assert_eq!((enter.key, enter.state), ("Enter", "use"));
+    // vtium's banner keeps a used look, so Use's wait has no Enter of its
+    // own that keeps it
+    assert!(contract::row("enter.use").is_none(), "Use's Enter");
 }
 
 /// The command tree's table is refused where two children of one node
@@ -1285,8 +1290,12 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             "set",
             "revert",
             "new",
+            "undo",
+            "redo",
             "rule",
-            "head",
+            "display-group",
+            "route",
+            "label",
             "look",
             "draft",
             "history",
@@ -1298,11 +1307,14 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             "new-frit",
             "tui",
             "remove-frit",
+            "copy-frit",
+            "rename-frit",
+            "edit-frit",
+            "scheme",
             "activate",
             "deactivate",
             "active",
             "preview",
-            "use-frit",
             "apply",
             "report",
             "update",
@@ -1314,7 +1326,7 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
     for verb in ["add", "take", "rm"] {
         let node = contract::command(&format!("library.{verb}")).ok_or(verb)?;
         let kinds: Vec<&str> = node.children().map(|c| c.word).collect();
-        assert_eq!(kinds, ["look", "head", "rule"], "library {verb}");
+        assert_eq!(kinds, ["look", "display-group", "rule"], "library {verb}");
     }
     let take = contract::command("library.take.look").ok_or("library take look")?;
     let args: Vec<(&str, &str, bool, bool)> = take
@@ -1437,7 +1449,7 @@ fn every_link_names_a_real_row_and_a_command_that_runs() {
             .map(|r| r.id)
             .collect()
     };
-    assert_eq!(ids("install"), ["ctrl-s.view", "o.layer.save-changed"]);
+    assert_eq!(ids("install"), ["ctrl-s.view"]);
     assert_eq!(ids("draft.rm"), ["delete.layer.manage"]);
     assert_eq!(ids("look.add"), ["n.view.looks"]);
     assert_eq!(ids("new-frit"), ["n.view.looks"]);

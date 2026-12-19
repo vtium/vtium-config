@@ -1,16 +1,23 @@
 //! Save's review: what saving changes, read from the open document when
-//! the review opens. It lists the lines of vtium.conf that differ from the
-//! installed file as hunks with a few lines of context, or the whole file
-//! after `[w]`; then the font sets and color schemes the save changes, and
-//! the active resources it changes, each kind under its own heading, or
-//! "fonts unchanged"; then the problems the check reports, those it
-//! refuses the file for first; then when each part of the change takes
-//! effect. A font that a font set names and this machine lacks comes
-//! before all of these, with what Enter, `[f]` and Esc do about it: save
-//! anyway, go to the font set, or cancel. Where the check refuses the file, the review says what the
-//! person can do: fix the problems, come back later, since the draft
-//! already keeps every change, or save anyway, and what saving anyway
-//! means for the console. Save stays on the action bar.
+//! the review opens, in the person's words. It lists each change to
+//! vtium.conf as a sentence, such as "The look big uses mono at 24 pt.",
+//! then one line that counts the activations, such as "4 font
+//! activations", and one that counts the files Save installs, such as "1
+//! font set" (vtium-config-core's `document::told`). `[w]` shows the rest
+//! in their place: vtium.conf whole, with each line Save adds or removes
+//! marked, then the font sets and color schemes the save changes and the
+//! active resources it changes, each with its path, each kind under its
+//! own heading. A font that a font set names and this machine lacks
+//! follows the changes, with what Enter, `[f]` and Esc do about it: save
+//! anyway, go to the font set, or cancel. Then come the problems the check
+//! reports, those it refuses the file for first, and where the check
+//! refuses the file, what the person can do: fix the problems, come back
+//! later, since the draft already keeps every change, or save anyway, and
+//! what saving anyway means for the console. Last come when each part of
+//! the change takes effect, and the command Save runs under sudo. Away
+//! from the console, as over ssh, the review says that Save
+//! installs with no trial and that the next login on a VT takes the
+//! change. Save stays on the action bar.
 //!
 //! References:
 //! - ADR-1403 D8, "Save: the review, then sudo once": the review's parts
@@ -24,6 +31,12 @@
 //! - ADR-1406 D9: each running vtium reloads the saved files, the batch
 //!   included, and the step offers a restart only where a change waits
 //!   for one.
+//! - The UI spec's rules on every screen, rule 20, and its Fonts and
+//!   looks, "The screens" and decision 2
+//!   (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): the
+//!   changes in the person's words, one line for the activations and one
+//!   for the files, the rest behind Whole file; and a Save away from the
+//!   console.
 
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};
@@ -46,30 +59,67 @@ pub struct Review {
     text: String,
     /// The count not saved.
     count: usize,
+    /// What saving changes, in the person's words.
+    told: vtium_config_core::document::told::Told,
     /// The font sets the save changes, each with its line.
     font_sets: Vec<String>,
+    /// Each personal font that Save copies for everyone.
+    copies: Vec<String>,
     /// The color schemes the save changes, each with its line.
     schemes: Vec<String>,
     /// The resources the save activates or deactivates, each kind with its
     /// lines, in the order of [`Kind::ALL`].
     active: Vec<(Kind, Vec<String>)>,
     problems: Vec<Problem>,
-    /// A line on what Save did before the review, such as taking in the
-    /// installed file's change.
-    note: Option<String>,
     /// Whether the whole file shows, rather than its changes.
     whole: bool,
     /// When each part of the change takes effect, a line each.
     when: Vec<String>,
+    /// Whether vtium-config runs away from the console, so Save installs
+    /// with no trial.
+    pub away: bool,
     /// Whether the save writes the system's vtium.conf, which the vtium on
     /// each VT reads.
     system: bool,
 }
 
+/// When each part of the change takes effect, a line each: first each
+/// changed key that vtium reads only when it starts, such as
+/// allow-window-ops, then what the install does for the rest, as `parts`
+/// says, or away from the console, that the next login takes the change;
+/// and last the command Save runs under sudo, where it runs one.
+///
+/// References:
+/// - ADR-1406 D3: the keys that a reload leaves for a restart.
+/// - docs/design-notes/vtium-config/ui-spec/looks.md, "How do I let
+///   programs resize the console's grid?": Save's review says when a
+///   setting takes effect.
+/// - The UI spec's Fonts and looks, decision 2: away from the console,
+///   Save installs with no trial, and the next login on a VT takes the
+///   change.
+fn when(installed: &str, text: &str, parts: Parts, away: bool) -> Vec<String> {
+    let mut out: Vec<String> = vtium_config_core::vts::restart_keys(installed, text)
+        .iter()
+        .map(|key| words::at_start(key))
+        .collect();
+    if parts.system && away {
+        out.push(words::AWAY.to_owned());
+        out.push(words::AWAY_NEXT_LOGIN.to_owned());
+    } else {
+        out.extend(vtium_config_core::effect::words::takes_effect(Parts {
+            sudo: false,
+            ..parts
+        }));
+    }
+    if parts.system && parts.sudo {
+        out.push(words::RUNS_SUDO.to_owned());
+    }
+    out
+}
+
 impl Review {
-    /// The review of the open document in `shared`, with `note` under its
-    /// title.
-    pub fn of(shared: &Shared, note: Option<String>) -> Review {
+    /// The review of the open document in `shared`.
+    pub fn of(shared: &Shared) -> Review {
         let document = shared.document();
         let review = document.review();
         let files = |files: &[(String, FritEdit)]| -> Vec<String> {
@@ -82,6 +132,13 @@ impl Review {
                 })
                 .collect()
         };
+        let copies = review
+            .installs
+            .iter()
+            .map(|(source, target)| {
+                crate::live::words::font_copy(source, target, target.symlink_metadata().is_ok())
+            })
+            .collect();
         let font_sets = files(&review.font_sets);
         let schemes = files(&review.schemes);
         let active: Vec<(Kind, Vec<String>)> = review
@@ -98,6 +155,7 @@ impl Review {
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !refuses(p));
         let installed = document.installed().text.clone().unwrap_or_default();
+        let installed_text = installed.clone();
         let parts = Parts {
             conf: !diff::diff(&installed, document.text()).is_empty(),
             font_sets: !font_sets.is_empty(),
@@ -108,17 +166,20 @@ impl Review {
             sudo: shared.installs.euid != 0,
             offer: Offer::BeforeSaving,
         };
+        let away = shared.installs.away;
         Review {
             installed,
             text: document.text().to_owned(),
             count: document.count(),
+            told: document.told(),
             font_sets,
+            copies,
             schemes,
             active,
             problems,
-            note,
             whole: false,
-            when: vtium_config_core::effect::words::takes_effect(parts),
+            when: when(&installed_text, document.text(), parts, away),
+            away: parts.system && away,
             system: parts.system,
         }
     }
@@ -199,30 +260,24 @@ impl Review {
     /// The review's lines, and the first and the last of what it says
     /// about the problems the check refuses the file for.
     fn lines_marked(&self) -> (Lines, Option<(usize, usize)>) {
-        let mut parts = Vec::new();
-        if !self.font_sets.is_empty() {
-            parts.push(vtium_config_core::drafts::frit_count(self.font_sets.len()));
-        }
-        if !self.schemes.is_empty() {
-            parts.push(vtium_config_core::schemes::count(self.schemes.len()));
-        }
-        if let Some(part) = active_count(&self.active) {
-            parts.push(part);
-        }
-        let fonts = if parts.is_empty() {
-            words::FONTS_UNCHANGED.to_owned()
+        let mut out: Lines = Vec::new();
+        // with nothing changed, Save still installs, and says so first
+        let told = self.told.lines();
+        if self.count == 0 {
+            out.push((format!(" {}", words::SAME_AGAIN), Role::Row));
+        } else if told.is_empty() {
+            out.push((format!(" {}", words::ONLY_COMMENTS), Role::Row));
         } else {
-            parts.join(", ")
-        };
-        let mut out = vec![(
-            format!(" {} · {fonts}", words::changes(self.count)),
-            Role::Heading,
-        )];
-        if let Some(note) = &self.note {
-            out.push((format!(" {note}"), Role::Warning));
+            out.push((format!(" {}", words::CHANGES_HEADING), Role::Heading));
+            out.extend(told.into_iter().map(|l| (format!("   {l}"), Role::Row)));
         }
-        // a font set that lacks a font is said first, before the changes,
-        // so it is read before Save installs the set
+        out.extend(
+            self.copies
+                .iter()
+                .map(|line| (format!("   {line}"), Role::Row)),
+        );
+        // a font set that lacks a font is said next, so it is read before
+        // Save installs the set
         let lacks = self.lacks();
         if !lacks.is_empty() {
             out.push((String::new(), Role::Row));
@@ -240,30 +295,25 @@ impl Review {
             out.push((format!(" {}", words::LACKS_CHOICES), Role::Row));
             out.push((format!(" {}", words::LACKS_MEANS), Role::Dim));
         }
-        out.push((String::new(), Role::Row));
+        // the lines and the files themselves wait behind Whole file
         if self.whole {
+            out.push((String::new(), Role::Row));
             out.push((format!(" {}", words::WHOLE_FILE), Role::Heading));
             for line in diff::whole_file(&self.installed, &self.text) {
                 out.push(super::diff_line(&line));
             }
-        } else {
-            let d = diff::diff(&self.installed, &self.text);
-            if d.is_empty() {
-                out.push((format!(" {}", words::CONF_UNCHANGED), Role::Dim));
+            if !self.font_sets.is_empty() {
+                out.push((format!(" {}", words::FONT_SETS_CHANGED), Role::Heading));
+                out.extend(self.font_sets.iter().map(|l| (l.clone(), Role::Row)));
             }
-            super::hunks(&d, &mut out);
-        }
-        if !self.font_sets.is_empty() {
-            out.push((format!(" {}", words::FONT_SETS_CHANGED), Role::Heading));
-            out.extend(self.font_sets.iter().map(|l| (l.clone(), Role::Row)));
-        }
-        if !self.schemes.is_empty() {
-            out.push((format!(" {}", words::SCHEMES_CHANGED), Role::Heading));
-            out.extend(self.schemes.iter().map(|l| (l.clone(), Role::Row)));
-        }
-        for (kind, lines) in &self.active {
-            out.push((active_heading(*kind), Role::Heading));
-            out.extend(lines.iter().map(|l| (l.clone(), Role::Row)));
+            if !self.schemes.is_empty() {
+                out.push((format!(" {}", words::SCHEMES_CHANGED), Role::Heading));
+                out.extend(self.schemes.iter().map(|l| (l.clone(), Role::Row)));
+            }
+            for (kind, lines) in &self.active {
+                out.push((active_heading(*kind), Role::Heading));
+                out.extend(lines.iter().map(|l| (l.clone(), Role::Row)));
+            }
         }
         out.push((String::new(), Role::Row));
         let refused = self.problem_lines(&mut out);
@@ -345,20 +395,6 @@ type Lines = Vec<(String, Role)>;
 
 /// The widest the place column grows before it is cut.
 const PLACE_COLUMNS: usize = 28;
-
-/// The first line's count of the changes to the active resources,
-/// `active`: by the kind's name where they are all of one kind, as "2
-/// changes to the active fonts", and else together, as "3 changes to what
-/// is active", so that the line fits in 80 columns; the headings below
-/// name each kind. `None` where there is none.
-fn active_count(active: &[(Kind, Vec<String>)]) -> Option<String> {
-    let n: usize = active.iter().map(|(_, lines)| lines.len()).sum();
-    match active {
-        [] => None,
-        [(kind, _)] => Some(words::active_changes(n, Some(kind.plural()))),
-        _ => Some(words::active_changes(n, None)),
-    }
-}
 
 /// The heading over the resources of `kind` the save activates or
 /// deactivates, as " Pointer themes it activates or deactivates".

@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 44  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 50  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
   Looks              │                                                                              
   Flow               │ Your draft, the copy of vtium.conf that commands change:                     
-  Settings           │   flow         show how the draft connects displays and input devices        
-  Help               │   diff         show how the draft differs from the installed vtium.conf      
-  Menus and Save     │   install      check the draft and install it as /etc/vtium/vtium.conf       
-  Mouse              │   get          show a setting's value in the draft                           
-  Commands           │   set          change a setting in the draft                                 
-  About              │   revert       throw away the draft's changes                                
-                     │   new          start the draft over from the defaults                        
-                     │   edit         edit the draft in your editor                                 
-                     │   update       bring a change made to the installed vtium.conf into the      
-                     │                draft                                                         
-                     │ Heads, rules and looks:                                                      
-                     │   rule         add, change, move or delete a rule                            
-                     │   head         add, change or delete a head                                  
-                     │   look         add, change or delete a look                                  
-                     │ Drafts and earlier versions:                                                 
-                     │   draft        list, make, switch, rename or delete drafts                   
-                     │   history      list the earlier vtium.conf files that installs replaced      
-                     │   restore      copy an earlier vtium.conf into the draft; --apply installs   
-                     │                it                                                            
-                     │   library      keep looks, heads and rules outside any draft                 
+  Settings           │   flow           show how the draft connects displays and input devices      
+  Help               │   diff           show how the draft differs from the installed vtium.conf    
+  Menus and Save     │   install        check the draft and install it as /etc/vtium/vtium.conf     
+  Mouse              │   get            show a setting's value in the draft                         
+  Commands           │   set            change a setting in the draft                               
+  About              │   revert         discard changes to the draft                                
+                     │   new            reset the draft to the default configuration                
+                     │   undo           take back the last change to the draft                      
+                     │   redo           make again the change that undo took back                   
+                     │   edit           edit the draft in your editor                               
+                     │   update         merge changes from the installed vtium.conf into the draft  
+                     │ Display groups, rules and looks:                                             
+                     │   rule           add, change, move or delete a rule                          
+                     │   display-group  add, change or delete a display group                       
+                     │   route          add, change, remove or try a route                          
+                     │   label          give a display or an input device a label                   
+                     │   look           add, change, delete or use a look                           
+                     │ Drafts and snapshots:                                                        
+                     │   draft          list, create, switch between, rename, or delete drafts      
+                     │   history        list snapshots of vtium.conf from previous installations    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -48,46 +48,46 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.......................bbbbbbbbbbbbbbbbbbbbbbb......................................................
+....................................................................................................
+.......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.......................bbbbbbbbbbbbbbbbbbbbbbbbbbbb.................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
+.......................bbbbbbbbbbbbbbbbbbbbb........................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 53  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 66  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
   Looks           │                                                             
   Flow            │ Your draft, the copy of vtium.conf that commands change:    
-  Settings        │   flow         show how the draft connects displays and     
-  Help            │                input devices                                
-  Menus and Save  │   diff         show how the draft differs from the          
-  Mouse           │                installed vtium.conf                         
-  Commands        │   install      check the draft and install it as            
-  About           │                /etc/vtium/vtium.conf                        
-                  │   get          show a setting's value in the draft          
-                  │   set          change a setting in the draft                
-                  │   revert       throw away the draft's changes               
-                  │   new          start the draft over from the defaults       
-                  │   edit         edit the draft in your editor                
-                  │   update       bring a change made to the installed         
-                  │                vtium.conf into the draft                    
-                  │ Heads, rules and looks:                                     
-                  │   rule         add, change, move or delete a rule           
+  Settings        │   flow           show how the draft connects displays and   
+  Help            │                  input devices                              
+  Menus and Save  │   diff           show how the draft differs from the        
+  Mouse           │                  installed vtium.conf                       
+  Commands        │   install        check the draft and install it as          
+  About           │                  /etc/vtium/vtium.conf                      
+                  │   get            show a setting's value in the draft        
+                  │   set            change a setting in the draft              
+                  │   revert         discard changes to the draft               
+                  │   new            reset the draft to the default             
+                  │                  configuration                              
+                  │   undo           take back the last change to the draft     
+                  │   redo           make again the change that undo took back  
+                  │   edit           edit the draft in your editor              
+                  │   update         merge changes from the installed           
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbb.......................bbbbbbbbbbbbb................
 ................................................................................
@@ -108,39 +108,39 @@
 ................................................................................
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbb.....................................
+................................................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 44  [PgUp] [PgDn]                                 
+ Help                │ Commands  lines 1 to 24 of 50  [PgUp] [PgDn]                                 
                      │                                                                              
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config  
   Effects            │ COMMAND.                                                                     
   Looks              │                                                                              
   Flow               │ Your draft, the copy of vtium.conf that commands change:                     
-  Settings           │   flow         show how the draft connects displays and input devices        
-  Help               │   diff         show how the draft differs from the installed vtium.conf      
-  Menus and Save     │   install      check the draft and install it as /etc/vtium/vtium.conf       
-  Mouse              │   get          show a setting's value in the draft                           
-  Commands           │   set          change a setting in the draft                                 
-  About              │   revert       throw away the draft's changes                                
-                     │   new          start the draft over from the defaults                        
-                     │   edit         edit the draft in your editor                                 
-                     │   update       bring a change made to the installed vtium.conf into the      
-                     │                draft                                                         
-                     │ Heads, rules and looks:                                                      
-                     │   rule         add, change, move or delete a rule                            
-                     │   head         add, change or delete a head                                  
-                     │   look         add, change or delete a look                                  
-                     │ Drafts and earlier versions:                                                 
-                     │   draft        list, make, switch, rename or delete drafts                   
-                     │   history      list the earlier vtium.conf files that installs replaced      
-                     │   restore      copy an earlier vtium.conf into the draft; --apply installs   
-                     │                it                                                            
-                     │   library      keep looks, heads and rules outside any draft                 
+  Settings           │   flow           show how the draft connects displays and input devices      
+  Help               │   diff           show how the draft differs from the installed vtium.conf    
+  Menus and Save     │   install        check the draft and install it as /etc/vtium/vtium.conf     
+  Mouse              │   get            show a setting's value in the draft                         
+  Commands           │   set            change a setting in the draft                               
+  About              │   revert         discard changes to the draft                                
+                     │   new            reset the draft to the default configuration                
+                     │   undo           take back the last change to the draft                      
+                     │   redo           make again the change that undo took back                   
+                     │   edit           edit the draft in your editor                               
+                     │   update         merge changes from the installed vtium.conf into the draft  
+                     │ Display groups, rules and looks:                                             
+                     │   rule           add, change, move or delete a rule                          
+                     │   display-group  add, change or delete a display group                       
+                     │   route          add, change, remove or try a route                          
+                     │   label          give a display or an input device a label                   
+                     │   look           add, change, delete or use a look                           
+                     │ Drafts and snapshots:                                                        
+                     │   draft          list, create, switch between, rename, or delete drafts      
+                     │   history        list snapshots of vtium.conf from previous installations    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -162,46 +162,46 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.......................bbbbbbbbbbbbbbbbbbbbbbb......................................................
+....................................................................................................
+.......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.......................bbbbbbbbbbbbbbbbbbbbbbbbbbbb.................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
+.......................bbbbbbbbbbbbbbbbbbbbb........................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 53  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 66  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
   Looks           │                                                             
   Flow            │ Your draft, the copy of vtium.conf that commands change:    
-  Settings        │   flow         show how the draft connects displays and     
-  Help            │                input devices                                
-  Menus and Save  │   diff         show how the draft differs from the          
-  Mouse           │                installed vtium.conf                         
-  Commands        │   install      check the draft and install it as            
-  About           │                /etc/vtium/vtium.conf                        
-                  │   get          show a setting's value in the draft          
-                  │   set          change a setting in the draft                
-                  │   revert       throw away the draft's changes               
-                  │   new          start the draft over from the defaults       
-                  │   edit         edit the draft in your editor                
-                  │   update       bring a change made to the installed         
-                  │                vtium.conf into the draft                    
-                  │ Heads, rules and looks:                                     
-                  │   rule         add, change, move or delete a rule           
+  Settings        │   flow           show how the draft connects displays and   
+  Help            │                  input devices                              
+  Menus and Save  │   diff           show how the draft differs from the        
+  Mouse           │                  installed vtium.conf                       
+  Commands        │   install        check the draft and install it as          
+  About           │                  /etc/vtium/vtium.conf                      
+                  │   get            show a setting's value in the draft        
+                  │   set            change a setting in the draft              
+                  │   revert         discard changes to the draft               
+                  │   new            reset the draft to the default             
+                  │                  configuration                              
+                  │   undo           take back the last change to the draft     
+                  │   redo           make again the change that undo took back  
+                  │   edit           edit the draft in your editor              
+                  │   update         merge changes from the installed           
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbb.......................bbbbbbbbbbbbb................
 ................................................................................
@@ -222,7 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbb.....................................
+................................................................................
 ................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

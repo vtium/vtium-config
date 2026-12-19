@@ -3,7 +3,8 @@
 //! out with "nothing to undo" or "nothing to redo" where there is none.
 //! New…, Show changes and Revert to saved… have no shortcut: no tab's
 //! letter acts on the document. Problems opens the Problems screen, as
-//! Alt+P does from any tab. With nothing changed since the last save,
+//! Alt+P does from any tab, and History opens its list, as Ctrl+R does
+//! from any screen. With nothing changed since the last save,
 //! Show changes and Revert to saved are greyed out with their reasons.
 //!
 //! References:
@@ -17,6 +18,7 @@
 //!   so only the File menu's keys act on the document.
 
 use vtium_config_core::ui::Action;
+use vtium_config_widgets::canvas;
 use vtium_config_widgets::menu::Item;
 
 use super::{Choice, Context, Line, Submenu, Then, words};
@@ -31,24 +33,54 @@ pub const PROBLEMS: &str = "alt-p.view";
 /// Show changes with nothing changed since the last save.
 pub const NO_CHANGES: &str = "none";
 
-/// The File menu's lines.
+/// The cells the File menu's longest item takes: the longest of its
+/// items' labels as they grey out with their reasons. Undo and Redo keep
+/// that room, so the menu keeps one width and its column of shortcuts
+/// one place as items enable and grey out, and a step's name that is
+/// longer is cut.
+fn room() -> usize {
+    let greyed = |label: &str, why: &str| canvas::cells(&format!("{label} · {why}"));
+    [
+        greyed("Undo", words::NOTHING_TO_UNDO),
+        greyed("Redo", words::NOTHING_TO_REDO),
+        greyed(words::SHOW_CHANGES, NO_CHANGES),
+        greyed(
+            words::REVERT_TO_SAVED,
+            crate::revert::words::NOTHING_TO_DROP,
+        ),
+    ]
+    .into_iter()
+    .max()
+    .unwrap_or_default()
+}
+
+/// The File menu's lines. Each item keeps its place, greyed out with its
+/// reason where it cannot act, and the menu keeps one width.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, and nothing moves under their eye as an item enables.
 pub fn lines(cx: &Context<'_>) -> Vec<Line> {
     let history = cx.shared.documents.history();
     let undo = history.to_undo().map(|s| s.name.clone());
     let redo = history.to_redo().map(|s| s.name.clone());
-    let step = |verb: &str, name: &Option<String>| match name {
-        Some(name) => format!("{verb} {name}"),
-        None => verb.to_owned(),
-    };
-    let mut undo_item = Item::new(step("Undo", &undo))
-        .letter('u')
-        .shortcut("Ctrl+Z");
+    let room = room();
+    let mut undo_item = match &undo {
+        Some(name) => Item::new(canvas::fit(&words::undo_step(name), room)),
+        None => Item::new("Undo"),
+    }
+    .letter('u')
+    .shortcut("Ctrl+Z")
+    .room(room);
     if undo.is_none() {
         undo_item = undo_item.greyed(words::NOTHING_TO_UNDO);
     }
-    let mut redo_item = Item::new(step("Redo", &redo))
-        .letter('d')
-        .shortcut("Ctrl+Y");
+    let mut redo_item = match &redo {
+        Some(name) => Item::new(canvas::fit(&words::redo_step(name), room)),
+        None => Item::new("Redo"),
+    }
+    .letter('d')
+    .shortcut("Ctrl+Y")
+    .room(room);
     if redo.is_none() {
         redo_item = redo_item.greyed(words::NOTHING_TO_REDO);
     }
@@ -67,7 +99,7 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         stepping(undo_item, "ctrl-z.view"),
         stepping(redo_item, "ctrl-y.view"),
         Line::Separator,
-        save_item(cx),
+        save_item(),
         acting(
             unless(Item::new(words::SHOW_CHANGES).letter('c'), NO_CHANGES),
             crate::changes::OPEN,
@@ -89,7 +121,10 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
             crate::revert::OPEN,
         ),
         Line::Choice(Choice {
-            item: Item::new("History").letter('h').submenu(),
+            item: Item::new("History")
+                .letter('h')
+                .shortcut("Ctrl+R")
+                .submenu(),
             then: Then::Sub(Submenu::History),
         }),
         Line::Separator,
@@ -100,21 +135,17 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
     ]
 }
 
-/// Save…, greyed out with "nothing to save" while the document has no
-/// change that is not saved.
+/// Save…, which opens Save's review whether or not anything changed since
+/// the last save.
 ///
 /// References:
-/// - ADR-1403 D11, "The menus": an item with nothing to act on is greyed
-///   out with its reason.
-fn save_item(cx: &Context<'_>) -> Line {
-    let mut choice = Choice::acting(
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2: Save
+///   opens from any screen, even with nothing changed.
+fn save_item() -> Line {
+    Line::Choice(Choice::acting(
         Item::new("Save…").letter('s').shortcut("Ctrl+S"),
         "ctrl-s.view",
-    );
-    if cx.shared.document().count() == 0 {
-        choice.item = choice.item.greyed(words::NOTHING_TO_SAVE);
-    }
-    Line::Choice(choice)
+    ))
 }
 
 /// File › Open's lines: each configuration, the open one marked, and
@@ -152,7 +183,13 @@ pub fn open(cx: &Context<'_>) -> Vec<Line> {
 
 /// File › History's lines: the versions installed before, newest first,
 /// by the date and time each was replaced, or one greyed line where there
-/// is none.
+/// is none. The first line names the newest snapshot in words, with its
+/// time beside them, so a step names it as "the newest snapshot".
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 3: History marks the newest snapshot in words a step
+///   can name.
 pub fn history(cx: &Context<'_>) -> Vec<Line> {
     let versions = cx.shared.documents.desk().versions().unwrap_or_default();
     if versions.is_empty() {
@@ -168,7 +205,12 @@ pub fn history(cx: &Context<'_>) -> Vec<Line> {
         .iter()
         .enumerate()
         .map(|(i, v)| {
-            let mut choice = Choice::acting(Item::new(when(v.when)), crate::history::PICK);
+            let item = if i == 0 {
+                Item::new(crate::history::words::NEWEST).shortcut(when(v.when))
+            } else {
+                Item::new(when(v.when))
+            };
+            let mut choice = Choice::acting(item, crate::history::PICK);
             choice.then = Then::Act(Action::item(crate::history::PICK, i));
             Line::Choice(choice)
         })

@@ -34,8 +34,12 @@ pub enum Command {
     Set,
     Revert,
     New,
+    Undo,
+    Redo,
     Rule,
     Head,
+    Route,
+    Label,
     Look,
     Draft,
     History,
@@ -47,11 +51,14 @@ pub enum Command {
     NewFrit,
     Tui,
     RemoveFrit,
+    CopyFrit,
+    RenameFrit,
+    EditFrit,
+    Scheme,
     Activate,
     Deactivate,
     Active,
     Preview,
-    UseFrit,
     Apply,
     Report,
     ActivateShipped,
@@ -64,7 +71,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 31] = [
+    pub const ALL: [Command; 38] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -72,8 +79,12 @@ impl Command {
         Command::Set,
         Command::Revert,
         Command::New,
+        Command::Undo,
+        Command::Redo,
         Command::Rule,
         Command::Head,
+        Command::Route,
+        Command::Label,
         Command::Look,
         Command::Draft,
         Command::History,
@@ -85,11 +96,14 @@ impl Command {
         Command::NewFrit,
         Command::Tui,
         Command::RemoveFrit,
+        Command::CopyFrit,
+        Command::RenameFrit,
+        Command::EditFrit,
+        Command::Scheme,
         Command::Activate,
         Command::Deactivate,
         Command::Active,
         Command::Preview,
-        Command::UseFrit,
         Command::Apply,
         Command::Report,
         Command::Update,
@@ -109,8 +123,12 @@ impl Command {
             Command::Set => "set",
             Command::Revert => "revert",
             Command::New => "new",
+            Command::Undo => "undo",
+            Command::Redo => "redo",
             Command::Rule => "rule",
-            Command::Head => "head",
+            Command::Head => "display-group",
+            Command::Route => "route",
+            Command::Label => "label",
             Command::Look => "look",
             Command::Activate => "activate",
             Command::Deactivate => "deactivate",
@@ -125,8 +143,11 @@ impl Command {
             Command::NewFrit => "new-frit",
             Command::Tui => "tui",
             Command::RemoveFrit => "remove-frit",
+            Command::CopyFrit => "copy-frit",
+            Command::RenameFrit => "rename-frit",
+            Command::EditFrit => "edit-frit",
+            Command::Scheme => "scheme",
             Command::Preview => "preview",
-            Command::UseFrit => "use-frit",
             Command::Apply => "apply",
             Command::Report => "report",
             Command::ActivateShipped => "activate-shipped",
@@ -152,14 +173,22 @@ impl Command {
                 | Command::Set
                 | Command::Revert
                 | Command::New
+                | Command::Undo
+                | Command::Redo
                 | Command::Rule
                 | Command::Head
+                | Command::Route
+                | Command::Label
                 | Command::Look
                 | Command::Draft
                 | Command::History
                 | Command::Restore
                 | Command::Library
                 | Command::Edit
+                | Command::CopyFrit
+                | Command::RenameFrit
+                | Command::EditFrit
+                | Command::Scheme
         )
     }
 

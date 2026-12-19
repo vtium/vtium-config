@@ -2,7 +2,7 @@ Set Live
 Expect At flow
 Screenshot 01-flow
 Alt+P
-Expect "Problems"
+Expect At any.problems
 Screenshot 01-problems
 Escape
 Alt+N
@@ -15,12 +15,12 @@ Alt+S
 Screenshot 01-settings
 Alt+O
 F10
-Expect "Revert to saved"
+Expect At any.menu.file
 Screenshot 01-file
 Escape
 Alt+N
 Alt+A
-Expect "Read devices again"
+Expect At any.menu.actions
 Screenshot 01-actions
 Escape
 Expect At fonts

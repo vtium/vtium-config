@@ -1,13 +1,13 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Font set broken                                                                    used by no look 
+ Font set broken                                                                                    
                                                                                                     
-   It does not read: broken.vtfrit:2: antialias= takes auto or no                                   
+   Used by   no look                                                                                
+   Not readable: broken.vtfrit:2: antialias= takes auto or no                                       
                                                                                                     
    Fonts by role                                                                                    
-     No look uses it, so vtium-config does not check its fonts.                                     
-                                                                                                    
+     vtium-config does not check these fonts. No look uses this font set.                           
                                                                                                     
                                                                                                     
                                                                                                     
@@ -28,11 +28,12 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find                        [q] Quit 
+ [Esc] Back  [e] Edit roles  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbb....................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -58,18 +59,17 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Font set broken                                                used by no look 
+ Font set broken                                                                
                                                                                 
-   It does not read: broken.vtfrit:2: antialias= takes auto or no               
+   Used by   no look                                                            
+   Not readable: broken.vtfrit:2: antialias= takes auto or no                   
                                                                                 
    Fonts by role                                                                
-     No look uses it, so vtium-config does not check its fonts.                 
-                                                                                
+     vtium-config does not check these fonts. No look uses this font set.       
                                                                                 
                                                                                 
                                                                                 
@@ -85,11 +85,12 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
+ [Esc] Back  [e] Edit roles  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbbbbbbbbb................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -110,19 +111,18 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Font set set-00                                                                    used by no look 
+ Font set set-00                                                                                    
                                                                                                     
-   The console reads it without errors.                                                             
+   Used by   no look                                                                                
+   The console reads this font set without errors.                                                  
                                                                                                     
    Fonts by role                                                                                    
-     Text          unifont                                                                          
-     No look uses it, so vtium-config does not check its fonts.                                     
-                                                                                                    
+     Regular       unifont                                                                          
+     vtium-config does not check these fonts. No look uses this font set.                           
                                                                                                     
                                                                                                     
                                                                                                     
@@ -142,11 +142,12 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find                        [q] Quit 
+ [Esc] Back  [e] Edit roles  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbb....................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -172,19 +173,18 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Font set set-00                                                used by no look 
+ Font set set-00                                                                
                                                                                 
-   The console reads it without errors.                                         
+   Used by   no look                                                            
+   The console reads this font set without errors.                              
                                                                                 
    Fonts by role                                                                
-     Text          unifont                                                      
-     No look uses it, so vtium-config does not check its fonts.                 
-                                                                                
+     Regular       unifont                                                      
+     vtium-config does not check these fonts. No look uses this font set.       
                                                                                 
                                                                                 
                                                                                 
@@ -199,11 +199,12 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
+ [Esc] Back  [e] Edit roles  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbbbbbbbbb................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -224,5 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

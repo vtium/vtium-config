@@ -5,9 +5,8 @@
 
 use std::fmt;
 
-use crate::bounds::COUNT_MAX;
 use crate::parse::parse_key;
-use crate::{Count, Error, KeyPress, KeyStep, Macro, Step, Text, Unpressable, words};
+use crate::{KeyPress, Step, words};
 
 /// The keys pressed from the start of a run, in order.
 ///
@@ -38,11 +37,15 @@ impl KeyPath {
     /// key, with the run's length as its count. `#` with no modifier, which
     /// a line would read as a comment, becomes `Type "#"`, and a chord that
     /// shares its byte with another key becomes that key, as
-    /// [`KeyStep::new`] takes it.
+    /// [`crate::KeyStep::new`] takes it.
     ///
     /// A path longer than a macro holds is an error, which names the line
     /// that would pass the bound.
-    pub fn to_macro(&self) -> Result<Macro, Error> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn to_macro(&self) -> Result<crate::Macro, crate::Error> {
+        use crate::bounds::COUNT_MAX;
+        use crate::{Count, KeyStep, Macro, Text, Unpressable};
+
         let mut steps = Vec::new();
         let mut keys = self.keys.iter().peekable();
         while let Some(&key) = keys.next() {
@@ -98,10 +101,10 @@ impl std::str::FromStr for KeyPath {
 /// ```
 /// use vtium_config_macro::{KeyPath, failure_report, parse};
 ///
-/// let m = parse("Expect \"always active\"").unwrap();
-/// let keys: KeyPath = "Alt+N Down Down Space".parse().unwrap();
-/// let report = failure_report("refuse-builtin.vtmacro", 6, &m.steps()[0], "the screen does not show it.", &keys);
-/// assert_eq!(report, "refuse-builtin.vtmacro:6: Expect \"always active\": the screen does not show it.\nKeys from the start: Alt+N Down Down Space");
+/// let m = parse("Expect At fonts").unwrap();
+/// let keys: KeyPath = "Alt+L Enter Down Down Enter Down Down".parse().unwrap();
+/// let report = failure_report("fail.vtmacro", 7, &m.steps()[0], "the TUI is at looks.look.list.", &keys);
+/// assert_eq!(report, "fail.vtmacro:7: Expect At fonts: the TUI is at looks.look.list.\nKeys from the start: Alt+L Enter Down Down Enter Down Down");
 /// ```
 ///
 /// References:

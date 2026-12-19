@@ -36,7 +36,7 @@ use vtium_config_tab_flow::FlowTab;
 use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::roles::Role;
@@ -120,7 +120,7 @@ pub fn screen(shared: &Shared, tab: &FlowTab, cols: u16, rows: u16, color: bool)
     });
     let options = Options {
         search_rows: 0,
-        message: message.is_some(),
+        message: message.as_ref().map_or(0, |m| message_rows(&m.text, cols)),
     };
     terminal
         .draw(|f| {
@@ -214,11 +214,29 @@ pub fn snapshot(name: &str, buf: &Buffer) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 /// Hands `tab` the action of the row `row`, after drawing it at

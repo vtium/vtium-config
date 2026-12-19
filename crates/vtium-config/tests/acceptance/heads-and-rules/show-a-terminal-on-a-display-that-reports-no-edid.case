@@ -1,0 +1,49 @@
+kind how-do-i
+title How do I show a terminal on a display that reports no EDID?
+intro Without a udev daemon, vtium tells a display apart by the display's EDID, its identity, or by its connector on a card that has a path, such as a graphics card on PCI. A display that reports no EDID on a card with no path, such as a virtual card, has neither, so vtium-config does not pick it as itself. It can still show a terminal through a rule for every display, after the rules that name the other displays.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display DVI-I-1 on a card with no path
+device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 046d:c31c USB Keyboard
+
+When
+1. Go to the Flow tab.
+2. Pick DVI-I-1.
+note vtium-config cannot pick the display as itself, and offers All displays in its place.
+Then
+at the offer
+check screen shows "vtium cannot identify DVI-I-1. Pick All displays in its place?"
+check screen lacks "This route is complete"
+
+When
+3. Press y for yes.
+note NEW ROUTE now holds All displays, which matches every display that no rule above it names, DVI-I-1 among them.
+4. Pick USB Keyboard.
+Then
+at the route
+check screen shows "Press [a] to add."
+
+When
+5. Press a.
+Then
+at the new route
+check screen lacks "This is not a valid rule"
+check changes wait to be saved
+check draft display DVI-I-1 reaches display-group-1
+check draft display eDP-1 reaches console
+check draft input USB Keyboard reaches display-group-1
+check the screen matches its baseline
+look-for The Flow tab with the route drawn from USB Keyboard to display-group-1, and from display-group-1 to All displays.

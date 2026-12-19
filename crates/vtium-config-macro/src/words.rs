@@ -11,6 +11,9 @@
 //! - ADR-1208 D2: the error that names the line and what the line should
 //!   hold.
 //! - ADR-1208 D6: the failure report and its keys from the start.
+//! - ADR-1518 D1: the five steps that left the grammar, refused with
+//!   their line and a sentence saying that an expected result belongs in
+//!   an acceptance test case.
 
 use std::fmt;
 
@@ -33,12 +36,12 @@ pub fn at_line(f: &mut fmt::Formatter<'_>, line: usize, message: &str) -> fmt::R
 
 /// A line of a stream that cannot be read, with the reader's error `e`.
 pub fn line_unreadable(e: &std::io::Error) -> String {
-    format!("This line cannot be read: {e}.")
+    format!("vtium-config cannot read this line: {e}.")
 }
 
 /// A line longer than a line may hold.
 pub fn line_too_long() -> String {
-    format!("This line is longer than {LINE_MAX} bytes, the most a line holds.")
+    format!("This line exceeds the {LINE_MAX} byte limit.")
 }
 
 /// A line whose bytes are not UTF-8.
@@ -49,46 +52,45 @@ pub const LINE_HOLDS_CONTROL: &str = "This line holds a control character other 
 
 /// A macro file larger than a macro may be, `mib` mebibytes.
 pub fn macro_too_large(mib: usize) -> String {
-    format!("The macro is larger than {mib} MiB, the most a macro holds.")
+    format!("The macro exceeds the {mib} MiB size limit.")
 }
 
 /// A macro with more lines than a macro may hold.
 pub fn macro_too_long() -> String {
-    format!("The macro has more than {STEPS_MAX} lines, the most a macro holds.")
+    format!("The macro exceeds the limit of {STEPS_MAX} lines.")
 }
 
 /// A `Set Live` after a step that acts.
 pub const SET_LIVE_FIRST: &str =
-    "Set Live must be the first step. Only comments and blank lines may come before it.";
+    "Set Live must be the first step. Only comments and blank lines may come before Set Live.";
 
 /// A `Screenshot` whose name `name` the Screenshot on line `first`
 /// already used.
 pub fn screenshot_name_used(name: &str, first: usize) -> String {
     format!(
-        "Screenshot {name} uses the name of the Screenshot on line {first}, so its file would overwrite that one. Choose another name."
+        "Screenshot {name} uses the name of the Screenshot on line {first}. The second file would overwrite the first. Choose another name."
     )
 }
 
 /// A comment that cannot be kept as a comment.
-pub const COMMENT_UNREADABLE: &str = "This comment cannot be read.";
+pub const COMMENT_UNREADABLE: &str = "vtium-config cannot read this comment.";
 
 /// A `Type` with no text in quotes after it.
 pub const TYPE_NEEDS_QUOTES: &str = "Type needs its text in quotes, as in Type \"cullet\".";
 
 /// A `Type` whose text holds a tab.
-pub const TYPE_HOLDS_TAB: &str =
-    "The text after Type holds a tab. Press Tab as a key step instead.";
+pub const TYPE_HOLDS_TAB: &str = "Type cannot include a tab. Add a separate Tab key step.";
 
 /// A `Type` whose text is longer than one step types.
 pub fn type_too_long() -> String {
-    format!("The text after Type is longer than {TYPE_MAX} characters, the most one step types.")
+    format!("The text after Type exceeds the limit of {TYPE_MAX} characters per step.")
 }
 
 /// A `Type` whose text holds a character no key types.
-pub const TYPE_UNTYPABLE: &str = "The text after Type cannot be typed.";
+pub const TYPE_UNTYPABLE: &str =
+    "The text after Type contains a character that cannot be entered with a keystroke.";
 
-/// What the messages about a quoted text call the text after `Type`,
-/// `Expect` and `Expect Not`.
+/// What the messages about a quoted text call the text after `Type`.
 pub const QUOTED_TEXT: &str = "text";
 
 /// What the messages about a quoted text call the label after `Click`
@@ -118,21 +120,19 @@ pub const FOR_NEEDS_FIELD: &str =
     "For needs a field in quotes, as in Choose \"mono\" For \"Font set\".";
 
 /// An `Erase` with something after it.
-pub const ERASE_TAKES_NOTHING: &str = "Erase takes nothing after it.";
+pub const ERASE_TAKES_NOTHING: &str = "Erase takes no arguments.";
 
 /// A `Screenshot` with no name, or a name a file cannot have.
 pub fn screenshot_needs_name() -> String {
     format!(
-        "Screenshot needs a name for its file, as in Screenshot after-save. A name is up to {NAME_MAX} letters, digits, -, _ and ., and does not start with a dot."
+        "Screenshot needs a name for its file, as in Screenshot after-save. A name holds up to {NAME_MAX} letters, digits, -, _ and . characters. A name does not start with a dot."
     )
 }
 
 /// A `Screenshot` named `name`, the name of a file that debug mode
 /// writes.
 pub fn screenshot_name_reserved(name: &str) -> String {
-    format!(
-        "Screenshot {name} would overwrite a file that debug mode writes itself. Choose another name."
-    )
+    format!("Screenshot {name} would overwrite a file that debug mode writes. Choose another name.")
 }
 
 /// A `Set` with anything but `Live` after it.
@@ -147,7 +147,7 @@ pub fn key_count() -> String {
 /// written, `name` the step without it and `speed` the speed.
 pub fn step_speed(word: &str, name: &str, speed: &str) -> String {
     format!(
-        "{word} gives the step a speed. A macro sets no speed for a step, because the player sets its own pace. Write {name} without @{speed}."
+        "{word} gives the step a speed. A macro sets no speed for a step. The player sets its own pace. Write {name} without @{speed}."
     )
 }
 
@@ -175,41 +175,36 @@ pub fn label_holds_tab(what: &str, step: &str) -> String {
 
 /// A `what` after `step` longer than a label may be.
 pub fn label_too_long(what: &str, step: &str) -> String {
-    format!(
-        "The {what} after {step} is longer than {LABEL_MAX} characters, the most a label holds."
-    )
+    format!("The {what} after {step} exceeds the label limit of {LABEL_MAX} characters.")
 }
 
 /// A `what` after `step` with spaces the screen never shows.
 pub fn label_spacing(what: &str, step: &str) -> String {
     format!(
-        "The {what} after {step} has a space at its start or end, or two spaces in a row. The screen is read with one space between words, so it would never match."
+        "The {what} after {step} has a space at its start or end, or two spaces in a row. The {what} never matches the screen. The player reads the screen with one space between words."
     )
 }
-
-/// An `Expect Not` with no text in quotes after it.
-pub const EXPECT_NOT_NEEDS_TEXT: &str =
-    "Expect Not needs a text in quotes, as in Expect Not \"problems\".";
 
 /// An `Expect At` with no place, or a place the TUI cannot have.
 pub fn expect_at_needs_place() -> String {
     format!(
-        "Expect At needs a place in the TUI, as in Expect At looks.look. A place is lowercase words joined by dots, at most {NAME_MAX} bytes."
+        "Expect At needs a place in vtium-config, as in Expect At looks.look. A place is lowercase words with dots between them, at most {NAME_MAX} bytes."
     )
 }
 
-/// An `Expect Saved` or `Expect Unsaved`, `word` the one written, with
-/// something after it.
-pub fn expect_takes_nothing(word: &str) -> String {
-    format!("Expect {word} takes nothing after it.")
+/// An `Expect` with neither `At` and a place nor one of the checks that
+/// left the grammar after it.
+pub const EXPECT_TAKES: &str = "Expect takes only At and a place, as in Expect At looks.look.";
+
+/// A step that checks the screen or the TUI's state, `step` its form as
+/// the grammar wrote it, such as `Expect Saved`: one of the five steps
+/// that left the grammar, because a macro acts and an acceptance test
+/// case checks.
+pub fn check_in_a_case(step: &str) -> String {
+    format!(
+        "{step} is an expected result. Write expected results in an acceptance test case. A macro only acts. A macro holds one expected result: Expect At and a place, as in Expect At looks.look."
+    )
 }
-
-/// An `Expect Exited` with no status from 0 to 255 after it.
-pub const EXPECT_EXITED_NEEDS_STATUS: &str =
-    "Expect Exited needs a status from 0 to 255, as in Expect Exited 0.";
-
-/// An `Expect` with none of its forms after it.
-pub const EXPECT_TAKES: &str = "Expect takes a text in quotes, Not and a text, At and a place, Saved, Unsaved, or Exited and a status, as in Expect \"11 pt\".";
 
 /// A `Sleep` with no pause in a form it takes.
 pub const SLEEP_TAKES: &str = "Sleep takes a number of seconds or a whole number of milliseconds, as in Sleep 2, Sleep 0.5s or Sleep 500ms.";
@@ -228,7 +223,7 @@ pub fn sleep_too_long(seconds: u64) -> String {
 /// A chord `word` that names the modifier `modifier` twice, each time
 /// with no side.
 pub fn modifier_twice(word: &str, modifier: &str) -> String {
-    format!("{word} names {modifier} more than once.")
+    format!("Duplicate modifier {modifier} in {word}.")
 }
 
 /// A chord `word` that names the modifier `modifier` twice, once with
@@ -241,29 +236,29 @@ pub fn modifier_twice_sided(word: &str, modifier: &str) -> String {
 
 /// A chord `word` that ends with a `+`.
 pub fn no_key_after_plus(word: &str) -> String {
-    format!("{word} has no key after its last +. Write a key after it, as in Ctrl+S.")
+    format!("{word} has no key after its last +. Write a key after the +, as in Ctrl+S.")
 }
 
 /// A modifier `word` written in the wrong case, `right` its spelling.
 pub fn modifier_capitals(word: &str, right: &str) -> String {
-    format!("{word} is not a modifier. A modifier is written with its capitals, as in {right}.")
+    format!("{word} is not a modifier. Write a modifier with its capitals, as in {right}.")
 }
 
 /// A word `word` before a `+` that is no modifier.
 pub fn not_a_modifier(word: &str) -> String {
     format!(
-        "{word} is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S, and RCtrl, RAlt and RShift for the right-hand key."
+        "{word} is not a modifier. The modifiers are Ctrl, Alt and Shift, as in Ctrl+S. RCtrl, RAlt and RShift name the right-hand keys."
     )
 }
 
 /// A modifier `word` with no key after it.
 pub fn modifier_alone(word: &str) -> String {
-    format!("{word} is a modifier and needs a key after it, as in Ctrl+S.")
+    format!("{word} is a modifier. Write a key after {word}, as in Ctrl+S.")
 }
 
 /// A key `key` of VHS's tapes that macros do not press.
 pub fn key_not_pressable(key: &str) -> String {
-    format!("{key} is not a key that macros can press. {KEYS}")
+    format!("A macro cannot press {key}. {KEYS}")
 }
 
 /// A word `key` after the modifiers that is not a key.
@@ -273,7 +268,7 @@ pub fn not_a_key(key: &str) -> String {
 
 /// A step `word` of VHS's tapes that macros do not have.
 pub fn vhs_step(word: &str) -> String {
-    format!("{word} is a step of VHS's tapes that macros do not have. {STEPS}")
+    format!("{word} is a step of VHS's tapes, not of macros. {STEPS}")
 }
 
 /// A step or key name `word` written in the wrong case, `right` its

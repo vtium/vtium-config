@@ -1,4 +1,4 @@
-//! The TUI's screen goldens: each screen of vtium-config's TUI that the
+//! The TUI's screen baselines: each screen of vtium-config's TUI that the
 //! maintainer reviews as a picture, reached by its keys from the start and
 //! written as text under `tests/screens/`, one file a screen at a size,
 //! such as `effects-80x25.txt`.
@@ -15,15 +15,15 @@
 //! the bytes the TUI sends for the same frame draw the same text in
 //! vtium-term.
 //!
-//! A golden that `provisional.tsv` lists judges nothing until the
-//! maintainer accepts its layout: the test names a drift and passes, and
-//! `VTIUM_CONFIG_BLESS=1` writes it again. A golden it does not list is
-//! settled, and a difference fails. With `VTIUM_CONFIG_SHOTS=DIR`, the test
+//! A baseline that `unapproved.tsv` lists judges nothing until the
+//! maintainer approves it: the test names a drift and passes, and
+//! `VTIUM_CONFIG_BLESS=1` writes it again. A baseline it does not list is
+//! approved, and a difference fails. With `VTIUM_CONFIG_SHOTS=DIR`, the test
 //! also writes each screen's bytes and text into DIR, which `make
 //! tui-shots` draws as PNGs through vtium's renderer.
 //!
 //! References:
-//! - ADR-1201 D8: the screen goldens judge nothing until the maintainer
+//! - ADR-1201 D8: the screen baselines judge nothing until the maintainer
 //!   reviews their layout.
 //! - ADR-1206 D10, "Designed for 100×30, usable at 80×25": each screen is
 //!   drawn at both sizes.
@@ -170,9 +170,10 @@ impl Start {
     }
 }
 
-/// The six tabs, in the top row's order, as the binary builds them.
-fn tabs() -> Vec<BoxTab> {
-    vtium_config::start::tabs(true, vtium_config::start::Start::Tabs)
+/// The six tabs, in the top row's order, as the binary builds them over
+/// `shared`.
+fn tabs(shared: &Shared) -> Vec<BoxTab> {
+    vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, shared)
 }
 
 /// The TUI with a stand-in console and machine around it.
@@ -180,10 +181,13 @@ struct Bench {
     app: App,
     /// The font the stand-in console draws.
     font: String,
-    /// The trial that runs for Use, as the console's `trial:?` reports it.
+    /// The last trial of a look, as the console's `trial:?` reports it
+    /// after `trial:`.
     trial: Option<String>,
-    /// Whether the console takes a font the TUI asks it to switch to;
-    /// one that refuses keeps the font it draws.
+    /// Whether the console takes a font the TUI asks it to switch to, and
+    /// the trial of a look; one that refuses keeps the font it draws, and
+    /// reports the look's trial as one that needs a resource that is not
+    /// active.
     takes: bool,
     present: Present,
     installed: Installed,
@@ -205,7 +209,7 @@ impl Bench {
         }
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
-            app: App::new(tabs(), shared, size, true),
+            app: App::new(tabs(&shared), shared, size, true),
             font: START_FONT.to_owned(),
             trial: None,
             takes,
@@ -213,7 +217,7 @@ impl Bench {
             installed,
             exited: false,
         };
-        // the TUI opens on the Flow tab, and the goldens' keys are written
+        // the TUI opens on the Flow tab, and the baselines' keys are written
         // from the Fonts tab, the first in the top row
         bench.app.go_to_tab(0);
         // the loop hands the App the screen's size before anything else,
@@ -325,9 +329,11 @@ impl Bench {
 
     /// The stand-in console reads `bytes` and answers the TUI's queries in
     /// order: XTVERSION with vtium's name, DA1, each OSC 50 query with the
-    /// font it draws, and the trial query with the trial it runs. It takes each OSC 50 switch where it takes
-    /// fonts. It answers no kitty graphics query, so the previews show
-    /// their written form.
+    /// font it draws, and the trial query with how the last trial of a look
+    /// goes: it runs, where the console takes it, since nobody presses a
+    /// key in its banner. It takes each OSC 50 switch where it takes fonts.
+    /// It answers no kitty graphics query, so the previews show their
+    /// written form.
     fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
         let mut replies = Vec::new();
@@ -350,12 +356,12 @@ impl Bench {
                 } else if name == "trial:?" {
                     let ran = self.trial.clone().unwrap_or_default();
                     replies.push(Reply::Font(format!("trial:{ran}")));
-                } else {
-                    self.trial = None;
-                    if self.takes {
-                        self.font = named(name).to_owned();
-                        self.trial = trial_of(name);
-                    }
+                } else if let Some(encoded) = name.strip_prefix("trial:look:") {
+                    let look = look_of(encoded);
+                    let outcome = if self.takes { "running" } else { "inactive" };
+                    self.trial = Some(format!("{outcome}:{look}"));
+                } else if self.takes {
+                    self.font = name.to_owned();
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
@@ -509,7 +515,7 @@ const SHIPPED: Start = Start::Conf {
 /// Two heads that share every display, desk on VT 3 and panel on VT 4.
 const SHARED_VTS: Start = Start::Conf {
     name: "vts",
-    conf: "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\nvt = 3\n[head panel]\nvt = 4\n[rules]\ndisplay * -> desk\ndisplay * -> panel\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n",
+    conf: "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[display-group desk]\nlook = big\nvt = 3\n[display-group panel]\nvt = 4\n[rules]\ndisplay * -> desk\ndisplay * -> panel\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n",
     devices: map_devices,
 };
 
@@ -527,7 +533,7 @@ const STATIONS: Start = Start::Conf {
     devices: stations_devices,
 };
 
-/// One golden: its name without the size, where it starts, the keys
+/// One baseline: its name without the size, where it starts, the keys
 /// that reach it from the start, and the node of the interface tree the
 /// keys reach.
 type Script = (&'static str, Start, &'static str, &'static str);
@@ -536,10 +542,11 @@ type Script = (&'static str, Start, &'static str, &'static str);
 /// for, and the minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
-/// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
-/// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
-/// Sans Mono, opened, and Right to its first style.
-const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
+/// With no hidden families, File types sits above All families.
+const FILE_TYPES: &str = "End Up Enter";
+
+/// Open File types, then Monospace and DejaVu Sans Mono, and select Regular.
+const FONTS_DEJAVU: &str = "End Up Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
@@ -547,17 +554,18 @@ const SCREENS: [Script; 54] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
-    ("fonts-filter", Start::Map, "Enter", "fonts.filter"),
+    // The old capture name now identifies the writing system view.
+    ("fonts-filter", Start::Map, "Enter", "fonts"),
     (
         "fonts-detail",
         Start::Map,
-        "Down*8 Right Down Right Right Enter",
+        "End Up Enter Down*8 Right Down Right Right Enter",
         "fonts.font",
     ),
     (
         "fonts-system-font",
         Start::Map,
-        "Down*7 Right Down Right Right Enter Enter",
+        "End Up Enter Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
     // the Effects tab
@@ -592,20 +600,20 @@ const SCREENS: [Script; 54] = [
     (
         "looks-card-list",
         Start::Map,
-        "3 Enter Down Enter",
+        "3 Enter Down*3 Enter",
         "looks.look.list",
     ),
     (
         "looks-font-set",
         Start::Map,
-        "3 Down*4 Enter",
+        "3 Down*8 Enter",
         "looks.font-set",
     ),
-    ("looks-palettes", Start::Map, "3 Down*15", "looks-resources"),
+    ("looks-palettes", Start::Map, "3 Down*19", "looks-resources"),
     (
         "looks-palette",
         Start::Map,
-        "3 Down*15 Enter",
+        "3 Down*19 Enter",
         "looks.palette",
     ),
     ("looks-pointers", Start::Map, "3 End Up", "looks-resources"),
@@ -616,23 +624,23 @@ const SCREENS: [Script; 54] = [
         "looks.pointer",
     ),
     ("looks-remove", Start::Map, "3 r", "any.question.confirm"),
-    ("new", Start::Map, "3 Down n", "looks.new-frit"),
+    ("new", Start::Map, "3 Down*5 n", "looks.new-frit"),
     (
         "new-list",
         Start::Map,
-        "3 Down n Enter",
+        "3 Down*5 n Enter",
         "looks.new-frit.list",
     ),
     (
         "new-name",
         Start::Map,
-        "3 Down n End Up Enter",
+        "3 Down*5 n End Up Enter",
         "looks.new-frit.typing",
     ),
     (
         "new-esc",
         Start::Map,
-        "3 Down n End Up Enter x Enter Esc",
+        "3 Down*5 n End Up Enter x Enter Esc",
         "any.question.confirm",
     ),
     // the Settings tab
@@ -698,12 +706,8 @@ const SCREENS: [Script; 54] = [
         "any.history.view",
     ),
     ("save", Start::Map, "Ctrl-S", "any.save"),
-    (
-        "save-changed",
-        Start::HandEdited,
-        "Ctrl-S",
-        "any.save.changed",
-    ),
+    // Save over a file changed on disk opens the review, and asks nothing
+    ("save-over-disk", Start::HandEdited, "Ctrl-S", "any.save"),
     ("problems", Start::Map, "Alt-P", "any.problems"),
     ("changes", Start::Map, "4 Alt-F c", "any.changes"),
     // Ctrl+F searches the Fonts list, so Find opens from the menu bar,
@@ -823,9 +827,9 @@ const FLOW: [Script; 22] = [
 /// The screen below the minimum size, at one column and one row less.
 const TOO_SMALL: (Script, (u16, u16)) = (("too-small", Start::Map, "", "any.too-small"), (79, 24));
 
-/// Every golden the tables write, by its file's name without `.txt`,
+/// Every baseline the tables write, by its file's name without `.txt`,
 /// with its size and script.
-fn goldens() -> Vec<(String, (u16, u16), Script)> {
+fn baselines() -> Vec<(String, (u16, u16), Script)> {
     let mut all = Vec::new();
     for (scripts, sizes) in [(&SCREENS[..], &SIZES), (&FLOW[..], &FLOW_SIZES)] {
         for &script in scripts {
@@ -839,23 +843,21 @@ fn goldens() -> Vec<(String, (u16, u16), Script)> {
     all
 }
 
-/// The directory of the goldens.
+/// The directory of the baselines.
 fn dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/screens")
 }
 
-/// The provisional goldens' names, from `tests/screens/provisional.tsv`:
-/// the first field of each line that is not blank and not a comment.
-fn provisional() -> Vec<String> {
-    std::fs::read_to_string(dir().join("provisional.tsv"))
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
-        .filter_map(|l| l.split('\t').next().map(str::to_owned))
+/// The unapproved baselines' names, from `tests/screens/unapproved.tsv`.
+fn unapproved() -> Vec<String> {
+    vtium_unapproved::List::read_or_empty(dir().join("unapproved.tsv"))
+        .unwrap_or_else(|e| panic!("{e}"))
+        .keys()
+        .map(str::to_owned)
         .collect()
 }
 
-/// The names of the golden files in `tests/screens/`, without `.txt`.
+/// The names of the baseline files in `tests/screens/`, without `.txt`.
 fn committed() -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir())
         .map(|entries| {
@@ -870,13 +872,13 @@ fn committed() -> Vec<String> {
     names
 }
 
-/// Compares `screen` with the golden `name`. A settled golden fails on a
-/// difference; a provisional one names the drift and judges nothing, and
+/// Compares `screen` with the baseline `name`. An approved baseline fails on a
+/// difference; an unapproved one names the drift and judges nothing, and
 /// `VTIUM_CONFIG_BLESS=1` writes it again. With `VTIUM_CONFIG_SHOTS=DIR`,
 /// it also writes `bytes` as `DIR/NAME.bytes` and the screen as
 /// `DIR/NAME.txt`, for `make tui-shots` to draw. Returns whether a
-/// settled golden differs.
-fn golden(name: &str, screen: &str, bytes: &[u8], provisional: &[String]) -> bool {
+/// approved baseline differs.
+fn baseline(name: &str, screen: &str, bytes: &[u8], unapproved: &[String]) -> bool {
     if let Some(shots) = std::env::var_os("VTIUM_CONFIG_SHOTS") {
         let shots = PathBuf::from(shots);
         std::fs::create_dir_all(&shots).expect("the shots' directory");
@@ -884,31 +886,31 @@ fn golden(name: &str, screen: &str, bytes: &[u8], provisional: &[String]) -> boo
         std::fs::write(shots.join(format!("{name}.txt")), screen).expect("the screen");
     }
     let path = dir().join(format!("{name}.txt"));
-    let is_provisional = provisional.iter().any(|n| n == name);
-    if is_provisional && std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
-        std::fs::write(&path, screen).expect("the golden");
+    let is_unapproved = unapproved.iter().any(|n| n == name);
+    if is_unapproved && std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
+        std::fs::write(&path, screen).expect("the baseline");
         return false;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
     if want == screen {
         return false;
     }
-    if is_provisional {
-        eprintln!("provisional golden {name} drifted; it judges nothing:\n{screen}");
+    if is_unapproved {
+        eprintln!("unapproved baseline {name} drifted; it judges nothing:\n{screen}");
         return false;
     }
-    eprintln!("{name} differs from its settled golden:\n{screen}");
+    eprintln!("{name} differs from its approved baseline:\n{screen}");
     true
 }
 
-/// Each golden's screen: its keys reach the node it names, the bytes the
+/// Each baseline's screen: its keys reach the node it names, the bytes the
 /// TUI sends for it draw the same text in vtium-term, and the screen is
-/// its golden, which judges once it is settled.
+/// its baseline, which judges once it is approved.
 #[test]
 fn each_screen_at_its_sizes() {
-    let provisional = provisional();
+    let unapproved = unapproved();
     let mut failed = Vec::new();
-    for (name, (cols, rows), (_, start, keys, node)) in goldens() {
+    for (name, (cols, rows), (_, start, keys, node)) in baselines() {
         let mut bench = Bench::start(start, cols, rows);
         bench.keys(keys);
         assert_eq!(bench.app.node(), node, "{name}: the keys {keys:?}");
@@ -920,46 +922,64 @@ fn each_screen_at_its_sizes() {
             screen,
             "{name}: the bytes do not draw the screen ratatui drew"
         );
-        if golden(&name, &screen, &bytes, &provisional) {
+        if baseline(&name, &screen, &bytes, &unapproved) {
             failed.push(name);
         }
     }
-    assert!(failed.is_empty(), "settled goldens differ: {failed:?}");
+    assert!(failed.is_empty(), "approved baselines differ: {failed:?}");
 }
 
-/// The goldens on disk are the ones the tables write, and
-/// `provisional.tsv` names only goldens that are on disk, so a screen
-/// that is gone leaves no golden behind and no line of the list.
+/// The baselines on disk are the ones the tables write, and
+/// `unapproved.tsv` names only baselines that are on disk, so a screen
+/// that is gone leaves no baseline behind and no line of the list.
 #[test]
-fn the_goldens_on_disk_are_the_tables_goldens() {
-    let want: Vec<String> = goldens().into_iter().map(|(name, _, _)| name).collect();
+fn the_baselines_on_disk_are_the_tables_baselines() {
+    let want: Vec<String> = baselines().into_iter().map(|(name, _, _)| name).collect();
     let on_disk = committed();
     let unwritten: Vec<&String> = on_disk.iter().filter(|n| !want.contains(n)).collect();
     assert!(
         unwritten.is_empty(),
-        "no script writes these goldens: {unwritten:?}"
+        "no script writes these baselines: {unwritten:?}"
     );
     let missing: Vec<&String> = want.iter().filter(|n| !on_disk.contains(n)).collect();
     assert!(
         missing.is_empty(),
-        "these goldens are not on disk: {missing:?}"
+        "these baselines are not on disk: {missing:?}"
     );
-    let stray: Vec<String> = provisional()
+    let stray: Vec<String> = unapproved()
         .into_iter()
         .filter(|n| !on_disk.contains(n))
         .collect();
     assert!(
         stray.is_empty(),
-        "provisional.tsv names no such golden: {stray:?}"
+        "unapproved.tsv names no such baseline: {stray:?}"
     );
 }
 
-/// F1 on the Fonts tab's filter line, whose pane cuts none of its lines,
+/// The Fonts tab previews a file locally. Only Looks can try a font
+/// on the console.
+///
+/// References:
+/// - ADR-1201 D4, its note of 2026-11-29.
+#[test]
+fn previewing_a_style_leaves_the_console_alone() {
+    let fonts = vtium_config_widgets::contract::node("fonts").expect("the fonts node");
+    assert!(fonts.rows().all(|row| row.key != "t"));
+    let mut bench = Bench::start(Start::Map, 100, 30);
+    bench.keys(FONTS_DEJAVU);
+    assert!(bench.screen().contains("DejaVuSansMono.ttf"));
+    bench.keys("p t");
+    assert_eq!(bench.app.node(), "fonts");
+    assert_eq!(bench.font, START_FONT);
+    assert_eq!(bench.trial, None);
+}
+
+/// F1 on the Fonts tab's Organize by row, whose pane cuts none of its lines,
 /// opens the keys of Fonts at both sizes. The tab works out what its pane
 /// cut from the viewer it was last drawn in, so this holds only where a
 /// frame is drawn before the first key, as the binary's loop draws one.
 #[test]
-fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
+fn f1_on_the_organize_by_row_lists_the_keys_of_fonts() {
     for (cols, rows) in SIZES {
         let mut bench = Bench::start(Start::Map, cols, rows);
         bench.keys("F1");
@@ -977,6 +997,7 @@ fn the_system_font_question_covers_no_line_of_the_font_s_detail() {
     use vtium_config_tab_fonts::words as fonts;
     for (cols, rows) in SIZES {
         let mut bench = Bench::start(Start::Map, cols, rows);
+        bench.keys(FILE_TYPES);
         bench.keys("Down*7 Right Down Right Right Enter");
         assert_eq!(bench.app.node(), "fonts.font");
         let detail = bench.screen();
@@ -1011,7 +1032,7 @@ fn the_system_font_question_covers_no_line_of_the_font_s_detail() {
 
 /// `[a] Add to set` shows on the Fonts tab's bar, or behind `[.] More`,
 /// only where `a` adds a font to a set: on an active style, and not on
-/// the filter line, where `a` could only say what it acts on.
+/// the Organize by row, where `a` could only say what it acts on.
 #[test]
 fn add_to_set_is_offered_only_where_it_adds_a_font() {
     let label = vtium_config_widgets::contract::row(vtium_config_tab_fonts::add::ROW)
@@ -1025,7 +1046,7 @@ fn add_to_set_is_offered_only_where_it_adds_a_font() {
             let more = bench.screen();
             assert!(
                 !bar.contains(label) && !more.contains(label),
-                "{start:?} {cols}×{rows}: on the filter line:\n{bar}\n{more}"
+                "{start:?} {cols}×{rows}: on the Organize by row:\n{bar}\n{more}"
             );
         }
     }
@@ -1088,26 +1109,23 @@ fn the_rule_above_a_docked_new_path_marks_what_lies_under_it() {
     );
 }
 
-/// The trial an OSC 50 switch's `pt` starts, as the console's
-/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
-/// where the trial names no size. A plain switch, `keep:` and `back:` end
-/// a trial and start none.
-fn trial_of(pt: &str) -> Option<String> {
-    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
-    let size = if size.is_empty() { "16" } else { size };
-    Some(format!("{size}:{name}"))
-}
-
-/// The font an OSC 50 switch's `pt` names, as the console reads it: the
-/// name itself, or the name after one of the trial's forms,
-/// `trial:SIZE:`, `keep:` or `back:`.
-fn named(pt: &str) -> &str {
-    pt.strip_prefix("keep:")
-        .or_else(|| pt.strip_prefix("back:"))
-        .or_else(|| {
-            pt.strip_prefix("trial:")
-                .and_then(|rest| rest.split_once(':'))
-                .map(|(_, name)| name)
-        })
-        .unwrap_or(pt)
+/// The name of the look whose section the request's base64 `encoded`
+/// carries (RFC 4648, section 4).
+fn look_of(encoded: &str) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let (mut bits, mut held, mut bytes) = (0u32, 0u32, Vec::new());
+    for b in encoded.trim_end_matches('=').bytes() {
+        let v = ALPHABET.iter().position(|&a| a == b).expect("base64");
+        bits = (bits << 6) | u32::try_from(v).expect("six bits");
+        held += 6;
+        if held >= 8 {
+            held -= 8;
+            bytes.push(u8::try_from((bits >> held) & 0xff).expect("a byte"));
+        }
+    }
+    let text = String::from_utf8(bytes).expect("UTF-8");
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("[look ")?.strip_suffix(']'))
+        .expect("a look's section")
+        .to_owned()
 }

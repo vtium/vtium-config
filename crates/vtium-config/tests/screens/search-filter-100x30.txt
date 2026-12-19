@@ -1,30 +1,30 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching                    6 of 6 fonts │ 5 fonts found
- ○ not all active · workstation's fonts: 1 missing            │
- ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
-   ▾ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-     ▾ Terminus                   ○ not active · Regular · 1 …│ helper has not described.
-       Regular 8×16  ter-u16n.otb ○ not active                │
-   ▾ Built into vtium             1 font · 1 active           │ [Enter] lists the filters
-     vtium-builtin                ● always active             │
- ▾ Outline                        4 fonts · 2 active          │
-   ▾ Monospace                    2 fonts · 2 active          │
-     ▾ Cullet Mono                ● active · Regular · 1 file │
-       Regular  cullet-mono.otf   ● active                    │
-     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │
-       Regular  DejaVuSansMono.t… ● active                    │
-   ▾ Sans serif                   1 font · 0 active           │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+ Organize by: Family · matching               5 of 5 families │ [Enter] By writing system
+ ○ not all active · workstation's fonts: 1 missing            │ [Ctrl+F] Search all families
+   Cullet Mono                                active          │
+   DejaVu Sans Mono                           active          │
+   Terminus                                   system          │
+   Mine                                       user            │
+   Noto Color Emoji                           not trusted     │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
  ?                                            ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+F] Search  [Esc] Clear  [F1] Help
+ [Ctrl+F] Search  [Esc] Clear  [F1] Help  [Ctrl+S] Save

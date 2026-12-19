@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 46  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 49  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
-  Settings           │ greyed out with its reason where it cannot run                               
+  Flow               │ The Actions menu offers Read devices again and Install as a system font.     
+  Settings           │ Forget sudo authorization appears while sudo is active.                      
   Help               │                                                                              
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
   Commands           │                 opens Find over every tab with what you typed.               
-  About              │   [Ctrl+S]      Opens Save's review of what saving changes in                
+  About              │   [Ctrl+S]      Opens Save's review of what Save changes in                  
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
-                     │   [Ctrl+Z]      Undoes the last change, and says what it undid. With nothing 
-                     │                 to undo, says so.                                            
+                     │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
+                     │                 there is nothing to undo.                                    
+                     │                 Take back the last change to the draft.                      
+                     │                 On the command line: vtium-config undo                       
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
-                     │                 first: [s] saves them and then quits, [q] quits and the      
-                     │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
-                     │                 quits at once.                                               
+                     │                 first: [s] saves them and then quits, [q] drops them and     
+                     │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
+                     │                 at once.                                                     
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
-                     │   [2]           Goes straight to the Effects tab.                            
-                     │   [3]           Goes straight to the Looks tab.                              
-                     │   [4]           Goes straight to the Flow tab.                               
+                     │   [2]           Opens the Effects tab.                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -49,6 +49,8 @@
 ....................................................................................................
 .........................bbbbbbbb...................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
@@ -56,38 +58,36 @@
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 58  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 63  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Read devices again and Install as a       
-  Settings        │ system font, each greyed out with its reason where it       
-  Help            │ cannot run                                                  
+  Flow            │ The Actions menu offers Read devices again and Install as a 
+  Settings        │ system font. Forget sudo authorization appears while sudo   
+  Help            │ is active.                                                  
   Menus and Save  │                                                             
   Mouse           │   [Ctrl+F] [?]  Opens the search row on this screen's list, 
   Commands        │                 which filters the list as you type.         
   About           │                 [Ctrl+F] again, in the search row, opens    
                   │                 Find over every tab with what you typed.    
-                  │   [Ctrl+S]      Opens Save's review of what saving changes  
-                  │                 in /etc/vtium/vtium.conf. [Ctrl+S] there    
+                  │   [Ctrl+S]      Opens Save's review of what Save changes in 
+                  │                 /etc/vtium/vtium.conf. [Ctrl+S] there       
                   │                 saves.                                      
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      
                   │                 On the command line: vtium-config install   
-                  │   [Ctrl+Z]      Undoes the last change, and says what it    
-                  │                 undid. With nothing to undo, says so.       
+                  │   [Ctrl+Z]      Undoes the last change and identifies it,   
+                  │                 or reports that there is nothing to undo.   
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbbbbbbbb.......................bbbbbbbbbbbbb..........
 ................................................................................
@@ -115,32 +115,32 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 46  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 49  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
-  Settings           │ greyed out with its reason where it cannot run                               
+  Flow               │ The Actions menu offers Read devices again and Install as a system font.     
+  Settings           │ Forget sudo authorization appears while sudo is active.                      
   Help               │                                                                              
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
   Commands           │                 opens Find over every tab with what you typed.               
-  About              │   [Ctrl+S]      Opens Save's review of what saving changes in                
+  About              │   [Ctrl+S]      Opens Save's review of what Save changes in                  
                      │                 /etc/vtium/vtium.conf. [Ctrl+S] there saves.                 
                      │                 Check the draft and install it as /etc/vtium/vtium.conf.     
                      │                 On the command line: vtium-config install                    
-                     │   [Ctrl+Z]      Undoes the last change, and says what it undid. With nothing 
-                     │                 to undo, says so.                                            
+                     │   [Ctrl+Z]      Undoes the last change and identifies it, or reports that    
+                     │                 there is nothing to undo.                                    
+                     │                 Take back the last change to the draft.                      
+                     │                 On the command line: vtium-config undo                       
                      │   [q]           Quits vtium-config. With changes that are not saved, it asks 
-                     │                 first: [s] saves them and then quits, [q] quits and the      
-                     │                 draft keeps them, and [Esc] stays. With nothing unsaved, it  
-                     │                 quits at once.                                               
+                     │                 first: [s] saves them and then quits, [q] drops them and     
+                     │                 quits, and [Esc] goes back. With nothing unsaved, it quits   
+                     │                 at once.                                                     
                      │   [Tab]         Moves to the next tab.                                       
                      │   [Shift+Tab]   Moves to the tab before.                                     
-                     │   [2]           Goes straight to the Effects tab.                            
-                     │   [3]           Goes straight to the Looks tab.                              
-                     │   [4]           Goes straight to the Flow tab.                               
+                     │   [2]           Opens the Effects tab.                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -163,6 +163,8 @@
 ....................................................................................................
 .........................bbbbbbbb...................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
@@ -170,38 +172,36 @@
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 58  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 63  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Read devices again and Install as a       
-  Settings        │ system font, each greyed out with its reason where it       
-  Help            │ cannot run                                                  
+  Flow            │ The Actions menu offers Read devices again and Install as a 
+  Settings        │ system font. Forget sudo authorization appears while sudo   
+  Help            │ is active.                                                  
   Menus and Save  │                                                             
   Mouse           │   [Ctrl+F] [?]  Opens the search row on this screen's list, 
   Commands        │                 which filters the list as you type.         
   About           │                 [Ctrl+F] again, in the search row, opens    
                   │                 Find over every tab with what you typed.    
-                  │   [Ctrl+S]      Opens Save's review of what saving changes  
-                  │                 in /etc/vtium/vtium.conf. [Ctrl+S] there    
+                  │   [Ctrl+S]      Opens Save's review of what Save changes in 
+                  │                 /etc/vtium/vtium.conf. [Ctrl+S] there       
                   │                 saves.                                      
                   │                 Check the draft and install it as           
                   │                 /etc/vtium/vtium.conf.                      
                   │                 On the command line: vtium-config install   
-                  │   [Ctrl+Z]      Undoes the last change, and says what it    
-                  │                 undid. With nothing to undo, says so.       
+                  │   [Ctrl+Z]      Undoes the last change and identifies it,   
+                  │                 or reports that there is nothing to undo.   
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbbbbbbbb.......................bbbbbbbbbbbbb..........
 ................................................................................

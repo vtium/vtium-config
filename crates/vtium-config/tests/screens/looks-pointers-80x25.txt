@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   minspec-16             │ Pointer theme Adwaita
-   proof · 1 font missing │
-   tiny5                  │ Folder    /usr/share/icons/Adwaita
- Color schemes            │           every file in it is active while the fol…
-   legacy                 │ State     ○ not active · trusted
-   vga                    │ Used by   no look
-   nord                   │
-   solarized              │
-   solarized-black        │
-   solarized-white        │
-   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐
-   base16-dark            │ │ arrow   the usual pointer                       │
-   base16-light           │ │ text    over text you can select                │
-   paper                  │ │ hand    over a link or a button                 │
-   dusk                   │ │ wait    while a program is busy                 │
-   loose                  │ │ resize  over an edge you can drag sideways      │
-   broken                 │ │                                                 │
- Pointer themes           │ │                                                 │
-   vtium's own pictures   │ │                                                 │
-   Adwaita                │ └─────────────────────────────────────────────────┘
-   stray                  │
+   minspec-16                   │ Pointer theme Adwaita
+   proof         1 font missing │
+   tiny5                        │ Folder    /usr/share/icons/Adwaita
+ Color schemes                  │           each file in the folder is active
+   legacy                       │           while the folder is active
+   vga                          │ State     ○ not active · trusted
+   nord                         │ Used by   no look
+   solarized                    │
+   solarized-black              │
+   solarized-white              │
+   soft-black                   │ ┌ pointer sample · 16 px on the console ────┐
+   base16-dark                  │ │ arrow   the usual pointer                 │
+   base16-light                 │ │ text    over text that you can select     │
+   paper                        │ │ hand    over a link or a button           │
+   dusk                         │ │ wait    while a program is busy           │
+   loose                        │ │ resize  over an edge that you can drag sid│
+   broken                       │ │                                           │
+ Pointer themes                 │ │                                           │
+   vtium's own pictures         │ │                                           │
+   Adwaita                      │ └───────────────────────────────────────────┘
+   stray                        │
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit

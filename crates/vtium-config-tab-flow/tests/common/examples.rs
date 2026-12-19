@@ -92,7 +92,7 @@ const POINTERS_ROAM: &str = "input class:mouse -> roaming\ninput class:touchpad 
 /// keyboard types into, and the pointers roam.
 pub fn roaming() -> Shared {
     let text = format!(
-        "version = 1\n{LOOK}[head console]\nlook = My-Look\n[rules]\ndisplay connector:pci-0000:00:02.0/eDP-1 -> console\ninput id:0001:0001 -> console\n{POINTERS_ROAM}"
+        "version = 1\n{LOOK}[display-group console]\nlook = My-Look\n[rules]\ndisplay connector:pci-0000:00:02.0/eDP-1 -> console\ninput id:0001:0001 -> console\n{POINTERS_ROAM}"
     );
     super::machine("padnoir", &text, laptop())
 }
@@ -107,7 +107,7 @@ pub fn built_in() -> Shared {
 /// 1 and work on VT 2, each with the panel and the keyboard.
 pub fn shared_vts() -> Shared {
     let text = format!(
-        "version = 1\n{LOOK}[head console]\nlook = My-Look\nvt = 1\n[head work]\nvt = 2\n[rules]\ndisplay connector:pci-0000:00:02.0/eDP-1 -> console\ndisplay connector:pci-0000:00:02.0/eDP-1 -> work\ninput id:0001:0001 -> console\ninput id:0001:0001 -> work\n{POINTERS_ROAM}"
+        "version = 1\n{LOOK}[display-group console]\nlook = My-Look\nvt = 1\n[display-group work]\nvt = 2\n[rules]\ndisplay connector:pci-0000:00:02.0/eDP-1 -> console\ndisplay connector:pci-0000:00:02.0/eDP-1 -> work\ninput id:0001:0001 -> console\ninput id:0001:0001 -> work\n{POINTERS_ROAM}"
     );
     super::machine("padnoir", &text, laptop())
 }
@@ -140,7 +140,7 @@ fn kiosk_machine() -> Present {
 /// kiosk's display and keyboard port go to kiosk, and the admin's to
 /// admin.
 pub fn kiosk() -> Shared {
-    let text = "version = 1\npolicy = closed\n[head kiosk]\n[head admin]\n[rules]\ndisplay edid:BOE:0x0bca:KIOSK00001 -> kiosk\ndisplay edid:BOE:0x0bca:ADMIN00001 -> admin\ninput path:pci-0000:00:14.0-usb-0:3.1 -> kiosk\ninput path:pci-0000:00:14.0-usb-0:3.2 -> admin\n";
+    let text = "version = 1\npolicy = closed\n[display-group kiosk]\n[display-group admin]\n[rules]\ndisplay edid:BOE:0x0bca:KIOSK00001 -> kiosk\ndisplay edid:BOE:0x0bca:ADMIN00001 -> admin\ninput path:pci-0000:00:14.0-usb-0:3.1 -> kiosk\ninput path:pci-0000:00:14.0-usb-0:3.2 -> admin\n";
     super::machine("kiosk", text, kiosk_machine())
 }
 
@@ -155,7 +155,7 @@ pub fn stations() -> Shared {
         ("HDMI-A-1", "MON0000003"),
     ];
     for k in 1..=seats.len() {
-        text.push_str(&format!("[head station-{k}]\n"));
+        text.push_str(&format!("[display-group station-{k}]\n"));
     }
     text.push_str("[rules]\n");
     for (k, (connector, serial)) in seats.iter().enumerate() {

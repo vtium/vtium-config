@@ -1,7 +1,8 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     kiosk-admin
 ────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores a keyboard no rule names
- DISPLAYS               TERMINALS                                INPUTS
+ CONFIGURATION   policy closed: vtium ignores keyboards that the rules don't
+                 identify
+ DISPLAYS               DISPLAY GROUPS                           INPUTS
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐         ┌────────────┐
  ┃ DP-1         ┃━━━━━━▶│ kiosk                        │◄────────│ keyboards… │
  ┃ KIOSK00001 … ┃       │ default look · every VT      │         │ every inp… │
@@ -13,13 +14,12 @@
  └──────────────┘       └──────────────────────────────┘  ┆      └────────────┘
                                                           └┄┄┄┄┄┄roaming inputs
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ inputs on… │
+
  ↓ more below ─────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
- ║ Display ║            ║ Terminal                     ║         ║ Input   ║
- ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
+ ║ Display ║            ║ Display group                ║         ║ Input   ║
+ ║ [Enter] ║            ║ new: display-group-1         ║         ║ [Enter] ║
  ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

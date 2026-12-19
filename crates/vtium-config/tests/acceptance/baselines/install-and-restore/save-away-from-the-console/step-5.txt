@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     mine · LIVE
+────────────────────────────────────────────────────────────────────────────────
+ Flow › console                                                                 
+                                                                                
+ DISPLAY GROUP console · VT 5                                                   
+   Name                           console                                       
+   Look                           big                                           
+   VTs                            VT 5                                          
+   Consoles                       1                                             
+   Login                          Default: /bin/login -p                        
+   If its display is unplugged    keep the sessions                             
+   Switch on Enter                off                                           
+                                                                                
+   Press [e] to edit this route.                                                
+                                                                                
+ WHAT THIS DISPLAY GROUP DRAWS                                                  
+   mono → big → Virtual-1                                                       
+   Effects: No filter, the built-in vtlook, which changes no color.             
+                                                                                
+                                                                                
+                                                                                
+ Saved etc/../etc/vtium/vtium.conf: 1 change, with no trial. The next login on  
+ each VT takes the change. [F1] More                                            
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Set  [e] Revise this route  [Ctrl+S] Save  [.] More           [q] Quit 

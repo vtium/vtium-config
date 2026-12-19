@@ -4,8 +4,8 @@
  Help                │ About                                                                        
                      │                                                                              
   Fonts              │ vtium-config VERSION                                                         
-  Effects            │ vtium-config sets up the vtium console: its fonts and font sets, its         
-  Looks              │ settings and heads, checked before they are saved.                           
+  Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and   
+  Looks              │ display groups. vtium-config checks each change before it saves the change.  
   Flow               │                                                                              
   Settings           │                                                                              
   Help               │                                                                              
@@ -61,14 +61,14 @@
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ About                                                       
                   │                                                             
   Fonts           │ vtium-config VERSION                                        
-  Effects         │ vtium-config sets up the vtium console: its fonts and font  
-  Looks           │ sets, its settings and heads, checked before they are       
-  Flow            │ saved.                                                      
+  Effects         │ vtium-config sets up the vtium console: its fonts, font     
+  Looks           │ sets, settings and display groups. vtium-config checks each 
+  Flow            │ change before it saves the change.                          
   Settings        │                                                             
   Help            │                                                             
   Menus and Save  │                                                             
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbb.......................................................
 ................................................................................
@@ -118,8 +118,8 @@
  Help                │ About                                                                        
                      │                                                                              
   Fonts              │ vtium-config VERSION                                                         
-  Effects            │ vtium-config sets up the vtium console: its fonts and font sets, its         
-  Looks              │ settings and heads, checked before they are saved.                           
+  Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and   
+  Looks              │ display groups. vtium-config checks each change before it saves the change.  
   Flow               │                                                                              
   Settings           │                                                                              
   Help               │                                                                              
@@ -175,14 +175,14 @@
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ About                                                       
                   │                                                             
   Fonts           │ vtium-config VERSION                                        
-  Effects         │ vtium-config sets up the vtium console: its fonts and font  
-  Looks           │ sets, its settings and heads, checked before they are       
-  Flow            │ saved.                                                      
+  Effects         │ vtium-config sets up the vtium console: its fonts, font     
+  Looks           │ sets, settings and display groups. vtium-config checks each 
+  Flow            │ change before it saves the change.                          
   Settings        │                                                             
   Help            │                                                             
   Menus and Save  │                                                             
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbb.......................................................
 ................................................................................

@@ -26,6 +26,7 @@
 use std::ops::Range;
 
 use vtium_config_core::flow::{Flow, Kind, Special, Target};
+use vtium_config_core::route;
 use vtium_config_widgets::canvas::{fit, width, wrap};
 
 use crate::inputs::{self, Sort};
@@ -52,7 +53,7 @@ const TERM_MIN_W: usize = 32;
 const STATUS_X: usize = 14;
 
 /// The column of the policy, after CONFIGURATION's heading.
-const POLICY_X: usize = 17;
+pub const POLICY_X: usize = 17;
 
 /// The width a box takes for its text: the longer of its two lines, with
 /// a border and a blank on each side, up to [`BOX_MAX`].
@@ -287,7 +288,7 @@ pub fn geometry(cols: usize) -> Geometry {
     let room = cols.saturating_sub(2);
     let part = |n: usize| room.saturating_mul(n) / 118;
     let title = |t: &str| width(t).saturating_add(4);
-    let screen_w = part(25).max(title(words::ANY_DISPLAY));
+    let screen_w = part(25).max(title(route::words::ANY_DISPLAY));
     let gap1 = part(11).max(5);
     let term_w = part(28).max(title(words::ACTIVE_TERMINAL)).max(TERM_MIN_W);
     let gap2 = part(14).max(7);
@@ -305,6 +306,13 @@ pub fn geometry(cols: usize) -> Geometry {
         screen_join: screen_x + screen_w + 1,
         dev_join: term_x + term_w + 2,
     }
+}
+
+/// The policy beside CONFIGURATION's heading, wrapped in its column of a
+/// page `cols` wide, a line a row from the document's top.
+pub fn policy_lines(flow: &Flow, cols: usize) -> Vec<String> {
+    let room = cols.saturating_sub(POLICY_X).saturating_sub(1);
+    wrap(&words::policy(&flow.policy), room, usize::MAX)
 }
 
 /// The look a terminal draws with, on its second line and on a look's box.
@@ -817,8 +825,9 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
     let note = |out: &mut Layout, x: usize, y: usize, text: String, kind: NoteKind| {
         out.notes.push(Note { x, y, text, kind });
     };
-    // CONFIGURATION, with the policy beside its heading, and its column
-    // titles; both scroll with the document
+    // CONFIGURATION, with the policy beside its heading, wrapped in its
+    // column, and the column titles under it; both scroll with the
+    // document (every-screen.md rules 15 and 16)
     note(
         &mut out,
         1,
@@ -826,27 +835,26 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         words::CONFIGURATION.to_owned(),
         NoteKind::Heading,
     );
-    let room = ctx.cols.saturating_sub(POLICY_X).saturating_sub(1);
-    note(
-        &mut out,
-        POLICY_X,
-        0,
-        fit(words::policy(&ctx.flow.policy), room),
-        NoteKind::Grey,
-    );
+    let policy = policy_lines(ctx.flow, ctx.cols);
+    let titles = policy.len().max(1);
+    for (row, line) in policy.into_iter().enumerate() {
+        note(&mut out, POLICY_X, row, line, NoteKind::Grey);
+    }
     for (x, w, title, stage) in [
         (g.screen_x, g.screen_w, words::DISPLAYS, Stage::Display),
         (g.term_x, g.term_w, words::TERMINALS, Stage::Terminal),
         (g.dev_x, g.dev_w, words::INPUTS, Stage::Input),
     ] {
-        note(&mut out, x, 1, fit(title, w), NoteKind::Title(stage));
+        note(&mut out, x, titles, fit(title, w), NoteKind::Title(stage));
     }
     let line_room = ctx.cols.saturating_sub(2).max(1);
     // `y` is the first row free, under the column titles to begin with
-    let mut y = 2usize;
+    let mut y = titles.saturating_add(1);
     let grey = |out: &mut Layout, y: &mut usize, text: String| {
-        note(out, 1, *y, fit(&text, line_room), NoteKind::Grey);
-        *y = y.saturating_add(1);
+        for line in wrap(&text, line_room, usize::MAX) {
+            note(out, 1, *y, line, NoteKind::Grey);
+            *y = y.saturating_add(1);
+        }
     };
     if ctx.doc.paths.is_empty() {
         grey(&mut out, &mut y, words::NO_PATHS.to_owned());
@@ -1002,7 +1010,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
 fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, Mood) {
     let (flow, doc) = (ctx.flow, ctx.doc);
     if !part.connected {
-        return (words::NOT_PLUGGED.to_owned(), Mood::Aside);
+        return (route::words::NOT_PLUGGED.to_owned(), Mood::Aside);
     }
     let holding = |sel: &str, kind: Kind| -> Vec<String> {
         doc.paths
@@ -1037,7 +1045,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                     .any(|o| o == sel || dev.is_some_and(|d| parts::matches(d, o)));
             match (held.first(), dev) {
                 _ if first_off => (words::TURNED_OFF.to_owned(), Mood::Aside),
-                (Some(h), _) => (words::in_terminal(h), Mood::Placed),
+                (Some(h), _) => (route::words::in_terminal(h), Mood::Placed),
                 _ if off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (None, Some(d)) => {
                     waiting.push(Sort::Screen);
@@ -1055,7 +1063,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
             let Some(d) = device(Kind::Input, sel) else {
                 let held = holding(sel, Kind::Input);
                 let detail = match held.as_slice() {
-                    [one] => words::in_terminal(one),
+                    [one] => route::words::in_terminal(one),
                     [] if doc.roaming.contains(sel) => words::ROAMING_WORD.to_owned(),
                     [] if doc.ignored.contains(sel) => words::SET_ASIDE.to_owned(),
                     [] => paths::title(flow, Kind::Input, sel).1,
@@ -1075,7 +1083,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                     (format!("{} · {port}", words::IN_NO_PATH), Mood::Waiting)
                 }
                 [one] => (
-                    format!("{} · {port}", words::in_terminal(one)),
+                    format!("{} · {port}", route::words::in_terminal(one)),
                     Mood::Placed,
                 ),
                 many => (
@@ -1092,7 +1100,7 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                 .filter_map(|p| p.name.clone())
                 .collect();
             let detail = match (users.first(), l) {
-                (Some(u), _) => words::in_terminal(u),
+                (Some(u), _) => route::words::in_terminal(u),
                 (None, None) => words::DEFAULT_LOOK_DETAIL.to_owned(),
                 (None, Some(_)) => words::LOOK.to_owned(),
             };
@@ -1136,8 +1144,8 @@ fn palette(ctx: &Ctx<'_>, waiting: &mut Vec<Sort>) -> Vec<(Stage, &'static str, 
         .map(|stage| {
             let mut boxes = vec![boxed(
                 Obj::Pal(Slot::Template(stage)),
-                stage.name().to_owned(),
-                words::template_add(stage).to_owned(),
+                words::template_name(stage).to_owned(),
+                words::TEMPLATE_ADD.to_owned(),
                 Mood::Placed,
                 true,
             )];
@@ -1196,7 +1204,7 @@ mod tests {
     #[test]
     fn the_columns_keep_their_titles_whole_at_80_columns() {
         let g = geometry(80);
-        assert!(g.screen_w >= width(words::ANY_DISPLAY) + 4);
+        assert!(g.screen_w >= width(route::words::ANY_DISPLAY) + 4);
         assert!(g.term_w >= TERM_MIN_W);
         assert!(g.dev_x + g.dev_w <= 79, "{g:?}");
     }

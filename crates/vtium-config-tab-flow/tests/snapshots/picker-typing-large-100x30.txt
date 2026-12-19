@@ -1,11 +1,11 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Flow › Display                                                                                     
+ Flow › Add display                                                                                 
                                                                                                     
- ADD A DISPLAY   Which displays should this include?                                                
+ ADD A DISPLAY Which displays should this route include?                                            
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
-   ○ This monitor    AAA:_                                                                          
+   ○ This display    AAA:_                                                                          
    ○ Connector       the display on one connector, such as HDMI-A-1                                 
    ○ Hub port        the display on one port of a DisplayPort hub                                   
    ○ Graphics card   every display on one graphics card                                             

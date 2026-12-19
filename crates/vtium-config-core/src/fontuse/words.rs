@@ -27,6 +27,24 @@ pub const NOT_ACTIVE_BESIDE: &str = "○ not active · ";
 /// rule, in the warning's color.
 pub const FAILS_TRUST: &str = "fails trust";
 
+/// Why vtium does not draw a family in the person's home folder, in a
+/// family's facts, above what Space does there.
+pub const HOME_DRAWS: &str = "vtium draws only fonts installed for everyone.";
+
+/// What a font in the person's home folder needs, said once beside the
+/// font that the Fonts tab highlights: vtium draws it once Save installs
+/// it for everyone.
+pub const HOME_ONE: &str = "vtium draws only fonts installed for everyone. [Space] installs this one for everyone when you save.";
+
+/// What the fonts in the person's home folder need, said once where a
+/// screen lists them all, as Activate needed fonts' `[F1]` does.
+pub const HOME_ANY: &str = "vtium draws only fonts installed for everyone. In the Fonts tab, [Space] on a font installs it for everyone when you save.";
+
+/// Why a font that a look uses is not drawn while it is in the person's
+/// home folder, after the font's name in the list of what the look
+/// misses.
+pub const MISS_HOME: &str = "is in your home folder. vtium draws only fonts installed for everyone. In the Fonts tab, [Space] on the font installs it for everyone when you save.";
+
 /// The mark of a font with no file installed.
 pub const MISSING: &str = "✗ missing";
 

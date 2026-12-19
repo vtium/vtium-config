@@ -1,0 +1,73 @@
+//! The state of a font as the Fonts tab shows it.
+//!
+//! A font is the files a pick of it activates ([`super::names::pick_files`]),
+//! and each file is judged as [`crate::fontuse::judge`] judges a file a font
+//! set names: against the document's batch, with its own changes to the
+//! active resources, and the trust rule. The font's state is the one that
+//! decides what a pick of it costs.
+//!
+//! References:
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the states of a font file and how each is found.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "What vtium-config does behind the task": one function gives a font's state, and every screen and the check read it.
+//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "When the font is not ready": active, system and user.
+
+use crate::fontuse::State;
+
+use super::words;
+
+/// Where a font stands, as a person reads it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FontState {
+    /// Installed for everyone, and every file a pick takes is active.
+    Ready,
+    /// Installed for everyone, and vtium does not draw a file of it yet.
+    /// A pick activates it, as part of the same change.
+    NotActive,
+    /// Installed for this user alone, so vtium does not draw it until it
+    /// is installed for everyone.
+    InHome,
+    /// Installed for everyone, and root or the draft turned it off on
+    /// purpose. A pick leaves it off.
+    TurnedOff,
+    /// Installed for everyone, and a file of it fails the trust rule.
+    NotTrusted,
+    /// No file of it is installed.
+    NotInstalled,
+}
+
+impl FontState {
+    /// The state in one word on the Fonts tab.
+    pub const fn word(self) -> &'static str {
+        match self {
+            FontState::Ready => words::ACTIVE,
+            FontState::NotActive => words::SYSTEM,
+            FontState::InHome => words::USER,
+            FontState::TurnedOff => words::TURNED_OFF,
+            FontState::NotTrusted => words::NOT_TRUSTED,
+            FontState::NotInstalled => words::NOT_INSTALLED,
+        }
+    }
+}
+
+/// The combined state of the files a pick takes, as the Fonts tab
+/// reads it from the shared table.
+pub fn state_of(states: &[State]) -> FontState {
+    if states.is_empty() || states.iter().all(|s| *s == State::Missing) {
+        return FontState::NotInstalled;
+    }
+    if states.iter().all(|s| *s == State::Active) {
+        return FontState::Ready;
+    }
+    let any = |f: &dyn Fn(&State) -> bool| states.iter().any(f);
+    if any(&|s| matches!(s, State::FailsTrust { own: true, .. })) {
+        FontState::InHome
+    } else if any(&|s| *s == State::NotActive) {
+        FontState::NotActive
+    } else if any(&|s| matches!(s, State::TurnedOff(_))) {
+        FontState::TurnedOff
+    } else if any(&|s| matches!(s, State::FailsTrust { own: false, .. })) {
+        FontState::NotTrusted
+    } else {
+        FontState::NotInstalled
+    }
+}

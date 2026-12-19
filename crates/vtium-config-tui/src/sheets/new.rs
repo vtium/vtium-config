@@ -14,7 +14,7 @@
 //!   offers.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
 use vtium_config_core::store;
 use vtium_config_widgets::frame::{Bar, Button, Side};
 use vtium_config_widgets::keys::{Code, Key};
@@ -177,8 +177,31 @@ impl New {
         }
     }
 
+    /// The sheet's rows `width` cells wide, each with its field where it
+    /// shows one: each line wrapped under its own words, so a choice such
+    /// as "from vtium's defaults, with all settings reset and one look
+    /// named default" ends with its last word (every-screen.md rule 16).
+    fn shown(&self, width: usize) -> Vec<(String, Option<Field>, Role)> {
+        self.lines_unwrapped()
+            .into_iter()
+            .flat_map(|(text, field, role)| {
+                // under the words after a choice's mark, past its field's
+                // label where it has one
+                let lead = text.chars().take_while(|c| *c == ' ').count();
+                let indent = match (lead, field) {
+                    (0, None) => 0,
+                    (0, Some(_)) => LABEL.saturating_add(2),
+                    (n, _) => n.saturating_add(2),
+                };
+                vtium_config_widgets::canvas::wrap_spans(vec![(text, role)], width, indent)
+                    .into_iter()
+                    .map(move |spans| (spans.into_iter().map(|(t, _)| t).collect(), field, role))
+            })
+            .collect()
+    }
+
     /// The sheet's lines, each with its field where it shows one.
-    fn shown(&self) -> Vec<(String, Option<Field>, Role)> {
+    fn lines_unwrapped(&self) -> Vec<(String, Option<Field>, Role)> {
         let cursor = if self.field == Field::Name { "_" } else { "" };
         let mark = |s: Start| if self.start == s { "●" } else { "○" };
         let saved = if self.saved {
@@ -212,24 +235,21 @@ impl New {
         out
     }
 
-    /// How many lines the sheet holds.
-    pub fn lines(&self) -> usize {
-        self.shown().len()
-    }
-
-    /// The sheet's box in `viewer`.
+    /// The sheet's box in `viewer`, as tall as its rows wrapped inside
+    /// it.
     pub fn area(&self, viewer: Rect) -> Rect {
-        super::top_box(
-            viewer,
-            viewer.width.saturating_sub(4).min(WIDTH),
-            self.lines(),
-        )
+        let width = viewer.width.saturating_sub(4).min(WIDTH);
+        let inner = usize::from(width.min(viewer.width).saturating_sub(4));
+        super::top_box(viewer, width, self.shown(inner).len())
     }
 
     /// Draws the sheet's lines into `area`, the highlighted field a bar.
-    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) {
+    /// Returns where the console's cursor goes while the name is typed: on
+    /// the `_` after it.
+    pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Option<Position> {
         let width = usize::from(area.width);
-        for (y, (text, field, role)) in self.shown().iter().enumerate() {
+        let mut cursor = None;
+        for (y, (text, field, role)) in self.shown(width).iter().enumerate() {
             let y = u16::try_from(y).unwrap_or(u16::MAX);
             let lit = *field == Some(self.field);
             let role = if lit {
@@ -238,13 +258,21 @@ impl New {
             } else {
                 *role
             };
-            put(buf, area, 0, y, &super::cut(text, width), role, color);
+            let shown = super::cut(text, width);
+            let end = put(buf, area, 0, y, &shown, role, color);
+            if lit && self.field == Field::Name {
+                cursor = super::cursor_at(area, y, end, &shown);
+            }
         }
+        cursor
     }
 }
 
 /// The widest the sheet grows.
 const WIDTH: u16 = 96;
+
+/// The cells of a field's label and the blanks after it, as in `Start   `.
+const LABEL: usize = 8;
 
 /// `wanted` made into a draft's name that none of `taken` has: the name
 /// itself, or the name with `-2`, `-3` and on after it.

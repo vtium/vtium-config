@@ -1,9 +1,9 @@
 vtium-config look add
 Add a look.
 
-Usage: vtium-config look add NAME [--frit F] [--size PT] [--cell WxH]
-                             [--min-cell WxH] [--engine E] [--hinting H]
-                             [--line-spacing PCT] [--ligatures L]
+Usage: vtium-config look add NAME [--font FONT] [--frit F] [--size PT]
+                             [--cell WxH] [--min-cell WxH] [--engine E]
+                             [--hinting H] [--line-spacing PCT] [--ligatures L]
                              [--display-depth D] [--display-dpi DPI]
                              [--login-image FILE] [--login-image-fit FIT]
                              [--login-image-rows N] [--login-image-position P]
@@ -16,10 +16,13 @@ Arguments:
   NAME   the new look's name
 
 Options:
+  --font FONT               give the look the installed font FONT, by its name,
+                            such as "Cascadia Code NF". vtium-config finds or
+                            makes a font set for FONT, and activates its files
   --frit F                  set font-name: the font set, kbd console font or
                             font file the look draws with
-  --size PT                 set font-size, the font size in points; 0 picks a
-                            size to suit each display
+  --size PT                 set font-size in points (0 selects a size
+                            automatically for each display)
   --cell WxH                set cell, the character cell in pixels; a --size
                             other than 0 overrides it
   --min-cell WxH            set min-cell, the smallest cell the look's font
@@ -29,8 +32,8 @@ Options:
   --hinting H               set font-hinting: light or full
   --line-spacing PCT        set font-line-spacing, the space added between
                             lines, in percent of the text height
-  --ligatures L             set font-ligatures: on draws a font's ligatures, and
-                            off draws each character alone
+  --ligatures L             set font-ligatures to on to use ligatures or off to
+                            render characters individually
   --display-depth D         set display-depth: auto, 1, gray4, gray16 or color
   --display-dpi DPI         set display-dpi, the pixel density that turns points
                             into pixels
@@ -43,8 +46,8 @@ Options:
                             from top-left to bottom-right
   --login-image-scale PCT   set login-image-scale, a background's size in
                             percent of the size its fit gives
-  --palette NAME            set palette, the color scheme: a built-in palette's
-                            name or a palette file's
+  --palette NAME            set palette=NAME, the look's color scheme: a
+                            built-in color scheme or a color scheme file
   --pointer-theme PATH      set pointer-theme, the SVG file or cursor theme
                             folder the pointer is drawn from
   --smooth-scroll S         set smooth-scroll: on or off
@@ -52,15 +55,20 @@ Options:
                             show: history, blank or fade
   --vtlook NAME             set vtlook, the file of frame filters the look
                             applies, such as amber
-  --dry-run                 show the change without saving it
+  --dry-run                 preview changes without saving
   --install                 install the draft after the change
 
-Adds a [look NAME] section to the draft, with one line for each setting its
-options give. vtium-config refuses a --frit that names no font set or font the
-console can load. A head draws with the look once head set --look names it.
+Adds a [look NAME] section to the draft, with one line for each setting that its
+options give. Use --font to pick an installed font by name and --size to set its
+size in points. With --font, the only other look setting you can give is --size.
+A --frit that names an installed font and no font set gives the look that font,
+as --font does. Such a --frit takes only the options that --font takes.
+vtium-config refuses a --frit that names neither a font set the console can load
+nor an installed font. A display group draws with the look once display-group
+set --look names it.
 
 Example: vtium-config look add big --frit monoid --size 14
 
 In the TUI: [n] New, on the Looks tab
 
-See also: look set, head set, fonts
+See also: look set, display-group set, fonts

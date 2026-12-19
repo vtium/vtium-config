@@ -23,11 +23,11 @@
 
 use ratatui_core::layout::Rect;
 use std::borrow::Cow;
-use vtium_config_core::document::{Change, Edit, SchemeEdit};
-use vtium_config_core::ui::{Action, Change as UiChange, Command, Shared};
+use vtium_config_core::schemes::change::Schemes;
+use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::tab::Choices;
-use vtium_term::{Palette, Rgb, Special};
+use vtium_term::{Palette, Rgb};
 
 use super::words;
 use crate::forms::{click, pressed, say, verb};
@@ -42,18 +42,7 @@ pub const NODE_TYPING: &str = "looks.scheme-edit.typing";
 /// The search row while the person types in the list box's search.
 const NODE_SEARCH: &str = "any.search.list";
 
-/// One color the editor sets.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Slot {
-    /// One of the sixteen colors, by its number.
-    Color(u8),
-    Foreground,
-    Background,
-    /// The cursor's color, which a scheme can leave unset.
-    Cursor,
-    /// The selection's background, which a scheme can leave unset.
-    Selection,
-}
+pub use vtium_config_core::schemes::change::{Slot, typed_color};
 
 /// The rows of the grid under the sixteen colors: the foreground beside
 /// the background, then the cursor beside the selection.
@@ -66,68 +55,17 @@ pub const OTHERS: [[Slot; 2]; 2] = [
 /// and 8 to 15 at the right, then [`OTHERS`].
 pub const ROWS: usize = 10;
 
-impl Slot {
-    /// The color at `row` and `column` of the grid.
-    pub fn at(row: usize, column: usize) -> Option<Slot> {
-        let column = column.min(1);
-        match row {
-            0..8 => u8::try_from(row.saturating_add(column.saturating_mul(8)))
-                .ok()
-                .map(Slot::Color),
-            _ => OTHERS
-                .get(row.saturating_sub(8))
-                .and_then(|r| r.get(column))
-                .copied(),
-        }
-    }
-
-    /// The label beside the color's swatch.
-    pub fn label(self) -> String {
-        match self {
-            Slot::Color(n) => format!("{n:>2} {}", words::name(n)),
-            Slot::Foreground => words::FOREGROUND.to_owned(),
-            Slot::Background => words::BACKGROUND.to_owned(),
-            Slot::Cursor => words::CURSOR.to_owned(),
-            Slot::Selection => words::SELECTION.to_owned(),
-        }
-    }
-
-    /// What the color is called in a change's name and on the message
-    /// line.
-    pub fn what(self) -> String {
-        match self {
-            Slot::Color(n) => words::name(n),
-            _ => words::what(&self.label()),
-        }
-    }
-
-    /// Whether the scheme can leave the color unset.
-    pub fn unsettable(self) -> bool {
-        matches!(self, Slot::Cursor | Slot::Selection)
-    }
-
-    /// The color's value in `p`, `None` where it is unset.
-    pub fn of(self, p: &Palette) -> Option<Rgb> {
-        match self {
-            Slot::Color(n) => Some(p.color(n)),
-            Slot::Foreground => Some(p.fg()),
-            Slot::Background => Some(p.bg()),
-            Slot::Cursor => p.special(Special::Cursor),
-            Slot::Selection => p.special(Special::SelectionBg),
-        }
-    }
-
-    /// Sets the color in `p` to `rgb`, or with `None` leaves it unset
-    /// where it can be.
-    fn set(self, p: &mut Palette, rgb: Option<Rgb>) {
-        match (self, rgb) {
-            (Slot::Color(n), Some(c)) => p.set_color(n, c),
-            (Slot::Foreground, Some(c)) => p.set_fg(c),
-            (Slot::Background, Some(c)) => p.set_bg(c),
-            (Slot::Cursor, c) => p.set_special(Special::Cursor, c),
-            (Slot::Selection, c) => p.set_special(Special::SelectionBg, c),
-            _ => {}
-        }
+/// The color at `row` and `column` of the grid.
+pub fn at(row: usize, column: usize) -> Option<Slot> {
+    let column = column.min(1);
+    match row {
+        0..8 => u8::try_from(row.saturating_add(column.saturating_mul(8)))
+            .ok()
+            .map(Slot::Color),
+        _ => OTHERS
+            .get(row.saturating_sub(8))
+            .and_then(|r| r.get(column))
+            .copied(),
     }
 }
 
@@ -165,7 +103,7 @@ impl Editor {
 
     /// The highlighted color.
     pub fn slot(&self) -> Slot {
-        Slot::at(self.row, self.column).unwrap_or(Slot::Color(0))
+        at(self.row, self.column).unwrap_or(Slot::Color(0))
     }
 
     /// The node the editor is on.
@@ -281,46 +219,17 @@ pub fn picks(ed: &Editor, shared: &Shared) -> Option<Picks> {
     Some(Picks::of(ed.slot(), &p))
 }
 
-/// The color that the typed text `typed` names: `#` and six hex digits,
-/// or the six digits alone, in either case.
-pub fn typed_color(typed: &str) -> Option<Rgb> {
-    let digits = typed.trim();
-    let digits = digits.strip_prefix('#').unwrap_or(digits);
-    if digits.len() != 6 || !digits.chars().all(|c| c.is_ascii_hexdigit()) {
-        return None;
-    }
-    let byte = |at: usize| {
-        digits
-            .get(at..at.saturating_add(2))
-            .and_then(|h| u8::from_str_radix(h, 16).ok())
-    };
-    Some(Rgb::new(byte(0)?, byte(2)?, byte(4)?))
-}
-
 /// The one change that sets the color `slot` of the scheme `name` to
-/// `rgb`, or with `None` leaves it unset; nothing where the color has
-/// that value already or the scheme does not read.
+/// `rgb`, or with `None` leaves it unset, through vtium-config-core's
+/// [`vtium_config_core::schemes::change::Schemes::set`], which `scheme
+/// set` runs too, with the message line saying what changed; nothing
+/// where the color has that value already, or why not.
 pub fn set(shared: &Shared, name: &str, slot: Slot, rgb: Option<Rgb>) -> Vec<Command> {
-    let Some(Ok(mut p)) = colors(shared, name) else {
-        return Vec::new();
-    };
-    if slot.of(&p) == rgb || (rgb.is_none() && !slot.unsettable()) {
-        return Vec::new();
+    match Schemes::of(shared).set(name, &[(slot, rgb)]) {
+        Ok(Some(made)) => crate::forms::made(made),
+        Ok(None) => Vec::new(),
+        Err(why) => say(why),
     }
-    slot.set(&mut p, rgb);
-    let old = super::own_text(shared, name);
-    let text = vtium_config_core::schemes::edited(old.as_deref(), &words::edited_comment(name), &p);
-    let step = match rgb {
-        Some(c) => words::color_set(name, &slot.what(), &resources::hex(c)),
-        None => words::color_unset(name, &slot.what()),
-    };
-    vec![Command::Change(UiChange::Document(Change::new(
-        step,
-        Edit::Scheme {
-            scheme: name.to_owned(),
-            edit: SchemeEdit::Keep(text),
-        },
-    )))]
 }
 
 /// What the editor does with `action`, in the viewer `area`: its

@@ -1,10 +1,11 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
-//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate needed fonts, `p`, the list box of the filters, the detail's scroll and its
+//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate needed fonts, `p`, the detail's scroll and its
 //! Enter, a click, `a`'s question ([`crate::add`]), and Find's request to
 //! highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
-//! nodes. The shell takes the keys of the `?` search's row, and the
+//! nodes, and says whether the action acted on the highlighted line of
+//! the list: Space, Enter and a click on the highlighted row do. The shell takes the keys of the `?` search's row, and the
 //! highlight follows the search the shell hands the tab ([`follow`]).
 //!
 //! References:
@@ -15,11 +16,14 @@
 //!   knowing choice that turns on a font turned off on purpose.
 //! - ADR-1205 D2: Space activates a family or a single style, never a
 //!   whole class, writing the batch changes Space writes for each file.
+//! - ADR-1205 D5: Space queues a system copy with the activation.
 //! - ADR-1205 D8: deactivating a font a look uses asks first.
 //! - ADR-1206 D3: the navigation state holds the search, and each tab
 //!   keeps the indexes that match.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12: a
+//!   search's filter closes once the person acts on a line it found.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use ratatui_core::layout::Position;
 use vtium_config_core::batch::Change as Batch;
@@ -28,28 +32,39 @@ use vtium_config_core::fontuse::{Activated, State, User};
 use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
-use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::Acted;
 
-use crate::layout::Panes;
 use crate::list::{self, Sel};
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
-use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, own, words};
+use vtium_config_core::fontpick::own;
+use vtium_config_core::found::fonts::Filter;
+
+use crate::card;
+use crate::{Fonts, Open, ROW_HIDE, ROW_SPACE, no_images, words};
 
 /// The step of Home and End: past either end of the list.
 const FAR: isize = isize::MAX / 2;
 
 /// Acts on `action` and returns the commands it makes.
-pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Vec<Command> {
+pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Acted<Command> {
     if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
         go_to(tab, shared, *at);
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
+    }
+    if matches!(action.row, "s.view.fonts.sample" | "s.layer.font-card") {
+        if tab.previewed_font(shared).is_some() {
+            tab.picture = false;
+            tab.alternate = !tab.alternate;
+        }
+        return Acted::elsewhere(Vec::new());
     }
     let out = match &tab.open {
-        Open::Detail { .. } => in_detail(tab, shared, &action),
-        Open::Filters(_) => in_filters(tab, &action),
-        Open::Adding(_) => crate::add::update(tab, shared, &action),
+        Open::Detail { .. } => Acted::elsewhere(in_detail(tab, shared, &action)),
+        Open::Adding(_) => Acted::elsewhere(crate::add::update(tab, shared, &action)),
+        Open::Card(_) => Acted::elsewhere(in_card(tab, shared, &action)),
         Open::Nothing => browse(tab, shared, &action),
     };
     settle(tab, shared);
@@ -126,48 +141,70 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// The keys of the list while nothing is open over it.
-fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
+/// The keys and clicks of the list while nothing is open over it. Space,
+/// Enter and a click on the highlighted row act on the highlighted line;
+/// the moves, Right, Left and Esc on the tree, `a`, Activate needed fonts,
+/// `p` and a first click act on none.
+fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
     if let Some(at) = click(action) {
         return clicked(tab, shared, at);
     }
+    let known = tab.known(shared);
+    let family = tab.selected_text(&known);
+    let hidden = family.is_some_and(|row| row.hidden(shared));
     match action.row {
-        ROW_SPACE => return space(tab, shared, action),
-        crate::add::ROW => return crate::add::start(tab, shared),
-        "right.view.fonts" => {
-            right(tab, shared);
-            return Vec::new();
-        }
-        "left.view.fonts" | "esc.view.fonts" => {
-            close(tab, shared);
-            return Vec::new();
-        }
-        "shift-a.view.fonts" => return activate_missing(&tab.known(shared)),
-        "p.view.fonts" => {
-            if no_images(shared) {
-                return say(words::P_NO_IMAGES);
+        ROW_HIDE => return Acted::on_line(visibility(tab, shared)),
+        ROW_SPACE | crate::add::ROW | "p.view.fonts" | "shift-a.view.fonts" if hidden => {}
+        ROW_SPACE => return Acted::on_line(space(tab, shared, action)),
+        crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
+        "right.view.fonts" if tab.filter == Filter::Text => match tab.sel {
+            Sel::Hidden if !tab.hidden_open => tab.hidden_open = true,
+            Sel::Group(group) if !group.open(tab.group) => {
+                return Acted::elsewhere(enter(tab, shared));
             }
-            tab.picture = !tab.picture;
-            return Vec::new();
+            Sel::Files => return Acted::elsewhere(enter(tab, shared)),
+            Sel::Group(_) | Sel::Hidden => step(tab, shared, 1),
+            _ => {}
+        },
+        "left.view.fonts" | "esc.view.fonts" if tab.filter == Filter::Text => {
+            if tab.sel == Sel::Hidden || hidden {
+                tab.hidden_open = false;
+                tab.sel = Sel::Hidden;
+            } else {
+                let close = match tab.sel {
+                    Sel::Group(group) if group.open(tab.group) => Some(group),
+                    Sel::Group(group) => group.parent(),
+                    _ if family.is_some() => tab.group,
+                    _ => None,
+                };
+                if let Some(group) = close {
+                    tab.sel = Sel::Group(group);
+                    tab.group = group.parent();
+                }
+            }
         }
-        _ => {}
+        "right.view.fonts" => right(tab, shared),
+        "left.view.fonts" | "esc.view.fonts" => close(tab, shared),
+        "shift-a.view.fonts" => return Acted::elsewhere(activate_missing(&tab.known(shared))),
+        "p.view.fonts" if no_images(shared) => return Acted::elsewhere(say(words::P_NO_IMAGES)),
+        "p.view.fonts" => tab.picture = !tab.picture,
+        _ => match verb(action) {
+            "up" => step(tab, shared, -1),
+            "down" => step(tab, shared, 1),
+            "home" => step(tab, shared, -FAR),
+            "end" => step(tab, shared, FAR),
+            "pgup" => step(tab, shared, -page(tab, shared)),
+            "pgdn" => step(tab, shared, page(tab, shared)),
+            "enter" => return Acted::on_line(enter(tab, shared)),
+            _ => {}
+        },
     }
-    match verb(action) {
-        "up" => step(tab, shared, -1),
-        "down" => step(tab, shared, 1),
-        "home" => step(tab, shared, -FAR),
-        "end" => step(tab, shared, FAR),
-        "pgup" => step(tab, shared, -page(tab, shared)),
-        "pgdn" => step(tab, shared, page(tab, shared)),
-        "enter" => return enter(tab, shared),
-        _ => {}
-    }
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// The rows a page holds in the list's body.
 fn page(tab: &Fonts, shared: &Shared) -> isize {
-    let rows = usize::from(Panes::of(tab.seen.get()).list.height)
+    let rows = usize::from(tab.panes(tab.seen.get()).list.height)
         .saturating_sub(list::header(&tab.known(shared)).len());
     isize::try_from(rows.max(1)).unwrap_or(1)
 }
@@ -229,6 +266,9 @@ fn right(tab: &mut Fonts, shared: &Shared) {
 fn close(tab: &mut Fonts, shared: &Shared) {
     let known = tab.known(shared);
     let Some(e) = tab.sel_entry(&known) else {
+        if tab.sel == Sel::Filter {
+            enter(tab, shared);
+        }
         return;
     };
     if known.node(e).is_some() && is_open(tab, &known, e) && !forced(tab, &known, e) {
@@ -246,11 +286,65 @@ fn close(tab: &mut Fonts, shared: &Shared) {
     }
 }
 
-/// Enter: the filters on the filter line, Activate needed fonts on the
+/// Keep the next visible family in reach when hiding several in a row.
+/// Show follows the family back to its usual place.
+fn visibility(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
+    let known = tab.known(shared);
+    let Some(row) = tab.selected_text(&known) else {
+        return Vec::new();
+    };
+    if row.reserved(shared) {
+        return Vec::new();
+    }
+    let hidden = !row.hidden(shared);
+    if !hidden {
+        tab.group = tab.group_for(row);
+    } else {
+        tab.hidden_open = false;
+        let order = tab.order(&known, shared);
+        let mut next = order.iter().copied().skip_while(|s| *s != tab.sel).skip(1);
+        match next.next() {
+            Some(first @ (Sel::Group(_) | Sel::Files)) => {
+                // The last family in CJK can also be the last one in
+                // Han. Skip every heading that goes away with it.
+                let after = list::families(&known, shared, None, tab.opened(), Some(row.entry));
+                let remains = |sel: &Sel| after.iter().any(|l| l.sel(&known) == Some(*sel));
+                tab.sel = std::iter::once(first)
+                    .chain(next)
+                    .find(remains)
+                    .unwrap_or(Sel::Files);
+                tab.group = tab
+                    .group
+                    .and_then(|b| b.path().filter(|&p| remains(&Sel::Group(p))).last());
+            }
+            Some(sel) => tab.sel = sel,
+            None => step(tab, shared, -1),
+        }
+    }
+    vec![Command::Change(Change::FontHidden {
+        name: row.family.name.clone(),
+        hidden,
+    })]
+}
+
+/// Enter: switching the grouping, Activate needed fonts on the
 /// configuration's row, a node opened or closed, and a font's detail on
 /// a font.
 fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     match tab.sel {
+        Sel::Hidden => {
+            tab.hidden_open = !tab.hidden_open;
+            Vec::new()
+        }
+        Sel::Node(id) if tab.filter == Filter::Text => {
+            if let Some(row) = tab.known(shared).text_row(id) {
+                if row.hidden(shared) {
+                    return visibility(tab, shared);
+                }
+                tab.open = Open::Card(card::Card { id, looks: None });
+            }
+            Vec::new()
+        }
         Sel::Node(_) => {
             let known = tab.known(shared);
             if let Some(e) = tab.sel_entry(&known) {
@@ -260,8 +354,32 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
             Vec::new()
         }
         Sel::Filter => {
-            let choices = FilterChoices::new(tab.filter);
-            tab.open = Open::Filters(Box::new(ListBox::open(NODE_FILTERS, &choices)));
+            tab.alternate = false;
+            if tab.filter == Filter::All {
+                tab.filter = Filter::Text;
+                tab.sel = Sel::Files;
+            } else {
+                tab.mode = tab.mode.next();
+                tab.group = None;
+                tab.hidden_open = false;
+            }
+            tab.top = 0;
+            Vec::new()
+        }
+        Sel::Files => {
+            tab.alternate = false;
+            tab.filter = Filter::All;
+            tab.sel = Sel::Filter;
+            tab.top = 0;
+            Vec::new()
+        }
+        Sel::Group(group) => {
+            tab.alternate = false;
+            tab.group = if group.open(tab.group) {
+                group.parent()
+            } else {
+                Some(group)
+            };
             Vec::new()
         }
         Sel::Activate => activate_missing(&tab.known(shared)),
@@ -280,12 +398,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// with why behind F1. The message goes first, so a change the document
 /// refuses replaces it with the reason.
 pub fn activate_missing(known: &Known) -> Vec<Command> {
-    let done = Activated::of(known.used());
-    let mut out = vec![Command::Change(Change::Say(done.message()))];
-    if let Some(change) = done.change() {
-        out.push(Command::Change(Change::Document(change)));
-    }
-    out
+    Activated::of(known.used()).commands()
 }
 
 /// What Space does where the highlight stands.
@@ -295,14 +408,10 @@ pub enum Space {
     /// filter line, the configuration's row, bitmap or outline, a class,
     /// and a group of fonts that were not found. The message says why.
     Off(Message),
-    /// Space does nothing to this font, and the message says why.
-    Says(Message),
+    /// The bar offers Why on built-in, missing and untrusted fonts.
+    Why(Message),
     /// Space changes these files, as one change.
     Changes(Files),
-    /// Space starts the install of these fonts of your own as system
-    /// fonts, which asks whether to activate them too: a style's file, or
-    /// every file of a family that is not installed yet.
-    Install { name: String, paths: Vec<PathBuf> },
 }
 
 /// The files Space activates or deactivates as one change.
@@ -314,8 +423,10 @@ pub struct Files {
     pub family: bool,
     /// Whether Space deactivates them: every trusted file is active.
     pub deactivate: bool,
-    /// Each file it changes, and whether the installed batch holds it.
-    pub files: Vec<(PathBuf, bool)>,
+    /// The system files it changes.
+    pub files: Vec<PathBuf>,
+    /// Personal fonts that need a system copy when the person saves.
+    pub home: Vec<PathBuf>,
     /// The looks that use the files.
     pub users: Vec<User>,
     /// The family's files that fail the trust rule, which stay as they
@@ -332,7 +443,10 @@ pub fn space_on(tab: &Fonts, shared: &Shared, known: &Known) -> Space {
         return Space::Off(message(words::SPACE_ON_FILTER));
     }
     match tab.sel {
-        Sel::Filter => return Space::Off(message(words::SPACE_ON_FILTER)),
+        Sel::Hidden => return Space::Off(message(words::HIDDEN_GROUP)),
+        Sel::Group(_) | Sel::Files | Sel::Filter => {
+            return Space::Off(message(words::SPACE_ON_FILTER));
+        }
         Sel::Activate => return Space::Off(message(words::SPACE_ON_ACTIVATE)),
         Sel::Node(_) | Sel::Item(_) | Sel::Active(_) => {}
     }
@@ -340,7 +454,25 @@ pub fn space_on(tab: &Fonts, shared: &Shared, known: &Known) -> Space {
         return Space::Off(message(words::SPACE_ON_FILTER));
     };
     match known.entry(e) {
-        Some(Entry::Node(n)) if n.level == Level::Family => family(known, shared, e, &n.name),
+        Some(Entry::Node(n)) if n.level == Level::Family => {
+            // One text family can span several classes in the file tree.
+            if tab.filter == Filter::Text
+                && let Some(row) = known.text_row(n.id)
+            {
+                if row.hidden(shared) {
+                    return Space::Off(message(words::SHOW_HINT));
+                }
+                family(known, shared, e, &row.family.name, &row.items)
+            } else {
+                family(
+                    known,
+                    shared,
+                    e,
+                    &n.name,
+                    &known.tree.under(&known.layout, e),
+                )
+            }
+        }
         Some(Entry::Node(_)) => Space::Off(message(words::SPACE_ON_GROUP)),
         Some(Entry::Leaf { at, .. }) => one(known, shared, *at, e),
         None => Space::Off(message(words::SPACE_ON_FILTER)),
@@ -363,116 +495,74 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
     };
     let Item::File(i) = item else {
         return match item {
-            Item::Named(_) => Space::Says(message(words::space_missing(
+            Item::Named(_) => Space::Why(message(words::space_missing(
                 known.fields.get(at).map_or("", |f| f[0].as_str()),
             ))),
-            _ => Space::Off(message(words::SPACE_BUILT_IN)),
+            _ => Space::Why(message(words::SPACE_BUILT_IN)),
         };
     };
     let Some(f) = shared.found.fonts.files().get(i) else {
         return Space::Off(message(words::SPACE_ON_FILTER));
     };
-    let name = vtium_config_widgets::canvas::printable(&f.resource.name());
-    let Some(state) = known.state(at) else {
-        return Space::Off(message(words::SPACE_ON_FILTER));
-    };
-    let deactivate = match state {
-        State::FailsTrust { own: true, .. } => {
-            return Space::Install {
-                name,
-                paths: vec![f.path().to_path_buf()],
-            };
-        }
-        State::FailsTrust { check, .. } => {
-            return Space::Says(Message {
-                line: words::space_untrusted(&name),
-                more: Some(check.clone()),
-            });
-        }
-        State::Missing => return Space::Says(message(words::space_missing(&name))),
-        State::Active => true,
-        State::NotActive | State::TurnedOff(_) => false,
-    };
-    let path = acting(shared, f.path());
-    let installed = shared.fonts.held(&path);
-    Space::Changes(Files {
-        name,
-        family: false,
-        deactivate,
-        files: vec![(path, installed)],
-        users: known.users_of(f.path()).to_vec(),
-        untrusted: Vec::new(),
-        entry,
-    })
+    family(known, shared, entry, &f.resource.name(), &[at])
 }
 
-/// The path Space activates or deactivates for the font file at `path`:
-/// for a font of your own that is a system font too, the system copy that
-/// stands for it, which the document installs or which already holds the
-/// same bytes, else `path` itself.
-fn acting(shared: &Shared, path: &Path) -> PathBuf {
-    shared.fonts.table().acting(path).to_path_buf()
-}
-
-/// Space on the family at the entry `e`: every trusted file of it,
-/// activated where one of them is not active, else deactivated. Files
-/// that fail the trust rule stay as they are.
-fn family(known: &Known, shared: &Shared, e: usize, name: &str) -> Space {
+/// A style and a family follow the same rule. Activate every eligible
+/// file that is off, or deactivate the whole selection if all are on.
+fn family(known: &Known, shared: &Shared, entry: usize, name: &str, items: &[usize]) -> Space {
+    let family = matches!(known.entry(entry), Some(Entry::Node(_)));
     let name = vtium_config_widgets::canvas::printable(name);
-    let files = shared.found.fonts.files();
-    let mut trusted: Vec<(PathBuf, bool, bool)> = Vec::new();
+    let mut active = Vec::new();
+    let mut inactive = Vec::new();
+    let mut home = Vec::new();
     let mut untrusted = Vec::new();
-    let mut mine: Vec<PathBuf> = Vec::new();
-    for at in known.tree.under(&known.layout, e) {
+    let mut users = Vec::new();
+    for &at in items {
         let (Some(Item::File(i)), Some(state)) = (known.items.get(at), known.state(at)) else {
             continue;
         };
-        let Some(f) = files.get(*i) else { continue };
+        let Some(f) = shared.found.fonts.files().get(*i) else {
+            continue;
+        };
+        let path = shared.fonts.table().acting(f.path());
         match state {
-            State::FailsTrust { own: true, .. } => mine.push(f.path().to_path_buf()),
-            State::FailsTrust { check, .. } => {
-                untrusted.push((f.resource.name(), check.clone()));
-            }
+            State::FailsTrust { own: true, .. } => home.push(f.path().to_path_buf()),
+            State::FailsTrust { check, .. } => untrusted.push((f.resource.name(), check.clone())),
+            State::Missing if !family => return Space::Why(message(words::space_missing(&name))),
             State::Missing => {}
-            State::Active | State::NotActive | State::TurnedOff(_) => {
-                let path = acting(shared, f.path());
-                let installed = shared.fonts.held(&path);
-                trusted.push((path, installed, *state == State::Active));
+            State::Active => {
+                if !active.iter().any(|p| p == path) {
+                    active.push(path.to_path_buf());
+                }
+                for u in known.users_of(f.path()).iter().chain(known.users_of(path)) {
+                    if !users.contains(u) {
+                        users.push(u.clone());
+                    }
+                }
+            }
+            State::NotActive | State::TurnedOff(_) => {
+                if !inactive.iter().any(|p| p == path) {
+                    inactive.push(path.to_path_buf());
+                }
             }
         }
     }
-    // a family of your own installs before Space activates it, and the
-    // install's question offers to activate every file it installs
-    if !mine.is_empty() {
-        return Space::Install { name, paths: mine };
-    }
-    if trusted.is_empty() {
-        return Space::Says(Message {
+    let deactivate = inactive.is_empty() && home.is_empty();
+    if deactivate && active.is_empty() {
+        return Space::Why(Message {
             line: words::space_untrusted(&name),
             more: untrusted.first().map(|(_, check)| check.clone()),
         });
     }
-    let deactivate = trusted.iter().all(|(_, _, active)| *active);
-    let mut users: Vec<User> = Vec::new();
-    for (path, _, _) in &trusted {
-        for u in known.users_of(path) {
-            if !users.contains(u) {
-                users.push(u.clone());
-            }
-        }
-    }
     Space::Changes(Files {
         name,
-        family: true,
+        family,
         deactivate,
-        files: trusted
-            .into_iter()
-            .filter(|(_, _, active)| *active == deactivate)
-            .map(|(p, installed, _)| (p, installed))
-            .collect(),
+        files: if deactivate { active } else { inactive },
+        home,
         users,
         untrusted,
-        entry: e,
+        entry,
     })
 }
 
@@ -484,8 +574,9 @@ fn family(known: &Known, shared: &Shared, e: usize, name: &str) -> Space {
 fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
     let known = tab.known(shared);
     let files = match space_on(tab, shared, &known) {
-        Space::Off(m) | Space::Says(m) => return vec![Command::Change(Change::Say(m))],
-        Space::Install { name, paths } => return own::install(name, paths),
+        Space::Off(m) | Space::Why(m) => {
+            return vec![Command::Change(Change::Say(m))];
+        }
         Space::Changes(files) => files,
     };
     let confirmed = matches!(action.carries, Carries::Item(c) if c == files.entry);
@@ -495,22 +586,70 @@ fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
             then: Action::item(ROW_SPACE, files.entry),
         })];
     }
+    let mut edits = Vec::new();
+    let n = files.files.len() + files.home.len();
+    if !files.home.is_empty() {
+        let Some(folder) = vtium_config_core::fontpick::shared::system_fonts(shared) else {
+            return vec![Command::Change(Change::Say(message(words::FONTS_NOT_READ)))];
+        };
+        let replaces = own::replacements(&files.home, &folder);
+        if !confirmed && !replaces.is_empty() {
+            return vec![Command::Request(Request::Ask {
+                question: vtium_config_core::fontpick::words::install_for_everyone(
+                    &files.name,
+                    &replaces,
+                ),
+                then: Action::item(ROW_SPACE, files.entry),
+            })];
+        }
+        for source in files.home {
+            let target = match own::destination(&source, &folder) {
+                Ok(target) => target,
+                Err(why) => return vec![Command::Change(Change::Say(message(why)))],
+            };
+            edits.push(Edit::Install {
+                source,
+                target: Some(target.clone()),
+            });
+            edits.push(Edit::Active {
+                path: target,
+                change: Some(Batch::Activate),
+            });
+        }
+    }
     let want = if files.deactivate {
         Batch::Deactivate
     } else {
         Batch::Activate
     };
-    // each change goes back to what is installed where it undoes the
-    // draft's own change
-    let edits: Vec<Edit> = files
-        .files
-        .iter()
-        .map(|(path, installed)| Edit::Active {
-            path: path.clone(),
-            change: (*installed == files.deactivate).then_some(want),
-        })
-        .collect();
-    let n = edits.len();
+    let draft = &shared.document().content().active;
+    for path in files.files {
+        // Deactivating a new copy cancels both steps. The installed
+        // batch stays as it was, even when this copy was a replacement.
+        if files.deactivate
+            && let Some((source, _)) = draft.installs().find(|(_, target)| *target == path)
+        {
+            // An earlier Install only remains a separate choice.
+            let history = shared.documents.history();
+            let activated = history
+                .steps()
+                .iter()
+                .take(history.made())
+                .rev()
+                .find(|step| step.before.active.get(&path) != step.after.active.get(&path));
+            if activated.is_none_or(|step| step.before.active.install_of(source).is_none()) {
+                edits.push(Edit::Install {
+                    source: source.to_owned(),
+                    target: None,
+                });
+            }
+            let change = activated.and_then(|step| step.before.active.get(&path));
+            edits.push(Edit::Active { path, change });
+        } else {
+            let change = (shared.fonts.held(&path) == files.deactivate).then_some(want);
+            edits.push(Edit::Active { path, change });
+        }
+    }
     let step = match (files.family, files.deactivate) {
         (false, false) => words::activate_step(&files.name),
         (false, true) => words::deactivate_step(&files.name),
@@ -548,60 +687,99 @@ pub fn follow(tab: &mut Fonts, shared: &Shared) {
 }
 
 /// A click on a row of the list: the first highlights it, and a click on
-/// what is highlighted acts as Enter does.
-fn clicked(tab: &mut Fonts, shared: &Shared, at: Position) -> Vec<Command> {
+/// what is highlighted acts on it as Enter does.
+fn clicked(tab: &mut Fonts, shared: &Shared, at: Position) -> Acted<Command> {
     let places = tab.places(shared);
     let Some(&(_, sel)) = places.rows.iter().find(|(r, _)| r.contains(at)) else {
-        return Vec::new();
+        return Acted::elsewhere(Vec::new());
     };
     if tab.sel == sel {
-        return enter(tab, shared);
+        return Acted::on_line(enter(tab, shared));
     }
     tab.sel = sel;
-    Vec::new()
+    Acted::elsewhere(Vec::new())
 }
 
 /// Find's Enter on a font: the font is highlighted, with the filter and
 /// the search cleared where they would hide it, and whatever was open
 /// over the list closed.
-fn go_to(tab: &mut Fonts, shared: &Shared, at: usize) {
+pub(crate) fn go_to(tab: &mut Fonts, shared: &Shared, at: usize) {
     let item = tab.known(shared).items.get(at).copied();
     let Some(item) = item else { return };
     tab.open = Open::Nothing;
     tab.search = None;
-    if !list::keeps(tab.filter, item, shared) {
-        tab.filter = vtium_config_core::found::fonts::Filter::All;
+    if tab.known(shared).text_row_of(at).is_none() {
+        tab.filter = Filter::All;
     }
     tab.sel = Sel::Item(item);
     settle(tab, shared);
 }
 
-/// The keys and clicks of the list box of the filters: a kept pick
-/// shows the fonts that pass it, and Esc closes the box unchanged.
-fn in_filters(tab: &mut Fonts, action: &Action) -> Vec<Command> {
-    let choices = FilterChoices::new(tab.filter);
-    let rect = tab.filters_rect(&choices);
-    let at = click(action);
-    let key = pressed(action);
-    let Open::Filters(lb) = &mut tab.open else {
+/// The keys of a font's card: `u` opens the list box of the looks and its
+/// pick gives the font to a look, the yes to the question of a font in the
+/// home folder makes the pick with the install, `f` shows the family's
+/// files in the tree by file type, and Esc goes back to the list.
+fn in_card(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
+    let known = tab.known(shared);
+    let Open::Card(c) = &tab.open else {
         return Vec::new();
     };
-    let outcome = match (at, key) {
-        (Some(at), _) => lb.click(at, &choices, rect),
-        (None, Some(key)) => lb.key(&key, &choices, rect),
-        (None, None) => BoxOutcome::Ignored,
-    };
-    match outcome {
-        BoxOutcome::Kept(filter) => {
-            tab.filter = filter;
-            tab.open = Open::Nothing;
-            tab.sel = Sel::Filter;
-            tab.top = 0;
-        }
-        BoxOutcome::Closed | BoxOutcome::Outside => tab.open = Open::Nothing,
-        BoxOutcome::Moved | BoxOutcome::Searched | BoxOutcome::Ignored => {}
+    let id = c.id;
+    let row = known.text_row(id).cloned();
+    if c.looks.is_some() {
+        let choices = card::LookChoices::of(shared);
+        let area = tab.seen();
+        let below = tab.card_lines(shared);
+        let (at, key) = (click(action), pressed(action));
+        let Open::Card(c) = &mut tab.open else {
+            return Vec::new();
+        };
+        let Some(lb) = c.looks.as_mut() else {
+            return Vec::new();
+        };
+        let rect = card::looks_rect(lb, &choices, area, below);
+        let outcome = match (at, key) {
+            (Some(at), _) => lb.click(at, &choices, rect),
+            (None, Some(key)) => lb.key(&key, &choices, rect),
+            (None, None) => BoxOutcome::Ignored,
+        };
+        return card::in_looks(c, shared, row.as_ref(), outcome);
     }
-    Vec::new()
+    if let Some(choice) = card::answered(action) {
+        return row.map_or_else(Vec::new, |row| card::pick(shared, &row, choice, true));
+    }
+    match action.row {
+        card::ROW_USE if row.is_some_and(|r| r.regular) => {
+            let Open::Card(c) = &mut tab.open else {
+                return Vec::new();
+            };
+            card::start(c, shared)
+        }
+        card::ROW_FILES => {
+            files(tab, &known, id);
+            Vec::new()
+        }
+        _ if verb(action) == "esc" => {
+            tab.open = Open::Nothing;
+            Vec::new()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// `f` on a font's card: the list of all fonts by file type, with the
+/// family open and highlighted, and each node over it open.
+fn files(tab: &mut Fonts, known: &Known, id: crate::tree::NodeId) {
+    tab.filter = Filter::All;
+    tab.open = Open::Nothing;
+    if let Some(e) = known.node_entry(id) {
+        for p in known.tree.over(&known.layout, e) {
+            set_open(tab, known, p, true);
+        }
+        set_open(tab, known, e, true);
+    }
+    tab.sel = Sel::Node(id);
+    tab.top = 0;
 }
 
 /// The keys of a font's detail: Up and Down scroll it, Esc goes back,
@@ -657,7 +835,20 @@ fn in_detail(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> 
 /// opens the nodes over it, so the highlight stays on it.
 pub fn settle(tab: &mut Fonts, shared: &Shared) {
     let known = tab.known(shared);
-    if !tab.order(&known, shared).contains(&tab.sel)
+    if tab.filter == Filter::Text {
+        if let Some(row) = tab
+            .sel
+            .item()
+            .and_then(|item| known.position(item))
+            .and_then(|at| known.text_row_of(at))
+        {
+            if row.hidden(shared) {
+                tab.hidden_open = true;
+            } else if tab.search.is_none() {
+                tab.group = tab.group_for(row);
+            }
+        }
+    } else if !tab.order(&known, shared).contains(&tab.sel)
         && let Some(e) = tab.sel_entry(&known)
     {
         for p in known.tree.over(&known.layout, e) {
@@ -666,7 +857,7 @@ pub fn settle(tab: &mut Fonts, shared: &Shared) {
     }
     let sel = tab.settled_sel(&known, shared);
     let body = tab.pane(&known, shared).body();
-    let rows = usize::from(Panes::of(tab.seen.get()).list.height)
+    let rows = usize::from(tab.panes(tab.seen.get()).list.height)
         .saturating_sub(list::header(&known).len());
     let top = list::settled(&body, &known, sel, tab.top, rows);
     tab.sel = sel;

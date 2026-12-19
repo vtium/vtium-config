@@ -1,23 +1,23 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine-Regular.ttf  Mine Regular, version 2.37
+ Mine-Regular.ttf · Mine Regular, version 2.37
 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
-               Proportional: the console draws each character in its grid cell, so text in this font
-               looks uneven.
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.
    Covers      3000 characters: Latin
-   Sizes       any size, since it has outlines
+   Sizes       any size because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses a font from there once you install it as
-               a system font.
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.
    Used by     no look
 
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
-   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │
-   │ change back before then.                                                                   │
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo. Before then, [Ctrl+Z]      │
+   │ undoes the change.                                                                         │
    └────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
@@ -27,4 +27,4 @@
 
  Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Install and activate  [n] Install only  [Esc] Cancel
+ [y] Install and activate  [i] Install only  [n] No  [Esc] Cancel

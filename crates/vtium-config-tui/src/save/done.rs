@@ -8,13 +8,13 @@
 //! or why it did not reload; then where vtium started or restarted with
 //! the new file, that it was not restarted, or what failed and what to
 //! do; and the VTs `vtium console` would not enable it on. It ends
-//! with History, which keeps the file the save replaced, or with why the
-//! save could not record the install there, a failure that leaves the
-//! save made. After a save that failed it says why nothing was saved: a
-//! trial that went back, and why, in the words `vtium config install`
-//! prints, or the failure. `[o]` shows
-//! everything the save printed, and shows the summary alone again. Enter
-//! or Esc goes back to the tab.
+//! with History, which keeps the file the save replaced where it replaced
+//! one, or with why the save could not record the install there, a
+//! failure that leaves the save made. After a save that failed it says
+//! why nothing was saved: a trial that went back, and why, in the words
+//! `vtium config install` prints, or the failure. `[o]` shows everything
+//! the save printed, and shows the summary alone again. Enter or Esc goes
+//! back to the tab.
 //!
 //! References:
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the
@@ -59,6 +59,9 @@ pub struct Done {
     /// Why a save that went through could not record the install, in
     /// History among others, `None` where it recorded it.
     unrecorded: Option<String>,
+    /// Whether the save replaced an installed vtium.conf, which History
+    /// then keeps. A save with nothing changed writes the same file again.
+    replaced: bool,
     /// The trial of a save that failed because the trial went back, which
     /// installed nothing.
     went_back: Option<Trial>,
@@ -79,8 +82,16 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            replaced: true,
             went_back: None,
         }
+    }
+
+    /// The screen of a save that `replaced` an installed vtium.conf or
+    /// wrote the same file again.
+    pub fn replaced(mut self, replaced: bool) -> Done {
+        self.replaced = replaced;
+        self
     }
 
     /// The screen of a save that went through and could not record the
@@ -115,6 +126,7 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            replaced: false,
             went_back,
         }
     }
@@ -124,6 +136,47 @@ impl Done {
     pub fn with_message(mut self, message: Message) -> Done {
         self.message = Some(message);
         self
+    }
+
+    /// Whether the screen has more to say than that the configuration is
+    /// saved, so that it stays open: a save that failed or could not
+    /// record the install, fonts it installed, a trial that did not end
+    /// with `k`, a vtium that did not reload the new file or that leaves a
+    /// change waiting, what became of a restart or a start of vtium, and
+    /// VTs that `vtium console` would not enable or could not read.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12:
+    ///   a save with nothing more to say closes its review, and its result
+    ///   stays open only to show output or offer a choice.
+    pub fn says_more(&self) -> bool {
+        if !self.saved || self.unrecorded.is_some() || self.fonts.0 > 0 {
+            return true;
+        }
+        let Some(outcome) = &self.outcome else {
+            return false;
+        };
+        let trial = !matches!(
+            outcome.trial,
+            None | Some(
+                Trial::Kept(_) | Trial::Runs(_) | Trial::Nothing | Trial::Away | Trial::Older(_)
+            )
+        );
+        let reloads = outcome.reloaded.values().any(|reload| match reload {
+            Reload::Answered(Answer::Ok(waits)) => {
+                let waiting = Waiting::of(waits);
+                !(waiting.next_session.is_empty()
+                    && waiting.restart.is_empty()
+                    && waiting.sessions_end.is_empty()
+                    && waiting.other.is_empty())
+            }
+            _ => true,
+        });
+        trial
+            || reloads
+            || outcome.unread
+            || !outcome.refused.is_empty()
+            || !matches!(outcome.applied, Applied::Nothing)
     }
 
     /// The done line for the tab's message row.
@@ -157,7 +210,10 @@ impl Done {
             }
             out.extend(self.vts().into_iter().map(|(l, r)| (format!(" {l}"), r)));
             match &self.unrecorded {
-                None => out.push((format!(" {}", words::DONE_HISTORY), Role::Dim)),
+                None if self.replaced => {
+                    out.push((format!(" {}", words::DONE_HISTORY), Role::Dim));
+                }
+                None => {}
                 // vtium-config-core's words say the file is installed,
                 // and what could not be recorded
                 Some(why) => out.push((
@@ -193,7 +249,7 @@ impl Done {
             return if self.system {
                 vec![(words::DONE_AT_START.to_owned(), Role::Row)]
             } else {
-                vec![(words::DONE_ELSEWHERE.to_owned(), Role::Row)]
+                vec![(vtium_config_core::effect::words::elsewhere(), Role::Row)]
             };
         };
         let mut out = Vec::new();
@@ -231,11 +287,14 @@ impl Done {
 }
 
 /// The lines for VT `vt`, whose reload came to `reload`: that the new file
-/// applies now and what waits, or why it did not reload. Where vtium then
+/// applies now and what waits, or why it did not reload; after a Save away
+/// from the console, that the next login there takes the new file. Where vtium then
 /// restarted there, `restarted`, nothing waits for a restart.
 fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
     let answer = match reload {
         Reload::Unanswered => return vec![(words::done_unanswered(vt), Role::Warning)],
+        Reload::Waits(Some(Answer::Ok(_))) => return vec![(words::done_waits(vt), Role::Row)],
+        Reload::Waits(_) => return vec![(words::done_waits_start(vt), Role::Dim)],
         Reload::Answered(answer) => answer,
     };
     let line = match answer {
@@ -269,11 +328,14 @@ fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
         // Answers about a trial, which a reload never gets, are shown as
         // vtium sent them.
         Answer::Kept
+        | Answer::Runs
         | Answer::NoCandidate
         | Answer::CandidateInvalid
-        | Answer::NoTrial
         | Answer::NoSupervisor
+        | Answer::NoSession
+        | Answer::ClosesPolicy
         | Answer::Reverted
+        | Answer::TimedOut
         | Answer::NotApplied(Reason::Other(_))
         | Answer::Other(_) => words::done_answered(vt, &answer.to_string()),
     };

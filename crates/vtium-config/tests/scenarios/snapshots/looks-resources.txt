@@ -1,22 +1,22 @@
 == map machine, 100×30: looks-resources (keys: 3 End)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   builtin · built in             │ Pointer theme stray                                             
-   big · 1 font missing           │                                                                 
+     12 pt vtium-builtin, built … │ Pointer theme stray                                             
+ ▾ Font sets and pointer themes   │                                                                 
  Font sets                        │ Folder    /usr/share/icons/stray                                
-   broken                         │           every file in it is active while the folder is        
-   latin1                         │ State     ○ not active · fails trust                            
-   minspec-16                     │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
-   proof · 1 font missing         │ Used by   no look                                               
-   tiny5                          │                                                                 
- Color schemes                    │ vtium treats a theme that fails the trust rule as missing.      
-   legacy                         │                                                                 
-   vga                            │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   broken                         │           each file in the folder is active while the folder is 
+   latin1                         │           active                                                
+   minspec-16                     │ State     ○ not active · fails trust                            
+   proof           1 font missing │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
+   tiny5                          │ Used by   no look                                               
+ Color schemes                    │                                                                 
+   legacy                         │ vtium treats a theme that fails the trust rule as missing.      
+   vga                            │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    nord                           │ │ arrow   the usual pointer                                   │ 
-   solarized                      │ │ text    over text you can select                            │ 
+   solarized                      │ │ text    over text that you can select                       │ 
    solarized-black                │ │ hand    over a link or a button                             │ 
    solarized-white                │ │ wait    while a program is busy                             │ 
-   soft-black                     │ │ resize  over an edge you can drag sideways                  │ 
+   soft-black                     │ │ resize  over an edge that you can drag sideways             │ 
    base16-dark                    │ │                                                             │ 
    base16-light                   │ │                                                             │ 
    paper                          │ │                                                             │ 
@@ -30,10 +30,10 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
+.B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
 ....................................bbbbbbbbbbbbbbbbbbb.............................................
-....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -61,35 +61,35 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: looks-resources (keys: 3 End)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   minspec-16             │ Pointer theme stray                                 
-   proof · 1 font missing │                                                     
-   tiny5                  │ Folder    /usr/share/icons/stray                    
- Color schemes            │           every file in it is active while the fol… 
-   legacy                 │ State     ○ not active · fails trust                
-   vga                    │ Trust     /usr/share/icons/stray/cursors/left_ptr:… 
-   nord                   │ Used by   no look                                   
-   solarized              │                                                     
-   solarized-black        │ vtium treats a theme that fails the trust rule as … 
-   solarized-white        │                                                     
-   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐ 
-   base16-dark            │ │ arrow   the usual pointer                       │ 
-   base16-light           │ │ text    over text you can select                │ 
-   paper                  │ │ hand    over a link or a button                 │ 
-   dusk                   │ │ wait    while a program is busy                 │ 
-   loose                  │ │ resize  over an edge you can drag sideways      │ 
-   broken                 │ │                                                 │ 
- Pointer themes           │ │                                                 │ 
-   vtium's own pictures   │ │                                                 │ 
-   Adwaita                │ └─────────────────────────────────────────────────┘ 
-   stray                  │                                                     
+   minspec-16                   │ Pointer theme stray                           
+   proof         1 font missing │                                               
+   tiny5                        │ Folder    /usr/share/icons/stray              
+ Color schemes                  │           each file in the folder is active   
+   legacy                       │           while the folder is active          
+   vga                          │ State     ○ not active · fails trust          
+   nord                         │ Trust     /usr/share/icons/stray/cursors/lef… 
+   solarized                    │ Used by   no look                             
+   solarized-black              │                                               
+   solarized-white              │ vtium treats a theme that fails the trust     
+   soft-black                   │ ┌ pointer sample · 16 px on the console ────┐ 
+   base16-dark                  │ │ arrow   the usual pointer                 │ 
+   base16-light                 │ │ text    over text that you can select     │ 
+   paper                        │ │ hand    over a link or a button           │ 
+   dusk                         │ │ wait    while a program is busy           │ 
+   loose                        │ │ resize  over an edge that you can drag sid│ 
+   broken                       │ │                                           │ 
+ Pointer themes                 │ │                                           │ 
+   vtium's own pictures         │ │                                           │ 
+   Adwaita                      │ └───────────────────────────────────────────┘ 
+   stray                        │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-............................bbbbbbbbbbbbbbbbbbb.................................
+..................................bbbbbbbbbbbbbbbbbbb...........................
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
@@ -109,7 +109,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 .bbbbbbbbbbbbbb.................................................................
 ................................................................................
 ................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large machine, 100×30: looks-resources (keys: 3 End)
@@ -118,19 +118,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    Theme-14                       │ Pointer theme Theme-39                                          
    Theme-15                       │                                                                 
    Theme-16                       │ Folder    /usr/share/icons/Theme-39                             
-   Theme-17                       │           every file in it is active while the folder is        
-   Theme-18                       │ State     ○ not active · trusted                                
-   Theme-19                       │ Used by   no look                                               
-   Theme-20                       │                                                                 
+   Theme-17                       │           each file in the folder is active while the folder is 
+   Theme-18                       │           active                                                
+   Theme-19                       │ State     ○ not active · trusted                                
+   Theme-20                       │ Used by   no look                                               
    Theme-21                       │                                                                 
    Theme-22                       │                                                                 
    Theme-23                       │                                                                 
-   Theme-24                       │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   Theme-24                       │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    Theme-25                       │ │ arrow   the usual pointer                                   │ 
-   Theme-26                       │ │ text    over text you can select                            │ 
+   Theme-26                       │ │ text    over text that you can select                       │ 
    Theme-27                       │ │ hand    over a link or a button                             │ 
    Theme-28                       │ │ wait    while a program is busy                             │ 
-   Theme-29                       │ │ resize  over an edge you can drag sideways                  │ 
+   Theme-29                       │ │ resize  over an edge that you can drag sideways             │ 
    Theme-30                       │ │                                                             │ 
    Theme-31                       │ │                                                             │ 
    Theme-32                       │ │                                                             │ 
@@ -175,37 +175,35 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: looks-resources (keys: 3 End)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   Theme-19               │ Pointer theme Theme-39                              
-   Theme-20               │                                                     
-   Theme-21               │ Folder    /usr/share/icons/Theme-39                 
-   Theme-22               │           every file in it is active while the fol… 
-   Theme-23               │ State     ○ not active · trusted                    
-   Theme-24               │ Used by   no look                                   
-   Theme-25               │                                                     
-   Theme-26               │                                                     
-   Theme-27               │                                                     
-   Theme-28               │                                                     
-   Theme-29               │ ┌ its pointers at 16 px ──────────────────────────┐ 
-   Theme-30               │ │ arrow   the usual pointer                       │ 
-   Theme-31               │ │ text    over text you can select                │ 
-   Theme-32               │ │ hand    over a link or a button                 │ 
-   Theme-33               │ │ wait    while a program is busy                 │ 
-   Theme-34               │ │ resize  over an edge you can drag sideways      │ 
-   Theme-35               │ │                                                 │ 
-   Theme-36               │ │                                                 │ 
-   Theme-37               │ │                                                 │ 
-   Theme-38               │ └─────────────────────────────────────────────────┘ 
-   Theme-39               │                                                     
+   Theme-19                     │ Pointer theme Theme-39                        
+   Theme-20                     │                                               
+   Theme-21                     │ Folder    /usr/share/icons/Theme-39           
+   Theme-22                     │           each file in the folder is active   
+   Theme-23                     │           while the folder is active          
+   Theme-24                     │ State     ○ not active · trusted              
+   Theme-25                     │ Used by   no look                             
+   Theme-26                     │                                               
+   Theme-27                     │                                               
+   Theme-28                     │                                               
+   Theme-29                     │ ┌ pointer sample · 16 px on the console ────┐ 
+   Theme-30                     │ │ arrow   the usual pointer                 │ 
+   Theme-31                     │ │ text    over text that you can select     │ 
+   Theme-32                     │ │ hand    over a link or a button           │ 
+   Theme-33                     │ │ wait    while a program is busy           │ 
+   Theme-34                     │ │ resize  over an edge that you can drag sid│ 
+   Theme-35                     │ │                                           │ 
+   Theme-36                     │ │                                           │ 
+   Theme-37                     │ │                                           │ 
+   Theme-38                     │ └───────────────────────────────────────────┘ 
+   Theme-39                     │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
-............................bbbbbbbbbbbbbbbbbbbbbb..............................
-................................................................................
-................................................................................
+..................................bbbbbbbbbbbbbbbbbbbbbb........................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -223,6 +221,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 ................................................................................
 ................................................................................
-rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+................................................................................
+................................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

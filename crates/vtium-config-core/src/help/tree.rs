@@ -27,26 +27,43 @@ pub fn runs(id: &str) -> Option<Command> {
         "set" => Command::Set,
         "revert" => Command::Revert,
         "new" => Command::New,
+        "undo" => Command::Undo,
+        "redo" => Command::Redo,
         "rule.add" | "rule.set" | "rule.move" | "rule.rm" => Command::Rule,
-        "head.add" | "head.set" | "head.rm" | "head.active" => Command::Head,
-        "look.add" | "look.set" | "look.rm" => Command::Look,
+        "display-group.add" | "display-group.set" | "display-group.rm" | "display-group.active" => {
+            Command::Head
+        }
+        "route.add" | "route.set" | "route.rm" | "route.use" => Command::Route,
+        "label" => Command::Label,
+        "look.add" | "look.set" | "look.copy" | "look.rm" | "look.use" => Command::Look,
         "draft.list" | "draft.new" | "draft.switch" | "draft.rename" | "draft.rm" => Command::Draft,
         "history" => Command::History,
         "restore" => Command::Restore,
-        "library.list" | "library.add.look" | "library.add.head" | "library.add.rule"
-        | "library.take.look" | "library.take.head" | "library.take.rule" | "library.rm.look"
-        | "library.rm.head" | "library.rm.rule" => Command::Library,
+        "library.list"
+        | "library.add.look"
+        | "library.add.display-group"
+        | "library.add.rule"
+        | "library.take.look"
+        | "library.take.display-group"
+        | "library.take.rule"
+        | "library.rm.look"
+        | "library.rm.display-group"
+        | "library.rm.rule" => Command::Library,
         "edit" => Command::Edit,
         "fonts" => Command::Fonts,
         "check" => Command::Check,
         "new-frit" => Command::NewFrit,
         "tui" => Command::Tui,
         "remove-frit" => Command::RemoveFrit,
+        "copy-frit" => Command::CopyFrit,
+        "rename-frit" => Command::RenameFrit,
+        "edit-frit" => Command::EditFrit,
+        "scheme.add" | "scheme.copy" | "scheme.rename" | "scheme.rm" | "scheme.keep"
+        | "scheme.set" => Command::Scheme,
         "activate" => Command::Activate,
         "deactivate" => Command::Deactivate,
         "active" => Command::Active,
         "preview" => Command::Preview,
-        "use-frit" => Command::UseFrit,
         "apply" => Command::Apply,
         "report" => Command::Report,
         "update" => Command::Update,

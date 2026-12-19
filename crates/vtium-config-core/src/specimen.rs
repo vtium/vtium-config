@@ -29,14 +29,15 @@ mod sources;
 
 use std::time::Duration;
 
-pub use card::{
-    CardAsk, Laid, LaidCell, asks, braille_source, draw_laid, frit_braille_source, lay_out_card,
-};
+pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card};
 pub use gpu::GlAt;
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
+pub(crate) use lines::sample_text;
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
-pub use sample::{Sample, Summary, detail, draw, drawn_cell, own_cell, sample, screen};
+pub use sample::{
+    Sample, Summary, detail, draw, drawn_cell, font_sample, own_cell, sample, screen,
+};
 pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, through_at};
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
@@ -71,6 +72,39 @@ pub struct Picture {
 }
 
 impl Picture {
+    /// Fit a preview to its pixel budget before sending it to the terminal.
+    /// Repeating whole pixels keeps the edges of bitmap letters sharp.
+    pub(crate) fn fit_sample(self, (w, h): (u32, u32)) -> Self {
+        use vtium_font_helper::resample::{Image, Method, resize};
+
+        let (sw, sh) = (self.width, self.height);
+        let (width, height) = if sw > w || sh > h {
+            // Both rectangles are bounded by PICTURE_MAX.
+            if w * sh <= h * sw {
+                (w, (w * sh + sw / 2) / sw)
+            } else {
+                ((h * sw + sh / 2) / sh, h)
+            }
+        } else {
+            let scale = even_scale((w / sw).min(h / sh));
+            if scale == 1 {
+                return self;
+            }
+            (sw * scale, sh * scale)
+        };
+        let source = Image {
+            width: sw,
+            height: sh,
+            pixels: self.rgba,
+        };
+        let image = resize(&source, width, height, Method::Nearest);
+        Self {
+            width: image.width,
+            height: image.height,
+            rgba: image.pixels,
+        }
+    }
+
     /// Sets pixel (`x`, `y`) to `color`, where the picture has it.
     fn put(&mut self, x: u32, y: u32, color: [u8; 3]) {
         if x >= self.width || y >= self.height {
@@ -103,6 +137,35 @@ impl Picture {
         let px = self.rgba.get(at..at.checked_add(3)?)?;
         Some([*px.first()?, *px.get(1)?, *px.get(2)?])
     }
+}
+
+/// Enlarge by an even factor, or keep the original when two copies do not fit.
+fn even_scale(fits: u32) -> u32 {
+    (fits / 2 * 2).max(1)
+}
+
+/// The largest even multiple that leaves 32 columns and five rows for
+/// the sample. In a shallow pane, four rows still show a command and
+/// its output, the digit comparisons, and common symbols at twice the size.
+pub(crate) fn sample_scale(cell: vtium_font::Cell, max: (u32, u32)) -> u32 {
+    let cols = max
+        .0
+        .min(PICTURE_MAX.0)
+        .checked_div(cell.width)
+        .unwrap_or(0);
+    let rows = max
+        .1
+        .min(PICTURE_MAX.1)
+        .checked_div(cell.height)
+        .unwrap_or(0);
+    let down = (rows / 5).max((rows / 4).min(2));
+    even_scale((cols / 32).min(down).min(4))
+}
+
+/// The column count for a single character in a specimen. The preview
+/// paints isolated marks in a cell of their own.
+fn columns(c: char) -> u8 {
+    vtium_term::cluster_width(&[c]).max(1)
 }
 
 /// The pixel height `points` gives at `dpi` dots per inch, to the nearest

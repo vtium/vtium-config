@@ -79,10 +79,11 @@ fn any_request() -> ServeRequest {
 fn builtin_only(cell: Cell) -> Sample {
     Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: cell.height,
         sets: Vec::new(),
-        script_line: false,
+        view: View::Plain,
         scripts: Vec::new(),
         made: Vec::new(),
         cards: Vec::new(),
@@ -98,6 +99,8 @@ fn shot(
     max: (u32, u32),
 ) -> Shot {
     Shot {
+        drawing: Default::default(),
+        draft: None,
         font: "unifont".to_owned(),
         height: 16,
         cell: Cell {
@@ -111,7 +114,6 @@ fn shot(
         palette: SchemeColors::of(&vtium_term::Palette::named("vga").expect("vga")),
         color: true,
         max,
-        fill: false,
         filter: None,
     }
 }
@@ -135,6 +137,7 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
         Span {
             text: " ".to_owned(),
             style: Style {
+                underline: true,
                 fg: Some(Color::Black),
                 bg: Some(Color::Green),
                 ..Style::PLAIN
@@ -150,11 +153,15 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
     // a 24x40 display holds 3 by 2 cells of 8x16, and the second row's
     // text takes all 3 columns
     let p = builtin_only(cell)
-        .screen(&shot((24, 40), (3, 2), vec![row, plain("abc")], (24, 40)))
+        .screen(
+            "",
+            &shot((24, 40), (3, 2), vec![row, plain("abc")], (24, 40)),
+        )
         .expect("a picture");
     assert_eq!((p.width, p.height), (24, 32));
     // vga's green, its red, then the background past the short row
     assert_eq!(px(&p, 4, 8), [0, 170, 0]);
+    assert_eq!(px(&p, 4, 15), [0, 0, 0], "underline in the ink color");
     assert_eq!(px(&p, 12, 8), [170, 0, 0]);
     assert_eq!(px(&p, 20, 8), [0, 0, 0]);
     // with no color, the block is the default colors
@@ -169,7 +176,7 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
         },
         raw: false,
     }]];
-    let p = builtin_only(cell).screen(&plain).expect("a picture");
+    let p = builtin_only(cell).screen("", &plain).expect("a picture");
     assert_eq!(px(&p, 4, 8), [0, 0, 0]);
 }
 
@@ -352,10 +359,10 @@ fn a_picture_of_the_console_shows_its_pixels_one_to_one_from_the_top_left() {
     };
     let sample = builtin_only(cell);
     let whole = sample
-        .screen(&sample_shot((1024, 768)))
+        .screen("", &sample_shot((1024, 768)))
         .expect("the whole screen");
     let part = sample
-        .screen(&sample_shot((100, 40)))
+        .screen("", &sample_shot((100, 40)))
         .expect("the part that fits");
     // the full block in column 3 of row 1 covers pixels 24 to 31
     // across and 16 to 31 down, in the default ink, on the console and
@@ -424,22 +431,19 @@ fn a_picture_of_the_console_is_whole_cells_of_its_content_and_grows_with_the_cel
         height: 16,
     };
     let p = builtin_only(cell)
-        .screen(&shot((1024, 768), (128, 48), three(), (440, 224)))
+        .screen("", &shot((1024, 768), (128, 48), three(), (440, 224)))
         .expect("a picture");
     assert_eq!((p.width, p.height), (40, 48));
     assert_eq!(p.rgba.len(), 40 * 48 * 4);
 }
 
-/// A shot that fills its frame, as the Looks tab's picture of a look
-/// does, is the whole of its `max`: the screen's content from the top
-/// left in the palette's colors, and every other pixel the palette's
-/// background, never the specimen's grey paper. Where not one character
-/// cell fits, there is still no picture.
+/// Keep the look's background in the sample, with no padding beyond
+/// the last column and row of content.
 ///
 /// References:
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the picture drawn with the look has the look's own background, not the grey of the font preview.
 #[test]
-fn a_picture_that_fills_its_frame_is_the_frame_in_the_palette_s_background() {
+fn a_sample_keeps_its_palette_and_ends_at_its_last_occupied_cell() {
     let cell = Cell {
         width: 8,
         height: 16,
@@ -450,39 +454,16 @@ fn a_picture_that_fills_its_frame_is_the_frame_in_the_palette_s_background() {
     assert_ne!(bg, PAPER, "the scheme's background is not the paper");
     let mut s = sample_shot((300, 100));
     s.palette = SchemeColors::of(&solarized);
-    s.fill = true;
-    let p = builtin_only(cell).screen(&s).expect("a picture");
-    // the frame's whole 300x100, past the content's 19 columns and 4
-    // rows and past the whole cells that fit
-    assert_eq!((p.width, p.height), (300, 100));
-    assert_eq!(p.rgba.len(), 300 * 100 * 4);
+    let p = builtin_only(cell).screen("", &s).expect("a picture");
+    assert_eq!((p.width, p.height), (152, 64));
     let fg = solarized.fg();
     // the full block in column 3 of row 1 is in the scheme's foreground
     assert_eq!(px(&p, 28, 24), [fg.r, fg.g, fg.b]);
-    // the content's own blanks, the columns and rows past it, and the
-    // part cell at the right and bottom edges are the background
-    for (x, y) in [(2, 2), (160, 8), (296, 24), (100, 70), (299, 99)] {
-        assert_eq!(px(&p, x, y), bg, "at {x},{y}");
-    }
+    assert_eq!(px(&p, 2, 2), bg);
+    assert_eq!(px(&p, 151, 63), bg);
     assert!(
         p.rgba.chunks(4).all(|c| c[..3] != PAPER),
         "no pixel is the grey paper"
-    );
-    // filled or not, the content's pixels are the same
-    s.fill = false;
-    let cells = builtin_only(cell).screen(&s).expect("whole cells");
-    assert_eq!((cells.width, cells.height), (152, 64));
-    for y in 0..cells.height {
-        for x in 0..cells.width {
-            assert_eq!(px(&p, x, y), px(&cells, x, y), "at {x},{y}");
-        }
-    }
-    // less than one cell high is no picture, filled or not
-    s.fill = true;
-    s.max = (300, 15);
-    assert_eq!(
-        builtin_only(cell).screen(&s),
-        Err(crate::words::NO_LINE_FITS.to_owned())
     );
 }
 
@@ -496,7 +477,8 @@ fn a_preview_area_smaller_than_one_line_of_text_has_no_picture() {
         height: 16,
     };
     let sample = builtin_only(cell);
-    let screen = |max: (u32, u32)| sample.screen(&shot((1024, 768), (1, 1), vec![plain("A")], max));
+    let screen =
+        |max: (u32, u32)| sample.screen("", &shot((1024, 768), (1, 1), vec![plain("A")], max));
     for max in [(440, 15), (7, 224), (0, 0)] {
         assert_eq!(
             screen(max),
@@ -590,10 +572,11 @@ fn the_script_line_draws_the_glyphs_the_engine_made() {
     }
     let sample = Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: 16,
         sets: vec![Arc::new(Set::from_bytes(normal).expect("reads"))],
-        script_line: true,
+        view: View::Marked,
         scripts: scripts.clone(),
         made,
         cards: Vec::new(),
@@ -963,7 +946,7 @@ fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
     );
     let inactive = dir.join("shaders/scanlines.vtshader");
     assert!(
-        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{} is installed but not active", inactive.display()))),
+        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{}, because the file is installed but not active", inactive.display()))),
         "{outcome:?}"
     );
     assert_eq!(none, blocks());
@@ -1106,7 +1089,7 @@ fn a_color_map_draws_only_when_the_draft_holds_it_active() {
     let (picture, outcome) = draw(&dir, Filter::Cube(dir.join("red.cube")), &[]);
     assert_eq!(picture, three_pixels());
     assert!(
-        matches!(&outcome, Outcome::Failed(why) if why.contains("it is not active")),
+        matches!(&outcome, Outcome::Failed(why) if why.contains("the file is not active")),
         "{outcome:?}"
     );
     let (picture, outcome) = draw(
@@ -1117,4 +1100,37 @@ fn a_color_map_draws_only_when_the_draft_holds_it_active() {
     assert_eq!(picture, three_pixels());
     assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_look_renders_each_style_of_the_same_letter() {
+    let rows =
+        [(false, false), (true, false), (false, true), (true, true)].map(|(bold, italic)| {
+            let mut line = plain("A");
+            for span in &mut line {
+                span.style.bold = bold;
+                span.style.italic = italic;
+            }
+            line
+        });
+    let shot = shot((8, 64), (1, 4), rows.to_vec(), (8, 64));
+    let image = builtin_only(shot.cell).screen("", &shot).expect("preview");
+    let styles = image
+        .rgba
+        .as_chunks::<{ 8 * 16 * 4 }>()
+        .0
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(styles.len(), 4);
+}
+
+#[test]
+fn the_look_leaves_two_cells_for_an_emoji_or_cjk_character() {
+    for text in ["😀█", "漢█"] {
+        let shot = shot((32, 16), (4, 1), vec![plain(text)], (32, 16));
+        let sample = builtin_only(shot.cell);
+        let image = sample.screen("", &shot).expect("preview");
+        assert_eq!(image.width, 24);
+        assert_ne!(px(&image, 20, 8), [0, 0, 0]);
+    }
 }

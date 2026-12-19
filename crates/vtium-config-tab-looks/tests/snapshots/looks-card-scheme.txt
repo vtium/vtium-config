@@ -1,28 +1,28 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- big                                                                      used by the terminal desk 
-                                                                                                    
+ big                                                                                                
+   Used by        desk  [Enter] Make it the console's look                                          
    Name           big                                                                               
    Font set       proof                                                                             
+   Text font      JetBrains Mono                                                                    
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-   vtlook        ┌───────────────────────────┐                                                      
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf                                             
-   Smallest cell │ ○ legacy                  │                                                      
- Saving applies a│ ○ vga                     │.                                                     
-                 │ ○ nord                    │                                                      
- Fonts by role   │ ○ solarized               │                                     ○ not all active 
-   Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
-                 │ ○ solarized-white         │                                                      
-                 │ ○ soft-black              │                                                      
-                 │ ○ base16-dark             │                                                      
-                 │ ○ base16-light            │                                                      
-                 │ ○ custom                  │                                                      
-                 │ ○ paper                   │                                                      
-                 │ ○ dusk                    │                                                      
-                 └───────────────────────────┘                                                      
-                                                                                                    
+   Color scheme   same as every look: legacy                                                        
+                 ┌──────────────────────────────┐                                                   
+                 │ ● same as every look: legacy │                                                   
+                 │ ○ legacy                     │                                                   
+                 │ ○ vga                        │                                                   
+                 │ ○ nord                       │                                                   
+                 │ ○ solarized                  │                                                   
+                 │ ○ solarized-black            │                                                   
+                 │ ○ solarized-white            │                                                   
+                 │ ○ soft-black                 │                                                   
+                 │ ○ base16-dark                │                                                   
+                 │ ○ base16-light               │                                                   
+                 │ ○ custom                     │                                                   
+                 │ ○ paper                      │                                                   
+                 │ ○ dusk                       │                                                   
+                 └──────────────────────────────┘                                                   
                                                                                                     
                                                                                                     
                                                                                                     
@@ -39,11 +39,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr.......................................................
+....................................................................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -61,33 +61,33 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- big                                                  used by the terminal desk 
-                                                                                
+ big                                                                            
+   Used by        desk  [Enter] Make it the console's look                      
    Name           big                                                           
    Font set       proof                                                         
+   Text font      JetBrains Mono                                                
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-   vtlook        ┌───────────────────────────┐                                  
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf                         
-   Smallest cell │ ○ legacy                  │                                  
- Saving applies a│ ○ vga                     │.                                 
-                 │ ○ nord                    │                                  
- Fonts by role   │ ○ solarized               │                 ○ not all active 
-   Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  
-                 │ ○ solarized-white         │                                  
-                 │ ○ soft-black              │                                  
-                 │ ○ base16-dark             │                                  
-                 │ ○ base16-light            │                                  
-                 │ ○ custom                  │                                  
-                 │ ○ paper                   │                                  
-                 │ ○ dusk                    │                                  
-                 └───────────────────────────┘                                  
+   Color scheme   same as every look: legacy                                    
+                 ┌──────────────────────────────┐                               
+                 │ ● same as every look: legacy │                               
+                 │ ○ legacy                     │                               
+                 │ ○ vga                        │                               
+                 │ ○ nord                       │                               
+                 │ ○ solarized                  │                               
+                 │ ○ solarized-black            │                               
+                 │ ○ solarized-white            │                               
+                 │ ○ soft-black                 │                               
+                 │ ○ base16-dark                │                               
+                 │ ○ base16-light               │                               
+                 │ ○ custom                     │                               
+                 │ ○ paper                      │                               
+                 └ ↓ 1 more ────[Ctrl+F] Search─┘                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbb............................................................................
 ................................................................................
@@ -96,11 +96,11 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr...................................
+................................................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,32 +115,32 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- card0                                                                    used by the terminal gpu0 
-                                                                                                    
+ card0                                                                                              
+   Used by        gpu0  [Enter] Make it the console's look                                          
    Name           card0                                                                             
    Font set       proof                                                                             
+   Text font      proof                                                                             
    Size           11 pt                                                                             
-   Color scheme   legacy, from vtium.conf                                                           
-   vtlook        ┌────────────────────────────┐                                                     
-   Pointer theme │ ● legacy, from vtium.conf  │ium.conf                                             
-   Smallest cell │ ○ legacy                   │                                                     
- Saving applies a│ ○ vga                      │                                                     
-                 │ ○ nord                     │                                                     
- Fonts by role   │ ○ solarized                │                                    ○ not all active 
-   Text          │ ○ solarized-black          │                  ✗ missing  [Enter] says why        
-                 │ ○ solarized-white          │                                                     
-                 │ ○ soft-black               │                                                     
-                 │ ○ base16-dark              │                                                     
-                 │ ○ base16-light             │                                                     
-                 │ ○ custom                   │                                                     
-                 │ ○ scheme-02                │                                                     
-                 │ ○ scheme-04                │                                                     
-                 │ ○ scheme-08                │                                                     
-                 │ ○ scheme-10                │                                                     
-                 │ ○ scheme-14                │                                                     
-                 │ ○ scheme-16                │                                                     
-                 │ ○ scheme-20                │                                                     
-                 └ ↓ 18 more ─[Ctrl+F] Search─┘                                                     
+   Color scheme   same as every look: legacy                                                        
+                 ┌──────────────────────────────┐                                                   
+                 │ ● same as every look: legacy │                                                   
+                 │ ○ legacy                     │                                                   
+                 │ ○ vga                        │                                                   
+                 │ ○ nord                       │                                                   
+                 │ ○ solarized                  │                                                   
+                 │ ○ solarized-black            │                                                   
+                 │ ○ solarized-white            │                                                   
+                 │ ○ soft-black                 │                                                   
+                 │ ○ base16-dark                │                                                   
+                 │ ○ base16-light               │                                                   
+                 │ ○ custom                     │                                                   
+                 │ ○ scheme-02                  │                                                   
+                 │ ○ scheme-04                  │                                                   
+                 │ ○ scheme-08                  │                                                   
+                 │ ○ scheme-10                  │                                                   
+                 │ ○ scheme-14                  │                                                   
+                 │ ○ scheme-16                  │                                                   
+                 └ ↓ 19 more ───[Ctrl+F] Search─┘                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -153,11 +153,11 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+....................................................................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbbb......................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -175,33 +175,33 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- card0                                                used by the terminal gpu0 
-                                                                                
+ card0                                                                          
+   Used by        gpu0  [Enter] Make it the console's look                      
    Name           card0                                                         
    Font set       proof                                                         
+   Text font      proof                                                         
    Size           11 pt                                                         
-   Color scheme   legacy, from vtium.conf                                       
-   vtlook        ┌────────────────────────────┐                                 
-   Pointer theme │ ● legacy, from vtium.conf  │ium.conf                         
-   Smallest cell │ ○ legacy                   │                                 
- Saving applies a│ ○ vga                      │                                 
-                 │ ○ nord                     │                                 
- Fonts by role   │ ○ solarized                │                ○ not all active 
-   Text          │ ○ solarized-black          │    ✗ missing  [Enter] says why  
-                 │ ○ solarized-white          │                                 
-                 │ ○ soft-black               │                                 
-                 │ ○ base16-dark              │                                 
-                 │ ○ base16-light             │                                 
-                 │ ○ custom                   │                                 
-                 │ ○ scheme-02                │                                 
-                 │ ○ scheme-04                │                                 
-                 └ ↓ 23 more ─[Ctrl+F] Search─┘                                 
+   Color scheme   same as every look: legacy                                    
+                 ┌──────────────────────────────┐                               
+                 │ ● same as every look: legacy │                               
+                 │ ○ legacy                     │                               
+                 │ ○ vga                        │                               
+                 │ ○ nord                       │                               
+                 │ ○ solarized                  │                               
+                 │ ○ solarized-black            │                               
+                 │ ○ solarized-white            │                               
+                 │ ○ soft-black                 │                               
+                 │ ○ base16-dark                │                               
+                 │ ○ base16-light               │                               
+                 │ ○ custom                     │                               
+                 │ ○ scheme-02                  │                               
+                 └ ↓ 24 more ───[Ctrl+F] Search─┘                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbb..........................................................................
 ................................................................................
@@ -210,11 +210,11 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
+................................................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbbbbbb..................................................................
 ................................................................................
 ................................................................................
 ................................................................................

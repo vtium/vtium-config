@@ -105,6 +105,7 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             assert_eq!(
                 asked.effects,
                 vec![Effect::Cell {
+                    draft: None,
                     font: font.to_owned(),
                     height: 16
                 }],
@@ -130,6 +131,8 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             assert_eq!(
                 shot,
                 Shot {
+                    drawing: Default::default(),
+                    draft: None,
                     font: font.to_owned(),
                     height: 16,
                     cell,
@@ -142,7 +145,6 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
                     ),
                     color: true,
                     max,
-                    fill: false,
                     filter: None,
                 },
                 "{grid:?}"
@@ -154,6 +156,7 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             );
             let shown = pictures.pictured(&preview, place, Ok(picture(305, 201)));
             let show = shown.show.expect("shown");
+            assert!(!String::from_utf8_lossy(&show.bytes()).contains(",c="));
             assert_eq!(show.at, (11, 2), "from the place's top left, from 1");
             assert_eq!(
                 pictures.shown,
@@ -169,11 +172,44 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
     }
 }
 
+// A 12-pixel bitmap at 27 pixels draws twice as large. The helper
+// still needs its original strike, but the layout needs the drawn cell.
+#[test]
+fn a_bitmap_sample_has_room_for_the_whole_scaled_glyph() {
+    let shared = showing(padnoir::shared());
+    let facts = facts((100, 30));
+    let place = place(facts.grid);
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Size {
+            dpi: 96,
+            font: Some("proof"),
+            points: 20,
+            colors: scheme("solarized"),
+            effect: Applied::Nothing,
+        },
+    );
+    let mut pictures = Pictures::default();
+    pictures.ask(&preview, place);
+    let strike = Cell {
+        width: 6,
+        height: 12,
+    };
+    let answer = pictures.celled(&preview, place, "proof", 27, Ok((strike, 27)));
+    let Effect::Picture(mut shot) = only(answer.effects) else {
+        panic!("a sample")
+    };
+    assert_eq!(shot.cell, strike);
+    assert_eq!(shot.grid, (85, 32));
+    assert_eq!(pictures.caption.expect("the scaled grid").grid, (160, 45));
+    shot.screen.clear();
+    assert_eq!(vtium_config_core::specimen::shown(&shot), Ok((12, 24)));
+}
+
 /// The Looks tab's picture of a size lays the sample screen out at the
 /// size's cell on its nominal 1024×768 screen, and its caption still
-/// counts the real display's grid. The picture is drawn in the look's
-/// colors and fills the whole place, so the look's background stands
-/// behind the sample, not the specimen's grey.
+/// counts the real display's grid. The sample uses the look's colors.
 ///
 /// References:
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: a picture drawn with the look, on the look's own background.
@@ -187,6 +223,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
             &shared,
             &facts,
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 11,
                 colors: scheme("solarized"),
@@ -199,6 +236,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         assert_eq!(
             only(asked.effects),
             Effect::Cell {
+                draft: None,
                 font: "proof".into(),
                 height: 15
             }
@@ -218,10 +256,26 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         assert!(shot.screen.iter().all(|r| text(r).chars().count() == 146));
         assert!(text(&shot.screen[0]).starts_with("user@desk:~/notes$ ls -l"));
         assert_eq!(shot.palette, scheme("solarized"), "the look's colors");
-        assert!(shot.fill, "the look's picture fills its place");
-        assert_eq!(shot.max, place.max(facts.cell_px));
+        assert_eq!(shot.max, shot.display);
         let caption = pictures.caption.as_ref().expect("a caption");
         assert_eq!(caption.grid, (274, 72), "the real display's grid");
+
+        // Opening a look moves its preview. A late picture from the list
+        // would cover the controls on the card.
+        let card = Place::new(2, 16, 76, 6);
+        assert!(pictures.ask(&preview, card).effects.is_empty());
+        let late = pictures.pictured(&preview, card, Ok(picture(shot.max.0, shot.max.1)));
+        assert!(late.show.is_none());
+        let request = pictures.ask(&preview, card).effects;
+        assert!(matches!(request.as_slice(), [Effect::Cell { .. }]));
+        pictures.celled(&preview, card, "proof", 15, Ok((cell, 15)));
+        let shown = pictures.pictured(&preview, card, Ok(picture(760, 120)));
+        let shown = shown.show.expect("card preview");
+        assert_eq!(shown.at, card.at());
+        assert!(!String::from_utf8_lossy(&shown.bytes()).contains(",c="));
+        let back = pictures.ask(&preview, place);
+        assert!(back.delete, "closing the card clears its preview");
+        assert_eq!(back.effects, request);
     }
 }
 
@@ -323,6 +377,7 @@ fn the_detailed_specimen_is_one_step_and_a_failure_says_why() {
                 height: 16,
                 max: place.max(Some(CELL_PX)),
                 display: DISPLAY,
+                extra: String::new(),
                 cards: Vec::new(),
             }
         );
@@ -384,6 +439,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
             height: 16,
             max: place.max(Some(CELL_PX)),
             display: DISPLAY,
+            extra: String::new(),
             cards: vec![vtium_config_core::specimen::CardAsk {
                 sentences: &AMHARIC,
                 after: vtium_script_samples::After::Nothing,
@@ -410,8 +466,15 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
         Ok((picture(80, 32), summary)),
         vec![Ok(picture(40, 16))],
     );
+    let sample = shown.show.expect("the specimen");
+    assert_eq!((sample.picture.width, sample.picture.height), (320, 128));
+    assert_eq!(sample.at, (20, 3));
+    assert!(String::from_utf8_lossy(&sample.bytes()).contains(",X=5,Y=16,"));
     assert_eq!(shown.cards.len(), 1);
-    assert_eq!(shown.cards[0].at, (20, 39));
+    let card = &shown.cards[0];
+    // Five copies would fit across. Four keep the enlargement even.
+    assert_eq!((card.picture.width, card.picture.height), (160, 64));
+    assert_eq!(card.at, (22, 42));
     assert!(
         String::from_utf8_lossy(&shown.cards[0].bytes_as(kitty::card_id(0)))
             .contains(&format!("i={}", kitty::IMAGE_ID + 1))
@@ -419,7 +482,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
     assert_eq!(pictures.cards_shown.len(), 1);
     assert_eq!(
         (pictures.cards_shown[0].col, pictures.cards_shown[0].cols),
-        (38, 4)
+        (38, 22)
     );
     // the same preview with its card moved asks again
     let moved = [Card {
@@ -572,10 +635,9 @@ fn an_effect_is_drawn_through_with_the_active_color_maps() {
     let broken = preview(Applied::Vtlook(green));
     assert_eq!(broken.wanted().and_then(|w| w.filter), None);
     let said = broken.line(&pictures).expect("a line");
-    assert!(
-        said.line.contains("leaves out this vtlook"),
-        "{}",
-        said.line
+    assert_eq!(
+        said.line,
+        vtium_config_core::preview::words::effect_vtlook_broken("").line
     );
     assert!(said.more.is_some_and(|m| m.contains("glow")));
     let warm = effects
@@ -606,6 +668,7 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
             let facts = facts(grid);
             let place = place(grid);
             let source = Source::Size {
+                dpi: 96,
                 font: Some(font),
                 points: 11,
                 colors: scheme("legacy"),
@@ -658,6 +721,29 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
     }
 }
 
+#[test]
+fn the_console_previews_the_built_in_font_in_its_own_face() {
+    let mut shared = showing(padnoir::shared());
+    shared.console.live = Live::On;
+    let facts = facts((100, 30));
+    for detail in [true, false] {
+        let preview = Preview::of(
+            &shared,
+            &facts,
+            Source::Font {
+                font: Some("vtium-builtin"),
+                detail,
+            },
+        );
+        assert!(console::lines(&preview, Shown::Detail).is_empty());
+        let asked = Pictures::default().ask(&preview, place(facts.grid));
+        assert!(matches!(
+            (detail, only(asked.effects)),
+            (true, Effect::Specimen { .. }) | (false, Effect::Cell { .. })
+        ));
+    }
+}
+
 /// The detailed specimen's lines, which the console draws in place of the
 /// sample screen with `p`, come one to a row.
 #[test]
@@ -684,6 +770,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     let shared = padnoir::shared();
     let effect = shared.found.effects.vtlooks.first().expect("a vtlook");
     let looks = |shows| Previewed {
+        article: Default::default(),
         font: Some("proof".to_owned()),
         shows,
         in_document: Some("proof".to_owned()),
@@ -702,6 +789,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     assert_eq!(
         read(&looks(Shows::Size {
+            dpi: 96,
             points: 14,
             colors: scheme("vga"),
             effect: Applied::Vtlook(effect)
@@ -709,6 +797,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
         format!(
             "{:?}",
             Source::Size {
+                dpi: 96,
                 font: Some("proof"),
                 points: 14,
                 colors: scheme("vga"),
@@ -728,6 +817,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     );
     let facts = facts((100, 30));
     let size = looks(Shows::Size {
+        dpi: 96,
         points: 14,
         colors: scheme("vga"),
         effect: Applied::Nothing,
@@ -740,6 +830,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
 #[test]
 fn the_facts_join_the_terminal_to_what_the_machine_says() {
     let machine = Machine {
+        densities: Vec::new(),
         dpi: 120,
         locale: "de_DE.UTF-8".to_owned(),
         display: Some(DISPLAY),
@@ -812,4 +903,119 @@ fn a_script_card_is_asked_for_under_the_console_s_cluster_width_rule() {
     };
     let rules: Vec<_> = cards.iter().map(|c| c.cluster_width).collect();
     assert_eq!(rules, [vtium_term::ClusterWidth::Single]);
+}
+
+/// The caption gives the grid at the configured size.
+#[test]
+fn the_fonts_caption_distinguishes_the_fitted_sample_from_the_console_grid() {
+    let shared = showing(padnoir::shared());
+    let facts = facts((160, 40));
+    let place = Place::new(1, 20, 92, 10);
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Font {
+            font: Some("proof"),
+            detail: true,
+        },
+    );
+    let mut pictures = Pictures::default();
+    pictures.ask(&preview, place);
+    let summary = vtium_config_core::specimen::Summary {
+        cell: Cell {
+            width: 6,
+            height: 12,
+        },
+        grid: Some((320, 90)),
+        covered: 279,
+        of: 323,
+        script: None,
+    };
+    pictures.detailed(
+        &preview,
+        place,
+        ("proof".into(), 16),
+        Ok((picture(918, 180), summary)),
+        Vec::new(),
+    );
+    let caption = preview.line(&pictures).expect("the caption");
+    assert!(caption.line.contains("Sample fitted"), "{}", caption.line);
+    assert!(caption.line.contains("320×90"), "{}", caption.line);
+    assert!(caption.line.contains("6×12"), "{}", caption.line);
+    assert!(caption.line.chars().count() <= 80);
+}
+
+#[test]
+fn automatic_density_uses_only_the_displays_in_that_group() {
+    use vtium_config_core::document::{Change, Edit};
+    use vtium_config_core::preview::{DisplayDpi, dpi};
+    let mut shared = padnoir::shared();
+    for (connector, value) in [("DP-8", 142), ("HDMI-A-2", 69)] {
+        shared.machine.densities.push(DisplayDpi {
+            connector: connector.into(),
+            card: Some("pci-0000:01:00.0".into()),
+            measured: Some(value),
+        });
+    }
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 69);
+    for (conf, group) in [
+        ("version = 1\n[look big]\nfont-size = 13\n", "console"),
+        (
+            "version = 1\n[display-group a]\nvt = 3\n[display-group b]\nvt = 5\n[rules]\ndisplay * -> a\ndisplay * -> b\n",
+            "b",
+        ),
+    ] {
+        let mut routed = padnoir::shared();
+        routed.machine = shared.machine.clone();
+        routed
+            .change(Change::new("Route", Edit::Text(conf.into())))
+            .expect("a route");
+        assert_eq!(dpi(&routed, Some(group), "big"), 69, "{group}");
+    }
+    let split = shared.document().text().replace(
+        "display * -> desk",
+        "display connector:*/HDMI-A-2 -> panel\ndisplay * -> desk",
+    );
+    shared
+        .change(Change::new("Separate outputs", Edit::Text(split)))
+        .expect("valid groups");
+    assert_eq!(dpi(&shared, Some("desk"), "big"), 142);
+    assert_eq!(dpi(&shared, Some("panel"), "big"), 69);
+}
+
+#[test]
+fn samples_share_the_display_groups_density() {
+    use vtium_config_core::document::{Change, Edit};
+    let mut shared = showing(padnoir::shared());
+    shared.machine.head = Some("desk".into());
+    let facts = facts((100, 30));
+    for (group, expected) in [("", 20), ("display-dpi = 144\n", 24)] {
+        let text = padnoir::DRAFT
+            .replace("font-size = 11", "font-size = 11\ndisplay-dpi = 120")
+            .replace("look = big", &format!("{group}look = big"));
+        shared
+            .change(Change::new("Density", Edit::Text(text)))
+            .expect("a draft");
+        let font = Some("proof");
+        for source in [
+            Source::Font { font, detail: true },
+            Source::Effect {
+                font,
+                effect: Applied::Nothing,
+            },
+            Source::Pointers {
+                theme: std::path::Path::new("pointers.svg"),
+            },
+        ] {
+            let preview = Preview::of(&shared, &facts, source);
+            let ask = Pictures::default().ask(&preview, place(facts.grid));
+            let height = match only(ask.effects) {
+                Effect::Cell { height, .. }
+                | Effect::Specimen { height, .. }
+                | Effect::Pointers { size: height, .. } => height,
+                other => panic!("{other:?}"),
+            };
+            assert_eq!(height, expected, "{source:?}");
+        }
+    }
 }

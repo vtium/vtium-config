@@ -29,15 +29,19 @@ pub struct Panes {
     pub rule: Rect,
     /// The keys, with the section's title on the first row.
     pub right: Rect,
-    /// The viewer's last row: the highlighted key's or section's line.
+    /// The viewer's last rows: the highlighted key's or section's line,
+    /// wrapped.
     pub foot: Rect,
 }
 
 impl Panes {
-    /// The regions of the viewer `area`. The left pane takes a third of a
-    /// screen narrower than 100 columns, and 37 columns at 100 and more.
-    pub fn of(area: Rect) -> Panes {
-        let foot_rows = u16::from(area.height >= 2);
+    /// The regions of the viewer `area`, with a foot of `rows` rows, as
+    /// many as the foot's line takes wrapped, so it ends with its last word
+    /// (every-screen.md rule 16). The panes above keep a row at least. The
+    /// left pane takes a third of a screen narrower than 100 columns, and
+    /// 37 columns at 100 and more.
+    pub fn with_foot(area: Rect, rows: u16) -> Panes {
+        let foot_rows = rows.min(area.height.saturating_sub(1));
         let body = area.height.saturating_sub(foot_rows);
         let wide = if area.width >= 100 {
             LEFT_WIDE
@@ -64,7 +68,7 @@ mod tests {
 
     #[test]
     fn at_100_columns_the_rule_stands_at_column_37() {
-        let p = Panes::of(Rect::new(0, 2, 100, 26));
+        let p = Panes::with_foot(Rect::new(0, 2, 100, 26), 1);
         assert_eq!(p.left, Rect::new(0, 2, 37, 25));
         assert_eq!(p.rule, Rect::new(37, 2, 1, 25));
         assert_eq!(p.right, Rect::new(39, 2, 60, 25));
@@ -73,7 +77,7 @@ mod tests {
 
     #[test]
     fn at_100_columns_every_section_s_name_fits_beside_its_count() {
-        let p = Panes::of(Rect::new(0, 2, 100, 26));
+        let p = Panes::with_foot(Rect::new(0, 2, 100, 26), 1);
         let room = crate::sections::name_room(usize::from(p.left.width));
         for s in vtium_settings::keys::SECTIONS {
             let cells = vtium_config_widgets::canvas::cells(s.title);
@@ -83,9 +87,20 @@ mod tests {
 
     #[test]
     fn at_80_columns_the_left_pane_takes_a_third() {
-        let p = Panes::of(Rect::new(0, 2, 80, 21));
+        let p = Panes::with_foot(Rect::new(0, 2, 80, 21), 1);
         assert_eq!(p.left.width, 26);
         assert_eq!(p.right, Rect::new(28, 2, 51, 20));
         assert_eq!(p.foot.y, 22);
+    }
+
+    /// A foot whose line wraps onto three rows takes them from the panes
+    /// above, which keep a row however long the line.
+    #[test]
+    fn a_wrapped_foot_takes_its_rows_from_the_panes_above() {
+        let p = Panes::with_foot(Rect::new(0, 2, 80, 21), 3);
+        assert_eq!(p.foot, Rect::new(0, 20, 80, 3));
+        assert_eq!((p.left.height, p.right.height), (18, 18));
+        let tiny = Panes::with_foot(Rect::new(0, 2, 80, 3), 9);
+        assert_eq!((tiny.foot.height, tiny.right.height), (2, 1));
     }
 }

@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3001 fonts · 901 active │ 3000 fonts found
- ○ not all active · lab's fonts: 1 missing                    │
- ▾ Bitmap                         1201 fonts · 401 active     │ A filter other than All fonts
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │ leaves out each font the font
-   ▸ Proportional                 500 fonts · 100 active      │ helper has not described.
-   ▸ Symbols and glyphs           350 fonts · 0 active        │
-   ▸ Built into vtium             1 font · 1 active           │ [Enter] lists the filters
- ▾ Outline                        1800 fonts · 500 active     │
-   ▸ Monospace                    400 fonts · 300 active      │
-   ▸ Sans serif                   1000 fonts · 200 active     │
-   ▸ Symbols and glyphs           400 fonts · 0 active        │
- ▾ Not installed                  a font set names it         │
-   proof                          ✗ missing · card0           │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   901 fonts                   │
+ Organize by: Family               3000 families · 900 active │ [Enter] By writing system
+ ○ not all active · lab's fonts: 1 missing                    │ [Ctrl+F] Search all families
+ ▸ Bitmap (1200)                                              │
+ ▸ Outline (1800)                                             │
+ ▸ Monospaced (1500)                                          │
+ ▸ Proportional (1500)                                        │
+ ▸ Nerd Fonts (750)                                           │
+ ▸ Powerline (750)                                            │
+ ▸ Color emoji (750)                                          │
+ ▸ Box drawing (750)                                          │
+ ▸ File types                                                 │
+ ▸ All families (3000)                                        │
                                                               │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More           [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] By writing system  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit

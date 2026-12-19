@@ -1,14 +1,14 @@
 == map machine, 100×30: effects.filter (keys: 2 Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                                                   
- ┌────────────────────────┐     │                                                                   
- │ ● All effects          │     │                                                                   
- │ ○ vtlooks (look files) │     │                                                                   
- │ ○ Color maps           │     │                                                                   
- │ ○ Shaders              │     │                                                                   
- │ ○ Filters vtium knows  │     │                                                                   
- └────────────────────────┘     │                                                                   
+ ┌────────────────────────┐                                                                         
+ │ ● All effects          │                                                                         
+ │ ○ vtlooks (look files) │                                                                         
+ │ ○ Color maps           │                                                                         
+ │ ○ Shaders              │                                                                         
+ │ ○ Filters vtium knows  │                                                                         
+ └────────────────────────┘                                                                         
                                 │                                                                   
                                 │                                                                   
                                 │                                                                   
@@ -28,9 +28,9 @@
                                 │                                                                   
                                 │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                         [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B.......................................
+.B.......B.............B..rXrrrrrrrB.......B..B........B............................................
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................................
 ....................................................................................................
@@ -59,18 +59,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
 == map machine, 80×25: effects.filter (keys: 2 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                               
- ┌────────────────────────┐     │                                               
- │ ● All effects          │     │                                               
- │ ○ vtlooks (look files) │     │                                               
- │ ○ Color maps           │     │                                               
- │ ○ Shaders              │     │                                               
- │ ○ Filters vtium knows  │     │                                               
- └────────────────────────┘     │                                               
+ ┌────────────────────────┐                                                     
+ │ ● All effects          │                                                     
+ │ ○ vtlooks (look files) │                                                     
+ │ ○ Color maps           │                                                     
+ │ ○ Shaders              │                                                     
+ │ ○ Filters vtium knows  │                                                     
+ └────────────────────────┘                                                     
                                 │                                               
                                 │                                               
                                 │                                               
@@ -85,9 +85,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
                                 │                                               
                                 │                                               
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
 -- attributes without color --
-.B.......B.............B..rXrrrrrrrB.......B..B........B........................
+.B.....B...........B..rXrrrrrrrB.......B..B........B............................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
@@ -111,18 +111,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
 == large machine, 100×30: effects.filter (keys: 2 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                                                   
- ┌────────────────────────┐     │                                                                   
- │ ● All effects          │     │                                                                   
- │ ○ vtlooks (look files) │     │                                                                   
- │ ○ Color maps           │     │                                                                   
- │ ○ Shaders              │     │                                                                   
- │ ○ Filters vtium knows  │     │                                                                   
- └────────────────────────┘     │                                                                   
+ ┌────────────────────────┐                                                                         
+ │ ● All effects          │                                                                         
+ │ ○ vtlooks (look files) │                                                                         
+ │ ○ Color maps           │                                                                         
+ │ ○ Shaders              │                                                                         
+ │ ○ Filters vtium knows  │                                                                         
+ └────────────────────────┘                                                                         
                                 │                                                                   
                                 │                                                                   
                                 │                                                                   
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
                                 │                                                                   
                                 │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                         [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrrrr.B........B...B.........B.......................................
 ....................................................................................................
@@ -173,18 +173,18 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
 == large machine, 80×25: effects.filter (keys: 2 Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │                                               
- ┌────────────────────────┐     │                                               
- │ ● All effects          │     │                                               
- │ ○ vtlooks (look files) │     │                                               
- │ ○ Color maps           │     │                                               
- │ ○ Shaders              │     │                                               
- │ ○ Filters vtium knows  │     │                                               
- └────────────────────────┘     │                                               
+ ┌────────────────────────┐                                                     
+ │ ● All effects          │                                                     
+ │ ○ vtlooks (look files) │                                                     
+ │ ○ Color maps           │                                                     
+ │ ○ Shaders              │                                                     
+ │ ○ Filters vtium knows  │                                                     
+ └────────────────────────┘                                                     
                                 │                                               
                                 │                                               
                                 │                                               
@@ -199,9 +199,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
                                 │                                               
                                 │                                               
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save     [q] Quit 
 -- attributes without color --
-.B.......B.............B..rXrrrrrrrB.......B..B........B........................
+.B.....B...........B..rXrrrrrrrB.......B..B........B............................
 ................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr

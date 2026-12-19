@@ -5,9 +5,11 @@
 //! applied, which asks for a preview
 //! ([`vtium_config_core::apply::preview::write`]), among the install
 //! bundles, and runs `sudo vtium-config apply DIR` on it, as Save runs it.
-//! Root stages the candidate for a running vtium and sends `preview`;
-//! vtium always goes back, and `apply` prints how the preview ended,
-//! which this step reads back. The loop runs the step with the TUI on
+//! Root stages the candidate for a running vtium and sends `preview`,
+//! naming the session that asked. After `k` in vtium's banner the route
+//! keeps running in that session until it logs out; any other key, or
+//! the end of the count, puts it back. `apply` prints how the preview
+//! ended, which this step reads back. The loop runs the step with the TUI on
 //! screen, sudo with `-n`, and where sudo needs the password it steps
 //! aside and runs the step again, so sudo asks on the terminal, as Save
 //! does. Run as root, vtium-config runs `vtium-config apply DIR` itself,
@@ -15,7 +17,7 @@
 //!
 //! References:
 //! - ADR-1403 D7, "A complete path can be previewed first": the preview goes through the privileged step, so sudo may ask for a password.
-//! - ADR-1401 D12, "A preview is a trial that always goes back".
+//! - The UI spec's every-screen.md, rule 4: a confirmed route lasts as long as a confirmed look, in place of ADR-1401 D12's "A preview is a trial that always goes back".
 
 use std::ffi::OsString;
 
@@ -53,27 +55,13 @@ pub fn ask_root(
 ) -> Result<Previewing, String> {
     let program = vtium_config_core::places::this_program()
         .unwrap_or_else(|| std::path::PathBuf::from("vtium-config"));
-    // as root, `apply DIR` runs as a child all the same, with no sudo, so
-    // the TUI goes on drawing while it waits, and keeps its signals
-    if rustix::process::geteuid().is_root() {
-        let draft = preview::write_root(session, name, text)?;
-        let argv = draft.argv(&program);
-        before(&vtium_config_core::vts::shown(&argv))?;
-        return match run(&argv) {
-            Ok((_, said)) => ended(&said),
-            Err(e) => Err(e.to_string()),
-        };
-    }
-    let targets = session.paths.targets();
-    let draft = preview::write(session, name, text)?;
-    let route = vtium_config_core::apply::route(&targets, &session.paths.sudo);
-    let mut argv = vtium_config_core::apply::save_argv(&route, &program, &targets, &draft);
-    let quiet = sudo == Sudo::Quiet && argv.first() == Some(&session.paths.sudo);
+    let mut ask = preview::ask(session, name, text, &program)?;
+    let quiet = sudo == Sudo::Quiet && ask.sudo;
     if quiet {
-        argv.insert(1, OsString::from("-n"));
+        ask.argv.insert(1, OsString::from("-n"));
     }
-    before(&vtium_config_core::vts::shown(&argv))?;
-    match run(&argv) {
+    before(&vtium_config_core::vts::shown(&ask.argv))?;
+    match run(&ask.argv) {
         Ok((false, said)) if quiet && wants_password(&said) => Ok(Previewing::Password),
         Ok((_, said)) => ended(&said),
         Err(e) => Err(e.to_string()),

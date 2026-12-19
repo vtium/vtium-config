@@ -1,10 +1,10 @@
 == map machine, 100×30: looks.pointer (keys: 3 End Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Pointer theme stray                                                                                
                                                                                                     
    Folder    /usr/share/icons/stray                                                                 
-             every file in it is active while the folder is                                         
+             each file in the folder is active while the folder is active                           
    State     ○ not active · fails trust                                                             
    Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves the theme's folder. 
    Used by   no look                                                                                
@@ -28,9 +28,9 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                       [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
+.B.......B.............B...B......rXrrrrr..B..B........B............................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbb................................................................................
 ....................................................................................................
@@ -59,14 +59,14 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
 == map machine, 80×25: looks.pointer (keys: 3 End Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Pointer theme stray                                                            
                                                                                 
    Folder    /usr/share/icons/stray                                             
-             every file in it is active while the folder is                     
+             each file in the folder is active while the folder is active       
    State     ○ not active · fails trust                                         
    Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leave… 
    Used by   no look                                                            
@@ -85,9 +85,9 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbb............................................................
 ................................................................................
@@ -111,14 +111,14 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
 == large machine, 100×30: looks.pointer (keys: 3 End Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Pointer theme Theme-39                                                                             
                                                                                                     
    Folder    /usr/share/icons/Theme-39                                                              
-             every file in it is active while the folder is                                         
+             each file in the folder is active while the folder is active                           
    State     ○ not active · trusted                                                                 
    Used by   no look                                                                                
                                                                                                     
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                       [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,14 +173,14 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
 == large machine, 80×25: looks.pointer (keys: 3 End Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Pointer theme Theme-39                                                         
                                                                                 
    Folder    /usr/share/icons/Theme-39                                          
-             every file in it is active while the folder is                     
+             each file in the folder is active while the folder is active       
    State     ○ not active · trusted                                             
    Used by   no look                                                            
                                                                                 
@@ -199,9 +199,9 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit 
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 
 -- attributes without color --
-.B.......B.............B...B......rXrrrrr..B..B........B........................
+.B.....B...........B...B......rXrrrrr..B..B........B............................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbb.........................................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.................................bbbrrrrrr
+.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr

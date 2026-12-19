@@ -151,7 +151,7 @@ fn one_node(sim: &Sim) -> Result<(), String> {
         || nav.question().is_some()
         || nav.search().is_some()
         || !nav.sheets().is_empty()
-        || app.live().using.is_some()
+        || app.trying()
     {
         return Ok(());
     }
@@ -226,8 +226,8 @@ fn bar_node(sim: &Sim) -> &'static str {
 /// References:
 /// - ADR-1403 D11, "The action bar": one row of buttons, each naming its
 ///   key, the lowest left out first behind `[.] More`.
-/// - ADR-1403 D11, "Search, on ?": only a screen whose node declares the
-///   search shows `[?] Search`.
+/// - ADR-1403 D11, "Search": only a screen whose node declares the
+///   search shows `[Ctrl+F] Search`.
 fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
     let app = &sim.app;
     if app.size().too_small() || app.node() == "any.use" {
@@ -252,14 +252,24 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
             .filter(|r| r.on_bar() && !r.keys.contains(&"."))
         {
             // only a screen whose node names search fields shows Search
-            let search = matches!(row.id.as_str(), "question.view" | "question.layer");
+            let search = matches!(
+                row.id.as_str(),
+                "ctrl-f.view.search" | "ctrl-f.layer.search"
+            );
             let step = if search {
                 !n.search.is_empty()
-            } else if row.id == "question.layer.list" {
+            } else if row.id == "ctrl-f.layer.list" {
                 // a list box offers its search only where its line has
                 // more choices than it shows, and its foot then says so,
                 // above the bar's own row
-                rows.iter().rev().skip(1).any(|r| r.contains("[?] Search"))
+                rows.iter()
+                    .rev()
+                    .skip(1)
+                    .any(|r| r.contains(vtium_config_widgets::words::FOOT_SEARCH))
+            } else if matches!(row.id.as_str(), "s.view.fonts.sample" | "s.layer.font-card") {
+                app.tabs()
+                    .get(app.nav().tab())
+                    .is_some_and(|tab| tab.preview(app.shared()).is_some())
             } else if row.id.starts_with("ctrl-z.") {
                 history.to_undo().is_some()
             } else if row.id.starts_with("ctrl-y.") {
@@ -321,18 +331,9 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// The labelled rows whose button the records show only while it can act:
-/// Activate needed fonts, while the configuration uses a font that is
-/// installed and trusted but not active; Space in the Fonts tab, on a
-/// family or a font but not on bitmap, outline, a class or the filter
-/// line; Add to set in the Fonts tab, on an active family or style but
-/// not on the filter line, a group or a font that is not active; Space on a color map, a shader, a color scheme file or a pointer
-/// theme, but not on a vtlook, a filter, the Effects tab's filter line or
-/// a built-in color scheme; Install as a system font, on a font from the person's own
-/// folders; a color scheme's New, Copy, Edit, Rename and Remove, on a
-/// color scheme and not on a pointer theme, which shares the Looks tab's
-/// node with the schemes; and Fix on a look's card, a font set's detail
-/// and a setting's row, while the screen shows a problem.
+/// Actions that depend on the selected row or a problem on the screen.
+/// Each tab checks when it offers them. The walk checks Sample against
+/// the selected font's preview, including on the built-in heading.
 ///
 /// References:
 /// - ADR-1403 D11, "Fonts the configuration uses but has not activated":
@@ -340,6 +341,10 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   such a font.
 /// - ADR-1205 D2: Space acts on a family or a single style, and the
 ///   action bar does not offer it on bitmap, outline or a class.
+/// - ADR-1403's key table, `h.view.fonts`: Hide acts on an unreserved
+///   family. Hidden families offer only Show.
+/// - ADR-1403's key table, `u.layer.font-card`: Use in a look appears
+///   only on families that the look picker can use.
 /// - ADR-1403's key table, `a.view.fonts`: `a` adds an active family or
 ///   style to a font set, and shows on the bar only where it does.
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
@@ -351,12 +356,18 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 17] = [
+const CONDITIONAL: [&str; 22] = [
+    "u.layer.font-card",
     "shift-a.view.fonts",
     "space.view.fonts",
     "a.view.fonts",
+    "h.view.fonts",
+    "p.view.fonts",
     "space.view.resources",
     "shift-a.layer.look",
+    "e.layer.look",
+    // a look's card offers Use only where vtium can draw the trial
+    "u.layer.look",
     "enter.layer.font",
     "n.view.resources",
     "c.view.resources",
@@ -420,8 +431,12 @@ fn keeps_what_it_should(t: &Tables, step: &Step, before: &Before) -> Result<(), 
         return Ok(());
     };
     let rows = t.rows_for(node, step.key);
-    let moves = ["Moves", "Goes to the", "Scrolls", "Move ", "Does nothing"];
-    if !rows.is_empty() && rows.iter().all(|r| moves.iter().any(|m| r.means(m))) {
+    let moves = ["Moves", "Goes to the", "Scrolls", "Move "];
+    if !rows.is_empty()
+        && rows
+            .iter()
+            .all(|r| r.idle() || moves.iter().any(|m| r.means(m)))
+    {
         if changed {
             return Err(format!(
                 "{} in {} changed the configuration, and its rows only move or do nothing",
@@ -437,7 +452,7 @@ fn keeps_what_it_should(t: &Tables, step: &Step, before: &Before) -> Result<(), 
     }
     // a node whose rows say the key does nothing there, as File › New…'s
     // name entry says of Ctrl-Z, keeps the configuration as it is
-    let idle = !rows.is_empty() && rows.iter().all(|r| r.means("Does nothing"));
+    let idle = !rows.is_empty() && rows.iter().all(|r| r.idle());
     let acting = matches!(step.from.kind, StateKind::View | StateKind::Layer)
         && !step.from.node.starts_with("any.save")
         && !idle;
@@ -491,7 +506,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 10] = [
+const WAITING: [(&str, &str); 9] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -500,8 +515,6 @@ const WAITING: [(&str, &str); 10] = [
         "the screen map's machine has no resource that a look uses and that can be deactivated",
     ),
     ("any.question.window-ops", ASKED_AS_CONFIRM),
-    ("any.save.changed", CHANGED_ON_DISK),
-    ("any.save.settle", CHANGED_ON_DISK),
     (
         "any.save.trial",
         "the TUI is there only while the loop watches the trial that apply runs on a vtium, and the stand-in privileged step runs no trial",
@@ -511,8 +524,12 @@ const WAITING: [(&str, &str); 10] = [
         "the TUI is there only while the loop has stepped aside for the editor, which the stand-in loop answers at once",
     ),
     (
-        "any.question.edit-again",
-        "the stand-in editor's copy passes the check, so nothing asks to edit again",
+        "any.question.anyway",
+        "the stand-in check passes every configuration the walk saves, and the stand-in editor's copy too, so nothing asks to save anyway",
+    ),
+    (
+        "any.problems.anyway",
+        "[p] on any.question.anyway opens it, and no state of the walk reaches that question",
     ),
 ];
 
@@ -521,9 +538,6 @@ const FLOW_LEVELS: &str = "the abstract state does not tell the line of a card o
 
 /// Why a tab's question of its own waits.
 const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question a tab asks as any.question.confirm, this one included";
-
-/// Why Save's screens for a file changed on disk wait.
-const CHANGED_ON_DISK: &str = "the stand-in machine keeps the installed file the configuration was made from, so Save never finds it changed on disk";
 
 /// Every supported node of the tree is a state the walk reaches, apart
 /// from the two that group others, `tui` and `any`, and the nodes that

@@ -1,0 +1,41 @@
+kind how-do-i
+title How do I rename a display group?
+intro A display group's card on the Flow tab names it on its Name line. Type a new name there, and each rule that sent a display or an input device to the old name sends it to the new one, as one change that is not saved.
+intro On the command line, `vtium-config display-group set NAME --name NEW` makes the same change.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+
+When
+1. Go to the Flow tab.
+2. Choose console.
+Then
+at console's card
+check field "Name" shows "console"
+
+When
+3. Choose Name.
+4. Type desk.
+5. Press Enter.
+Then
+at the new name
+check changes wait to be saved
+check draft has "[display-group desk]"
+check draft lacks "[display-group console]"
+check screen shows "DISPLAY GROUP desk"
+check field "Name" shows "desk"
+check draft has "Virtual-1 -> desk"
+check draft lacks "-> console"
+check the screen matches its baseline
+look-for The display group's card under its new name desk, and the top row counting one change that is not saved.

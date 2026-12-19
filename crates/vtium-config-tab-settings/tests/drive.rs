@@ -750,3 +750,55 @@ fn the_tab_edits_the_frame_clock_keys_by_word_and_by_number() {
         }
     }
 }
+
+/// Enter acts on the highlighted key, and the tab says so, so the shell
+/// closes a kept search's filter; a move and Esc act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn enter_acts_on_the_highlighted_line_and_a_move_and_esc_do_not() {
+    let shared = machines()[0].1();
+    for (row, on_line) in [
+        ("enter.layer.settings-section", true),
+        ("down.layer.settings-section", false),
+        ("esc.layer.settings-section", false),
+    ] {
+        let mut tab = Settings::new(true);
+        go_to(&mut tab, &shared, 0);
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
+}
+
+/// A first click on a row only highlights it, and the tab says it acted
+/// on no line; a click on the highlighted row opens it, as Enter does,
+/// and the tab says it acted on the line, so the shell closes a kept
+/// search's filter.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn a_click_acts_on_the_line_only_where_the_line_is_highlighted() {
+    use vtium_config_widgets::input::{Button, Key as Input, Mouse};
+    let click_acts = |tab: &mut Settings, shared: &Shared, x: u16, y: u16| {
+        let mouse = Mouse {
+            button: Button::Press(0),
+            col: usize::from(x),
+            row: usize::from(y),
+        };
+        tab.act(shared, Action::key("click-row.view", Input::Mouse(mouse)))
+            .on_line
+    };
+    let shared = machines()[0].1();
+    let mut tab = Settings::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let (rect, _) = *tab
+        .places(&shared)
+        .sections
+        .iter()
+        .find(|(_, s)| *s != tab.section())
+        .expect("another section");
+    assert!(!click_acts(&mut tab, &shared, rect.x + 2, rect.y));
+    assert!(click_acts(&mut tab, &shared, rect.x + 2, rect.y));
+}

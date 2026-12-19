@@ -1,0 +1,35 @@
+kind how-do-i
+title How do I save the configuration again when nothing changed?
+intro Save opens its review from any screen, even when nothing changed since the last save. The review then says that Save installs the same configuration again, and Ctrl+S installs it.
+see install-and-restore/save-over-a-vtium-conf-changed-elsewhere
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+
+When
+1. Go to the Looks tab.
+2. Press Ctrl-S to save.
+Then
+at the review
+check no change waits to be saved
+check screen lacks "Nothing to save"
+check screen shows "Save installs the same configuration again."
+check the screen matches its baseline
+look-for Save's review, which says that nothing changed since the last save and that Save installs the same configuration again.
+
+When
+3. Press Ctrl-S to save.
+note Save installs the same file again through apply. The console already runs every line of it, so vtium shows no banner, and Save installs with no trial.
+Then
+at the save
+check no change waits to be saved
+check screen shows "vtium.conf: 0 changes."
+check screen lacks "History keeps the old file"
+check screen lacks "[Enter] Done"

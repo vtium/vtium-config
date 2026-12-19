@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help   LIVE ● 1 not saved
+────────────────────────────────────────────────────────────────────────────────
+ Organize by: Family        2 families · 1 active │ wide                        
+ ▸ Bitmap (2)                                     │                             
+ ▸ Monospaced (2)                                 │ state    turned off         
+ ▸ File types                                     │ used by  no look            
+ ▾ All families (2)                               │                             
+     mono                         active          │ [Space] Activate this font  
+     wide                         turned off      │ [Enter] Open font card      
+                                                  │ [h] Hide from list          
+                                                  │                             
+                                                  │ This terminal shows no      
+                                                  │ pictures. The font can show 
+                                                  │ 37 of the 51 sample         
+                                                  │ characters.                 
+┌ Terminal  [s] Specialty ──────────────────────┐ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+│                                               │ │                             
+└───────────────────────────────────────────────┘ │                             
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 

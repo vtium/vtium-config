@@ -170,7 +170,7 @@ mod tests {
         assert_eq!(status, 0);
         assert!(out.starts_with(&file), "{out}");
         assert!(
-            out.ends_with("So activate-shipped leaves the file as it is.\n"),
+            out.ends_with(&format!("{}\n", words::shipped_refused(""))),
             "{out}"
         );
     }

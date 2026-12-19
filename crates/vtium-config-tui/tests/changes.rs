@@ -130,7 +130,7 @@ fn figure_new() -> String {
             1,
         )
         .replace("font-size = 10", "font-size = 11")
-        + "[head console]\nlook = My-Look\n"
+        + "[display-group console]\nlook = My-Look\n"
 }
 
 /// The figure's machine: `north` holds the figure's text and activates
@@ -169,7 +169,7 @@ fn figure() -> Shared {
 
 /// The viewer of ADR-1403 D11's figure, rows 2 to 27 of 100×30.
 const FIGURE: &str =
-    " Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file
+    " Unsaved changes  against /etc/vtium/vtium.conf                   ✓ Changes only    Whole file
 
  @@ settings
    7 +font-size=11
@@ -183,8 +183,8 @@ const FIGURE: &str =
   15 +font-size = 11
     16  font-name = cullet-mono
 
- @@ [head console]
-  18 +[head console]
+ @@ [display-group console]
+  18 +[display-group console]
   19 +look = My-Look
 
  Active fonts
@@ -742,39 +742,53 @@ fn the_text_the_editor_brings_back_is_one_change_and_ctrl_z_takes_it_back() {
         assert_eq!(app.shared().documents.history().made(), made + 1);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Edit as text: 1 line added, not saved. [Ctrl+Z] takes it back.")
+            Some(editor::words::changed(1, 0).as_str())
         );
         assert_eq!(app.node(), "flow", "no question when the check passes");
         keys(&mut app, &["Ctrl-Z"]);
         assert_eq!(app.shared().document().content(), &before);
         assert_eq!(
             message(&app).as_deref(),
-            Some("Undid Edit as text. [Ctrl+Y] redoes it.")
+            Some("Undone: Edit as text. [Ctrl+Y] redoes it.")
         );
     }
 }
 
+/// The check of what the editor left asks Save anyway's question, with
+/// its count: `[e]` runs the editor again on the text kept, a return with
+/// problems left asks again with the new count, and Esc goes back with the
+/// text kept. Each return is a step of its own.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+///   Edit as text asks the one question when the check finds problems.
 #[test]
-fn a_failed_check_asks_to_edit_again_and_the_document_keeps_the_text_either_way() {
+fn a_failed_check_asks_save_anyway_and_the_document_keeps_the_text_either_way() {
+    use vtium_config_core::anyway::{Verb, question};
     let mut app = app_in(Machine::Map, (100, 30), true);
     let bad = "version = 1\nfont-size = 12pt\n".to_owned();
-    let returned = |text: &str| {
+    let returned = |text: &str, count: usize| {
         Event::Edited(Ok(Edited {
             text: text.to_owned(),
-            problems: vec!["vtium.conf line 2: font-size = 12pt needs a number".to_owned()],
-            count: 1,
+            problems: vec!["vtium.conf line 2: font-size = 12pt needs a number".to_owned(); count],
+            count,
         }))
     };
-    app.event(returned(&bad));
-    assert_eq!(app.node(), editor::QUESTION);
+    app.event(returned(&bad, 1));
+    assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
     assert_eq!(app.shared().document().text(), bad, "kept while it asks");
     let screen = text(&app);
-    assert!(
-        screen.contains("The check found 1 problem: vtium.conf line 2: font-size = 12pt needs a number. Edit again?"),
-        "{screen}"
-    );
-    // y opens the editor again on the text kept
-    let again = keys(&mut app, &["y"]);
+    for shown in [
+        question(Verb::Save, 1).as_str(),
+        "[p] Problems",
+        "[e] Edit as text",
+        "[y] Yes",
+        "[Esc] Back",
+    ] {
+        assert!(screen.contains(shown), "{shown}: {screen}");
+    }
+    // e opens the editor again on the text kept
+    let again = keys(&mut app, &["e"]);
     assert_eq!(
         again,
         [Effect::Editor {
@@ -782,15 +796,72 @@ fn a_failed_check_asks_to_edit_again_and_the_document_keeps_the_text_either_way(
             text: bad.clone(),
         }]
     );
-    // a second return is a step of its own; Esc keeps it
+    // a second return with more problems asks again with the new count;
+    // Esc keeps it
     let worse = format!("{bad}osd = loud\n");
-    app.event(returned(&worse));
-    assert_eq!(app.node(), editor::QUESTION);
+    app.event(returned(&worse, 2));
+    assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
+    assert!(
+        text(&app).contains(&question(Verb::Save, 2)),
+        "{}",
+        text(&app)
+    );
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), "flow");
     assert_eq!(app.shared().document().text(), worse);
     keys(&mut app, &["Ctrl-Z"]);
     assert_eq!(app.shared().document().text(), bad);
+}
+
+/// `[p]` on Save anyway's question lists the problems under it, with the
+/// question still on the message row and `[Esc] Back` on the bar, and Esc
+/// there asks it again. `[e]`
+/// whose editor leaves no problem goes on with the save, and one whose
+/// editor changes nothing asks the question again.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: `[p]`
+///   lists each problem in place and Esc comes back to the question; the
+///   editor's exit asks again, or goes on when no problem is left.
+#[test]
+fn save_anyway_s_p_lists_the_problems_and_e_goes_on_once_none_is_left() {
+    use vtium_config_core::anyway::{Verb, question};
+    let mut app = app_in(Machine::Map, (100, 30), true);
+    let bad = "version = 1\nfont-size = 12pt\n".to_owned();
+    app.event(Event::Edited(Ok(Edited {
+        text: bad.clone(),
+        problems: vec!["vtium.conf line 2: font-size = 12pt needs a number".to_owned()],
+        count: 1,
+    })));
+    let asked = question(Verb::Save, 1);
+    keys(&mut app, &["p"]);
+    assert_eq!(app.node(), vtium_config_tui::save::PROBLEMS_UNDER);
+    assert!(matches!(app.nav().sheets().last(), Some(Sheet::Problems(p)) if p.back().is_some()));
+    assert!(text(&app).contains(&asked), "{}", text(&app));
+    // the bar says what Esc does there: it goes back to the question
+    assert!(text(&app).contains("[Esc] Back"), "{}", text(&app));
+    assert!(!text(&app).contains("[Esc] Close"), "{}", text(&app));
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
+    assert!(app.nav().sheets().is_empty());
+    // an editor that changed nothing asks the question again
+    keys(&mut app, &["e"]);
+    app.event(Event::Edited(Ok(Edited {
+        text: bad.clone(),
+        ..Edited::default()
+    })));
+    assert_eq!(app.node(), vtium_config_tui::save::QUESTION);
+    // one that leaves no problem goes on with the save
+    keys(&mut app, &["e"]);
+    let effects = app.event(Event::Edited(Ok(Edited {
+        text: "version = 1\nfont-size = 12\n".to_owned(),
+        ..Edited::default()
+    })));
+    assert!(
+        effects.iter().any(|e| matches!(e, Effect::Install(_))),
+        "{effects:?}"
+    );
+    assert_eq!(app.node(), "flow");
 }
 
 #[test]
@@ -800,7 +871,7 @@ fn an_editor_that_did_not_run_or_changed_nothing_only_says_so() {
     app.event(Event::Edited(Err(editor::words::failed("vi"))));
     assert_eq!(
         message(&app).as_deref(),
-        Some("The editor vi failed, so the configuration is unchanged.")
+        Some(editor::words::failed("vi").as_str())
     );
     let same = app.shared().document().text().to_owned();
     app.event(Event::Edited(Ok(Edited {
@@ -865,9 +936,7 @@ fn the_loop_runs_the_editor_while_the_tui_steps_aside_and_draws_the_next_frame_w
     assert!(common::at(after, b"diagram").is_some());
     assert_eq!(
         left.line.as_deref(),
-        Some(
-            "vtium-config: workstation has 2 changes, not saved. vtium config tui opens them again."
-        )
+        Some(vtium_config_tui::app::words::farewell("workstation", 2).as_str())
     );
 }
 
@@ -950,9 +1019,9 @@ fn show_changes_with_nothing_changed_at_both_sizes_with_both_fixtures() {
 }
 
 #[test]
-fn the_edit_again_question_at_both_sizes_with_both_fixtures() {
+fn the_save_anyway_question_at_both_sizes_with_both_fixtures() {
     screens(
-        "changes-edit-again",
+        "changes-save-anyway",
         &|app| {
             app.event(Event::Edited(Ok(Edited {
                 text: "version = 1\nfont-size = 12pt\n".to_owned(),
@@ -960,7 +1029,7 @@ fn the_edit_again_question_at_both_sizes_with_both_fixtures() {
                 count: 1,
             })));
         },
-        &["The check found 1 problem", "[y] Yes"],
+        &["Save anyway, with 1 problem?", "[p] Problems", "[y] Yes"],
     );
 }
 

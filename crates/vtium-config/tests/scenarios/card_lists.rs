@@ -81,7 +81,7 @@ fn enter_on_an_added_path_s_look_shows_the_looks_as_a_list_box_and_keeps_a_pick_
         assert!(line.contains("big"), "{cols}×{rows}: {line}");
         let text = sim.app.shared().document().text().to_owned();
         let panel = text
-            .split("[head panel]")
+            .split("[display-group panel]")
             .nth(1)
             .and_then(|s| s.split("\n[").next())
             .expect("panel's section");
@@ -147,7 +147,7 @@ fn new_path_s_card_lists_its_displays_and_inputs_one_to_a_line_and_shows_its_vts
         assert_eq!(sim.app.node(), "flow.card.list", "{cols}×{rows}");
         let list = list_rows(&sim, card_words::VTS).join("\n");
         for vt in [
-            flow_words::EVERY_VT.to_owned(),
+            vtium_config_core::route::words::EVERY_VT.to_owned(),
             flow_words::vt_words(&[1]),
             flow_words::vt_words(&[2]),
         ] {

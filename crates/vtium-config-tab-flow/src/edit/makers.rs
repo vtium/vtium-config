@@ -21,6 +21,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::list_box::Outcome;
@@ -125,8 +126,8 @@ pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
     };
     match stage {
         Stage::Display => std::iter::once(one(
-            w::ANY_DISPLAY,
-            w::EVERY_DISPLAY,
+            route::words::ANY_DISPLAY,
+            route::words::EVERY_DISPLAY,
             Make::Part(Piece::Display("*".to_owned())),
         ))
         .chain(filters(true))
@@ -134,12 +135,20 @@ pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
         Stage::Input => [
             one(w::NO_INPUT, w::NO_INPUT_DETAIL, Make::Part(Piece::NoInput)),
             one(
-                w::ANY_KEYBOARD_TITLE,
-                w::EVERY_KEYBOARD,
+                route::words::ANY_KEYBOARD_TITLE,
+                route::words::EVERY_KEYBOARD,
                 input(ANY_KEYBOARD),
             ),
-            one(w::ANY_POINTER_TITLE, w::EVERY_POINTER, input(ANY_POINTER)),
-            one(w::ANY_INPUT_TITLE, w::EVERY_INPUT, input("*")),
+            one(
+                route::words::ANY_POINTER_TITLE,
+                route::words::EVERY_POINTER,
+                input(ANY_POINTER),
+            ),
+            one(
+                route::words::ANY_INPUT_TITLE,
+                route::words::EVERY_INPUT,
+                input("*"),
+            ),
         ]
         .into_iter()
         .chain(filters(false))
@@ -187,6 +196,19 @@ pub fn looks(model: &Model) -> Vec<String> {
 /// The rows above a maker's first choice: the breadcrumb, a blank row and
 /// the heading.
 const TOP: usize = 3;
+
+/// The part of the viewer `area` where a maker lists its choices, under
+/// its heading: each line names one choice and what it matches, so the
+/// player's field read takes none of them as a field.
+pub(crate) fn list_area(area: Rect) -> Rect {
+    let top = u16::try_from(TOP).unwrap_or(u16::MAX);
+    Rect::new(
+        area.x,
+        area.y.saturating_add(top),
+        area.width,
+        area.height.saturating_sub(top),
+    )
+}
 
 /// Where each of a maker's choices is drawn, by its row below [`TOP`]:
 /// the label OR CHOOSE BY takes a row before the first choice that
@@ -520,9 +542,17 @@ fn picker_rect(model: &Model, stage: Stage, line: usize, p: &Picker, area: Rect)
 /// choices, the cursor's highlighted. While its picker is open, the
 /// cursor's choice says what the picker lists, and the picker's list box
 /// opens under it; while a value is typed after Other…, the value shows
-/// on the choice's row in place of the box.
-pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool) {
+/// on the choice's row in place of the box, and the function returns
+/// where the console's cursor goes, on the value's `_`.
+pub fn draw(
+    model: &Model,
+    m: &Maker,
+    buf: &mut Buffer,
+    area: Rect,
+    color: bool,
+) -> Option<Position> {
     let list = choices(m.stage, &looks(model));
+    let mut typing_at = None;
     let width = usize::from(area.width);
     let height = usize::from(area.height);
     let (at, first) = window(&list, m.line, height);
@@ -530,13 +560,19 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
     let label_w = dx.saturating_sub(8);
     {
         let mut s = Sheet::new(buf, area, color);
-        s.crumb(m.stage.name());
+        // a maker opened from PARTS is the template's, under its name
+        s.crumb(if m.from_new {
+            m.stage.name()
+        } else {
+            crate::words::template_name(m.stage)
+        });
+        // the heading and its question, one space apart, as a title
         let (heading, question) = words::maker_heading(m.stage);
         let x = s.put_bold(1, 2, heading, Role::Heading);
         s.put(
-            x.saturating_add(3),
+            x.saturating_add(1),
             2,
-            &fit(question, width.saturating_sub(x).saturating_sub(4)),
+            &fit(question, width.saturating_sub(x).saturating_sub(2)),
             Role::Dim,
         );
         if let Some(f) = list.iter().position(|c| matches!(c.make, Make::Filter(_)))
@@ -575,17 +611,24 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
             s.put(3, y, "○", dim);
             s.put(5, y, &fit(&c.label, label_w), role);
             let room = width.saturating_sub(dx).saturating_sub(1);
-            let about = match (&m.picker, cursor) {
+            let typed = match (&m.picker, cursor) {
                 (
                     Some(Picker {
                         typing: Some(t), ..
                     }),
                     true,
-                ) => super::entry(t, room),
-                (Some(p), true) => words::picker_about(p.key).to_owned(),
+                ) => Some(super::entry(t, room)),
+                _ => None,
+            };
+            let about = match (&typed, &m.picker, cursor) {
+                (Some(entry), ..) => entry.clone(),
+                (None, Some(p), true) => words::picker_about(p.key).to_owned(),
                 _ => c.about.clone(),
             };
             let x = s.put(dx, y, &fit(&about, room), dim);
+            if typed.is_some() {
+                typing_at = super::cursor_at(area, x, y);
+            }
             if c.make == Make::Filter("udev") && !(cursor && m.picker.is_some()) {
                 s.put(x.saturating_add(1), y, words::ADVANCED, dim);
             }
@@ -596,6 +639,7 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
         let rect = picker_rect(model, m.stage, m.line, p, area);
         p.list.draw(&Picks(&picks), buf, rect, color);
     }
+    typing_at
 }
 
 /// The full text behind the maker's highlighted choice, for F1: its

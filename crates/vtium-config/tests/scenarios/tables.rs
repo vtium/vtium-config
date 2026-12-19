@@ -65,7 +65,7 @@ impl KeyRow {
     /// - ADR-1403 D11, "The action bar": the keys that move the highlight
     ///   stay off the bar.
     pub fn on_bar(&self) -> bool {
-        const MOVES: [&str; 18] = [
+        const MOVES: [&str; 10] = [
             "Up",
             "Down",
             "Left",
@@ -74,14 +74,6 @@ impl KeyRow {
             "End",
             "PgUp",
             "PgDn",
-            "j",
-            "k",
-            "h",
-            "l",
-            "g",
-            "G",
-            "Ctrl-D",
-            "Ctrl-U",
             "Tab",
             "Shift-Tab",
         ];
@@ -99,6 +91,13 @@ impl KeyRow {
     /// Whether the row's meaning starts with `start`.
     pub fn means(&self, start: &str) -> bool {
         self.means.starts_with(start)
+    }
+
+    /// Whether the row says its key does nothing in its state: "Unavailable
+    /// here.", "Unavailable while typing." and the like, or "Help is
+    /// already open." for F1 where the help is open.
+    pub fn idle(&self) -> bool {
+        self.means("Unavailable") || self.means("Help is already open")
     }
 }
 

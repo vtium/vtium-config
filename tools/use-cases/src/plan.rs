@@ -1,6 +1,11 @@
 //! A case's plan: the machine's files written out in full, the steps as
-//! macro lines, shell commands and restarts of vtium, the checks at the
-//! step each follows, and the points a person must look at.
+//! macro lines, checks that the screen offers a key with its label, shell
+//! commands and restarts of vtium, a program's request for a grid, an
+//! edit of vtium.conf in another editor, the checks at the step each follows,
+//! and the points a person must look at. A macro line in a plan acts: the
+//! plan makes no check of the case a macro step, and the runner judges
+//! each check. A played macro's `Expect At` lines pass through as points
+//! the player waits for.
 
 use std::path::Path;
 
@@ -29,14 +34,57 @@ pub struct Plan {
     pub waits_for: Option<String>,
     pub terminal: (u16, u16),
     pub head: String,
+    /// Whether vtium-config runs away from the console, as the case's
+    /// `session away` says: in a terminal that is no console of vtium.
+    pub away: bool,
     /// The machine's files, by their full path, with their text: the
     /// case's files and frits, and its fonts written in BDF.
     pub files: Vec<(String, String)>,
     pub draft: Draft,
     pub devices: Vec<Device>,
+    /// Where the case starts: at the shell, or in vtium-config.
+    pub starts: Start,
     /// The checks at the start, before the first step.
     pub start: Vec<PlanCheck>,
     pub steps: Vec<PlanStep>,
+}
+
+/// Where a case starts. A task done at the shell starts there, with no
+/// vtium-config open. A runner opens vtium-config before the first step
+/// only for a case whose first step is in the TUI, so the step plays on
+/// the screen vtium-config opened on. A later step in the TUI opens
+/// vtium-config where it does not run, as the person would start it
+/// again.
+///
+/// References:
+/// - ADR-1518 D3: the runner reads the screen vtium-config opened on
+///   before the first step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    /// At the shell: the first step runs a command, restarts vtium or
+    /// logs out of the console.
+    Shell,
+    /// In vtium-config, open on its first screen: the first step presses
+    /// a key or plays a macro line.
+    Tui,
+}
+
+impl Start {
+    /// Where a case whose first step does `first` starts.
+    fn of(first: Option<&Action>) -> Start {
+        match first {
+            Some(Action::Offered { .. } | Action::Macro(_)) => Start::Tui,
+            _ => Start::Shell,
+        }
+    }
+
+    /// The word the plan writes for it: `shell` or `tui`.
+    pub fn word(self) -> &'static str {
+        match self {
+            Start::Shell => "shell",
+            Start::Tui => "tui",
+        }
+    }
 }
 
 /// One step of a plan.
@@ -59,12 +107,41 @@ pub struct PlanStep {
 /// What a runner does for a step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    /// A check that the screen offers a key with a label, as the action
+    /// bar shows it, `[KEY] Label`: the runner reads the latest screen the
+    /// player wrote and fails the step, naming the key and the label, when
+    /// the screen's words, read with one space between each, do not hold
+    /// it. The step's next action presses the key.
+    Offered {
+        /// The key as the bar shows it, such as `Ctrl+S`.
+        key: String,
+        /// The label as the bar shows it, with a capital, such as `Save`.
+        label: String,
+    },
     /// A line of a macro, which the player plays in the TUI.
     Macro(String),
     /// A command, which the session's shell runs as the person.
     Command(String),
     /// A restart of vtium, which then reads the installed files again.
     Restart,
+    /// The session on the console ends, as the person logs out, and a new
+    /// login starts there. vtium reads the installed files again first
+    /// where a Save away from the console told it they wait for the next
+    /// session.
+    Login,
+    /// A program on the console asks for a grid of `cols` columns and
+    /// `rows` rows: it writes XTWINOPS 8, `CSI 8 ; ROWS ; COLS t`, on the
+    /// console's terminal, which vtium grants only while
+    /// `allow-window-ops` is on.
+    Grid { cols: u16, rows: u16 },
+    /// Another editor saves the file at `path`, the installed vtium.conf,
+    /// with `text`, while vtium-config holds what it shows. On a real
+    /// machine root owns the file, so the editor runs as root.
+    Edit { path: String, text: String },
+    /// The text the person leaves in their editor when the next key runs
+    /// it from vtium-config on vtium.conf: the runner has the editor save
+    /// the file it is given with `text`, as a person edits it and quits.
+    Editor { text: String },
     /// A wait until the console shows the trial of the new configuration
     /// that a Save or an Install in the step before started: vtium has
     /// drawn the trial's countdown, and the screen vtium-config drew says
@@ -91,7 +168,10 @@ pub struct PlanCheck {
     pub line: usize,
     /// The name of the point it belongs to, from the case's `at` line.
     pub at: String,
-    /// The words after `check`, with `ROOT` replaced.
+    /// The words after `check`, with `ROOT` replaced, in the check's one
+    /// form: its words one space apart, however the case spaced them, so
+    /// each runner reads the same text. Tier 3's runner matches the whole
+    /// text of some checks, where the stand-in runner reads the words.
     pub text: String,
     pub check: Check,
 }
@@ -195,7 +275,7 @@ impl Plan {
                     step,
                 } => {
                     at = None;
-                    let actions = actions(step, root).map_err(|e| fail(&e))?;
+                    let actions = actions(step, root, &case.macros).map_err(|e| fail(&e))?;
                     if actions.first().is_some_and(Action::on_console) {
                         ends_a_save(steps.last()).map_err(|e| fail(&e))?;
                     }
@@ -210,15 +290,15 @@ impl Plan {
                 }
                 Entry::At(name) => at = Some(name.clone()),
                 Entry::Check { text, .. } => {
-                    let text = root.substitute(text);
+                    let check = Check::parse(&root.substitute(text)).map_err(|e| fail(&e))?;
                     let check = PlanCheck {
                         line: line.number,
                         at: at.clone().unwrap_or_else(|| match steps.last() {
                             Some(s) => format!("after step {}", s.number),
                             None => "the start".to_owned(),
                         }),
-                        check: Check::parse(&text).map_err(|e| fail(&e))?,
-                        text,
+                        text: check.to_string(),
+                        check,
                     };
                     match steps.last_mut() {
                         Some(s) => s.checks.push(check),
@@ -246,6 +326,7 @@ impl Plan {
                 check: Check::Unchanged,
             });
         }
+        let starts = Start::of(steps.first().and_then(|s| s.actions.first()));
         Ok(Plan {
             case: name.clone(),
             kind: case.kind,
@@ -253,17 +334,21 @@ impl Plan {
             waits_for: case.waits_for.clone(),
             terminal: case.terminal,
             head: case.head.clone(),
+            away: case.away,
             files,
             draft,
             devices: case.devices.clone(),
+            starts,
             start,
             steps,
         })
     }
 
     /// Writes the plan into the folder `dir`: `plan.tsv`, the machine's
-    /// files under `machine/` at their full paths, and the draft's text
-    /// in `draft` when the case gives one.
+    /// files under `machine/` at their full paths, the draft's text in
+    /// `draft` when the case gives one, and the new text of each edit in
+    /// another editor, or of each edit as text, in `edits/N`, N being its
+    /// step's number.
     pub fn write(&self, dir: &Path) -> Result<(), String> {
         let fail = |what: &Path, e: std::io::Error| format!("{}: {e}", what.display());
         let mut rows: Vec<Vec<String>> = Vec::new();
@@ -280,6 +365,10 @@ impl Plan {
             &format!("{}x{}", self.terminal.0, self.terminal.1),
         ]);
         row(&["head", &self.head]);
+        if self.away {
+            row(&["session", "away"]);
+        }
+        row(&["starts", self.starts.word()]);
         for (path, _) in &self.files {
             row(&["file", path]);
         }
@@ -304,9 +393,15 @@ impl Plan {
             row(&["step", &n, &step.line.to_string(), &step.sentence]);
             for action in &step.actions {
                 match action {
+                    Action::Offered { key, label } => row(&["offered", &n, key, label]),
                     Action::Macro(line) => row(&["macro", &n, line]),
                     Action::Command(command) => row(&["command", &n, command]),
                     Action::Restart => row(&["restart", &n]),
+                    Action::Login => row(&["login", &n]),
+                    Action::Grid { cols, rows } => row(&["grid", &n, &format!("{cols}x{rows}")]),
+                    // the text, which spans lines, goes in a file of its own
+                    Action::Edit { path, .. } => row(&["edit", &n, path]),
+                    Action::Editor { .. } => row(&["editor", &n]),
                     Action::Trial => row(&["trial", &n]),
                     Action::Console(key) => row(&["console", &n, key]),
                 }
@@ -331,7 +426,8 @@ impl Plan {
         }
         // the plan's own files go, so no file of an earlier plan stays
         let machine = dir.join("machine");
-        for old in [&machine, &dir.join("draft"), &dir.join("plan.tsv")] {
+        let edits = dir.join("edits");
+        for old in [&machine, &edits, &dir.join("draft"), &dir.join("plan.tsv")] {
             let gone = if old.is_dir() {
                 std::fs::remove_dir_all(old)
             } else {
@@ -353,6 +449,15 @@ impl Plan {
         if let Draft::Text(text) = &self.draft {
             let to = dir.join("draft");
             std::fs::write(&to, text).map_err(|e| fail(&to, e))?;
+        }
+        for step in &self.steps {
+            for action in &step.actions {
+                if let Action::Edit { text, .. } | Action::Editor { text } = action {
+                    std::fs::create_dir_all(&edits).map_err(|e| fail(&edits, e))?;
+                    let to = edits.join(step.number.to_string());
+                    std::fs::write(&to, text).map_err(|e| fail(&to, e))?;
+                }
+            }
         }
         let to = dir.join("plan.tsv");
         std::fs::write(&to, tsv).map_err(|e| fail(&to, e))
@@ -397,17 +502,26 @@ fn label(s: &str) -> Result<vtium_config_macro::Label, String> {
     })
 }
 
-/// What the runner does for `step`.
+/// What the runner does for `step`, `macros` being the macros the case
+/// plays, by name, with their text.
 ///
 /// References:
 /// - ADR-1516 D3: the table of what each sentence becomes.
-fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
-    use vtium_config_macro::{Expectation, Pause, Step as Macro, Text};
+/// - ADR-1518 D3: a `Press` step that names a label checks the label in
+///   the runner, which plays the key only when the screen offers it, and
+///   a step plays a macro by its name.
+fn actions(step: &Step, root: &Root, macros: &[(String, String)]) -> Result<Vec<Action>, String> {
+    use vtium_config_macro::{Pause, Step as Macro, Text};
     let line = |m: Macro| Action::Macro(m.to_string());
     Ok(match step {
         Step::Tab(name) => vec![line(Macro::Click(label(name)?))],
         Step::Choose(l) => vec![line(Macro::Choose(label(l)?))],
         Step::Highlight(l) => vec![line(Macro::Click(label(l)?))],
+        // the keys bring the box into sight, and the mouse clicks it
+        Step::Pick(l) => vec![
+            line(Macro::Click(label(l)?)),
+            line(Macro::ClickMouse(label(l)?)),
+        ],
         Step::Set { field, value } => vec![line(Macro::ChooseFor {
             value: label(value)?,
             field: label(field)?,
@@ -428,8 +542,14 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
                     .next()
                     .map(|c| c.to_uppercase().chain(chars).collect())
                     .unwrap_or_default();
-                let offered = format!("[{}] {capital}", key.replace('-', "+"));
-                out.push(line(Macro::Expect(Expectation::Shows(label(&offered)?))));
+                let key = key.replace('-', "+");
+                // the runner reads the screen's words with one space
+                // between each, as the macro format reads a label
+                label(&format!("[{key}] {capital}"))?;
+                out.push(Action::Offered {
+                    key,
+                    label: capital,
+                });
             }
             out.push(line(press(key)?));
             out
@@ -444,7 +564,64 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
         Step::Console { key, .. } => vec![Action::Trial, Action::Console(key.clone())],
         Step::Run(command) => vec![Action::Command(root.substitute(command))],
         Step::Restart => vec![Action::Restart],
+        Step::Login => vec![Action::Login],
+        Step::Grid { cols, rows } => vec![Action::Grid {
+            cols: *cols,
+            rows: *rows,
+        }],
+        Step::Edit(text) => vec![Action::Edit {
+            path: root.resolve("etc/vtium.conf"),
+            text: root.substitute(text),
+        }],
+        // the label check, then the editor's text, then the key that runs
+        // the editor
+        Step::EditAsText { key, text } => {
+            let key = key.replace('-', "+");
+            let shown = "Edit as text".to_owned();
+            label(&format!("[{key}] {shown}"))?;
+            vec![
+                Action::Offered {
+                    key: key.clone(),
+                    label: shown,
+                },
+                Action::Editor {
+                    text: root.substitute(text),
+                },
+                line(press(&key)?),
+            ]
+        }
+        Step::Play(name) => {
+            let (_, text) = macros.iter().find(|(n, _)| n == name).ok_or_else(|| {
+                format!("the macro {name} was not read: a case reads its macros from a checkout")
+            })?;
+            played(name, text)?
+        }
     })
+}
+
+/// The macro lines that play the macro `name` whose text is `text`: each
+/// of its steps that acts, as the macro format writes it, so the plan
+/// carries the macro as it stands and the runner plays its lines as it
+/// plays any other. A runner plays live from its first line, so the
+/// macro's own `Set Live` is left out.
+///
+/// References:
+/// - ADR-1518 D3: a step plays a macro file by its name.
+fn played(name: &str, text: &str) -> Result<Vec<Action>, String> {
+    use vtium_config_macro::Step as Macro;
+    let parsed = vtium_config_macro::parse(text)
+        .map_err(|e| format!("the macro {name} does not parse: {e}"))?;
+    let mut out = Vec::new();
+    for step in parsed.steps() {
+        if !step.acts() || matches!(step, Macro::SetLive) {
+            continue;
+        }
+        out.push(Action::Macro(step.to_string()));
+    }
+    if out.is_empty() {
+        return Err(format!("the macro {name} has no step that acts"));
+    }
+    Ok(out)
 }
 
 /// The macro step that presses the key a case names, such as `Esc`, `y`,

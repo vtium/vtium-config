@@ -1,7 +1,7 @@
 == map machine, 100×30: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              unset                   default     
@@ -25,12 +25,12 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
+  The console's font and its size, who draws box-drawing and block characters, how blinking text    
+  looks, and which way text runs.                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB............................................
 ....................................................................................................
 .bbbbbbbb..............................bbbbbbbbbbbbbb...............................................
 ....................................................................................................
@@ -61,9 +61,9 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              unset              default 
@@ -82,12 +82,12 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  The console's font and its size, who draws box-drawing and block characters,… 
+  The console's font and its size, who draws box-drawing and block characters,  
+  how blinking text looks, and which way text runs.                             
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -115,7 +115,7 @@
 == large machine, 100×30: settings (keys: 5)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                            │ Fonts and text                                   24 settings 
+ Settings                            │ Fonts and text · 24 settings                                 
                                      │                                                              
    Fonts and text                24  │ Font                                                         
    Colors                        22  │   font-name              unset                   default     
@@ -139,8 +139,8 @@
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-                                     │   blink-text             partial                 default     
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
+  The console's font and its size, who draws box-drawing and block characters, how blinking text    
+  looks, and which way text runs.                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -175,9 +175,9 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Settings                 │ Fonts and text                          24 settings 
+ Settings                 │ Fonts and text · 24 settings                        
                           │                                                     
    Fonts and text     24  │ Font                                                
    Colors             22  │   font-name              unset              default 
@@ -196,12 +196,12 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-                          │   glyph-source-legacy    unset              default 
-  The console's font and its size, who draws box-drawing and block characters,… 
+  The console's font and its size, who draws box-drawing and block characters,  
+  how blinking text looks, and which way text runs.                             
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
+.B.....B...........B...B.......B.......B.rXrrrrrrrrB............................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................

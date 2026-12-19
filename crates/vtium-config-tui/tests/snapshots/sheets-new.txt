@@ -1,13 +1,13 @@
 == sheets-new on map at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                                           │  
   │                                                                                              │  
-  │ Start   ● from what is saved, /etc/vtium/vtium.conf                                          │  
-  │         ○ from vtium's defaults: every setting at its default and one look, named default    │  
+  │ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │  
+  │         ○ from vtium's defaults, with all settings reset and one look named default          │  
   │                                                                                              │  
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.                       │  
+  │ Reopen workstation with 1 unsaved change from File › Open.                                   │  
   └──────────────────────────────────────────────────────────────────────────────────────────────┘  
                                                                                                     
                                                                                                     
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                                               [Ctrl+C] Quit 
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save                                [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -59,17 +59,18 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr..............................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr.bbbbbbbbrrrrrr...............................bbbbbbbbrrrrrr
 == sheets-new on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
-  │ Start   ● from what is saved, /etc/vtium/vtium.conf                      │  
-  │         ○ from vtium's defaults: every setting at its default and one l… │  
+  │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
-  │ workstation keeps its 1 change, not saved; File › Open brings it back.   │  
+  │ Reopen workstation with 1 unsaved change from File › Open.               │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -83,9 +84,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                           [Ctrl+C] Quit 
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save            [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -111,17 +111,17 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr..........................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr.bbbbbbbbrrrrrr...........bbbbbbbbrrrrrr
 == sheets-new on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                                           │  
   │                                                                                              │  
-  │ Start   ● from what is saved, /etc/vtium/vtium.conf                                          │  
-  │         ○ from vtium's defaults: every setting at its default and one look, named default    │  
+  │ Start   ● from the installed configuration in /etc/vtium/vtium.conf                          │  
+  │         ○ from vtium's defaults, with all settings reset and one look named default          │  
   │                                                                                              │  
-  │ lab keeps its 1 change, not saved; File › Open brings it back.                               │  
+  │ Reopen lab with 1 unsaved change from File › Open.                                           │  
   └──────────────────────────────────────────────────────────────────────────────────────────────┘  
                                                                                                     
                                                                                                     
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                                               [Ctrl+C] Quit 
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save                                [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -173,17 +173,18 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr..............................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr.bbbbbbbbrrrrrr...............................bbbbbbbbrrrrrr
 == sheets-new on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
-▸ ┌ New configuration ──────────────────────────────────────────────────── × ┐  
+  ┌ New configuration ──────────────────────────────────────────────────── × ┐  
   │ Name    kiosk-test                                                       │  
   │                                                                          │  
-  │ Start   ● from what is saved, /etc/vtium/vtium.conf                      │  
-  │         ○ from vtium's defaults: every setting at its default and one l… │  
+  │ Start   ● from the installed configuration in /etc/vtium/vtium.conf      │  
+  │         ○ from vtium's defaults, with all settings reset and one look    │  
+  │           named default                                                  │  
   │                                                                          │  
-  │ lab keeps its 1 change, not saved; File › Open brings it back.           │  
+  │ Reopen lab with 1 unsaved change from File › Open.                       │  
   └──────────────────────────────────────────────────────────────────────────┘  
                                                                                 
                                                                                 
@@ -197,9 +198,8 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                           [Ctrl+C] Quit 
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save            [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr..........................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrr.bbbbbrrrrrrrr.bbbbbbbbrrrrrr...........bbbbbbbbrrrrrr

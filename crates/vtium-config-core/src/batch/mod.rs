@@ -36,7 +36,7 @@
 mod command;
 mod installed;
 mod lists;
-mod needed;
+pub(crate) mod needed;
 mod resource;
 pub mod shipped;
 mod uses;
@@ -235,15 +235,16 @@ impl Changes {
         self.list.iter().map(|(p, c)| (p.as_path(), *c))
     }
 
-    /// Keeps only the changes that `base`, the batch the system holds,
-    /// does not already match: an activation of a path it lists, and a
-    /// deactivation of a path it lacks, are no change. The installs go
-    /// too, because an install settles only after it wrote every font.
-    pub fn settle(&mut self, base: &Batch) {
-        self.installs.clear();
-        self.list.retain(|(path, change)| match change {
-            Change::Activate => !base.holds(path),
-            Change::Deactivate => base.holds(path),
+    /// Removes the changes that Save applied and the system now matches. A command can add a font or change its destination while Save runs.
+    pub fn settle(&mut self, applied: &Changes, base: &Batch) {
+        self.installs
+            .retain(|(source, target)| applied.install_of(source) != Some(target));
+        self.list.retain(|(path, change)| {
+            applied.get(path) != Some(*change)
+                || match change {
+                    Change::Activate => !base.holds(path),
+                    Change::Deactivate => base.holds(path),
+                }
         });
         self.reindex();
     }

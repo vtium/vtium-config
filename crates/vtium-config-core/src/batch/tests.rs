@@ -85,7 +85,7 @@ fn an_install_reads_back_and_settles_with_the_draft() {
     changes.set_install(other.clone(), Some(copy.clone()));
     assert_eq!(changes.install_of(&mine), None);
     assert_eq!(changes.install_of(&other), Some(copy.as_path()));
-    changes.settle(&batch(&[]));
+    changes.settle(&changes.clone(), &batch(&[]));
     assert_eq!(changes.installs().count(), 0);
     let why =
         Changes::parse("install /home/u/.fonts/Mine.ttf\n", Path::new("d.batch")).unwrap_err();
@@ -129,7 +129,7 @@ fn the_changes_apply_to_the_installed_file_and_keep_its_other_lines() {
     same.set("/gone".into(), Some(Change::Deactivate));
     assert_eq!(applied(None, &fresh, &same), None);
     assert_eq!(applied(Some("/f/one\n"), &fresh, &same), None);
-    same.settle(&fresh.fresh);
+    same.settle(&same.clone(), &fresh.fresh);
     assert!(same.is_empty());
 }
 
@@ -189,9 +189,9 @@ fn a_look_that_takes_the_top_level_s_vtlook_uses_its_files() {
     };
     let some = |n: &str| Some(n.to_owned());
     assert_eq!(named(looks), [None, some("desk"), some("own")]);
-    let headed = format!("{looks}[head h]\nlook = desk\n");
+    let headed = format!("{looks}[display-group h]\nlook = desk\n");
     assert_eq!(named(&headed), [some("desk"), some("own")]);
-    let bare = format!("{looks}[head h]\nlook = desk\n[head g]\n");
+    let bare = format!("{looks}[display-group h]\nlook = desk\n[display-group g]\n");
     assert_eq!(named(&bare), [None, some("desk"), some("own")]);
     assert_eq!(
         uses(sepia, &headed, &places)
@@ -204,10 +204,12 @@ fn a_look_that_takes_the_top_level_s_vtlook_uses_its_files() {
         [some("desk"), some("own")]
     );
     assert_eq!(
-        users(sepia, &headed, &places).first().map(String::as_str),
-        Some(
-            "Look desk uses this color map through the vtlook sepia. Once the change is installed, look desk renders with no filter."
-        )
+        users(sepia, &headed, &places).first(),
+        Some(&words::deactivate_through_vtlook(
+            Some("desk"),
+            crate::found::words::COLOR_MAP,
+            "sepia"
+        ))
     );
 }
 
@@ -231,16 +233,12 @@ fn a_look_that_names_a_color_scheme_is_warned_of() {
         palettes: &[&etc, &pkg],
         vtlook: &none,
     };
-    let big = [
-        "Look big uses this color scheme. Once the change is installed, look big renders without it.",
-    ];
+    let big = [words::deactivate_palette(Some("big"))];
     assert_eq!(users(&pkg.join("dracula.palette"), conf, &places), big);
     // the text has no heads, so the console draws the top level
     assert_eq!(
         users(&pkg.join("top.palette"), conf, &places),
-        [
-            "The top level of vtium.conf uses this color scheme. Once the change is installed, each head that uses the top level renders without it."
-        ]
+        [words::deactivate_palette(None)]
     );
     // a path that is not the file vtium reads warns of nothing
     assert!(users(&pkg.join("dracula"), conf, &places).is_empty());

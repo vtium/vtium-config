@@ -87,7 +87,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                         let mut kind = format!(
                             "{}, {}",
                             words::format(d.format),
-                            words::drawn(face.outline, face.monospaced)
+                            vtium_config_core::found::words::drawn(face.outline, face.monospaced)
                         );
                         if !face.groups.is_empty() {
                             let groups: Vec<&str> = face.groups.iter().map(|g| g.name()).collect();
@@ -116,7 +116,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                 out.push(entry(words::D_STATE, state.words()));
                 match state {
                     State::FailsTrust { own: true, .. } => {
-                        out.push(entry("", words::OWN_STATE));
+                        out.push(entry("", words::OWN_DETAIL));
                     }
                     State::FailsTrust { check, .. } => {
                         out.push(entry(words::D_TRUST, words::fails(check)));
@@ -140,7 +140,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
             let name = f.resource.name();
             match f.faces().first() {
                 Some(face) => {
-                    let mut t = format!("{name}  {}", words::face_name(&face.family, &face.style));
+                    let mut t = format!("{name} · {}", words::face_name(&face.family, &face.style));
                     if let Some(v) = &face.version {
                         t.push_str(&words::version(v));
                     }

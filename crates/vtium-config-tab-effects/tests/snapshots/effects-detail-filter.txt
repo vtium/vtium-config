@@ -1,9 +1,9 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · CPU+GPU   in vtlooks crt                                            
+ Filter mask · spatial filter · CPU+GPU · in vtlooks crt                                            
                                                                                                     
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Multiplies the picture by a CRT phosphor pattern.                                      
    State     drawn on the CPU path and the GPU path                                                 
    File      /usr/share/vtium/shaders/mask.vtshader                                                 
@@ -13,7 +13,7 @@
    strength   0.3      number, 0 to 1: How dark the gaps between phosphors are.                     
    size       1        integer, 1 to 4: Display pixels for each phosphor stripe.                    
                                                                                                     
- vtlooks that name it                                                                               
+ vtlooks that name this filter                                                                      
    crt                                                                                              
                                                                                                     
                                                                                                     
@@ -61,11 +61,11 @@ bbbbbbbbbbbb....................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · CPU+GPU   in vtlooks crt                        
+ Filter mask · spatial filter · CPU+GPU · in vtlooks crt                        
                                                                                 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Multiplies the picture by a CRT phosphor pattern.                  
    State     drawn on the CPU path and the GPU path                             
    File      /usr/share/vtium/shaders/mask.vtshader                             
@@ -74,9 +74,9 @@ bbbbbbbbbbbb....................................................................
    kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.  
    strength   0.3      number, 0 to 1: How dark the gaps between phosphors are. 
    size       1        integer, 1 to 4: Display pixels for each phosphor        
-   stripe.                                                                      
+                       stripe.                                                  
                                                                                 
- vtlooks that name it                                                           
+ vtlooks that name this filter                                                  
    crt                                                                          
                                                                                 
                                                                                 
@@ -87,7 +87,7 @@ bbbbbbbbbbbb....................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbb....................................................................
 ................................................................................
@@ -115,18 +115,18 @@ bbbbbbbbbbbb....................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · no shader file   in no vtlook                                       
+ Filter mask · spatial filter · no shader file · in no vtlook                                       
                                                                                                     
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.                      
    Does      Multiplies the picture by a CRT's phosphor pattern.                                    
-   State     no shader file, so vtium leaves it out                                                 
+   State     left out: no shader file                                                               
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: the pattern                               
    strength   0.3      number, 0 to 1: how much the pattern darkens                                 
    size       1        integer, 1 to 4: the pattern's scale on the panel                            
                                                                                                     
- vtlooks that name it                                                                               
+ vtlooks that name this filter                                                                      
    none                                                                                             
                                                                                                     
                                                                                                     
@@ -175,20 +175,20 @@ bbbbbbbbbbbb....................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · no shader file   in no vtlook                   
+ Filter mask · spatial filter · no shader file · in no vtlook                   
                                                                                 
-   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
+   Layer     spatial: runs before the turn. CPU path: only scanlines and mask.  
    Does      Multiplies the picture by a CRT's phosphor pattern.                
-   State     no shader file, so vtium leaves it out                             
+   State     left out: no shader file                                           
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: the pattern           
    strength   0.3      number, 0 to 1: how much the pattern darkens             
    size       1        integer, 1 to 4: the pattern's scale on the panel        
                                                                                 
- vtlooks that name it                                                           
+ vtlooks that name this filter                                                  
    none                                                                         
                                                                                 
                                                                                 
@@ -201,7 +201,7 @@ bbbbbbbbbbbb....................................................................
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
-.B.......B.............B...rXrrrrrrr.B........B...B.........B...................
+.B.......B.............B..rXrrrrrrrB.......B..B........B........................
 ................................................................................
 bbbbbbbbbbbb....................................................................
 ................................................................................

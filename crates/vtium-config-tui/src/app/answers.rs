@@ -166,7 +166,7 @@ impl App {
             out.push(Effect::Write(card.bytes_as(kitty::card_id(n))));
         }
         if let Some(say) = answer.say
-            && self.live.using.is_none()
+            && self.live.trying.is_none()
         {
             self.shared.say(say);
         }

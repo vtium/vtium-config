@@ -61,8 +61,8 @@ pub enum Helped {
         height: u32,
         summary: Result<Summary, String>,
     },
-    /// The card of the pointer theme at `theme`, its pointers drawn at
-    /// `size` pixels, or why there is none.
+    /// The pointer sample for `theme` and the console size it illustrates,
+    /// or why the sample could not be drawn.
     Pointers {
         theme: PathBuf,
         size: u32,

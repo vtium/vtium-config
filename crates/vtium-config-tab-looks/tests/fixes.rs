@@ -84,7 +84,13 @@ fn a_card_whose_fonts_are_not_active_offers_the_look_s_activate_then_the_fix_of_
     assert!(offers(&tab, &shared, "shift-a.layer.look"));
     let made = act(&mut tab, &shared, "shift-a.layer.look");
     apply(&mut shared, &made);
-    assert_eq!(tab.fix(&shared), Some(Fix::new(Kind::FontFailsTrust)));
+    assert_eq!(
+        tab.fix(&shared),
+        Some(Fix::with(
+            Kind::FontFailsTrust,
+            "/usr/local/share/fonts/NotoColorEmoji.ttf"
+        ))
+    );
     // with nothing left that it can activate, the bar leaves Activate off
     assert!(!offers(&tab, &shared, "shift-a.layer.look"));
     // the list shows no card, and so offers no fix
@@ -131,5 +137,11 @@ fn a_font_set_s_detail_offers_activate_missing_then_the_fix_of_what_is_left() {
     let mut on_card = card(&shared, &look);
     let made = act(&mut on_card, &shared, "shift-a.layer.look");
     apply(&mut shared, &made);
-    assert_eq!(tab.fix(&shared), Some(Fix::new(Kind::FontFailsTrust)));
+    assert_eq!(
+        tab.fix(&shared),
+        Some(Fix::with(
+            Kind::FontFailsTrust,
+            "/usr/local/share/fonts/NotoColorEmoji.ttf"
+        ))
+    );
 }

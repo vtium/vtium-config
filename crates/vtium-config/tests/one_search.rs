@@ -148,7 +148,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),
@@ -212,7 +212,7 @@ impl Bench {
             .lines()
             .find_map(|l| {
                 l.trim_start()
-                    .strip_prefix(form_words::FIELD_TEXT)
+                    .strip_prefix(vtium_config_tab_looks::forms::new_frit::Field::Text.label())
                     .map(|v| v.trim().to_owned())
             })
             .unwrap_or_else(|| panic!("no text font row:\n{}", self.screen()))
@@ -426,7 +426,9 @@ fn a_font_activated_in_the_session_is_offered_in_the_text_role_once_described() 
     // again finds it
     let font = root.join("share/fonts/atascii.otf");
     std::fs::write(&font, "atascii").unwrap_or_else(|e| panic!("the font file: {e}"));
-    bench.keys("1 F5 Ctrl-F");
+    // among the file types, which list a font the font helper has not
+    // described yet
+    bench.keys("1 End Enter F5 Ctrl-F");
     bench.typing("atascii");
     bench.keys("Enter Space Esc");
     // before the font helper describes it, the list names it as waiting

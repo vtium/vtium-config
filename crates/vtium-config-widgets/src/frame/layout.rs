@@ -22,9 +22,10 @@ pub struct Options {
     /// closed, 1 for the search row, and more for Find's matches above
     /// it, at most [`SEARCH_ROWS_MAX`].
     pub search_rows: u16,
-    /// Whether a message shows. It takes the viewer's last row, so the
-    /// open tab draws in the rows above it.
-    pub message: bool,
+    /// The rows a message takes at the foot of the viewer, 0 while none
+    /// shows, so the open tab draws in the rows above it.
+    /// [`super::message_rows`] gives the rows a message's words take.
+    pub message: u16,
 }
 
 /// The rectangles of the frame's regions.
@@ -36,7 +37,7 @@ pub struct Regions {
     pub top_rule: Rect,
     /// The rows the open tab draws in.
     pub viewer: Rect,
-    /// The viewer's last row while a message shows there.
+    /// The viewer's last rows while a message shows there.
     pub message: Option<Rect>,
     /// The rows the search component draws in while the search is open:
     /// the search row last, and Find's matches above it.
@@ -62,9 +63,10 @@ impl Regions {
             Constraint::Length(1),
         ])
         .areas(area);
-        let (viewer, message) = if options.message && middle.height > 0 {
+        let rows = options.message.min(middle.height);
+        let (viewer, message) = if rows > 0 {
             let [viewer, message] =
-                Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(middle);
+                Layout::vertical([Constraint::Fill(1), Constraint::Length(rows)]).areas(middle);
             (viewer, Some(message))
         } else {
             (middle, None)
@@ -102,7 +104,7 @@ mod tests {
             Rect::new(0, 0, 80, 25),
             Options {
                 search_rows: 1,
-                message: true,
+                message: 1,
             },
         );
         assert_eq!(r.search, Some(Rect::new(0, 22, 80, 1)));
@@ -118,7 +120,7 @@ mod tests {
             Rect::new(0, 0, 100, 30),
             Options {
                 search_rows: 40,
-                message: false,
+                message: 0,
             },
         );
         assert_eq!(r.search, Some(Rect::new(0, 19, 100, 9)));
@@ -131,7 +133,7 @@ mod tests {
             Rect::new(0, 0, 10, 4),
             Options {
                 search_rows: 1,
-                message: true,
+                message: 1,
             },
         );
         assert_eq!(r.top.height, 1);

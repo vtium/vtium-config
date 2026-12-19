@@ -1,25 +1,25 @@
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   big · 1 font missing   │ big                       used by the terminal desk
- Font sets                │
-   broken                 │ Font set       proof
-   latin1                 │ Size           11 pt
-   minspec-16             │ Color scheme   legacy, from vtium.conf
-   proof · 1 font missing │ vtlook         No filter
-   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.co…
- Color schemes            │ Smallest cell  any
-   legacy                 │ Fonts          ○ 1 font missing
-   vga                    │                [Enter] says which and why
-   nord                   │ ┌ as the console draws it ────────────────────────┐
-   solarized              │ │user@desk:~/notes$ ls -l                         │
-   solarized-black        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   solarized-white        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
-   soft-black             │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
-   base16-dark            │ │user@desk:~/notes$ colors                        │
-   base16-light           │ │red green yellow magenta cyan white              │
-   paper                  │ │grey red green yellow magenta cyan white         │
-   dusk                   │ └─────────────────────────────────────────────────┘
-   loose                  │ Saving applies a size to the consoles at once.
- Font set proof names JetBrains Mono, which is not installed. Use big anyway?
+ Looks                          │ big
+   big  this console · 1 font … │ Used by        desk
+     11 pt JetBrains Mono       │ Font set       proof
+   default             built in │ Text font      JetBrains Mono
+     12 pt cullet-mono, then t… │ Size           11 pt
+   vt-console          built in │ Color scheme   same as every look: legacy
+     12 pt terminus, built in   │ Effects        No filter
+   builtin             built in │ Fonts          ○ 1 font missing
+     12 pt vtium-builtin, buil… │                [Enter] says which and why
+ ▾ Font sets and pointer themes │
+ Font sets                      │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐
+   broken                       │ │user@desk:~/notes$ ls -l                   │
+   latin1                       │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│
+   minspec-16                   │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│
+   proof         1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 b│
+   tiny5                        │ │user@desk:~/notes$ colors                  │
+ Color schemes                  │ │red green yellow magenta cyan white        │
+   legacy                       │ │grey red green yellow magenta cyan white   │
+   vga                          │ └───────────────────────────────────────────┘
+   nord                         │ Save gives the consoles a new size at once.
+ Font JetBrains Mono in font set proof is not installed. Use big anyway?
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Use anyway  [f] Go to the font set  [Esc] Cancel

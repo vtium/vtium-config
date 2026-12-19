@@ -1,10 +1,15 @@
 //! Lays out and draws an open menu and its submenu: each box as wide as
-//! its widest item and kept on the screen, with the area under it cleared.
-//! Where the screen holds fewer rows than a menu has entries, the box
+//! its widest item and kept on the screen. Each row a box sits on is blank
+//! from the screen's left edge to its right, so no part of a word beneath
+//! the box shows beside it. A border that lies on the rule under the top
+//! row or over the action bar clears only its own cells, so the rule goes
+//! on beside it. Where the screen holds fewer rows than a menu has entries, the box
 //! shows a window of them, and a row at each end that has more beyond it
 //! says how many.
 //!
 //! References:
+//! - The UI spec's every-screen.md, rule 17: a box over a screen covers
+//!   each line it sits on from edge to edge.
 //! - ADR-1403 D11, "The menus": the check marks, separators, the column of
 //!   shortcuts, the full-width highlight, the greyed items with their
 //!   reasons, and the submenu to the right of its item.
@@ -16,7 +21,7 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 
 use super::{Entry, Item, MenuPlaces, Open, Opens, Pick, Pull};
-use crate::frame::{Run, clear, cut, lettered, paint, width};
+use crate::frame::{Run, clear, cover, cut, lettered, paint, width};
 use crate::roles::Role;
 use crate::words;
 
@@ -25,6 +30,9 @@ use crate::words;
 pub struct MenuLayout {
     runs: Vec<Run>,
     places: MenuPlaces,
+    /// The rows the menu may cover, from the rule under the top row to
+    /// the rule over the action bar.
+    area: Rect,
 }
 
 impl MenuLayout {
@@ -33,11 +41,20 @@ impl MenuLayout {
         &self.places
     }
 
-    /// Draws the menu and its submenu into `buf`, over what is there,
-    /// clearing the boxes first.
+    /// Draws the menu and its submenu into `buf`, over what is there.
+    /// Each row the boxes sit on clears first from edge to edge, apart
+    /// from the two rules, where only the boxes' own cells clear.
     pub fn draw(&self, buf: &mut Buffer, color: bool) {
+        let a = self.area;
+        let between = Rect::new(
+            a.x,
+            a.y.saturating_add(1),
+            a.width,
+            a.height.saturating_sub(2),
+        );
         for b in &self.places.boxes {
             clear(buf, *b);
+            cover(buf, b.intersection(between));
         }
         paint(buf, &self.runs, color);
     }
@@ -158,10 +175,11 @@ fn left_text(item: &Item) -> String {
 }
 
 /// The cells inside the borders of a box that holds `entries`, at most
-/// `most`.
+/// `most`: as wide as its widest item's text, or the room an item keeps
+/// where that is more.
 fn inner_width(entries: &[Entry], most: u16) -> u16 {
     let widest = items(entries)
-        .map(|i| width(&left_text(i)))
+        .map(|i| width(&left_text(i)).max(u16::try_from(i.room).unwrap_or(u16::MAX)))
         .max()
         .unwrap_or(0);
     Columns::of(entries)
@@ -329,9 +347,10 @@ pub fn layout(area: Rect, open: &Open<'_>) -> MenuLayout {
     if let Some((parent, sub)) = &open.sub {
         // The submenu's first entry sits on its parent's row, at the
         // menu's right, or at its left where the right has no room. Where
-        // neither side has room, it keeps to the screen's right edge, over
-        // the right of the menu, so the menu's names still show. The box
-        // moves up where the screen ends below it.
+        // neither side has room, it stands in the menu's place from the
+        // menu's left, and the menu goes, so no part of the menu's names
+        // shows cut beside it. The box moves up where the screen ends below
+        // it.
         let row = b
             .items
             .iter()
@@ -343,14 +362,21 @@ pub fn layout(area: Rect, open: &Open<'_>) -> MenuLayout {
         } else if main.x.saturating_sub(area.x) >= w {
             main.x.saturating_sub(w)
         } else {
-            area.right().saturating_sub(w)
+            main.x
         };
         let win = window(area.height, sub.entries.len(), sub.offset);
         let top = row
             .saturating_sub(1)
             .min(area.bottom().saturating_sub(win.height()))
             .max(area.y);
-        boxes.push(b.add(x, top, sub, win, Pick::Sub));
+        let first = b.runs.len();
+        let sub_box = b.add(x, top, sub, win, Pick::Sub);
+        if sub_box.x < main.right() && main.x < sub_box.right() {
+            b.runs.drain(..first);
+            b.items.retain(|(_, p)| matches!(p, Pick::Sub(_)));
+            boxes.clear();
+        }
+        boxes.push(sub_box);
     }
     MenuLayout {
         runs: b.runs,
@@ -358,6 +384,7 @@ pub fn layout(area: Rect, open: &Open<'_>) -> MenuLayout {
             boxes,
             items: b.items,
         },
+        area,
     }
 }
 

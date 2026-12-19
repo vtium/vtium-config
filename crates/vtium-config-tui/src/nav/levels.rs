@@ -64,6 +64,88 @@ pub fn row_for(node: &str, key: &Key) -> Option<&'static Row> {
         .or_else(|| rows.iter().copied().find(|r| r.key == "any other key")) // not on screen: a key of ADR-1403's key table
 }
 
+/// The row whose action opens Save's review: Ctrl+S on a tab, and on
+/// every place [`saves_from`] names.
+pub const SAVE: &str = "ctrl-s.view";
+
+/// The row that a level or a sheet lists for Ctrl+S where it opens
+/// Save's review as [`SAVE`] does on a tab. It is not a row of the
+/// node's own, so [`saves_from`] catches Ctrl+S there before the sheet,
+/// card or form sees the key.
+const SAVE_HERE: &str = "ctrl-s.layer";
+
+/// Whether the node `node` lists the top row's row `name`, such as
+/// `alt-tab` for a tab's Alt letter or `click-menu` for a click on a
+/// menu's name: a tab lists the row of the view, `alt-tab.view`, and a
+/// card, form or list open over a tab lists the row of the level,
+/// `alt-tab.layer`. A sheet, a question, a menu and a value being typed
+/// list neither, so the top row's keys and clicks do nothing there.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11:
+///   a key on the top row works at once, and a tab's key, or a click on
+///   a tab, works from a card or a form.
+pub fn top_row(node: &str, name: &str) -> bool {
+    contract::node(node).is_some_and(|n| {
+        n.rows().any(|r| {
+            r.id.strip_prefix(name)
+                .is_some_and(|rest| rest == ".view" || rest == ".layer")
+        })
+    })
+}
+
+/// Whether Ctrl+S on the node `node`, a tab's, a level's open over it
+/// or a sheet's, opens Save's review through [`SAVE`]: such as a look's
+/// card, a display group's card, a form, a font's line, a Settings group,
+/// Manage configurations, a snapshot of History, Problems, Find, New…
+/// and F1's help. A node that lists a row of its own for Ctrl+S keeps
+/// it, as a tab, Show changes and Save's review do. A question, a menu, a
+/// value of the configuration being typed, the screen below the minimum
+/// size, Save's own screens and the levels that take every key do not
+/// open it. Two lines take typed letters and still open it, since neither
+/// holds a value of the configuration: Find's line, a pattern it searches
+/// for, and New…'s name, which Save does not read. Ctrl+S is caught
+/// before New… sees it, although the row `other.layer.new` of ADR-1403's
+/// key table still says that every other key is unavailable while that
+/// sheet is open.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen, with no Escape first.
+pub fn saves_from(node: &str) -> bool {
+    let place = matches!(kind(node), Kind::View | Kind::Layer) || node == "any.find";
+    let own = contract::node(node).is_some_and(|n| {
+        n.rows()
+            .any(|r| r.id != SAVE_HERE && r.key.split(", ").any(|k| k == "Ctrl-S"))
+    });
+    place && !own && !node.starts_with("any.save") && !TAKES_EVERY_KEY.contains(&node)
+}
+
+/// Whether Ctrl+R on the node `node` opens History, the row
+/// `ctrl-r.view` of ADR-1403's key table:
+/// every tab, level and sheet where Ctrl+S opens Save's review, and the
+/// places with a row of their own for Ctrl+S too, since none has a row
+/// for Ctrl+R. A question, a menu, a value being typed, the screen below
+/// the minimum size, Save's own screens, the levels that take every key
+/// and History's own sheets do not: a snapshot's sheet and its view of
+/// the changes are History already, and a second History over them would
+/// stack a second snapshot's sheet over the first.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+///   putting back 1: History has a key that works from every screen.
+pub fn history_from(node: &str) -> bool {
+    let place = matches!(kind(node), Kind::View | Kind::Layer) || node == "any.find";
+    place
+        && !node.starts_with("any.save")
+        && !node.starts_with("any.history")
+        && !TAKES_EVERY_KEY.contains(&node)
+}
+
+/// The levels that take every key themselves: Use's countdown, and the
+/// person's editor while it runs.
+const TAKES_EVERY_KEY: [&str; 2] = ["any.use", "any.editor"];
+
 /// The row of the node `node` whose id is `id`, where the node lists it.
 pub fn listed(node: &str, id: &str) -> Option<&'static Row> {
     contract::node(node)?.rows().find(|r| r.id == id)
@@ -115,6 +197,10 @@ mod tests {
     fn a_key_chooses_the_row_its_node_lists_for_it() {
         let id = |node, key| row_for(node, &key).map(|r| r.id);
         assert_eq!(id("fonts", Key::ctrl('z')), Some("ctrl-z.view"));
+        for node in ["looks.new-frit.list", "any.search.list"] {
+            assert_eq!(id(node, Key::ctrl('a')), Some("ctrl-a.layer.list"));
+        }
+        assert_eq!(id("looks.look.list", Key::ctrl('a')), None);
         assert_eq!(id("fonts.font", Key::ctrl('z')), Some("ctrl-z.layer"));
         assert_eq!(
             id("any.menu.file", Key::ctrl('z')),
@@ -135,5 +221,45 @@ mod tests {
             Some("other.question")
         );
         assert_eq!(id("fonts", Key::plain(Code::F(10))), Some("f10.view"));
+    }
+
+    #[test]
+    fn ctrl_s_opens_save_from_every_tab_level_and_sheet_but_not_from_save_or_a_question() {
+        for node in [
+            "fonts",
+            "fonts.font",
+            "looks",
+            "looks.look",
+            "flow.card",
+            "settings.section",
+            "any.menu.file.manage",
+            "any.history.version",
+            "any.history.view",
+            "any.problems",
+            "any.find",
+            "any.about",
+        ] {
+            assert!(contract::node(node).is_some(), "{node}");
+            let own = row_for(node, &Key::ctrl('s')).is_some_and(|r| r.id == SAVE);
+            assert!(own || saves_from(node), "{node}");
+        }
+        // New… reads its keys itself, so the tree has no node for it
+        assert!(saves_from(crate::sheets::new::NODE));
+        for node in [
+            "any.changes",
+            "any.menu.file.manage.typing",
+            "any.editor",
+            "any.use",
+            "settings.section.typing",
+            "any.save",
+            "any.save.done",
+            "any.save.trial",
+            "any.question.confirm",
+            "any.menu.file",
+            "any.search",
+            "any.too-small",
+        ] {
+            assert!(!saves_from(node), "{node}");
+        }
     }
 }

@@ -1,0 +1,36 @@
+kind how-do-i
+title How do I show one terminal on two displays?
+intro A route can hold several displays. Every display in the route shows the same terminal, and the keyboard in the route types into it.
+see heads-and-rules/show-a-terminal-on-a-display
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+device display HDMI-A-1 GSM:0x5b88:LEFT0001
+device display DP-1 DEL:0xa0c1:RIGHT0001
+device display eDP-1 BOE:0x0a1c:PANEL0001
+device keyboard 046d:c31c USB Keyboard
+
+When
+1. Go to the Flow tab.
+2. Pick HDMI-A-1.
+3. Pick DP-1.
+4. Pick USB Keyboard.
+5. Press a.
+Then
+at the new route
+check changes wait to be saved
+check draft display HDMI-A-1 reaches display-group-1
+check draft display DP-1 reaches display-group-1
+check draft input USB Keyboard reaches display-group-1
+check the screen matches its baseline
+look-for The Flow tab with one display group, display-group-1, drawn to both HDMI-A-1 and DP-1, and USB Keyboard drawn to it.

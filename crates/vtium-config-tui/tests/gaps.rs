@@ -1,17 +1,17 @@
 //! Behaviours of the old TUI that the rebuilt one keeps and that no other
 //! test checked: the end of the wait at start after XTVERSION alone, Use
-//! while the terminal is still being asked and Use of a look whose font
-//! set only the draft holds, leaving while the switch back is in flight,
-//! a picture that replaces another, the install of a font of your own
-//! that is installed already or replaces another file, and the machine's
-//! own reading of a font of your own.
+//! while the terminal is still being asked, Use of a look whose font set
+//! or color scheme the draft adds or changes, a picture that replaces
+//! another, the install of a font of your own that is installed already or
+//! replaces another file, and the machine's own reading of a font of your
+//! own.
 //!
 //! The App runs over the screen map's machine with two stand-in tabs of
 //! this file's own, as tests/live.rs and tests/helper.rs drive it.
 //!
 //! References:
 //! - ADR-1201 D4, "Finding out what the terminal is": the one-second wait and what the answers that came decide.
-//! - ADR-1201 D4, its note of 2026-11-29: Use, its countdown, and leaving.
+//! - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use draws only active resources and offers Save first.
 //! - ADR-1205 D5, its note of 2026-11-28: the install of a font of your own, readied by the machine and copied by Save.
 //! - ADR-1206 D5, "ratatui draws what changed": a picture's cells are left alone by each frame.
 
@@ -23,18 +23,18 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use common::{Machine, keys, press};
+use common::{Machine, press};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::apply::Placement;
-use vtium_config_core::document::{Change as DocChange, ConfEdit, Edit, FontSetEdit};
+use vtium_config_core::document::{Change as DocChange, ConfEdit, Edit, FontSetEdit, SchemeEdit};
 use vtium_config_core::preview::{Cell, Place, Previewed, Shows};
 use vtium_config_core::specimen::Picture;
-use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Shared};
+use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Message, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{self, Helped, Readied, Ready};
-use vtium_config_tui::live::{WAIT, using, words as live_words};
+use vtium_config_tui::live::{WAIT, words as live_words};
 use vtium_config_widgets::keys::{Code, Key, Reply};
 use vtium_config_widgets::tab::Tab;
 
@@ -71,6 +71,7 @@ impl Tab<Shared, Action, Command> for Looks {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some((*self.font.borrow()).to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
@@ -104,11 +105,6 @@ fn on_vtium(shared: Shared) -> App {
     reply(&mut app, Reply::Attributes);
     assert_eq!(app.shared().console.live, Live::On);
     app
-}
-
-/// The bytes of a switch named `pt` and its query, DA1 last.
-fn switch(pt: &str) -> Vec<u8> {
-    format!("\x1b]50;{pt}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
 }
 
 /// A terminal that answers XTVERSION as a vtium console and leaves the
@@ -148,7 +144,7 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
         "{out:?}"
     );
-    assert!(app.live().using.is_none());
+    assert!(!app.trying());
     assert_eq!(
         app.shared().message,
         live_words::off(Live::Asking),
@@ -156,28 +152,14 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
     );
 }
 
-/// A look whose font set only the draft holds cannot be drawn yet: the
-/// console reads font sets that Save installed, so `u` says that Save
-/// installs it, and sends nothing.
-#[test]
-fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first() {
+/// Makes `edits` in the screen map's document as one change, with `look`
+/// the name of its first look, then presses `u` on that look: Use sends
+/// nothing and says `want`.
+fn u_waits_for_save(edits: impl FnOnce(&str) -> Vec<Edit>, want: Message) {
     let mut shared = common::console_shared(Machine::Map);
     let flow = vtium_config_core::flowmodel::build(shared.document().text(), &shared.present, None);
     let look = flow.looks.first().expect("a look").name.clone();
-    let done = shared.change(DocChange::new(
-        "draftset",
-        Edit::All(vec![
-            Edit::FontSet {
-                frit: "draftset".to_owned(),
-                edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
-            },
-            Edit::Conf(vec![ConfEdit::LookKey {
-                name: look,
-                key: "font-name",
-                value: Some("draftset".to_owned()),
-            }]),
-        ]),
-    ));
+    let done = shared.change(DocChange::new("drafted", Edit::All(edits(&look))));
     assert!(done.is_ok(), "{done:?}");
     let mut app = on_vtium(shared);
     let out = common::use_look(&mut app);
@@ -186,41 +168,135 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
         "{out:?}"
     );
-    assert!(app.live().using.is_none());
-    assert_eq!(
-        app.shared().message,
-        Some(live_words::use_after_save("draftset"))
+    assert!(!app.trying());
+    assert_eq!(app.shared().message, Some(want));
+}
+
+/// The edits that give the look `look` the font set `draftset`, whose
+/// lines are `lines`, which only the draft holds.
+fn draft_set(look: &str, lines: String) -> Vec<Edit> {
+    vec![
+        Edit::FontSet {
+            frit: "draftset".to_owned(),
+            edit: FontSetEdit::Keep(lines),
+        },
+        Edit::Conf(vec![ConfEdit::LookKey {
+            name: look.to_owned(),
+            key: "font-name",
+            value: Some("draftset".to_owned()),
+        }]),
+    ]
+}
+
+/// A look whose font set only the draft holds goes to the console with
+/// Use's request, so `u` judges the set's fonts as it judges an installed
+/// set's: a font that the draft does not activate stops Use, and `[f]`
+/// fixes it.
+///
+/// References:
+/// - The UI spec's fonts and looks page, the task "How do I switch my console to a font I name?", step 4: the console draws the look at once, though the pick made its font set in the draft.
+#[test]
+fn u_on_a_look_whose_font_set_only_the_draft_holds_judges_the_set_s_fonts() {
+    u_waits_for_save(
+        |look| draft_set(look, "source=font:Terminus\n".to_owned()),
+        vtium_config_core::using::words::fonts_not_active("big", 1),
     );
 }
 
-/// Esc during Use's countdown sends the start font back; leaving while
-/// that switch is still in flight sends no second switch, and waits for
-/// the answer, which then ends the TUI.
+/// A font set that only the draft holds and that is too long for Use's
+/// request, which a pick never makes, cannot go to the console: `u` says
+/// that Save installs it, and sends nothing.
 #[test]
-fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
-    let mut app = on_vtium(common::console_shared(Machine::Map));
-    let used = common::use_look(&mut app);
-    assert!(
-        matches!(used.as_slice(), [Effect::Trial { .. }, Effect::Wait(t)] if *t == using::TICK),
-        "{used:?}"
+fn u_on_a_look_whose_draft_font_set_is_too_long_to_carry_says_save_installs_it_first() {
+    let comment = format!("# {}\n", "x".repeat(vtium_term::LOOK_TRIAL_MAX));
+    u_waits_for_save(
+        |look| draft_set(look, format!("source=font:Terminus\n{comment}")),
+        live_words::use_after_save("draftset"),
     );
-    reply(&mut app, Reply::Font("proof".into()));
-    reply(&mut app, Reply::Font("trial:11:proof".into()));
-    reply(&mut app, Reply::Attributes);
-    assert!(app.live().using.is_some(), "the countdown runs");
-    let back = keys(&mut app, &["Esc"]);
-    assert_eq!(
-        back,
-        [Effect::Write(switch(&format!("back:{START}")))],
-        "Esc sends the start font back"
+}
+
+/// A font set that the draft replaces draws as it is installed until
+/// Save, so `u` on a look that uses it says that Save installs it.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: Use draws only active resources, the installed ones.
+#[test]
+fn u_on_a_look_whose_installed_font_set_the_draft_replaces_says_save_installs_it_first() {
+    let shared = common::console_shared(Machine::Map);
+    assert!(shared.document().installed().frits.contains_key("proof"));
+    u_waits_for_save(
+        |look| {
+            vec![
+                Edit::FontSet {
+                    frit: "proof".to_owned(),
+                    edit: FontSetEdit::Keep("source=font:Terminus\n".to_owned()),
+                },
+                Edit::Conf(vec![ConfEdit::LookKey {
+                    name: look.to_owned(),
+                    key: "font-name",
+                    value: Some("proof".to_owned()),
+                }]),
+            ]
+        },
+        live_words::use_after_save("proof"),
     );
-    assert_eq!(
-        press(&mut app, Key::ctrl('c')),
-        [Effect::Wait(WAIT)],
-        "the switch back is in flight, so leaving sends nothing more"
+}
+
+/// The text of a color scheme of the tests' own.
+const SCHEME: &str = "background = #102030\nforeground = #f0f0f0\n";
+
+/// A color scheme that the draft adds, or one it changes, draws only once
+/// Save installs it: vtium reads schemes from the installed folder. So
+/// `u` on a look that uses it, by its own `palette` or by the top
+/// level's, says that Save installs the scheme.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 4: Use draws only active resources, the installed ones.
+/// - ADR-1403 D5: a look's keys sit over the top level's, so a look that sets no palette draws the top level's.
+#[test]
+fn u_on_a_look_whose_color_scheme_the_draft_adds_or_changes_says_save_installs_it_first() {
+    let shared = common::console_shared(Machine::Map);
+    assert!(shared.document().installed().schemes.contains_key("dusk"));
+    for scheme in ["mine", "dusk"] {
+        u_waits_for_save(
+            |look| {
+                vec![
+                    Edit::Scheme {
+                        scheme: scheme.to_owned(),
+                        edit: SchemeEdit::Keep(SCHEME.to_owned()),
+                    },
+                    Edit::Conf(vec![ConfEdit::LookKey {
+                        name: look.to_owned(),
+                        key: "palette",
+                        value: Some(scheme.to_owned()),
+                    }]),
+                ]
+            },
+            live_words::scheme_after_save(scheme),
+        );
+    }
+    u_waits_for_save(
+        |look| {
+            vec![
+                Edit::Scheme {
+                    scheme: "dusk".to_owned(),
+                    edit: SchemeEdit::Keep(SCHEME.to_owned()),
+                },
+                Edit::Conf(vec![
+                    ConfEdit::LookKey {
+                        name: look.to_owned(),
+                        key: "palette",
+                        value: None,
+                    },
+                    ConfEdit::Top {
+                        key: "palette",
+                        value: Some("dusk".to_owned()),
+                    },
+                ]),
+            ]
+        },
+        live_words::scheme_after_save("dusk"),
     );
-    assert!(reply(&mut app, Reply::Font(START.into())).is_empty());
-    assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(0)]);
 }
 
 /// The built-in font's character cell at 16 pixels.
@@ -241,7 +317,7 @@ fn pixel() -> Picture {
 /// Answers the step the preview asked for with the picture of one pixel:
 /// the cell, then the picture; returns what the picture's arrival writes.
 fn pictured(app: &mut App, asked: &[Effect]) -> Vec<Effect> {
-    let [Effect::Cell { font, height }] = asked else {
+    let [Effect::Cell { font, height, .. }] = asked else {
         panic!("the preview asks for the cell first: {asked:?}");
     };
     let shot = app.event(Event::Helped(Helped::Celled {

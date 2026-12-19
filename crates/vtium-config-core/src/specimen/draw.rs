@@ -11,6 +11,15 @@ use vtium_font::{Cell, Face, Format, Script, Style, Variant, Width};
 
 use super::{Origin, PICTURE_MAX, Picture};
 
+/// The plain sample, the command-line coverage test, or the Fonts tab
+/// within its pixel limits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum View {
+    Plain,
+    Marked,
+    Fonts((u32, u32)),
+}
+
 /// The specimen's ink and paper.
 pub(super) const INK: [u8; 3] = [0xe8, 0xe8, 0xe8];
 /// The ink of a character the built-in font draws in the detailed
@@ -127,12 +136,12 @@ fn glyph_in(
 /// `max` pixels; the first `own` of `faces` are the frit's, and its
 /// superscripts and subscripts are drawn from `scripts` ([`glyph_in`]). A
 /// glyph wider than the cell, as a CJK character, takes two cells, as the
-/// console draws it. Where `marked`, each character shows where it comes
+/// console draws it. In the marked view, each character shows where it comes
 /// from: the built-in font's in grey, and a missing one as an empty grey
 /// box as wide as the character.
 pub(super) fn lay_out(
     faces: &[SetFace],
-    (own, marked): (usize, bool),
+    (own, view): (usize, View),
     lines: &[Vec<(char, Script)>],
     scripts: &[(Script, SetFace)],
     max: (u32, u32),
@@ -141,6 +150,11 @@ pub(super) fn lay_out(
         .first()
         .map(Face::cell)
         .ok_or(crate::words::HELPER_DREW_NOTHING)?;
+    let (foreground, paper) = if matches!(view, View::Fonts(_)) {
+        ([255; 3], [0; 3])
+    } else {
+        (INK, PAPER)
+    };
     let room = max.0.checked_div(cell.width).unwrap_or(0);
     // each line's glyphs and the cells each takes, as many as fit the room
     let laid: Vec<Vec<Placed>> = lines
@@ -150,16 +164,14 @@ pub(super) fn lay_out(
             line.iter()
                 .map(|&(c, script)| {
                     let glyph = glyph_in(faces, own, scripts, (c, script));
-                    let wide = u32::try_from(vtium_config_widgets::canvas::width(&c.to_string()))
-                        .unwrap_or(1)
-                        .clamp(1, 2);
+                    let wide = u32::from(super::columns(c));
                     let cells = glyph
                         .as_ref()
                         .map_or(wide, |g| g.width().div_ceil(cell.width.max(1)).clamp(1, 2));
-                    let (ink, boxed) = match marked.then(|| origin(faces, own, c)) {
+                    let (ink, boxed) = match (view == View::Marked).then(|| origin(faces, own, c)) {
                         Some(Origin::BuiltIn) => (MARK, false),
                         Some(Origin::Missing) => (MARK, c != ' '),
-                        _ => (INK, false),
+                        _ => (foreground, false),
                     };
                     Placed {
                         glyph,
@@ -187,7 +199,7 @@ pub(super) fn lay_out(
     )?;
     let shown = height.checked_div(cell.height).unwrap_or(0);
     let stride = usize::try_from(width).unwrap_or(0).saturating_mul(4);
-    let mut rgba: Vec<u8> = std::iter::repeat_n([PAPER[0], PAPER[1], PAPER[2], 255], {
+    let mut rgba: Vec<u8> = std::iter::repeat_n([paper[0], paper[1], paper[2], 255], {
         usize::try_from(width.saturating_mul(height)).unwrap_or(0)
     })
     .flatten()
@@ -206,7 +218,7 @@ pub(super) fn lay_out(
                     &mut rgba,
                     stride,
                     glyph,
-                    p.ink,
+                    (p.ink, paper),
                     (left, top),
                     (span, cell.height),
                 );
@@ -278,28 +290,14 @@ fn paint(
     rgba: &mut [u8],
     stride: usize,
     glyph: &vtium_font::Glyph,
-    ink: [u8; 3],
+    (ink, paper): ([u8; 3], [u8; 3]),
     at: (u32, u32),
     size: (u32, u32),
 ) {
     let (left, top) = at;
     for y in 0..glyph.height().min(size.1) {
         for x in 0..glyph.width().min(size.0) {
-            let Some(px) = glyph.pixel(x, y) else {
-                continue;
-            };
-            // coverage, or premultiplied color over the paper
-            let (alpha, color) = match glyph.format() {
-                Format::Mask => (px.first().copied().unwrap_or(0), ink),
-                Format::Rgba => (
-                    px.get(3).copied().unwrap_or(0),
-                    [
-                        px.first().copied().unwrap_or(0),
-                        px.get(1).copied().unwrap_or(0),
-                        px.get(2).copied().unwrap_or(0),
-                    ],
-                ),
-            };
+            let color = over(glyph, x, y, ink, paper);
             let at = usize::try_from(top.saturating_add(y))
                 .unwrap_or(0)
                 .saturating_mul(stride)
@@ -308,18 +306,8 @@ fn paint(
                         .unwrap_or(0)
                         .saturating_mul(4),
                 );
-            for (i, &c) in color.iter().enumerate() {
-                let paper = u32::from(PAPER.get(i).copied().unwrap_or(0));
-                let a = u32::from(alpha);
-                let ink = match glyph.format() {
-                    Format::Mask => u32::from(c).saturating_mul(a) / 255,
-                    Format::Rgba => u32::from(c),
-                };
-                let value =
-                    ink.saturating_add(paper.saturating_mul(255u32.saturating_sub(a)) / 255);
-                if let Some(slot) = rgba.get_mut(at.saturating_add(i)) {
-                    *slot = u8::try_from(value.min(255)).unwrap_or(255);
-                }
+            if let Some(rgb) = rgba.get_mut(at..at.saturating_add(3)) {
+                rgb.copy_from_slice(&color);
             }
         }
     }

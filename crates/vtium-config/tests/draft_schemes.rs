@@ -12,6 +12,7 @@
 
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::schemes::words as sw;
 use vtium_testscript as script;
 
 use std::os::unix::fs::PermissionsExt;
@@ -26,7 +27,7 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 /// The stand-in console: `check-config` passes every file.
 const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n[look evening]\npalette = dusk\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n[look evening]\npalette = dusk\n";
 
 /// The installed scheme dusk, which the look evening names.
 const DUSK: &str = "background = #101010\nforeground = #e0e0e0\n";
@@ -92,8 +93,13 @@ impl Fixture {
     }
 
     fn run(&self, args: &[&str]) -> Ran {
+        self.run_in(&self.targets(), args)
+    }
+
+    /// Runs the binary with `args`, installing to `targets`.
+    fn run_in(&self, targets: &Targets, args: &[&str]) -> Ran {
         let mut c: Command = home::command(BIN);
-        c.args(self.targets().options())
+        c.args(targets.options())
             .arg("--sys")
             .arg(self.path("sys"))
             .arg("--udev-data")
@@ -259,18 +265,16 @@ fn install_refuses_a_scheme_vtium_cannot_read() {
     let ran = f.run(&["install"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.out.contains(
-            "The color scheme mine is not installed, because vtium cannot read its line 2: The color number"
-        ),
+        ran.out
+            .contains(&sw::unreadable_line("mine", 2, "The color number")),
         "{}{}",
         ran.out,
         ran.err
     );
     // the install's own check refuses the draft before the privileged step
     assert!(
-        ran.err.contains(
-            "nothing installed: draft desk holds a color scheme change that cannot be installed."
-        ),
+        ran.err
+            .contains(&vtium_config_core::words::scheme_refused("desk")),
         "{}{}",
         ran.out,
         ran.err
@@ -296,9 +300,7 @@ fn apply_refuses_a_bundle_whose_scheme_vtium_cannot_read() {
     let ran = f.apply(&plan);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(
-            "The color scheme mine is not installed, because vtium cannot read its line 2: "
-        ),
+        ran.err.contains(&sw::unreadable_line("mine", 2, "")),
         "{}{}",
         ran.out,
         ran.err
@@ -357,8 +359,11 @@ fn install_refuses_to_remove_a_scheme_a_look_names() {
     f.keep("dusk.removed", "");
     let ran = f.run(&["install"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    let named = "The color scheme dusk is not removed, because `palette` in `[look evening]`, vtium.conf line 8, uses it.";
-    assert!(ran.out.contains(named), "{}{}", ran.out, ran.err);
+    let named = sw::named(
+        "dusk",
+        &vtium_config_core::apply::words::named_in_look("palette", "evening", 8),
+    );
+    assert!(ran.out.contains(&named), "{}{}", ran.out, ran.err);
     let plan = Plan {
         removals: vec![vtium_config::draft::Removal {
             path: f.path("etc/palettes/dusk.palette"),
@@ -368,7 +373,7 @@ fn install_refuses_to_remove_a_scheme_a_look_names() {
     };
     let ran = f.apply(&plan);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
-    assert!(ran.err.contains(named), "{}{}", ran.out, ran.err);
+    assert!(ran.err.contains(&named), "{}{}", ran.out, ran.err);
     assert_eq!(f.read("etc/palettes/dusk.palette").as_deref(), Some(DUSK));
 }
 
@@ -385,9 +390,11 @@ fn install_refuses_a_palette_folder_others_can_write() {
     std::fs::set_permissions(&palettes, std::fs::Permissions::from_mode(0o755)).expect("the mode");
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no color scheme in ROOT/etc/palettes, so the install writes none there"
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&sw::folder_refused(
+            &"ROOT/etc/palettes",
+            &"ROOT/etc/palettes",
+            &""
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -504,13 +511,13 @@ fn a_look_that_names_a_scheme_only_the_draft_adds_installs() {
     let draft = f.path("home/config/vtium/drafts/desk.conf");
     let naming = |scheme: &str| {
         format!(
-            "font-size=12\nversion = 1\n[look big]\npalette = {scheme}\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+            "font-size=12\nversion = 1\n[look big]\npalette = {scheme}\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
         )
     };
     f.desk();
     // a look that names a scheme nobody adds is refused
     std::fs::write(&draft, naming("vtium-test-nobody")).expect("the draft");
-    let refused = f.run(&["install", "--force"]);
+    let refused = f.run(&["install"]);
     assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
     assert!(
         refused
@@ -610,4 +617,134 @@ fn flow_diff_and_flow_json_count_the_draft_s_color_schemes() {
     );
     let lost = f.ok(&["revert", "--dry-run"]).out;
     assert!(lost.contains(", and 3 color scheme changes"), "{lost}");
+}
+
+/// `scheme keep` takes back the mark that `scheme rm` puts on a scheme of
+/// the person's own, with the change and the sentence of `r` on a marked
+/// scheme in the Looks tab. On a scheme with no mark it writes nothing, and
+/// it refuses a name that no scheme has.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every action has a command, and both run the same code.
+#[test]
+fn scheme_keep_takes_back_the_mark_of_scheme_rm() {
+    let f = fixture("keep", true);
+    f.desk();
+    let removed = f.ok(&["scheme", "rm", "old"]);
+    assert!(removed.out.contains(&sw::removed("old")), "{}", removed.out);
+    assert_eq!(f.held(), ["old.removed"]);
+    let kept = f.ok(&["scheme", "keep", "old"]);
+    assert!(
+        kept.out.contains(&sw::removal_taken_back("old")),
+        "{}",
+        kept.out
+    );
+    assert_eq!(f.held(), Vec::<String>::new());
+    assert!(
+        !f.read("home/config/vtium/drafts/desk.batch")
+            .unwrap_or_default()
+            .contains("old.palette"),
+        "the deactivation goes with the mark"
+    );
+    let again = f.ok(&["scheme", "keep", "old"]);
+    assert!(again.out.contains(&sw::unchanged("old")), "{}", again.out);
+    let none = f.run(&["scheme", "keep", "nosuch"]);
+    assert_eq!(none.status, 1, "{}{}", none.out, none.err);
+    assert!(
+        none.err.contains(&sw::no_such_scheme("nosuch")),
+        "{}",
+        none.err
+    );
+}
+
+/// `--dry-run` on a scheme command prints each color scheme file the
+/// change moves, as the draft leaves the file before the change and after
+/// it, below the difference to vtium.conf, and writes nothing: a new
+/// scheme as added lines, a removed one as removed lines, and a changed
+/// color as its line before and after.
+#[test]
+fn a_dry_run_of_a_scheme_command_shows_each_scheme_file_it_moves() {
+    let f = fixture("dry-run", true);
+    f.desk();
+    let add = f.ok(&["scheme", "add", "mine", "--dry-run"]);
+    assert!(
+        add.out.contains(concat!(
+            "--- ROOT/etc/palettes/mine.palette\n",
+            "+++ ROOT/etc/palettes/mine.palette (after)\n",
+        )),
+        "{}",
+        add.out
+    );
+    assert!(add.out.contains("\n+palette = 1=#"), "{}", add.out);
+    assert_eq!(f.held(), Vec::<String>::new());
+    let rm = f.ok(&["scheme", "rm", "old", "--dry-run"]);
+    assert!(
+        rm.out.contains(concat!(
+            "--- ROOT/etc/palettes/old.palette\n",
+            "+++ ROOT/etc/palettes/old.palette (after)\n",
+            "@@ line 1\n-background = #000000\n",
+        )),
+        "{}",
+        rm.out
+    );
+    assert_eq!(f.held(), Vec::<String>::new());
+    f.ok(&["scheme", "add", "mine"]);
+    let made = std::fs::read_to_string(f.folder().join("mine.palette")).expect("the new scheme");
+    let set = f.ok(&["scheme", "set", "mine", "--color", "1=#ff5555", "--dry-run"]);
+    assert!(
+        set.out.contains("--- ROOT/etc/palettes/mine.palette\n"),
+        "{}",
+        set.out
+    );
+    assert!(set.out.contains("\n+palette = 1=#ff5555\n"), "{}", set.out);
+    assert!(set.out.contains("\n-palette = 1=#"), "{}", set.out);
+    assert_eq!(
+        std::fs::read_to_string(f.folder().join("mine.palette")).ok(),
+        Some(made),
+        "a dry run writes nothing"
+    );
+}
+
+/// A configuration directory named through a symbolic link and `..` names
+/// the palette folder the kernel reaches, so the draft's activation of a
+/// new scheme is a line that the batch reader takes, and the draft opens
+/// again. One that does not exist and holds `..` refuses the scheme
+/// command, and says why.
+///
+/// References:
+/// - ADR-1205 D4: a batch line names a file by an absolute path with no `..`.
+#[test]
+fn a_configuration_directory_through_a_link_and_dots_names_the_folder_the_kernel_reaches() {
+    let f = fixture("link-dots", true);
+    f.desk();
+    std::fs::create_dir_all(f.path("deep/x")).expect("a folder");
+    std::os::unix::fs::symlink(f.path("deep/x"), f.path("hop")).expect("a link");
+    let through = Targets {
+        configdir: f.path("hop/../../etc"),
+        ..f.targets()
+    };
+    let added = f.run_in(&through, &["scheme", "add", "mine"]);
+    assert_eq!(added.status, 0, "{}{}", added.out, added.err);
+    let palette = std::fs::canonicalize(f.path("etc"))
+        .expect("etc")
+        .join("palettes/mine.palette");
+    let batch = f
+        .read("home/config/vtium/drafts/desk.batch")
+        .unwrap_or_default();
+    assert!(batch.contains(palette.to_str().expect("a path")), "{batch}");
+    let flow = f.run_in(&through, &["flow"]);
+    assert_eq!(flow.status, 0, "{}{}", flow.out, flow.err);
+    let missing = Targets {
+        configdir: f.path("gone/../nowhere"),
+        ..f.targets()
+    };
+    let refused = f.run_in(&missing, &["scheme", "add", "other"]);
+    assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
+    assert!(
+        refused
+            .err
+            .contains(&sw::dotted_configdir(&"ROOT/gone/../nowhere")),
+        "{}",
+        refused.err
+    );
 }

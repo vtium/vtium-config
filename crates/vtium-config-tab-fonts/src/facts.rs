@@ -34,6 +34,7 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::batch;
 use vtium_config_core::discover::Described;
 use vtium_config_core::fontuse::State;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -71,27 +72,30 @@ fn state_fact(state: &State) -> FactLine {
     line
 }
 
-/// The facts of `sel`, where Space does `space`.
+/// The facts of `sel`, where Space does `space`, among the fonts for text
+/// where `text` says so.
 pub fn lines(
     known: &Known,
     shared: &Shared,
     sel: Sel,
     space: &Space,
     width: usize,
+    filter: Filter,
+    mode: crate::list::Organization,
 ) -> Vec<FactLine> {
+    if filter == Filter::Text
+        && let Sel::Node(id) = sel
+        && let Some(row) = known.text_row(id)
+    {
+        return text_family(known, shared, row, space, width);
+    }
     match sel {
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.files().len(), fonts.waiting().count()) {
-                // the one sentence on the filter line wraps, as nothing
-                // else holds it
-                if l == words::FILTER_LEAVES_OUT {
-                    for part in canvas::wrap(&l, width.max(8), usize::MAX) {
-                        out.push(vec![(part, Role::Row)]);
-                    }
-                } else {
-                    out.push(vec![(l, Role::Row)]);
+            for l in words::filter_facts(fonts.waiting().count(), filter, mode) {
+                for part in canvas::wrap(&l, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
                 }
             }
             if let Some(note) = &fonts.note {
@@ -100,13 +104,98 @@ pub fn lines(
             }
             out
         }
+        Sel::Group(branch) => {
+            let mut out = vec![vec![(branch.heading(), Role::Heading)]];
+            out.push(vec![(words::SECTION_HINT.to_owned(), Role::Dim)]);
+            if matches!(branch, list::Branch::Group {root, child} if child.unwrap_or(root) == Filter::Cjk)
+            {
+                out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);
+            }
+            let scripts = branch.scripts(known, shared);
+            if !scripts.is_empty() {
+                out.push(Vec::new());
+                for part in canvas::wrap(&scripts, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
+                }
+            }
+            out
+        }
+        Sel::Files => vec![vec![(words::FILE_HINT.to_owned(), Role::Dim)]],
         Sel::Activate => activate(known),
+        Sel::Hidden => vec![vec![(words::HIDDEN_GROUP.to_owned(), Role::Dim)]],
         Sel::Node(id) => known
             .node_entry(id)
             .map_or_else(Vec::new, |e| node(known, shared, e, space, width)),
         Sel::Item(item) => font(known, shared, item, width, false),
         Sel::Active(item) => font(known, shared, item, width, true),
     }
+}
+
+/// The facts of a family among the fonts for text, enough to decide what
+/// to do with it: its styles, its state in one word, the looks that use
+/// it, and what Space does. Its card and the tree by file type give the
+/// rest.
+fn text_family(
+    known: &Known,
+    shared: &Shared,
+    row: &crate::text::TextRow,
+    space: &Space,
+    width: usize,
+) -> Vec<FactLine> {
+    let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
+    let styles = row.styles(known);
+    if !styles.is_empty() {
+        out.push(fact(words::STYLES, styles));
+    }
+    out.push(vec![
+        (
+            format!("{:<width$}", words::STATE, width = words::LABEL),
+            Role::Dim,
+        ),
+        (
+            row.label(shared).to_owned(),
+            crate::card::state_role(row.state),
+        ),
+    ]);
+    let reserved = row.reserved(shared);
+    if reserved {
+        out.push(vec![(words::RESERVED_FONT.to_owned(), Role::Dim)]);
+    }
+    let mut users = Vec::new();
+    for &at in &row.items {
+        if let Some(&item) = known.items.get(at) {
+            for u in known.users(shared, item) {
+                if !users.contains(u) {
+                    users.push(u.clone());
+                }
+            }
+        }
+    }
+    out.push(fact(words::USED_BY, words::users(&users, 3)));
+    out.push(Vec::new());
+    if row.hidden(shared) {
+        out.push(vec![(words::SHOW_HINT.to_owned(), Role::Dim)]);
+        return out;
+    }
+    let hint = match (space, row.pending_copy(shared)) {
+        (Space::Changes(files), _) if !files.home.is_empty() => words::INSTALL_HINT,
+        (_, Some((_, hint))) => hint,
+        (Space::Changes(files), _)
+            if files.deactivate && row.state == vtium_config_core::fontpick::FontState::Ready =>
+        {
+            words::AVAILABLE
+        }
+        (Space::Changes(files), _) => words::family_hint(files.deactivate),
+        (Space::Off(m) | Space::Why(m), _) => &m.line,
+    };
+    for part in canvas::wrap(hint, width.max(8), usize::MAX) {
+        out.push(vec![(part, Role::Dim)]);
+    }
+    out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
+    if !reserved {
+        out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
+    }
+    out
 }
 
 /// The facts of the node at the entry `e`: a family's, or a group's.
@@ -124,11 +213,14 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
         .collect();
     let mut out: Vec<FactLine> = vec![vec![(n.name.clone(), Role::Heading)], Vec::new()];
     if n.level != Level::Family {
+        if let Some(item @ Item::BuiltIn(_)) = known.node_sample(e) {
+            return font(known, shared, item, width, false);
+        }
         if !over.is_empty() {
             out.push(fact(words::KIND, over.join(" › ")));
         }
         if n.level == Level::Top(Top::Active) {
-            out.push(fact(words::FONTS_LABEL, words::fonts(fonts)));
+            out.push(fact(words::FONTS_LABEL, words::files(fonts)));
             out.push(fact(words::FAMILIES, words::families(n.families)));
             out.push(Vec::new());
             for part in canvas::wrap(words::ACTIVE_FACTS, width.max(8), usize::MAX) {
@@ -136,7 +228,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             }
             return out;
         }
-        out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        if fonts > 0 {
+            out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        }
         if matches!(n.level, Level::Top(Top::Kind(_)) | Level::Class(_)) {
             out.push(fact(words::FAMILIES, words::families(n.families)));
         }
@@ -180,15 +274,24 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
             .tree
             .under(&known.layout, e)
             .iter()
-            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { .. })))
+            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { own: false, .. })))
             .count(),
     };
-    let trust = if untrusted == 0 {
-        words::TRUSTED.to_owned()
+    // a family in the home folder is no trust problem: it needs an
+    // install for everyone, which Space's hint below offers
+    if matches!(space, Space::Changes(files) if !files.home.is_empty()) && untrusted == 0 {
+        out.push(more(
+            vtium_config_core::fontuse::words::HOME_DRAWS,
+            Role::Row,
+        ));
     } else {
-        words::fail_trust(untrusted)
-    };
-    out.push(fact(words::TRUST, trust));
+        let trust = if untrusted == 0 {
+            words::TRUSTED.to_owned()
+        } else {
+            words::fail_trust(untrusted)
+        };
+        out.push(fact(words::TRUST, trust));
+    }
     let mut users = Vec::new();
     for at in known.tree.under(&known.layout, e) {
         if let Some(&item) = known.items.get(at) {
@@ -201,9 +304,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     }
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
-        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
-        Space::Install { paths, .. } => words::install_hint(paths.len()),
-        Space::Says(m) | Space::Off(m) => m.line.clone(),
+        Space::Changes(files) if !files.home.is_empty() => words::INSTALL_HINT.to_owned(),
+        Space::Changes(files) => words::family_hint(files.deactivate).to_owned(),
+        Space::Off(m) | Space::Why(m) => m.line.clone(),
     };
     out.push(Vec::new());
     out.push(vec![(hint, Role::Dim)]);
@@ -245,7 +348,24 @@ fn activate(known: &Known) -> Vec<FactLine> {
         words::STAYS_OFF,
         named(&|s: &State| matches!(s, State::TurnedOff(_))),
     );
-    group(words::CANNOT, named(&|s: &State| s.reason().is_some()));
+    group(
+        words::CANNOT,
+        named(&|s: &State| {
+            s.reason().is_some() && !matches!(s, State::FailsTrust { own: true, .. })
+        }),
+    );
+    // the fonts in the home folder, each once however many files it has,
+    // and what they need, once
+    let home = known.used().in_home();
+    if !home.is_empty() {
+        out.push(vec![(words::IN_HOME.to_owned(), Role::Heading)]);
+        out.extend(
+            home.into_iter()
+                .map(|f| vec![(format!("  {f}"), Role::Row)]),
+        );
+        out.push(vec![(words::HOME_LIST.to_owned(), Role::Dim)]);
+        out.push(Vec::new());
+    }
     if known.counts().not_active > 0 {
         out.push(vec![(words::ACTIVATE_FOOT.to_owned(), Role::Dim)]);
     }
@@ -293,7 +413,8 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 None => out.push(vec![(words::DESCRIBING.to_owned(), Role::Dim)]),
                 Some(Described::Font(d)) => {
                     if let Some(face) = d.faces.first() {
-                        let mut kind = words::drawn(face.outline, face.monospaced);
+                        let mut kind =
+                            vtium_config_core::found::words::drawn(face.outline, face.monospaced);
                         for g in &face.groups {
                             kind.push_str(", ");
                             kind.push_str(g.name());
@@ -357,7 +478,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 return out;
             }
             let hint = match state {
-                Some(State::FailsTrust { own: true, .. }) => Some(words::install_hint(1)),
+                Some(State::FailsTrust { own: true, .. }) => Some(words::INSTALL_HINT.to_owned()),
                 Some(State::NotActive) if !users.is_empty() => {
                     Some(words::ACTIVATE_HINT.to_owned())
                 }
@@ -383,7 +504,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
             if listed {
                 out.push(fact(words::FROM, words::BUILT_IN_FROM));
                 out.push(Vec::new());
-                for part in canvas::wrap(words::SPACE_BUILT_IN, width.max(8), usize::MAX) {
+                for part in canvas::wrap(words::BUILT_IN_HINT, width.max(8), usize::MAX) {
                     out.push(vec![(part, Role::Dim)]);
                 }
             }
@@ -429,12 +550,38 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
     out
 }
 
+/// `lines` wrapped in `width` cells, so a fact, a reason or a hint ends
+/// with its last word: a line of a label and a value goes on under the
+/// value, and a line of one span under its own first character.
+///
+/// References:
+/// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
+///   its column, and a message never ends in an ellipsis.
+pub fn wrapped(lines: Vec<FactLine>, width: usize) -> Vec<FactLine> {
+    lines
+        .into_iter()
+        .flat_map(|line| {
+            // under a label's value, or two cells in from where the line
+            // starts, as under a font's name
+            let indent = match line.as_slice() {
+                [(label, _), _, ..] if canvas::cells(label) == words::LABEL => words::LABEL,
+                [(text, _), ..] => match text.chars().take_while(|c| *c == ' ').count() {
+                    0 => 0,
+                    n => n.saturating_add(2),
+                },
+                [] => 0,
+            };
+            canvas::wrap_spans(line, width, indent)
+        })
+        .collect()
+}
+
 /// The text of `line`, its spans joined.
 pub fn text(line: &FactLine) -> String {
     line.iter().map(|(t, _)| t.as_str()).collect()
 }
 
-/// Whether any of `lines` is wider than `cells`, so the pane cuts it.
+/// Whether any of `lines` is wider than `cells`, so the pane wraps it.
 pub fn cut(lines: &[FactLine], cells: usize) -> bool {
     lines.iter().any(|l| canvas::cells(&text(l)) > cells)
 }

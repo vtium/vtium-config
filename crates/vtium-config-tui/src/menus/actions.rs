@@ -29,6 +29,9 @@ const READ_DEVICES_TAB: &str = "flow";
 /// the font file the open tab highlights.
 pub const SYSTEM_FONT: &str = "actions.system-font";
 
+/// Clears the sudo timestamp for this terminal.
+pub const FORGET_SUDO: &str = "actions.forget-sudo";
+
 /// The Actions menu's lines, with `tab_items`, the open tab's own items,
 /// after them. `node` is the open tab's node: only the Flow tab reads the
 /// devices on `d`, so only there does the menu show `d` beside Read

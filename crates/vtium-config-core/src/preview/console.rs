@@ -8,7 +8,7 @@
 //! The console draws them in the font it draws now, so after `u` they show
 //! the look's font, and the sample screen's colors are the console's own
 //! palette. The Looks tab's sample is drawn so only in a vtium console that
-//! shows no pictures, or at an automatic size. Another terminal draws none
+//! shows no pictures. Another terminal draws none
 //! of them: there the preview is a picture, or a line that describes the
 //! font.
 //!
@@ -18,7 +18,7 @@
 use vtium_config_widgets::canvas::{self, Row, put, span};
 use vtium_config_widgets::color::{Color, Style};
 
-use super::{Place, Preview, words};
+use super::{Article, Place, Preview, words};
 
 /// The sample content of the Looks and Effects tabs' preview, one line a
 /// row, each run of text with its style: a shell prompt, a short listing,
@@ -90,18 +90,91 @@ pub fn sample_rows() -> Vec<Row> {
     ]
 }
 
+/// The same page in the console and the picture the helper draws.
+///
+/// References:
+/// - ADR-1517 D5: the visual review's font and language tests.
+pub fn article_rows(article: Article) -> Vec<Row> {
+    match article {
+        Article::Standard | Article::Matched { .. } => sample_rows(),
+        Article::Styles => styles(),
+        Article::Symbols => symbols(),
+        Article::Scripts => scripts(),
+    }
+}
+
+fn styles() -> Vec<Row> {
+    let mut rows = Vec::new();
+    let weight = |bold, italic| Style {
+        bold,
+        italic,
+        ..Style::PLAIN
+    };
+    for (style, label) in [
+        (Style::PLAIN, words::REGULAR),
+        (weight(true, false), words::BOLD),
+        (weight(false, true), words::ITALIC),
+        (weight(true, true), words::BOLD_ITALIC),
+    ] {
+        rows.push(vec![
+            span(label, Style::text(Color::BrightCyan)),
+            span(words::TEST_TEXT, style),
+        ]);
+    }
+    rows.push(Vec::new());
+    rows.extend(words::interface_rows());
+    rows
+}
+
+fn symbols() -> Vec<Row> {
+    use vtium_script_samples::{Attribute, attribute, terminal};
+    let mut rows = Vec::new();
+    for &line in attribute(Attribute::BoxDrawing) {
+        rows.push(vec![span(line, Style::text(Color::BrightGreen))]);
+    }
+    for (title, lines) in [
+        (words::TERMINAL, terminal()),
+        (words::ICONS, attribute(Attribute::NerdFonts)),
+        (words::SEPARATORS, attribute(Attribute::Powerline)),
+        (words::EMOJI, attribute(Attribute::ColorEmoji)),
+        (words::LEGACY, attribute(Attribute::Legacy)),
+    ] {
+        if let Some(&line) = lines.first() {
+            rows.push(vec![
+                span(title, Style::text(Color::Yellow)),
+                span(line, Style::PLAIN),
+            ]);
+        }
+    }
+    rows
+}
+
+fn scripts() -> Vec<Row> {
+    use vtium_script_samples::alphabet;
+    let mut rows = Vec::new();
+    for script in words::TEST_SCRIPTS {
+        if let Some(&line) = alphabet(script).first() {
+            rows.push(vec![
+                span(format!("{script:<12}"), Style::text(Color::BrightCyan)),
+                span(line, Style::PLAIN),
+            ]);
+        }
+    }
+    rows
+}
+
 /// The sample screen laid out at `grid`, columns by rows, its content from
 /// the top left: each row holds `cols` characters, the sample's text cut
 /// at the right edge, then blanks.
-pub fn sample_screen((cols, rows): (usize, usize)) -> Vec<Row> {
-    let lines = sample_rows();
+pub fn sample_screen((cols, rows): (usize, usize), article: Article) -> Vec<Row> {
+    let lines = article_rows(article);
     (0..rows)
         .map(|y| {
             let mut row: Row = Vec::new();
             put(&mut row, 0, &" ".repeat(cols), Style::PLAIN);
             let mut x = 0usize;
             for s in lines.get(y).into_iter().flatten() {
-                let shown: String = s.text.chars().take(cols.saturating_sub(x)).collect();
+                let shown = canvas::fit(&s.text, cols.saturating_sub(x));
                 x = put(&mut row, x, &shown, s.style);
             }
             row
@@ -127,7 +200,7 @@ pub fn lines(preview: &Preview<'_>, shown: Shown) -> Vec<Row> {
         return Vec::new();
     }
     match shown {
-        Shown::Sample => sample_rows(),
+        Shown::Sample => article_rows(preview.article),
         Shown::Detail => crate::specimen::detail_lines(&preview.facts.locale)
             .into_iter()
             .map(|line| vec![span(line, Style::PLAIN)])

@@ -10,20 +10,29 @@
 //! own, mode 0644, in a folder `trial/` of mode 0755 in that VT's run
 //! directory ([`Staged`]), puts the files the draft adds in place, and
 //! sends `trial`. Until vtium answers its first `ok`, `apply` says which
-//! VT to switch to; from that answer it counts down 10 s and says the
-//! seconds left ([`Trial::run`]).
+//! VT to switch to; from that answer it says to press `k` there and waits
+//! for the trial's outcome ([`Trial::run`]). vtium counts the countdown
+//! in its banner, and `apply` counts nothing of its own.
+//!
+//! vtium answers `runs` in place of a first `ok` when that VT already runs
+//! every change of the candidate, as after a person confirmed the same
+//! look with Use. vtium then tries nothing, and `apply` installs as where
+//! no trial runs, and says so.
 //!
 //! On `kept`, `apply` writes `/etc/vtium` and sends `installed`, then
 //! asks that vtium to reload, so it reads the files written after `k`; or
-//! it sends `revert` when a write fails before the new vtium.conf and
-//! batch file are in place. A removal that fails after them leaves the
-//! trial kept, since vtium then runs what `/etc/vtium` holds. From `kept` to its own end, `apply` holds
+//! it closes the trial's connection when a write fails before the new
+//! vtium.conf and batch file are in place, which sends vtium back. A
+//! removal that fails after them leaves the trial kept, since vtium then
+//! runs what `/etc/vtium` holds. From `kept` to its own end, `apply` holds
 //! Ctrl-C and the signals that would end it, so that none stops it half
-//! way through the writes or the step on the VTs ([`Listen`]). When the countdown ends, it sends
-//! `revert`. When vtium answers `error reverted` or closes the
+//! way through the writes or the step on the VTs ([`Listen`]). When vtium
+//! answers `error reverted` or `error timed-out`, or closes the
 //! connection, or Ctrl-C stops `apply`, the trial ended without `k`:
 //! `apply` writes nothing to `/etc/vtium`, removes what it staged and the
-//! files it added, and says so. A vtium that answers the trial with
+//! files it added, and says so. On Ctrl-C, `apply` closes its side of the
+//! connection and waits a moment for vtium to close its own, so vtium has
+//! gone back before the files go. A vtium that answers the trial with
 //! `error unknown-request` is older than the trial, and `apply` installs
 //! as it did before the trial, and says so. Any other answer refuses the
 //! trial, and `apply` says the answer's sentence and cleans up.
@@ -31,21 +40,30 @@
 //! `apply` prints a line for each step of the trial, which the TUI's Save
 //! reads back, as it reads the `vts` lines: `trial wait N` once it has
 //! sent `trial` to the vtium on VT N, `trial shown N` at the first `ok`,
-//! and one of `trial kept N`, `trial reverted N`, `trial closed N`,
-//! `trial stopped N`, `trial refused N ANSWER`, `trial older N`, or
-//! `trial none` where no vtium with a control socket runs. Each line has
-//! a sentence beside it for the person.
+//! and one of `trial kept N`, `trial runs N`, `trial reverted N`, `trial
+//! timed-out N`, `trial closed N`, `trial stopped N`, `trial refused N
+//! ANSWER`, `trial older N`, `trial none` where no vtium with a control
+//! socket runs, or `trial away` where the person saved away from the
+//! console. Each line has a sentence beside it for the person.
+//!
+//! Where the manifest says that the person saved away from the console, as
+//! over ssh, no key of theirs reaches vtium's banner. `apply`
+//! then tries nothing, installs, and asks no running vtium to reload, so
+//! the running sessions keep what they run and the next login on a VT
+//! takes the change.
 //!
 //! A preview of a path runs on the same staged candidate, with `preview`
-//! in place of `trial` ([`Trial::preview`]): vtium gives no first answer,
-//! always goes back, and answers `ok` where `k` was pressed. `apply` then
-//! writes nothing more, and prints `preview wait N` and the preview's end
-//! ([`super::preview`]).
+//! in place of `trial` ([`Trial::preview`]), naming the session that asked:
+//! vtium gives no first answer, and answers `ok` where `k` was pressed and
+//! kept the candidate for that session. `apply` then writes nothing more,
+//! and prints `preview wait N` and the preview's end ([`super::preview`]).
 //!
 //! References:
-//! - ADR-1401 D12, its note of 2026-12-03: the trial, the VT it runs on, the count from the notice, `kept` and `installed`, the files the draft adds, and the installs that run it.
+//! - ADR-1401 D12, its note of 2026-12-03: the trial, the VT it runs on, `kept` and `installed`, the files the draft adds, and the installs that run it.
+//! - The UI spec's rules on every screen, rule 5 (docs/design-notes/vtium-config/ui-spec/every-screen.md): vtium counts the countdown, `apply` reads the outcome on the control socket, and Save installs with no trial when the session already runs every change.
 //! - ADR-1401 D10: the trial's folder, which only root can write.
 //! - ADR-1401 D12, "A preview is a trial that always goes back".
+//! - The UI spec's Fonts and looks, decision 2 (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away from the console, the install runs no trial and leaves the running sessions.
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
@@ -70,13 +88,34 @@ pub(super) const CONF: &str = "vtium.conf";
 /// The candidate's batch file in [`FOLDER`].
 pub(super) const BATCH: &str = "batch.conf";
 
-/// How long the person has to press `k` once vtium shows the trial: the
-/// length of the font trial, which Save's screen counts down too.
-pub(super) const COUNT: Duration = crate::vts::TRIAL_COUNT;
+/// The run directory that holds each VT's for `targets`: for the system's
+/// directories, [`crate::places::run_dir`], which is `/run/vtium` and
+/// which a test build never takes from the host; for any other, such as a
+/// test's, `run` in the configuration directory. A test build takes the
+/// run directory that `places::with_run_dir` names on this thread first,
+/// for any targets, so that a test's control sockets have paths short
+/// enough for a Unix socket wherever its build sits. `None` where there is
+/// none, as for the system's directories in a test that names none.
+///
+/// References:
+/// - ADR-1401 D12, "A candidate is tried before it is kept": the trial is
+///   staged in `/run/vtium/<tty>/trial/`.
+pub(super) fn run_dir(targets: &super::Targets) -> Option<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = crate::places::run_dir() {
+        return Some(dir);
+    }
+    if targets.is_system() {
+        crate::places::run_dir()
+    } else {
+        Some(targets.configdir.join("run"))
+    }
+}
 
-/// How long `apply` waits for vtium's answer to `revert`. vtium goes back
-/// whether or not it answers, once the connection closes.
-const REVERT_WAIT: Duration = Duration::from_secs(2);
+/// How long `apply` waits for vtium to close the trial's connection once
+/// `apply` has closed its own side, or once it sent `installed`. vtium
+/// goes back, or keeps the candidate, whether or not the wait sees it.
+const END_WAIT: Duration = Duration::from_secs(2);
 
 /// The first word of each line `apply` prints for the trial.
 const LINE: &str = "trial";
@@ -88,11 +127,11 @@ pub(crate) const PREVIEW_LINE: &str = "preview";
 /// table, with room to spare.
 const ANSWER_MAX: usize = 16 * 1024;
 
-/// The time now, which the trial's countdown and its waits are measured
-/// from.
+/// The time now, which the waits for the end of the trial's connection
+/// are measured from.
 #[expect(
     clippy::disallowed_methods,
-    reason = "the trial's countdown is 10 s of the person's time, and its waits are bounded in time (ADR-1401 D12)"
+    reason = "the waits for the end of the trial's connection are bounded in time (ADR-1401 D12)"
 )]
 fn now() -> Instant {
     Instant::now()
@@ -119,7 +158,7 @@ pub(super) fn order(own: Option<u16>, shown: Option<u16>, running: &[u16]) -> Ve
 
 /// The VT number a run directory's name `ttyN` names.
 pub(super) fn vt_of(tty: &str) -> Option<u16> {
-    vtium_settings::grant::valid_tty(tty)
+    vtium_settings::run::valid_tty(tty)
         .then(|| tty.strip_prefix("tty")?.parse().ok())
         .flatten()
 }
@@ -228,7 +267,7 @@ impl Staged {
             if stat.st_uid != euid.as_raw() || stat.st_mode & 0o022 != 0 {
                 return Err(io::Error::new(
                     io::ErrorKind::PermissionDenied,
-                    words::GRANT_FOLDER_UNSAFE,
+                    words::RUN_FOLDER_UNSAFE,
                 ));
             }
             if euid.is_root() {
@@ -362,10 +401,17 @@ impl Listen {
     fn send(&self, request: Request) -> bool {
         rustix::net::send(
             &self.conn,
-            request.word().as_bytes(),
+            request.to_string().as_bytes(),
             rustix::net::SendFlags::NOSIGNAL,
         )
         .is_ok()
+    }
+
+    /// Closes `apply`'s side of the connection, which vtium reads as the
+    /// connection's end: a trial whose candidate `installed` has not kept
+    /// goes back.
+    fn close(&self) {
+        let _ = rustix::net::shutdown(&self.conn, rustix::net::Shutdown::Write);
     }
 
     /// An answer already waiting on the connection, without waiting.
@@ -377,9 +423,8 @@ impl Listen {
     }
 
     /// Waits for the next thing the trial hears, until `until` where it is
-    /// given, calling `each` at least every quarter of a second with the
-    /// time left.
-    fn hear(&mut self, until: Option<Instant>, each: &mut dyn FnMut(Duration)) -> Heard {
+    /// given.
+    fn hear(&mut self, until: Option<Instant>) -> Heard {
         loop {
             if let Some(heard) = self.take() {
                 return heard;
@@ -388,9 +433,6 @@ impl Listen {
             let left = until.map(|u| u.saturating_duration_since(now));
             if left == Some(Duration::ZERO) {
                 return Heard::Timeout;
-            }
-            if let Some(left) = left {
-                each(left);
             }
             let wait = left.map_or(Duration::from_millis(250), |l| {
                 l.min(Duration::from_millis(250))
@@ -437,9 +479,10 @@ pub(super) enum Ran {
     /// trial with [`Trial::installed`], or with [`Trial::revert`] when a
     /// write fails before the new vtium.conf and batch file are in place.
     Kept,
-    /// The vtium is older than the trial: `apply` installs as it did
-    /// before the trial.
-    Older,
+    /// The vtium is older than the trial, or already runs every change of
+    /// the candidate, so it tried nothing: `apply` installs as where no
+    /// trial runs.
+    Untried,
     /// The trial ended without `k`, or vtium refused it: `apply` writes
     /// nothing, removes what it added, and fails with the sentence.
     Ended(String),
@@ -481,12 +524,15 @@ impl Trial {
         })
     }
 
-    /// Runs the trial for `count` once vtium shows it, saying on `out`
-    /// what happens: sends `trial`, says which VT to switch to until vtium
-    /// answers its first `ok`, then the seconds left, and waits for `kept`.
-    /// On anything else it ends the trial: it sends `revert` where vtium
-    /// may still run the candidate, and says why the trial ended.
-    pub(super) fn run(&mut self, count: Duration, out: &mut dyn Write) -> Ran {
+    /// Runs the trial, saying on `out` what happens: sends `trial`, says
+    /// which VT to switch to until vtium answers its first `ok`, then that
+    /// `k` there keeps the new configuration, and waits for vtium's
+    /// outcome: `kept`, `error reverted` or `error timed-out`. vtium counts
+    /// the countdown, so the wait has no end of its own. A vtium that
+    /// already runs every change answers `runs` and tries nothing. On
+    /// anything else it ends the trial: it closes the connection where
+    /// vtium may still run the candidate, and says why the trial ended.
+    pub(super) fn run(&mut self, out: &mut dyn Write) -> Ran {
         let vt = self.vt;
         if !self.listen.send(Request::Trial) {
             return self.closed(out);
@@ -495,15 +541,21 @@ impl Trial {
         if shown_vt() != Some(vt) {
             line(out, &words::trial_switch(vt));
         }
-        match self.listen.hear(None, &mut |_| {}) {
+        match self.listen.hear(None) {
             Heard::Said(answer @ Answer::Ok(_)) => self.first = Some(answer),
             Heard::Said(Answer::Kept) => return self.kept(out),
+            Heard::Said(Answer::Runs) => {
+                line(out, &format!("{LINE} runs {vt}")); // not on screen: a line of apply's output that the TUI reads back
+                line(out, &words::trial_runs(vt));
+                return Ran::Untried;
+            }
             Heard::Said(Answer::UnknownRequest) => {
                 line(out, &format!("{LINE} older {vt}")); // not on screen: a line of apply's output that the TUI reads back
                 line(out, &words::trial_older(vt));
-                return Ran::Older;
+                return Ran::Untried;
             }
             Heard::Said(Answer::Reverted) => return self.reverted(out),
+            Heard::Said(Answer::TimedOut) => return self.timed_out(out),
             Heard::Said(answer) => {
                 line(out, &format!("{LINE} refused {vt} {answer}")); // not on screen: a line of apply's output that the TUI reads back
                 return Ran::Ended(crate::words::trial_said(vt, &answer));
@@ -512,24 +564,14 @@ impl Trial {
             Heard::Stopped => return self.stopped(out),
         }
         line(out, &format!("{LINE} shown {vt}")); // not on screen: a line of apply's output that the TUI reads back
-        line(out, &words::trial_shown(vt, count.as_secs()));
-        let until = now().checked_add(count);
-        let mut said = count.as_secs();
-        let heard = self.listen.hear(until, &mut |left| {
-            let secs = left
-                .as_secs()
-                .saturating_add(u64::from(left.subsec_nanos() > 0));
-            if secs < said && secs > 0 {
-                said = secs;
-                line(out, &words::trial_left(secs));
-            }
-        });
-        match heard {
+        line(out, &words::trial_shown(vt));
+        match self.listen.hear(None) {
             Heard::Said(Answer::Kept) => self.kept(out),
             Heard::Said(Answer::Reverted) => self.reverted(out),
-            Heard::Closed => self.closed(out),
+            Heard::Said(Answer::TimedOut) => self.timed_out(out),
+            Heard::Closed | Heard::Timeout => self.closed(out),
             Heard::Stopped => self.stopped(out),
-            Heard::Said(_) | Heard::Timeout => {
+            Heard::Said(_) => {
                 self.go_back();
                 self.reverted(out)
             }
@@ -547,6 +589,11 @@ impl Trial {
         Ran::Ended(crate::words::trial_said(self.vt, &Answer::Reverted))
     }
 
+    fn timed_out(&self, out: &mut dyn Write) -> Ran {
+        line(out, &format!("{LINE} timed-out {}", self.vt)); // not on screen: a line of apply's output that the TUI reads back
+        Ran::Ended(crate::words::trial_said(self.vt, &Answer::TimedOut))
+    }
+
     fn closed(&self, out: &mut dyn Write) -> Ran {
         line(out, &format!("{LINE} closed {}", self.vt)); // not on screen: a line of apply's output that the TUI reads back
         Ran::Ended(words::trial_closed(self.vt))
@@ -558,13 +605,14 @@ impl Trial {
         Ran::Ended(words::trial_stopped(self.vt))
     }
 
-    /// Sends `revert` and waits a moment for vtium's answer, so vtium runs
+    /// Closes `apply`'s side of the trial's connection, which sends vtium
+    /// back, and waits a moment for vtium to close its own, so vtium runs
     /// what it ran before once `apply` removes the files the draft added.
+    /// A signal that comes meanwhile ends nothing more.
     fn go_back(&mut self) {
-        if self.listen.send(Request::Revert) {
-            let until = now().checked_add(REVERT_WAIT);
-            let _ = self.listen.hear(until, &mut |_| {});
-        }
+        self.listen.close();
+        let until = now().checked_add(END_WAIT);
+        while !matches!(self.listen.hear(until), Heard::Closed | Heard::Timeout) {}
     }
 
     /// Ends a kept trial once `/etc/vtium` holds the candidate: sends
@@ -581,9 +629,9 @@ impl Trial {
     /// - ADR-1401 D12, its note of 2026-12-03: `installed` ends the trial, and vtium never runs a configuration that `/etc/vtium` does not hold.
     pub(super) fn installed(&mut self, out: &mut dyn Write) -> Option<crate::vts::Reload> {
         let ended = if self.listen.send(Request::Installed) {
-            let until = now().checked_add(REVERT_WAIT);
+            let until = now().checked_add(END_WAIT);
             loop {
-                match self.listen.hear(until, &mut |_| {}) {
+                match self.listen.hear(until) {
                     // a signal after k ends nothing
                     Heard::Stopped => {}
                     heard => break heard,
@@ -600,13 +648,25 @@ impl Trial {
         record(kept, self.first.as_ref(), crate::vts::reload(&self.socket))
     }
 
-    /// Ends a kept trial whose candidate could not all be written: sends
-    /// `revert`, says so on `out`, and removes what was staged.
+    /// Ends a kept trial whose candidate could not all be written: closes
+    /// the connection, which sends vtium back, says so on `out`, and
+    /// removes what was staged.
     pub(super) fn revert(&mut self, out: &mut dyn Write) {
         self.go_back();
         line(out, &format!("{LINE} reverted {}", self.vt)); // not on screen: a line of apply's output that the TUI reads back
         line(out, &words::trial_not_installed(self.vt));
         self.unstage();
+    }
+
+    /// Ends a kept trial whose candidate `apply` does not write, because
+    /// `path` changed while the trial ran: closes the connection, which
+    /// sends vtium back, says so on `out`, and removes what was staged. Returns the sentence that says
+    /// why nothing was installed.
+    pub(super) fn changed(&mut self, path: &Path, out: &mut dyn Write) -> String {
+        self.go_back();
+        line(out, &format!("{LINE} reverted {}", self.vt)); // not on screen: a line of apply's output that the TUI reads back
+        self.unstage();
+        words::changed_during_trial(path.display(), self.vt)
     }
 
     /// Removes what was staged, once.
@@ -616,25 +676,33 @@ impl Trial {
         }
     }
 
-    /// Runs a preview of the staged candidate, saying on `out` what
-    /// happens: sends `preview`, says which VT to switch to while that VT
-    /// is not on screen, and waits for vtium's answer, which comes once
-    /// its 10 s end or a key is pressed. vtium always goes back. `Ok` where
-    /// `k` was pressed, which vtium answers `ok`; otherwise why the path is
-    /// not kept. Ctrl-C, or a signal that ends `apply`, sends `revert`.
+    /// Runs a preview of the staged candidate for `session`, the session
+    /// that asked, saying on `out` what happens: sends `preview` with the
+    /// session, says which VT to switch to while that VT is not on screen,
+    /// and waits for vtium's answer, which comes once its 10 s end or a key
+    /// is pressed. `Ok` where `k` was pressed, which vtium answers `ok`:
+    /// vtium then runs the candidate for that session until it ends.
+    /// Otherwise vtium went back, and this says why the path is not kept.
+    /// Ctrl-C, or a signal that ends `apply`, closes the connection, which
+    /// sends vtium back unless `k` came first.
     ///
     /// References:
-    /// - ADR-1401 D12, "A preview is a trial that always goes back": `k` answers `ok`, and any other key or the end of the count `error reverted`.
-    pub(super) fn preview(&mut self, out: &mut dyn Write) -> Result<(), String> {
+    /// - The UI spec's rules on every screen, rule 4 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a confirmed route lasts as long as a confirmed look.
+    /// - ADR-1401 D12, its dated note of 2026-12-16: the preview's `k` keeps the change as rules 4 and 5 say.
+    pub(super) fn preview(
+        &mut self,
+        session: Option<vtium_settings::control::Session>,
+        out: &mut dyn Write,
+    ) -> Result<(), String> {
         let vt = self.vt;
-        if !self.listen.send(Request::Preview) {
+        if !self.listen.send(Request::Preview(session)) {
             return Err(self.preview_ended(out, "closed", words::preview_closed(vt)));
         }
         line(out, &format!("{PREVIEW_LINE} wait {vt}")); // not on screen: a line of apply's output that vtium-config reads back
         if shown_vt() != Some(vt) {
             line(out, &words::preview_switch(vt));
         }
-        match self.listen.hear(None, &mut |_| {}) {
+        match self.listen.hear(None) {
             Heard::Said(Answer::Ok(_)) => {
                 line(out, &format!("{PREVIEW_LINE} kept {vt}")); // not on screen: a line of apply's output that vtium-config reads back
                 line(out, &words::preview_kept(vt));
@@ -707,6 +775,13 @@ pub(super) fn none(out: &mut dyn Write) {
     line(out, words::TRIAL_NO_CONSOLE);
 }
 
+/// Says that the person saved away from the console, so the install runs
+/// without a trial and leaves the running sessions as they are.
+pub(super) fn away(out: &mut dyn Write) {
+    line(out, &format!("{LINE} away")); // not on screen: a line of apply's output that the TUI reads back
+    line(out, words::TRIAL_AWAY);
+}
+
 fn line(out: &mut dyn Write, text: &str) {
     let _ = writeln!(out, "{text}");
     let _ = out.flush();
@@ -716,6 +791,27 @@ fn line(out: &mut dyn Write, text: &str) {
 #[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
+
+    // A test build's system targets never reach the host's run directory:
+    // with no run directory named on the thread they have none, and with
+    // one named they have that one, so no test connects to or stages under
+    // a running vtium's `/run/vtium`.
+    #[test]
+    fn a_test_build_s_system_targets_reach_no_host_run_directory() {
+        let system = super::super::Targets::system();
+        assert!(system.is_system());
+        assert_eq!(run_dir(&system), None);
+        let base = std::env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join(format!("vtium-config-run-dir-{}", std::process::id()));
+        let named = crate::places::with_run_dir(&base, || run_dir(&system));
+        assert_eq!(named.as_deref(), Some(base.as_path()));
+        for dir in [run_dir(&system), named].into_iter().flatten() {
+            assert!(!dir.starts_with("/run"), "{}", dir.display());
+        }
+    }
 
     // The trial runs on the console's own VT where its vtium runs, else
     // on the VT shown where a vtium runs, else on the lowest VT that runs

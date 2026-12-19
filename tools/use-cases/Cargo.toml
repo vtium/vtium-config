@@ -1,5 +1,5 @@
 # The use-case reader of ADR-1516: it reads vtium-config's use cases, the
-# .case files under crates/vtium-config/tests/scenarios/cases/, and writes
+# .case files under crates/vtium-config/tests/acceptance/, and writes
 # each one's plan, which the stand-in runner of the scenario tests and tier
 # 3's runner both play. It also judges the checks of the files after a
 # step: the installed vtium.conf and batch.conf and the person's draft.
@@ -27,7 +27,14 @@ workspace = true
 vtium-settings.workspace = true
 # the macro steps a plan holds, written in the format's canonical text
 vtium-config-macro = { path = "../../crates/vtium-config-macro" }
+# the reader and writer of the baselines' unapproved list
+vtium-unapproved = { path = "../unapproved" }
 
 [dev-dependencies]
 # the font helper's own reader, which reads the fonts a plan writes
 vtium-font-helper.workspace = true
+# the frame that draws vtium-config's top row, and the buffer of cells it
+# draws into, so the tests of the top row's reading read each form the
+# frame draws; the version vtium-config builds
+vtium-config-widgets.workspace = true
+ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }

@@ -152,3 +152,121 @@ pub(super) fn plain(lines: &[&str]) -> Vec<Vec<(char, Script)>> {
         .map(|l| l.chars().map(|c| (c, Script::Baseline)).collect())
         .collect()
 }
+
+/// Extra characters come from a face's character map when it covers a
+/// script outside the sample collection, or only symbols.
+fn mapped(face: &crate::describe::Face, writing: Option<Filter>) -> String {
+    face.coverage
+        .iter()
+        .flat_map(|&(lo, hi)| lo..=hi)
+        .filter_map(char::from_u32)
+        .filter(|&c| !c.is_control() && !c.is_whitespace() && vtium_term::cluster_width(&[c]) > 0)
+        .filter(|&c| writing.is_none_or(|w| w.matches_char(c)))
+        .filter(|&c| writing.is_some() || !DETAIL.iter().any(|line| line.contains(c)))
+        .take(32)
+        .collect()
+}
+
+use crate::found::fonts::Filter;
+use crate::preview::Article;
+use vtium_script_samples::{Attribute, alphabet, attribute, terminal};
+
+fn feature_lines(group: Filter) -> &'static [&'static str] {
+    use crate::describe::Group;
+    attribute(match group {
+        Filter::Bitmap => Attribute::Bitmap,
+        Filter::Outline => Attribute::Outline,
+        Filter::Monospaced => Attribute::Monospaced,
+        Filter::Proportional => Attribute::Proportional,
+        Filter::Group(Group::NerdFonts) => Attribute::NerdFonts,
+        Filter::Group(Group::Powerline) => Attribute::Powerline,
+        Filter::Group(Group::ColorEmoji) => Attribute::ColorEmoji,
+        Filter::Group(Group::BoxDrawing) => Attribute::BoxDrawing,
+        Filter::Legacy => Attribute::Legacy,
+        _ => return &[],
+    })
+}
+
+/// Give each group three rows in a six-row pane. Keep the chosen
+/// script first and the box drawing rows together. The order of the groups in
+/// the list does not affect the sample.
+pub(crate) fn sample_text(article: Article, face: Option<&crate::describe::Face>) -> String {
+    let Article::Matched { writing, feature } = article else {
+        return face
+            .filter(|f| !f.scripts.contains(&"Latin"))
+            .map(|f| mapped(f, None))
+            .unwrap_or_default();
+    };
+    let script = match writing {
+        Some(Filter::Script(name)) => alphabet(name),
+        Some(Filter::Cjk) => alphabet("CJK"),
+        _ => &[],
+    };
+    let mut lines = Vec::new();
+    let fallback = face
+        .filter(|f| script.is_empty() && (writing.is_some() || !f.scripts.contains(&"Latin")))
+        .map(|f| mapped(f, writing));
+    if writing.is_some() {
+        lines.extend(fallback.as_deref());
+    }
+    let property = feature.map_or(&[][..], feature_lines);
+    lines.extend(script.iter().copied().take(3));
+    lines.extend(property.iter().copied().take(3));
+    lines.extend(script.iter().copied().skip(3));
+    lines.extend(property.iter().copied().skip(3));
+    if writing.is_none() {
+        lines.extend(fallback.as_deref());
+    }
+    lines.join("\n")
+}
+
+/// Pack the selected sample into the available columns. Keep spaces in
+/// aligned rows and skip glyphs that the face cannot draw.
+pub(super) fn for_fonts(
+    faces: &[vtium_font::set::SetFace],
+    lines: &[&str],
+    extra: &str,
+    width: u32,
+) -> Vec<Vec<(char, Script)>> {
+    use vtium_font::Face;
+    let Some(face) = faces.first() else {
+        return Vec::new();
+    };
+    let cols = usize::try_from(width.checked_div(face.cell().width).unwrap_or(0)).unwrap_or(0);
+    let has = |c| faces.iter().any(|f| f.has_glyph(c));
+    let mut rows = Vec::new();
+    let mut add = |line: &str| {
+        let kept: String = line.chars().filter(|&c| c == ' ' || has(c)).collect();
+        let text = kept.trim_end();
+        if text.is_empty() {
+            return;
+        }
+        if vtium_config_widgets::canvas::cells(text) <= cols {
+            rows.push(text.to_owned());
+        } else {
+            rows.extend(super::card::wrap(
+                text,
+                cols,
+                usize::MAX,
+                vtium_term::ClusterWidth::Double,
+            ));
+        }
+    };
+    for line in extra.lines() {
+        add(line);
+    }
+    for line in terminal() {
+        add(line);
+    }
+    for line in lines.iter().skip(DETAIL.len()) {
+        add(line);
+    }
+    for line in DETAIL.iter().skip(3) {
+        add(line);
+    }
+    let mut lines = plain(&rows.iter().map(String::as_str).collect::<Vec<_>>());
+    if script_line().iter().all(|&(c, _)| c == ' ' || has(c)) {
+        lines.push(script_line());
+    }
+    lines
+}

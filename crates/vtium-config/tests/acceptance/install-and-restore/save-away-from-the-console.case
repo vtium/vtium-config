@@ -1,0 +1,46 @@
+kind how-do-i
+title How do I save over ssh?
+intro Where vtium-config runs away from the console, over ssh or in a tmux attached over ssh, no key of yours reaches vtium's banner on the console. So Save installs with no trial, and leaves the running sessions as they are. The next login on each VT takes the change.
+see install-and-restore/see-what-save-installs
+
+Given
+terminal 80x25
+session away
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Flow tab.
+2. Choose console.
+3. Set Look to big.
+4. Press Ctrl-S to save.
+5. Press Ctrl-S to save.
+note Save installs with no trial, since no key of the person's reaches vtium's banner. The running sessions keep their configuration, and vtium hears that the next login takes the change.
+Then
+at the save
+check installed head console font-name mono
+check no change waits to be saved
+check console draws vtium-builtin
+check screen shows "The next login on each VT takes the change."
+check the screen matches its baseline
+look-for The screen after the save, with the message row's line that the next login on each VT takes the change.
+
+When
+6. Press q to quit.
+7. Log out of the console and log in again.
+note The session ends, and vtium reads the installed configuration before the next login starts.
+Then
+at the next login
+check console draws mono

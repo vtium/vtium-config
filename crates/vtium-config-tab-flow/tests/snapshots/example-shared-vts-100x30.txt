@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                             padnoir
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
- DISPLAYS                     TERMINALS                                  INPUTS                     
+ CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal     
+ DISPLAYS                     DISPLAY GROUPS                             INPUTS                     
  ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐ 
  ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │ 
  ┃ by its connector ┃         │ look My-Look · VT 1          │  ┆        │ id 0001:0001           │ 
@@ -16,15 +16,15 @@
                                                                                                     
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │ 
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │ 
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
- 1 keyboard is in no path yet.                                                                      
+ These input devices go to    ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │ 
+ the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
+ 1 keyboard is in no route yet.                                                                     
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.                                  
+ NEW ROUTE    Pick an input device and a display. Press [a] to add the route.                       
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║        
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
+ ║ Display         ║          ║ Display group                ║           ║ Input           ║        
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║        
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
+ [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 

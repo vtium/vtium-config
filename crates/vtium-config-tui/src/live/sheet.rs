@@ -42,29 +42,44 @@ pub fn open(app: &App, viewer: Rect) -> Option<Open> {
         .question()
         .is_some_and(|q| q.then.row == super::INSTALL_FONT);
     let readied = app.live().font.as_ref().filter(|_| asking)?;
+    let copies = readied
+        .fonts
+        .iter()
+        .filter(|r| r.placement != vtium_config_core::apply::Placement::Identical)
+        .count();
+    let save = wrapped(&words::system_font_save(copies), inner, Role::Dim);
+    // the copies fill the rows the viewer leaves inside the borders, less
+    // a blank and the last line, each copy by the lines it wraps to; the
+    // copies with no room are counted on a line of their own
+    let room = usize::from(within.height)
+        .saturating_sub(3)
+        .saturating_sub(save.len());
+    let each: Vec<Vec<(String, Role)>> = readied
+        .fonts
+        .iter()
+        .map(|ready| wrapped(&words::system_font_copy(ready), inner, Role::Row))
+        .collect();
+    let all: usize = each.iter().map(Vec::len).sum();
     let mut lines = Vec::new();
-    // the copies fill what the viewer leaves beside the sheet's other
-    // lines, and the rest are counted
-    let room = usize::from(within.height).saturating_sub(6).max(1);
-    let shown = if readied.fonts.len() > room {
-        room.saturating_sub(1)
-    } else {
+    let mut shown = 0usize;
+    let budget = if all <= room {
         room
+    } else {
+        room.saturating_sub(1)
     };
-    for ready in readied.fonts.iter().take(shown) {
-        lines.extend(wrapped(&words::system_font_copy(ready), inner, Role::Row));
+    for copy in &each {
+        if lines.len().saturating_add(copy.len()) > budget {
+            break;
+        }
+        lines.extend(copy.iter().cloned());
+        shown = shown.saturating_add(1);
     }
     let more = readied.fonts.len().saturating_sub(shown);
     if more > 0 {
         lines.extend(wrapped(&words::system_font_more(more), inner, Role::Row));
     }
     lines.push((String::new(), Role::Row));
-    let copies = readied
-        .fonts
-        .iter()
-        .filter(|r| r.placement != vtium_config_core::apply::Placement::Identical)
-        .count();
-    lines.extend(wrapped(&words::system_font_save(copies), inner, Role::Dim));
+    lines.extend(save);
     Some(Open { lines, width })
 }
 

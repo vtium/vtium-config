@@ -20,7 +20,7 @@
 use ratatui_core::backend::TestBackend;
 use ratatui_core::terminal::Terminal;
 use vtium_config_core::drafts::{Checked, Verdict};
-use vtium_config_core::fixes::{Fix, Kind};
+use vtium_config_core::fixes::Kind;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::Shared;
 use vtium_config_tui::app::{App, Event, Size};
@@ -31,8 +31,9 @@ use vtium_settings::fonts_report::{Named, how_to_install, missing};
 /// The font the maintainer typed, which no font on the machine has.
 const GONE: &str = "Gone Mono";
 
-/// The font set the form names after it.
-const SET: &str = "gone-mono";
+/// The font set the form makes, under the default name it gives a new
+/// set from the moment it opens.
+const SET: &str = "new-font-set";
 
 /// The look the set is given to, the screen map's one look.
 const LOOK: &str = "big";
@@ -49,7 +50,7 @@ struct Bench {
 
 impl Bench {
     fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs);
+        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
             app: App::new(tabs, shared, size, true),
@@ -145,13 +146,11 @@ fn made_and_given(bench: &mut Bench) {
         bench.screen()
     );
     bench.typing(GONE);
-    // Enter keeps it and moves to the next row; the fallback is four rows
-    // further, and its list opens on what the role holds, Leave empty,
-    // with Other… above it
-    bench.keys("Enter Down Down Down Down Enter Home Enter");
+    // Enter moves to Bold. Pass the three styles, Scripts, Symbols
+    // and Emoji, then choose Other on the Fallback row.
+    bench.keys("Enter Down Down Down Down Down Down Enter Home Enter");
     bench.typing(GONE);
-    // Enter keeps it and moves to the name, and the row after adds the set
-    bench.keys("Enter Down Enter");
+    bench.keys("Enter End Enter");
     assert_eq!(
         bench.app.node(),
         "looks",
@@ -173,9 +172,8 @@ fn made_and_given(bench: &mut Bench) {
         2,
         "{text}"
     );
-    // the look's card, its font set's list under the name, and the new set
-    // picked
-    bench.keys("Home Down Down Down Enter Down Enter Ctrl-F");
+    // Open Font set on the card and find the new set by name.
+    bench.keys("Home Enter Down Enter Ctrl-F");
     bench.typing(SET);
     bench.keys("Enter Esc");
     assert!(
@@ -202,13 +200,18 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         // the Looks tab marks the look and the set
         let screen = bench.screen();
         let fonts = vtium_config_tab_looks::words::fonts_missing(1);
+        // the look's name, and its state in a column of its own
         assert!(
-            screen.contains(&format!("{LOOK} · {fonts}")),
+            screen.lines().any(|l| {
+                let list = l.split('│').next().unwrap_or_default().trim();
+                list.starts_with(&format!("{LOOK}  ")) && list.ends_with(&fonts)
+            }),
             "{at}:\n{screen}"
         );
 
-        // [u] asks first, naming the font and the set
-        bench.keys("Home Down Down Down u");
+        // [u] on the look, first in the list, asks first, naming the font
+        // and the set
+        bench.keys("Home u");
         assert_eq!(
             bench.app.node(),
             "any.question.missing-font",
@@ -225,7 +228,7 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         // Esc cancels, and nothing is used
         bench.keys("Esc");
         assert_eq!(bench.app.node(), "looks", "{at}:\n{}", bench.screen());
-        assert!(bench.app.live().using.is_none(), "{at}");
+        assert!(!bench.app.trying(), "{at}");
 
         // Enter uses the look anyway: Use goes on as with nothing
         // missing, here to say that this terminal is not a vtium console
@@ -236,15 +239,16 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
             vtium_config_tui::live::words::off(bench.app.shared().console.live).map(|m| m.line);
         assert!(off.is_some() && said == off, "{at}: {said:?}");
 
-        // [f] goes to the font set: the set's missing font's fix plays
+        // [f] goes to the font set: the form opens on the missing role
         bench.keys("u f");
         assert_eq!(
-            bench.app.take_fix(),
-            Some(Fix::with(Kind::FontMissing, SET)),
+            bench.app.node(),
+            "looks.new-frit",
             "{at}:\n{}",
             bench.screen()
         );
 
+        bench.keys("Esc");
         // Ctrl+S lists it at the top of Save's review, with the same three
         // choices
         let _ = bench.app.event(Event::Key(Key::ctrl('s')));
@@ -264,12 +268,13 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         assert!(screen.contains("[f] Go to the font set"), "{at}:\n{screen}");
         bench.keys("f");
         assert_eq!(
-            bench.app.take_fix(),
-            Some(Fix::with(Kind::FontMissing, SET)),
+            bench.app.node(),
+            "looks.new-frit",
             "{at}:\n{}",
             bench.screen()
         );
 
+        bench.keys("Esc");
         // the Problems screen lists it once, with its fix
         bench.keys("Alt-P");
         let screen = bench.screen();
@@ -277,7 +282,7 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         let first = said.split(',').next().unwrap_or_default();
         assert_eq!(screen.matches(first).count(), 1, "{at}:\n{screen}");
         assert!(
-            screen.contains(vtium_config_tui::sheets::words::FIX_BUTTON),
+            screen.contains(&format!("[f] {}", Kind::FontMissing.label())),
             "{at}:\n{screen}"
         );
         assert!(

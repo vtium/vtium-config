@@ -52,7 +52,7 @@ pub(super) fn run(
         .stdout(write.try_clone()?)
         .stderr(write);
     let mut child = command.spawn()?;
-    let _held = Held::new();
+    let _held = Held::new(INSTALL_SIGNALS);
     // the command holds the pipe's write ends, which must close for the
     // read to end once the child has
     drop(command);
@@ -93,7 +93,7 @@ fn run_unseen(argv: &[OsString]) -> io::Result<(bool, String)> {
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn()?;
-    let _held = Held::new();
+    let _held = Held::new(INSTALL_SIGNALS);
     let ran = child.wait_with_output()?;
     let said = format!(
         "{}{}",
@@ -106,7 +106,7 @@ fn run_unseen(argv: &[OsString]) -> io::Result<(bool, String)> {
 /// Runs `install`, an install that runs `apply`, with the runner each
 /// command that installs passes it: at a terminal, where standard output
 /// is one, [`run`], so the person reads each line `apply` prints as it
-/// comes, "Switch to VT N" and the seconds left to press `k` among them;
+/// comes, "Switch to VT N" and the trial's outcome among them;
 /// otherwise [`run_unseen`], which hands back what `apply`
 /// printed once it ends. `out` is where the install writes.
 ///
@@ -138,25 +138,77 @@ fn installing_to<T>(
     install(&mut run, &mut out)
 }
 
-/// SIGINT, SIGTERM and SIGHUP, held in this thread while a child of the
-/// install runs, so that a Ctrl-C at the terminal, which reaches the
-/// command as well as `apply`, does not end the command while `apply`
-/// goes on. `apply` hears the signal itself: before `k` it ends the trial
-/// and fails, and after `k` it writes the files and takes the step on the
-/// VTs all the same. Either way the command then reports what `apply`
-/// did, and after `k` keeps the install's records. When it is dropped, it
-/// takes each of these signals that came, which nothing then acts on, as
-/// `apply` takes those that come after `k`, and puts back the thread's
-/// mask as it was. It holds them once the child has started, since a
-/// child inherits the signals its parent holds, and `apply` must hear the
-/// Ctrl-C itself.
+/// The signals an install holds while a child of the install runs:
+/// SIGINT, SIGTERM and SIGHUP ([`Held`]).
+const INSTALL_SIGNALS: &[Signal] = &[Signal::SIGINT, Signal::SIGTERM, Signal::SIGHUP];
+
+/// The signals vtium-config holds while the person's editor runs: SIGINT
+/// and SIGQUIT, the ones the keyboard sends, as a shell holds them while a
+/// program it ran has the terminal ([`Held`]).
+pub(super) const EDITOR_SIGNALS: &[Signal] = &[Signal::SIGINT, Signal::SIGQUIT];
+
+/// The signals vtium-config holds back while the edit copy it gave the
+/// person's editor exists: SIGTERM and SIGHUP, which end it, and which a
+/// hangup of the terminal sends ([`Deferred`]).
+pub(super) const COPY_SIGNALS: &[nix::sys::signal::Signal] = &[
+    nix::sys::signal::Signal::SIGTERM,
+    nix::sys::signal::Signal::SIGHUP,
+];
+
+/// Signals blocked in this thread until it is dropped, when one that came
+/// meanwhile acts as it would have: the command holds back
+/// [`COPY_SIGNALS`] while the edit copy exists, so a SIGTERM or a SIGHUP
+/// ends it only once the copy is removed. It blocks them once the editor
+/// has started, since a child inherits the signals its parent blocks, and
+/// the editor must hear them itself. Where they cannot be blocked, the
+/// command runs all the same, as it did before it blocked them.
+pub(super) struct Deferred {
+    /// The thread's signal mask before it blocked the signals.
+    before: SigSet,
+}
+
+impl Deferred {
+    /// Blocks `signals` in this thread until it is dropped.
+    pub(super) fn new(signals: &[nix::sys::signal::Signal]) -> Option<Deferred> {
+        let mut blocked = SigSet::empty();
+        for signal in signals {
+            blocked.add(*signal);
+        }
+        let before = blocked
+            .thread_swap_mask(nix::sys::signal::SigmaskHow::SIG_BLOCK)
+            .ok()?;
+        Some(Deferred { before })
+    }
+}
+
+impl Drop for Deferred {
+    fn drop(&mut self) {
+        let _ = self.before.thread_set_mask();
+    }
+}
+
+/// Signals held in this thread while a child runs, so that a Ctrl-C at
+/// the terminal, which reaches vtium-config as well as the child, does not
+/// end vtium-config while the child goes on. While a child of the install
+/// runs, it holds [`INSTALL_SIGNALS`]: `apply` hears the signal itself,
+/// and before `k` it ends the trial and fails, and after `k` it writes the
+/// files and takes the step on the VTs all the same. Either way the
+/// command then reports what `apply` did, and after `k` keeps the
+/// install's records. While the person's editor runs, it holds
+/// [`EDITOR_SIGNALS`], and once the editor exits the command checks what
+/// it left. When it is dropped, it takes each of the held signals that
+/// came, which nothing then acts on, as `apply` takes those that come
+/// after `k`, and puts back the thread's mask as it was. It holds them
+/// once the child has started, since a child inherits the signals its
+/// parent holds, and the child must hear the Ctrl-C itself.
 ///
 /// Where the signals cannot be held, the child runs all the same, as it
 /// did before the command held them.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium` and sends `installed`.
-struct Held {
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: `e` runs the person's editor, and vtium-config checks the file again when the editor exits.
+pub(super) struct Held {
     /// `None` only while it is dropped.
     events: Option<EventLoop<'static, ()>>,
     /// The thread's signal mask before it held the signals.
@@ -164,10 +216,11 @@ struct Held {
 }
 
 impl Held {
-    fn new() -> Option<Held> {
+    /// Holds `signals` in this thread until it is dropped.
+    pub(super) fn new(signals: &[Signal]) -> Option<Held> {
         let before = SigSet::thread_get_mask().ok()?;
         let events: EventLoop<'static, ()> = EventLoop::try_new().ok()?;
-        let signals = Signals::new(&[Signal::SIGINT, Signal::SIGTERM, Signal::SIGHUP]).ok()?;
+        let signals = Signals::new(signals).ok()?;
         let held = Held {
             events: Some(events),
             before,

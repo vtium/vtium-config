@@ -12,12 +12,31 @@
 
 #[path = "common/home.rs"]
 mod home;
+use vtium_config_core::apply::words as aw;
+use vtium_config_core::words as cw;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// What vtium says of the folder `path` of mode 0777, in vtium-settings'
+/// words, as apply passes it on.
+fn open_to_others(path: &str) -> String {
+    struct Why<'a>(&'a str);
+    impl std::fmt::Display for Why<'_> {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            vtium_settings::messages::words::reason_writable(
+                f,
+                format_args!("{:?}", self.0),
+                0o777,
+                format_args!("chmod go-w {}", self.0),
+            )
+        }
+    }
+    Why(path).to_string()
+}
 
 /// The stand-in console: `check-config` passes every file.
 const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
@@ -26,7 +45,7 @@ const OLD: &str = "source=builtin:unifont\n";
 
 const KEPT: &str = "source=builtin:unscii-8\n";
 
-const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+const INSTALLED: &str = "font-size=12\nversion = 1\n[display-group desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 struct Fixture {
     root: PathBuf,
@@ -320,7 +339,7 @@ fn install_refuses_a_folder_that_holds_anything_else() {
     f.keep("gone.removed", "");
     let ran = f.ok(&["install"]);
     assert!(
-        ran.out.contains("no installed font set is named gone"),
+        ran.out.contains(&cw::removes_nothing("desk", "gone")),
         "{}",
         ran.out
     );
@@ -521,9 +540,10 @@ fn install_refuses_a_removal_that_the_top_level_font_name_names() {
     let ran = f.run(&["install", "--force"]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     assert!(
-        ran.err.contains(
-            "nothing installed: ROOT/etc/fonts/old.vtfrit is not removed: font-name in vtium.conf uses it."
-        ),
+        ran.err.contains(&cw::not_removed_in_use(
+            "ROOT/etc/fonts/old.vtfrit",
+            &aw::named_at_top("font-name")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -567,7 +587,7 @@ fn a_look_that_names_a_font_set_only_the_draft_adds_installs() {
     let draft = f.path("home/config/vtium/drafts/desk.conf");
     std::fs::write(
         &draft,
-        "font-size=12\nversion = 1\n[look big]\nfont-name = new\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n",
+        "font-size=12\nversion = 1\n[look big]\nfont-name = new\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n",
     )
     .expect("the draft");
     let checked = f.run(&["flow"]);
@@ -799,12 +819,14 @@ fn the_install_s_refusal_names_a_check_with_the_same_verdict() {
         let said = format!("{}{}", ran.out, ran.err);
         assert_ne!(ran.status, 0, "{said}");
         assert!(
-            said.contains("the installed vtium.conf line 3: vtium check-config refused this line"),
+            said.contains(&aw::refused_line(aw::INSTALLED_CONF, "3")),
             "{said}"
         );
+        let report = aw::full_report("\0");
+        let (before, after) = report.split_once('\0').expect("the command's place");
         let command = said
-            .split_once("To see the full report, run ")
-            .and_then(|(_, rest)| rest.split_once(" as yourself."))
+            .split_once(before)
+            .and_then(|(_, rest)| rest.split_once(after))
             .map(|(command, _)| command)
             .unwrap_or_else(|| panic!("a command to run: {said}"));
         let words: Vec<&str> = command.split(' ').collect();
@@ -892,9 +914,10 @@ fn the_install_refuses_a_frits_directory_others_can_write() {
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     // the install passes on what apply says
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no font set in ROOT/etc/fonts, so the install writes none there: other users can change \"ROOT/etc/fonts\" (mode 777)."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::writes_none_there(
+            "ROOT/etc/fonts",
+            open_to_others("ROOT/etc/fonts")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -929,9 +952,10 @@ fn the_install_refuses_a_frits_directory_others_can_write_without_vtium_conf() {
     std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o755)).expect("the mode");
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "vtium reads no font set in ROOT/etc/fonts, so the install writes none there: other users can change \"ROOT/etc/fonts\" (mode 777)."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::writes_none_there(
+            "ROOT/etc/fonts",
+            open_to_others("ROOT/etc/fonts")
+        )),
         "{}{}",
         ran.out,
         ran.err
@@ -1022,9 +1046,7 @@ fn an_install_with_no_runtime_folder_is_refused() {
     let ran = f.run_in(c);
     assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
     assert!(
-        format!("{}{}", ran.out, ran.err).contains(
-            "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR. XDG_RUNTIME_DIR is not set to an absolute path."
-        ),
+        format!("{}{}", ran.out, ran.err).contains(&aw::no_runtime_dir()),
         "{}{}",
         ran.out,
         ran.err
@@ -1065,9 +1087,10 @@ fn an_install_whose_runtime_folder_others_can_write_is_refused() {
     assert_ne!(ran.status, 0, "{said}");
     // the fixture's output names its root folder ROOT
     assert!(
-        said.contains(
-            "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR. vtium reads no font set in ROOT/open-run, so the install makes no copies there: other users can change \"ROOT/open-run\" (mode 777)."
-        ),
+        said.contains(&aw::untrusted_base(
+            "ROOT/open-run",
+            open_to_others("ROOT/open-run")
+        )),
         "{said}"
     );
     assert_eq!(
@@ -1083,5 +1106,137 @@ fn an_install_whose_runtime_folder_others_can_write_is_refused() {
         !std::fs::read_to_string(f.path("etc/vtium.conf"))
             .unwrap_or_default()
             .contains("font-size=14")
+    );
+}
+
+/// `new-frit` without `--name` names the font set as New in the Looks
+/// tab names it: the first of `new-font-set`, `new-font-set-2` and on
+/// that no font set has, whether the set is installed, in a category
+/// folder of the catalog or only in the draft.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 8: New gives what it makes a default name.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 9: the TUI and the command write the same draft.
+#[test]
+fn new_frit_without_a_name_takes_new_s_default_name() {
+    let f = fixture("default-name");
+    std::fs::write(f.path("etc/fonts/new-font-set.vtfrit"), OLD).expect("a frit");
+    std::fs::create_dir_all(f.path("etc/fonts/console")).expect("a category folder");
+    std::fs::write(f.path("etc/fonts/console/new-font-set-2.vtfrit"), OLD)
+        .expect("a set of the catalog");
+    f.desk();
+    f.ok(&["new-frit", "builtin:unifont"]);
+    assert_eq!(f.held("desk"), ["new-font-set-3.vtfrit"]);
+    f.ok(&["new-frit", "builtin:unscii-8"]);
+    assert_eq!(
+        f.held("desk"),
+        ["new-font-set-3.vtfrit", "new-font-set-4.vtfrit"]
+    );
+}
+
+/// `copy-frit`, `rename-frit` and `edit-frit` write the draft's font set
+/// folder as the Looks tab's `c`, F2 and the font set form's last row
+/// write it, and say the Looks tab's sentence; `look copy` copies a look
+/// with every key it sets, as `c` on a look does. A name a font set has
+/// already, and a look that does not exist, are refused, exit 1, and the
+/// draft stays as it was. `edit-frit` changes the role it names, says the
+/// set is unchanged when it has those fonts already, and refuses a font
+/// that is not active, exit 2.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 9
+///   (docs/design-notes/vtium-config/ui-spec/every-screen.md): the command
+///   runs the TUI's code, writes the same draft and says the same words.
+#[test]
+fn copy_rename_and_edit_of_a_font_set_and_a_look_s_copy_say_the_looks_tab_s_words() {
+    use vtium_config_core::fontset::words as sw;
+    use vtium_config_core::look::words as lw;
+    let f = fixture("looks-tab");
+    f.desk();
+    let copied = f.ok(&["copy-frit", "kept", "mine"]);
+    assert!(
+        copied
+            .out
+            .starts_with(&format!("{}\n", sw::copied("kept", "mine"))),
+        "{}",
+        copied.out
+    );
+    let mine = std::fs::read_to_string(f.folder("desk").join("mine.vtfrit")).expect("the copy");
+    assert_eq!(mine, "name=mine\nsource=builtin:unscii-8\n");
+    let taken = f.run(&["copy-frit", "kept", "old"]);
+    assert_eq!(
+        (taken.status, taken.err.lines().next()),
+        (
+            1,
+            Some(format!("vtium-config: {}", sw::set_taken("old")).as_str())
+        )
+    );
+    f.ok(&["set", "font-name", "mine"]);
+    let renamed = f.ok(&["rename-frit", "mine", "ours"]);
+    assert!(
+        renamed
+            .out
+            .starts_with(&format!("{}\n", sw::renamed("mine", "ours"))),
+        "{}",
+        renamed.out
+    );
+    assert_eq!(f.held("desk"), ["ours.vtfrit"]);
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("font-name=ours\n"), "{draft}");
+    let edit = [
+        "edit-frit",
+        "ours",
+        "--text",
+        "vtium-builtin",
+        "--size",
+        "14",
+    ];
+    let edited = f.ok(&edit);
+    assert!(
+        edited
+            .out
+            .starts_with(&format!("{}\n", sw::changed("ours"))),
+        "{}",
+        edited.out
+    );
+    let ours = std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set");
+    assert_eq!(ours, "name=ours\nsize=14\nsource=builtin:vtium-builtin\n");
+    // the same fonts again change nothing, as the form's last row with no
+    // change says
+    let again = f.ok(&edit);
+    assert_eq!(again.out, format!("{}\n", sw::unchanged("ours")));
+    // a font that is not active is refused, as `look add --frit` refuses a
+    // font set the console cannot load
+    let off = f.run(&["edit-frit", "ours", "--fallback", "/nowhere/off.bdf"]);
+    assert_eq!(
+        (off.status, off.err.lines().next()),
+        (
+            2,
+            Some(format!("vtium-config: {}", sw::not_active("/nowhere/off.bdf")).as_str())
+        )
+    );
+    assert_eq!(
+        std::fs::read_to_string(f.folder("desk").join("ours.vtfrit")).expect("the set"),
+        ours,
+        "a refusal writes nothing"
+    );
+    f.ok(&["look", "add", "big", "--size", "24"]);
+    let look = f.ok(&["look", "copy", "big", "large"]);
+    assert!(
+        look.out
+            .starts_with(&format!("{}\n", lw::copied("big", "large"))),
+        "{}",
+        look.out
+    );
+    let draft =
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft");
+    assert!(draft.contains("[look large]\nfont-size = 24\n"), "{draft}");
+    let missing = f.run(&["look", "copy", "huge", "x"]);
+    assert_eq!(missing.status, 1, "{}", missing.err);
+    assert_eq!(
+        std::fs::read_to_string(f.path("home/config/vtium/drafts/desk.conf")).expect("the draft"),
+        draft,
+        "a refusal writes nothing"
     );
 }

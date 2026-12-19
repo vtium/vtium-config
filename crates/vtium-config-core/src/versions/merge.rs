@@ -84,11 +84,6 @@ impl Merge {
         })
     }
 
-    /// Whether the two changes touch the same lines anywhere.
-    pub fn touches(&self) -> bool {
-        self.both().next().is_some()
-    }
-
     /// How many places both sides changed, and how many of them are
     /// settled.
     pub fn settled(&self) -> (usize, usize) {
@@ -233,7 +228,7 @@ mod tests {
     #[test]
     fn lines_next_to_each_other_do_not_touch() {
         let merged = merge("a\nb\nc\n", "A\nb\nc\n", "a\nB\nc\n");
-        assert!(!merged.touches());
+        assert!(merged.both().next().is_none());
         assert_eq!(merged.text().as_deref(), Some("A\nB\nc\n"));
     }
 
@@ -251,7 +246,7 @@ mod tests {
     #[test]
     fn the_same_change_on_both_sides_is_taken_once() {
         let merged = merge("a\nb\n", "a\nB\n", "a\nB\n");
-        assert!(!merged.touches());
+        assert!(merged.both().next().is_none());
         assert_eq!(merged.text().as_deref(), Some("a\nB\n"));
     }
 

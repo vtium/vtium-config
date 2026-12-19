@@ -105,6 +105,10 @@ pub struct Nav {
     /// place the person left.
     levels: Vec<Vec<&'static str>>,
     question: Option<Question>,
+    /// Save anyway's question while the step its `[p]` or `[e]` started
+    /// runs: the Problems list over it, or the person's editor. The shell
+    /// takes it, to ask it again afterwards.
+    parked: Option<Question>,
     menu: Option<Open>,
     search: Option<Search>,
     /// The sheets open over the tab, the top last: F1's help over the
@@ -256,6 +260,17 @@ impl Nav {
         if kind == Kind::Menu {
             return self.menu_key(key, node, here);
         }
+        // Ctrl+S opens Save's review from every tab, level and sheet that
+        // has no row of its own for it, before the sheet, card or form
+        // there sees the key
+        if *key == Key::ctrl('s') && levels::saves_from(node) {
+            return self.row(levels::SAVE, key, here);
+        }
+        // Ctrl+R opens History from the same places, over whatever is
+        // open there
+        if *key == Key::ctrl('r') && levels::history_from(node) {
+            return self.open_history(here);
+        }
         if let Some(step) = self.sheet_key(key, node) {
             return step;
         }
@@ -264,11 +279,17 @@ impl Nav {
         {
             return step;
         }
-        // the top row's Alt letters act while nothing is open over a tab
-        if kind == Kind::View
+        // the top row's Alt letters act on a tab and on a card, form or
+        // list open over it, and under a kept filter on the tab's list
+        if matches!(kind, Kind::View | Kind::Layer)
             && let Some(letter) = key.alt_letter()
         {
-            return self.alt(letter, node, here);
+            let at = if node == "any.filter" {
+                self.tab_node(here.tabs)
+            } else {
+                node
+            };
+            return self.alt(letter, at, here);
         }
         let row = levels::row_for(node, key).or_else(|| {
             (node == "any.filter").then(|| levels::row_for(self.tab_node(here.tabs), key))?
@@ -307,22 +328,31 @@ impl Nav {
                     None => Step::Nothing,
                 }
             }
-            // a question whose `[n]` acts, as the install of a system font
-            // that leaves the font not active
-            "n.question.system-font" | crate::live::GO_TO_SET => {
+            // a question's second answer that acts, as the install of a
+            // system font that leaves the font not active
+            crate::live::INSTALL_ONLY | crate::live::GO_TO_SET => {
                 match self.question.take().and_then(|q| q.no) {
                     Some(no) => self.row_of_item(no),
                     None => Step::Nothing,
                 }
             }
             // the quit question's answers are the shell's
-            crate::app::keep::SAVE_THEN_QUIT | crate::app::keep::QUIT_NOW => {
+            // and Ctrl+C on any question stops vtium-config at once, as it
+            // does everywhere
+            crate::app::keep::SAVE_THEN_QUIT | crate::app::keep::DISCARD | "ctrl-c.question" => {
                 self.question = None;
                 Step::Shell(Action::of(id))
             }
-            "n.question" | "esc.question" | "ctrl-c.question" => {
+            "n.question" | "esc.question" | "esc.question.quit" | crate::save::BACK => {
                 self.question = None;
                 Step::Nothing
+            }
+            // Save anyway's `[p]` and `[e]` set the question aside for the
+            // shell, which lists the problems or runs the editor and then
+            // asks it again
+            crate::save::PROBLEMS | crate::save::EDIT => {
+                self.parked = self.question.take();
+                Step::Shell(Action::of(id))
             }
             // a list box's Ctrl+F and `?` open its own search, which the
             // tab holds, as the list box reads the key `?`
@@ -343,17 +373,24 @@ impl Nav {
         }
     }
 
-    /// An Alt letter on a tab: File, Actions, the Problems list, or the tab
-    /// whose letter it is, regardless of case.
+    /// An Alt letter on the node `node`, a tab or a level open over one:
+    /// File, Actions, the Problems list, or the tab whose letter it is,
+    /// regardless of case. A level that lists the top row's rows keeps
+    /// its place in its tab, so going back to that tab finds it open.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 11:
+    ///   a key on the top row works at once, and a tab's key works from a
+    ///   card or a form.
     fn alt(&mut self, letter: char, node: &'static str, here: &Here<'_>) -> Step {
-        let listed = |id| levels::listed(node, id).is_some();
+        let listed = |name: &str| levels::top_row(node, name);
         match letter {
-            'f' if listed("alt-f.view") => self.open_menu(Which::File, here),
-            'a' if listed("alt-a.view") => self.open_menu(Which::Actions, here),
-            'p' if listed("alt-p.view") => Step::Shell(Action::of("alt-p.view")),
+            'f' if listed("alt-f") => self.open_menu(Which::File, here),
+            'a' if listed("alt-a") => self.open_menu(Which::Actions, here),
+            'p' if listed("alt-p") => Step::Shell(Action::of("alt-p.view")),
             _ => {
                 let to = here.tabs.iter().position(|t| {
-                    t.letter().to_lowercase().eq(std::iter::once(letter)) && listed("alt-tab.view")
+                    t.letter().to_lowercase().eq(std::iter::once(letter)) && listed("alt-tab")
                 });
                 if let Some(i) = to {
                     self.tab = i;
@@ -381,6 +418,21 @@ impl Nav {
         let lines = (here.menu)(which);
         if !lines.is_empty() {
             self.menu = Some(Open::new(which, &lines));
+        }
+        Step::Nothing
+    }
+
+    /// Opens File's menu with History's list open beside it, as Ctrl+R
+    /// does from any screen, the newest snapshot highlighted. Esc then
+    /// closes the list and the menu together.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/gaps.md, installing and
+    ///   putting back 1: History in one step, from every screen.
+    fn open_history(&mut self, here: &Here<'_>) -> Step {
+        let lines = (here.menu)(Which::File);
+        if let Some(open) = Open::with_sub(Which::File, &lines, Submenu::History, here.submenu) {
+            self.menu = Some(open);
         }
         Step::Nothing
     }
@@ -584,20 +636,23 @@ impl Nav {
                 return Step::Nothing;
             }
         }
-        let listed = |id| levels::listed(node, id).is_some();
+        // the top row's clicks act on a tab and on a level open over it,
+        // and under a kept filter on the tab's list, as its keys do
+        let top = if node == "any.filter" {
+            self.tab_node(here.tabs)
+        } else {
+            node
+        };
+        let listed = |name: &str| levels::top_row(top, name);
         match places.hit(at) {
-            Some(Hit::Menu(name)) if listed("click-menu.view") => {
-                self.open_menu(which_of(name), here)
-            }
-            Some(Hit::Tab(i)) if listed("click-tab.view") && i < here.tabs.len() => {
+            Some(Hit::Menu(name)) if listed("click-menu") => self.open_menu(which_of(name), here),
+            Some(Hit::Tab(i)) if listed("click-tab") && i < here.tabs.len() => {
                 self.tab = i;
                 Step::Nothing
             }
             // a click on the problems count does what Alt+P does
-            Some(Hit::Problems) if listed("click-facts.view") => {
-                Step::Shell(Action::of("alt-p.view"))
-            }
-            Some(Hit::NotSaved) if listed("click-facts.view") => {
+            Some(Hit::Problems) if listed("click-facts") => Step::Shell(Action::of("alt-p.view")),
+            Some(Hit::NotSaved) if listed("click-facts") => {
                 Step::Shell(Action::of("click-facts.view"))
             }
             Some(Hit::More) => self.open_menu(Which::More, here),
@@ -705,6 +760,23 @@ impl Nav {
             then,
             no: None,
         });
+    }
+
+    /// Closes the question that is open, with no answer.
+    pub fn drop_question(&mut self) {
+        self.question = None;
+    }
+
+    /// The question that Save anyway's `[p]` or `[e]` set aside, which the
+    /// shell asks again once the step it started is done.
+    pub fn take_parked(&mut self) -> Option<Question> {
+        self.parked.take()
+    }
+
+    /// Asks `question` again, as it was asked before.
+    pub fn ask_again(&mut self, question: Question) {
+        self.menu = None;
+        self.question = Some(question);
     }
 
     /// Asks `question` as the question node `node`, a yes handing `then`

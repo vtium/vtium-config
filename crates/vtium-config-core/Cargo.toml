@@ -12,6 +12,8 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
+# Unicode 18 script names for characters outside the font helper's list.
+unicode-script = "=0.5.9"
 # The font helper: the frits, the sources and `serve`, which the commands
 # check, install and ask for glyphs, and whose modules this crate's
 # lib.rs names at its root for its own code.
@@ -23,7 +25,7 @@ vtium-script-samples.workspace = true
 # paints its picture of the console.
 vtium-config-widgets.workspace = true
 # What vtium-config knows of the terminal: the batch of queries in raw
-# mode that `use-frit` asks, the reading of the replies, the environment's
+# mode that `look use` asks, the reading of the replies, the environment's
 # color rules that the banner draws by, and the probe of the terminal's
 # level that the banner asks.
 vtium-config-terminal = { path = "../vtium-config-terminal" }
@@ -76,9 +78,6 @@ nix = { version = "=0.31.3", default-features = false, features = ["user", "sign
 # changes and Edit as text"): of the two crates the record names, the one
 # that leaves vtium-config's stripped binary smaller, with no feature.
 imara-diff = { version = "=0.2.0", default-features = false }
-# The macro format the fixes table's macros are written in, which `fixes`
-# parses each one with; std alone (ADR-1208 D7).
-vtium-config-macro = { path = "../vtium-config-macro" }
 
 [features]
 # The fixtures that the TUI's crates test their screens with: the screen

@@ -15,8 +15,8 @@
 //! ([`scratch`]). A live run needs both `Set Live` and the binary's live
 //! flag, refuses a document with changes not saved, says LIVE on the top
 //! row, and logs each real command through the [`Log`] the binary hands
-//! in, before the command runs. Debug mode writes the screens and the
-//! failure into a folder ([`debug`]). [`headless`] plays a macro with no
+//! in, before the command runs. Debug mode writes the screens, their
+//! fields and the failure into a folder ([`debug`]). [`headless`] plays a macro with no
 //! terminal at all, and on the terminal for `--macro`.
 //!
 //! A failure names its file, its line, the step, what it expected, the
@@ -33,10 +33,10 @@
 //! - ADR-1208 D10: the update loop's second source of events.
 //! - ADR-1516 D3: the steps that the player resolves from the TUI's
 //!   state, `Choose`, `Choose … For` and `Erase`.
+//! - ADR-1518 D3: the screen the TUI opened on, as step 0 of debug mode.
 
 pub mod debug;
 pub mod encode;
-pub mod fix;
 pub mod headless;
 pub mod label;
 pub mod scratch;
@@ -49,7 +49,7 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
 use vtium_config_core::ui::Message;
-use vtium_config_macro::{KeyPath, Macro, Parser, Step, failure_report};
+use vtium_config_macro::{Expectation, KeyPath, Macro, Parser, Step, failure_report};
 use vtium_config_widgets::frame::Mode;
 
 use crate::app::{App, Event};
@@ -123,7 +123,7 @@ pub enum Outcome {
     Playing,
     /// Every step passed.
     Passed,
-    /// A step failed: its line, and the report.
+    /// A failed step, its line, and the report.
     Failed { line: usize, report: String },
     /// A key from the terminal stopped the run before the step on `line`
     /// was done.
@@ -234,6 +234,9 @@ pub struct Player {
     outcome: Outcome,
     /// The screen when the run ended.
     last: Vec<String>,
+    /// Whether the TUI has rested once, after which debug mode has the
+    /// screen it opened on.
+    opened: bool,
 }
 
 impl Player {
@@ -315,6 +318,7 @@ impl Player {
             unlogged: None,
             outcome: Outcome::Playing,
             last: Vec::new(),
+            opened: false,
         }
     }
 
@@ -323,14 +327,16 @@ impl Player {
         self.options.live
     }
 
-    /// Readies `app` for the run: a live run refuses a document with
-    /// changes not saved, and has a log to write to. The top row then
-    /// says LIVE, or "scratch copy".
+    /// Readies `app` for the run: a live run has a log to write to, and
+    /// opens the document as it is, with any changes not saved that a
+    /// command or a stopped run left in the draft. The top row then says
+    /// LIVE, or "scratch copy".
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 1:
+    ///   vtium-config opens with the changes the draft holds.
     pub fn start(&mut self, app: &mut App) -> Result<(), Refusal> {
         if self.options.live {
-            if app.shared().document().count() > 0 {
-                return Err(self.refuse(words::LIVE_UNSAVED.to_owned(), 1));
-            }
             if self.options.log.is_none() {
                 return Err(self.refuse(words::NO_LOG.to_owned(), 1));
             }
@@ -376,12 +382,31 @@ impl Player {
         }
     }
 
-    /// The step on `line` failed for `reason`: the report goes to the
-    /// debug folder, to standard output in headless play, and to the
-    /// message row in visible play.
+    /// The step on `line` failed for `reason`.
     fn fail(&mut self, app: &App, line: usize, step: &Step, reason: &str) -> Next {
+        let report = failure_report(&self.options.file, line, step, reason, &self.path);
+        self.failed(app, line, report)
+    }
+
+    /// The `Expect At` on `line`, the step `step`, expected the node
+    /// `expected` and found vtium-config at the node `at`. The report's
+    /// first line names both places as a person calls them, in place of
+    /// the step and a reason, and the keys' line follows it as for every
+    /// other step.
+    fn missed(&mut self, app: &App, line: usize, step: &Step, expected: &str, at: &str) -> Next {
+        let at = words::place(at);
+        let first = words::expected_at(&self.options.file, line, &words::place(expected), &at);
+        let report = failure_report(&self.options.file, line, step, "", &self.path);
+        let keys = report.split_once('\n').map_or("", |(_, keys)| keys);
+        self.failed(app, line, [first.as_str(), keys].join("\n"))
+    }
+
+    /// The step on `line` failed, with the first lines of its report,
+    /// `report`. The report and the screen go to the debug
+    /// folder, to standard output in headless play, and to the message
+    /// row in visible play.
+    fn failed(&mut self, app: &App, line: usize, mut report: String) -> Next {
         let screen = Screen::of(app).rows();
-        let mut report = failure_report(&self.options.file, line, step, reason, &self.path);
         report.push('\n');
         report.push_str(words::THE_SCREEN);
         report.push('\n');
@@ -410,11 +435,18 @@ impl Player {
     /// The step on `line` is done: its screen goes to the debug folder,
     /// and its line to standard output in headless play.
     fn finished(&mut self, app: &App, line: usize, step: &Step) {
-        if let Some(d) = &self.options.debug {
-            let _ = d.step(line, &Screen::of(app).rows());
-        }
+        self.screen_to_debug(app, line);
         let text = words::step_ok(&self.options.file, line, step);
         self.say(&text);
+    }
+
+    /// The screen after the step on `line` goes to the debug folder, with
+    /// its fields: line 0 for the screen the TUI opened on.
+    fn screen_to_debug(&self, app: &App, line: usize) {
+        if let Some(d) = &self.options.debug {
+            let screen = Screen::of(app);
+            let _ = d.step(line, &screen.rows(), &label::fields(&screen));
+        }
     }
 
     /// The run is over: every step passed.
@@ -430,8 +462,14 @@ impl Player {
         }))
     }
 
-    /// Plays the next piece of work, or begins the next step.
+    /// Plays the next piece of work, or begins the next step. The first
+    /// time the TUI rests, before the macro's first line, the screen it
+    /// opened on goes to the debug folder as step 0, a line no step has.
     fn play(&mut self, app: &App) -> Next {
+        if !self.opened {
+            self.opened = true;
+            self.screen_to_debug(app, 0);
+        }
         loop {
             if let Some(due) = self.due {
                 let now = wake::now();
@@ -500,6 +538,30 @@ impl Player {
                         continue;
                     }
                     Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Below(mut below)) => match below.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Below(below));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Again(again)) => match again.begin(app) {
+                    Ok(work) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
                     Err(why) => return self.fail(app, line, &current, &why),
                 },
                 Some(Work::Erase(mut erase)) => match erase.next(app) {
@@ -604,6 +666,12 @@ impl Player {
                 }
             }
             _ => {}
+        }
+        if let Step::Expect(expectation) = step {
+            let Expectation::At(node) = expectation;
+            return step::expect(app, expectation)
+                .err()
+                .map(|at| self.missed(app, line, step, node.as_str(), at));
         }
         match step::begin(app, step, &mut self.encoder) {
             Ok(work) => {

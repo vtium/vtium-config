@@ -29,13 +29,13 @@ pub const REVERT: &str = "Revert to saved";
 
 /// Why Update is greyed out for a draft whose base vtium-config knows
 /// only by its hash.
-pub const NO_BASE_TEXT: &str = "vtium-config does not have the file this draft was made from, so it cannot merge the change made on disk.";
+pub const NO_BASE_TEXT: &str = "vtium-config cannot merge the change on disk. vtium-config does not have the file that this draft came from.";
 
-/// The step of a version from History, named for when it was
+/// The step of a snapshot from History, named for when it was
 /// replaced, to the minute, as History names it.
 pub fn version(version: &Version) -> String {
     let when = crate::report::utc_minute(version.when);
-    format!("the version of {when}")
+    format!("the snapshot of {when}")
 }
 
 /// Revert to saved's question.
@@ -44,8 +44,8 @@ pub const REVERT_QUESTION: &str = "Drop every change since the last save?";
 /// What Revert to saved drops, as its question counts it.
 pub fn lost(lost: &Lost) -> String {
     let changes = match lost.changes {
-        1 => "1 change is lost".to_owned(),
-        n => format!("{n} changes are lost"),
+        1 => "You lose 1 change".to_owned(),
+        n => format!("You lose {n} changes"),
     };
     let mut parts = Vec::new();
     if lost.added > 0 || lost.removed > 0 {
@@ -75,12 +75,14 @@ pub fn lost(lost: &Lost) -> String {
 
 /// `update` with no installed file.
 pub fn nothing_missing(installed: &dyn std::fmt::Display) -> String {
-    format!("Nothing to update: {installed} is missing, so nothing changed on disk.")
+    format!("Nothing to update: nothing changed on disk. {installed} does not exist.")
 }
 
 /// `update` when the installed file is the draft's base.
 pub fn nothing_changed(installed: &dyn std::fmt::Display, name: &str) -> String {
-    format!("Nothing to update: {installed} has not changed since draft {name} was made from it.")
+    format!(
+        "Nothing to update: {installed} has not changed since vtium-config made draft {name} from that file."
+    )
 }
 
 /// `update` after it merged.
@@ -91,14 +93,14 @@ pub fn updated(
     removed: usize,
 ) -> String {
     let lines = crate::drafts::lines(added, removed);
-    format!("updated draft {name} with the change made to {installed}: {lines}")
+    format!("updated draft {name} with the change to {installed}: {lines}")
 }
 
 /// Why `update` changed nothing, for a draft whose base vtium-config
 /// knows only by its hash.
 pub fn cannot_merge(why: &str, name: &str) -> String {
     format!(
-        "Nothing changed in draft {name}: {why} Run vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file."
+        "Nothing changed in draft {name}: {why} Run vtium config install --overwrite to install the draft over the installed file. Or run vtium config revert to start again from the installed file."
     )
 }
 
@@ -110,7 +112,7 @@ pub fn both_changed(places: usize, name: &str, installed: &dyn std::fmt::Display
         n => format!("{n} places"),
     };
     format!(
-        "Nothing changed in draft {name}: it and {installed} changed the same lines in {places}, listed above. Settle them in vtium config tui, or edit the draft with vtium config edit."
+        "Nothing changed in draft {name}: the draft and {installed} changed the same lines in {places}. The list above shows those places. Settle the differences in vtium config tui, or edit the draft with vtium config edit."
     )
 }
 
@@ -147,13 +149,13 @@ pub fn failed(why: &str) -> String {
 pub const TRY_HELP: &str = "Try vtium-config --help.";
 
 /// `update` given an argument other than `--dry-run`.
-pub const UPDATE_TAKES: &str = "update takes only --dry-run";
+pub const UPDATE_TAKES: &str = "update accepts only --dry-run";
 
 /// `install --overwrite` given an argument it does not take.
 pub const INSTALL_TAKES: &str = "install takes only --force and --overwrite";
 
 /// `draft rename` given other than two names.
-pub const RENAME_TAKES: &str = "draft rename takes NAME and NEW";
+pub const RENAME_TAKES: &str = "draft rename requires NAME and NEW";
 
 /// The name of the merged side of `update --dry-run`'s diff.
 pub fn after_update(draft: &dyn std::fmt::Display) -> String {

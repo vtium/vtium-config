@@ -2,7 +2,10 @@
 //! as its controlling terminal, and on the other side the console's own
 //! terminal, vtium-term, answers as a vtium console does: XTVERSION, DA1,
 //! and OSC 50 under `allow-font-ops`, switching to a font it takes and
-//! naming the font it draws in each reply. The test types keys into the
+//! naming the font it draws in each reply. It takes the request for the
+//! trial of a look whether font operations are on or off, draws the
+//! look's font where it takes it, and reports the trial running until
+//! the test presses a key in its banner ([`Console::banner`]). The test types keys into the
 //! pty, records every byte the TUI writes, and reads the terminal's screen
 //! as text. The TUI is the one the binary builds from vtium-config-tui's
 //! shell and the six tab crates; it opens on the Flow tab.
@@ -12,8 +15,8 @@
 //!
 //! References:
 //! - ADR-1201 D8: the binary's own tests on a pty.
-//! - ADR-1201 D4: the requests at start, Use and the font given back on leaving.
-//! - ADR-1201 D4, its note of 2026-11-29: Use on a look, its question, and Enter that keeps the look and opens Save.
+//! - ADR-1201 D4: the requests at start.
+//! - The UI spec's rules on every screen, rules 4, 5 and 10 (docs/design-notes/vtium-config/ui-spec/every-screen.md): Use asks vtium for the trial of a look, vtium's banner confirms it, and leaving gives the console nothing back.
 //! - ADR-1403 D11: the tabs, the Alt letters, Save through its review, and quitting.
 
 #[path = "common/home.rs"]
@@ -32,8 +35,9 @@ use std::time::Duration;
 
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
+use vtium_config::words as w;
 use vtium_config_core::ui::Live;
-use vtium_term::{FontTrial, Glyph, Terminal};
+use vtium_term::{Glyph, Terminal, TrialOutcome};
 
 #[path = "common/console.rs"]
 mod console_bin;
@@ -71,6 +75,8 @@ fn pair(cols: u16, rows: u16) -> (File, File) {
 struct Seen {
     /// Every byte the TUI wrote.
     written: Vec<u8>,
+    #[cfg(feature = "kitty-check")]
+    picture: Option<vtium_term::images::FramePlacement>,
     screen: String,
     /// The font set the console draws in: the last switch it took.
     font: String,
@@ -84,6 +90,12 @@ struct Seen {
     resize: Option<(u16, u16)>,
     /// How many resizes the console has taken.
     resized: usize,
+    /// The look whose trial runs, and the font the console drew before
+    /// it, until a key in the banner answers the trial.
+    trial: Option<(String, String)>,
+    /// The key the test pressed in the banner, which the console answers
+    /// the trial with at its next read ([`Console::banner`]).
+    banner: Option<String>,
 }
 
 /// The console on a pty's master.
@@ -184,23 +196,49 @@ impl Console {
                     }
                     // vtium, with or without pictures
                     _ => {
+                        // a key pressed in the banner answers the trial
+                        // that runs: k keeps the look, any other key puts
+                        // back the font from before it
+                        let pressed = {
+                            let mut s = shared.0.lock().expect("the lock");
+                            match (s.banner.is_some(), s.trial.is_some()) {
+                                (true, true) => s.banner.take().zip(s.trial.take()),
+                                _ => None,
+                            }
+                        };
+                        if let Some((key, (look, before))) = pressed {
+                            if key == "k" {
+                                assert!(t.set_trial_outcome(TrialOutcome::Kept, &look));
+                            } else {
+                                assert!(t.set_trial_outcome(TrialOutcome::Reverted, &look));
+                                assert!(t.set_font_name(&before));
+                                font = before;
+                            }
+                        }
                         let mut rest = bytes;
                         while !rest.is_empty() {
                             let taken = t.input(rest);
-                            // as the console does: a font it takes, and
-                            // the trial that its `trial:?` reports
-                            if let Some(request) = t.take_font_switch() {
-                                let name = request.name;
-                                let ok = takes.contains(&name.as_str());
-                                if ok {
-                                    assert!(t.set_font_name(&name));
-                                    font.clone_from(&name);
-                                }
-                                match request.trial {
-                                    Some(FontTrial::Start { points }) if ok => {
-                                        assert!(t.set_font_trial(&name, points.or(Some(16))));
-                                    }
-                                    _ => t.clear_font_trial(),
+                            // as the console does: a plain switch to a
+                            // font it takes
+                            if let Some(name) = t.take_font_request()
+                                && takes.contains(&name.as_str())
+                            {
+                                assert!(t.set_font_name(&name));
+                                font.clone_from(&name);
+                            }
+                            // the trial of a look: the console draws the
+                            // look's font where it takes it, and the trial
+                            // runs until a key in the banner answers it
+                            if let Some(text) = t.take_look_trial() {
+                                let (look, wants) = look_of(&text);
+                                let drawn = wants.unwrap_or_else(|| font.clone());
+                                if takes.contains(&drawn.as_str()) {
+                                    assert!(t.set_trial_outcome(TrialOutcome::Running, &look));
+                                    assert!(t.set_font_name(&drawn));
+                                    let before = std::mem::replace(&mut font, drawn);
+                                    shared.0.lock().expect("the lock").trial = Some((look, before));
+                                } else {
+                                    assert!(t.set_trial_outcome(TrialOutcome::Inactive, &look));
                                 }
                             }
                             rest = &rest[taken..];
@@ -216,12 +254,16 @@ impl Console {
                     let sets = String::from_utf8_lossy(bytes)
                         .split("\x1b]50;")
                         .skip(1)
-                        .filter(|r| !r.starts_with('?') && !r.starts_with("trial:?"))
+                        .filter(|r| !r.starts_with('?') && !r.starts_with("trial:"))
                         .count();
                     if sets > 0 {
                         s.switches_per_read.push(sets);
                     }
                     s.screen = screen_text(&t);
+                    #[cfg(feature = "kitty-check")]
+                    if kind == Kind::Pictures {
+                        s.picture = t.screen().placements().pop();
+                    }
                     s.font.clone_from(&font);
                     // as vtium sizes a console whose grid changed: the
                     // terminal first, then the pty, which sends the TUI
@@ -233,8 +275,8 @@ impl Console {
                             Winsize {
                                 ws_row: rows,
                                 ws_col: cols,
-                                ws_xpixel: 0,
-                                ws_ypixel: 0,
+                                ws_xpixel: cols * 8,
+                                ws_ypixel: rows * 16,
                             },
                         )
                         .expect("the grid");
@@ -328,35 +370,56 @@ impl Console {
     }
 
     /// The OSC 50 switches the TUI wrote, the queries of the font and of
-    /// the trial apart.
+    /// the trial and the request for the trial of a look apart.
     fn switches(&self) -> Vec<String> {
         String::from_utf8_lossy(&self.written())
             .split("\x1b]50;")
             .skip(1)
             .map(|s| s.split('\x1b').next().unwrap_or("").to_owned())
-            .filter(|s| s != "?" && s != "trial:?")
+            .filter(|s| s != "?" && !s.starts_with("trial:"))
             .collect()
+    }
+
+    /// Presses `key` in the banner of the trial of a look that runs, once
+    /// the console runs it; the console answers the trial at its next
+    /// read, which vtium-config's next question of the trial brings.
+    fn banner(&self, key: &str) {
+        self.until("ran the trial of a look", |s| s.trial.is_some());
+        self.seen.0.lock().expect("the lock").banner = Some(key.to_owned());
+        self.until("answered the trial", |s| s.trial.is_none());
     }
 }
 
-/// What the message row asks once Use's countdown runs, which starts when
-/// the console's answer shows the look's font runs.
-const COUNTING: &str = "Keep this look?";
+/// The look whose trial the vtium.conf `text` of a request asks for, and
+/// the font set its section names, `None` where it names none.
+fn look_of(text: &str) -> (String, Option<String>) {
+    let look = vtium_settings::sections(text.as_bytes())
+        .and_then(|r| r.parsed.config.looks.into_iter().next())
+        .expect("the request holds a look");
+    let font = look
+        .settings
+        .iter()
+        .find(|s| s.key.name == "font-name")
+        .map(|s| s.value.clone());
+    (look.name, font)
+}
+
+/// What the message row says while vtium's banner asks whether to keep
+/// the look that Use tries.
+const TRYING: &str = "in vtium's banner keeps it.";
 
 /// The kitty graphics query and XTWINOPS 14 of the requests at start.
 const GRAPHICS_QUERY: &str = "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[14t";
 
 /// Checks that DA1 ends each batch of queries in `written`, and that
 /// `written` holds `batches` OSC 50 queries: each query is followed by
-/// DA1, after Use's switch by the trial's query and then DA1, or
-/// at start by kitty's graphics query, XTWINOPS 14 and then DA1.
+/// DA1, or at start by kitty's graphics query, XTWINOPS 14 and then DA1.
 fn each_batch_ends_with_da1(written: &[u8], batches: usize) {
     let text = String::from_utf8_lossy(written);
     let after: Vec<&str> = text.split("\x1b]50;?\x1b\\").skip(1).collect();
     assert_eq!(after.len(), batches, "{text:?}");
     for rest in after {
         let rest = rest.strip_prefix(GRAPHICS_QUERY).unwrap_or(rest);
-        let rest = rest.strip_prefix("\x1b]50;trial:?\x1b\\").unwrap_or(rest);
         assert!(rest.starts_with("\x1b[c"), "no DA1 after a query: {rest:?}");
     }
 }
@@ -502,38 +565,59 @@ fn to_looks(c: &mut Console) {
     c.until("showed the looks", |s| s.screen.contains(" Font sets"));
 }
 
+/// The Down arrow, which moves the list's highlight to the next item.
+const DOWN: &[u8] = b"\x1b[B";
+
+/// Moves the Looks tab's highlight from the look this console draws,
+/// `default`, which the list shows first and highlights at start, down to
+/// the fixture's look eight, and waits until the card names it.
+fn to_eight(c: &mut Console) {
+    highlighted(c, "default");
+    c.key(DOWN);
+    highlighted(c, "eight");
+}
+
 /// Waits until the card beside the Looks tab's list names the look `look`
 /// at its top, which says the highlight is on it.
 fn highlighted(c: &Console, look: &str) {
-    let card = format!("│ {look} ");
-    c.until(&format!("highlighted {look}"), |s| s.screen.contains(&card));
+    let card = format!("│ {look}");
+    c.until(&format!("highlighted {look}"), |s| {
+        s.screen
+            .lines()
+            .any(|l| l.trim_end().ends_with(&card) || l.contains(&format!("{card} ")))
+    });
 }
 
-/// Enter on Use's question keeps the look and opens Save's review, and
-/// Esc leaves the review without saving, so the console goes back with a
-/// plain switch; then `q` asks, since the look's change waits in the
-/// draft, and `q` again quits.
-fn keep_then_leave_save(c: &mut Console) {
-    c.key(b"\r");
-    c.until("Save's review", |s| s.screen.contains("[w] Whole file"));
-    c.key(b"\x1b");
-    c.until("went back", |s| s.font == "unifont");
-    c.key(b"q");
-    c.until("asked before quitting", |s| {
-        s.screen.contains("[s] Save, then quit")
+/// `k` in vtium's banner keeps the look, and the message row names the
+/// change; then `q` asks, since the look's change waits in the draft, and
+/// `q` again, Quit and discard, drops it and quits.
+fn keep_then_discard(c: &mut Console) {
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("k");
+    c.until("named the change", |s| {
+        s.screen.contains("changed to eight.")
     });
     c.key(b"q");
+    let save_now = format!(
+        "[s] {}",
+        vtium_config_widgets::contract::row("s.question.quit")
+            .expect("the row")
+            .label
+    );
+    c.until("asked before quitting", |s| s.screen.contains(&save_now));
+    c.key(b"q");
 }
 
-/// Starts the TUI against a console of `kind` and goes to the Looks tab,
-/// by when the console's answers to the requests at start are ahead of
-/// any key the test types (see [`to_looks`]).
+/// Starts the TUI against a console of `kind`, goes to the Looks tab, by
+/// when the console's answers to the requests at start are ahead of any
+/// key the test types (see [`to_looks`]), and highlights eight there.
 fn started(name: &str, kind: Kind, cols: u16, rows: u16) -> (Console, Child, File) {
     let (master, slave) = pair(cols, rows);
     let (root, fonts) = looks_fixture(name);
     let mut console = Console::start(master, cols.into(), rows.into(), kind, TAKES);
     let child = tui(&slave, &root, &fonts);
     to_looks(&mut console);
+    to_eight(&mut console);
     (console, child, slave)
 }
 
@@ -770,14 +854,19 @@ fn a_start_below_80x25_changes_nothing_and_says_how_to_restore() {
     assert_eq!(code, 1);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).replace('\r', "");
+    let words = |line: &str| format!("{line}\n");
+    let commands = |line: &str| format!("  {line}\n");
     assert_eq!(
         written,
-        "vtium-config: this terminal is 72×22, and vtium-config needs at least 80×25, so it did not start and changed nothing.\n\
-         To put back the vtium.conf that the last install replaced (2026-11-29 18:04 UTC), run:\n  \
-         vtium-config restore 1 --apply\n\
-         vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.\n\
-         If none of them gives a usable console, install vtium's default configuration, which asks you first:\n  \
-         vtium-config restore --default\n"
+        [
+            words(&w::says(&w::start_too_small(72, 22, 80, 25))),
+            words(&w::start_restore_last(Some("2026-11-29 18:04"))),
+            commands(w::START_RESTORE_COMMAND),
+            words(w::START_RESTORE_OTHERS),
+            words(w::START_RESTORE_DEFAULT),
+            commands(w::START_DEFAULT_COMMAND),
+        ]
+        .concat()
     );
     assert!(
         !root.join("config/vtium/drafts").exists(),
@@ -786,49 +875,55 @@ fn a_start_below_80x25_changes_nothing_and_says_how_to_restore() {
     assert!(cooked(&slave), "the terminal's mode is as it was");
 }
 
+// u asks vtium for the trial of the highlighted look through the
+// terminal, and k in vtium's banner keeps it. Quit and discard drops the
+// look's change, and leaving gives the console nothing back: it still
+// draws the kept look, and vtium-config sent no font switch.
+//
+// References:
+// - The UI spec's rules on every screen, rules 4 and 10: vtium's banner confirms Use, and leaving gives nothing back.
 #[test]
-fn u_uses_the_highlighted_look_and_a_kept_look_that_is_not_saved_goes_back() {
+fn u_asks_vtium_for_the_trial_and_k_in_its_banner_keeps_the_look() {
     let (mut c, child, slave) = started("browse", Kind::Vtium { ops: true }, 80, 25);
     assert_eq!(c.font(), "unifont");
     // the highlight alone sends the console nothing (ADR-1201 D4)
     highlighted(&c, "eight");
     assert_eq!(c.switches(), Vec::<String>::new());
     c.key(b"u");
-    c.until("switched to unscii-8", |s| {
-        String::from_utf8_lossy(&s.written)
-            .contains("\x1b]50;trial:0:unscii-8\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
+    c.until("asked for the trial of eight", |s| {
+        String::from_utf8_lossy(&s.written).contains("\x1b]50;trial:look:")
     });
     c.until("drew unscii-8", |s| s.font == "unscii-8");
-    // the countdown starts once the console's answer shows the look runs
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    each_batch_ends_with_da1(&c.written(), 2);
+    assert_eq!(c.font(), "unscii-8", "the kept look stays");
     assert!(cooked(&slave));
 }
 
+// Ctrl-C and SIGTERM while vtium's banner asks stop vtium-config at once.
+// The trial goes on in the banner, and vtium-config sends no switch.
+//
+// References:
+// - The UI spec's rules on every screen, rule 10: Ctrl+C stops at once, and a trial that runs goes on in vtium's banner.
 #[test]
-fn ctrl_c_gives_the_start_font_back() {
+fn ctrl_c_while_the_banner_asks_stops_and_gives_nothing_back() {
     let (mut c, child, slave) = started("ctrl-c", Kind::Vtium { ops: true }, 80, 25);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
     // Ctrl-C quits without asking
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unscii-8");
+    assert!(cooked(&slave));
 }
 
 #[test]
-fn sigterm_from_another_terminal_gives_the_start_font_back() {
+fn sigterm_from_another_terminal_gives_nothing_back() {
     let (mut c, child, slave) = started("sigterm", Kind::Vtium { ops: true }, 80, 25);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
@@ -836,9 +931,8 @@ fn sigterm_from_another_terminal_gives_the_start_font_back() {
     rustix::process::kill_process(pid, rustix::process::Signal::TERM).expect("kill");
     assert_eq!(status(child), 143);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    assert_eq!(c.font(), "unifont");
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unscii-8");
     assert!(cooked(&slave));
 }
 
@@ -866,19 +960,28 @@ fn a_terminal_that_answers_only_da1_gets_no_osc_50_switch() {
     each_batch_ends_with_da1(&c.written(), 1);
 }
 
+// allow-font-ops off stops no trial: vtium takes the request for the
+// trial of a look with font operations off. A key other than k in the
+// banner puts the console back, and vtium-config takes its change back,
+// so q quits at once.
+//
+// References:
+// - The UI spec's rules on every screen, rule 4: allow-font-ops does not stop Use.
 #[test]
-fn with_font_operations_off_no_osc_50_switch_goes() {
+fn with_font_operations_off_use_still_asks_vtium_for_the_trial() {
     let (mut c, child, slave) = started("ops-off", Kind::Vtium { ops: false }, 80, 25);
     highlighted(&c, "eight");
     c.key(b"u");
-    let off = vtium_config_tui::live::words::off(Live::OpsOff)
-        .expect("off")
-        .line;
-    c.until("said Use is off", |s| s.screen.contains(&off));
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("x");
+    c.until("said the console went back", |s| {
+        s.screen.contains("The console went back.")
+    });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unifont");
 }
 
 #[test]
@@ -890,6 +993,11 @@ fn the_screen_fits_80x25_and_100x30() {
             cols,
             rows,
         );
+        // Down from eight past vt-console and builtin reaches the line of
+        // the font sets and pointer themes, which opens their section
+        c.key(DOWN);
+        c.key(DOWN);
+        c.key(DOWN);
         // the menus and the tabs on the top row, the fixture's font sets
         // in the list, and the action bar on the last row of the grid
         c.until("drew the looks tab in the grid", |s| {
@@ -922,65 +1030,8 @@ mod look_picture {
     /// so the Looks tab draws its picture.
     const LOOK_PICTURED: &str = "font-name=unifont\nversion = 1\n[look eight]\nfont-name = vtium-builtin\nfont-size = 12\npalette = solarized\n";
 
-    /// The kitty graphics image id of the preview's picture.
-    const PREVIEW_IMAGE: &str = "i=1201,";
-
-    /// The bytes of standard base64 `text`, padding and all.
-    fn base64(text: &[u8]) -> Vec<u8> {
-        let value = |c: u8| match c {
-            b'A'..=b'Z' => Some(c - b'A'),
-            b'a'..=b'z' => Some(c - b'a' + 26),
-            b'0'..=b'9' => Some(c - b'0' + 52),
-            b'+' => Some(62),
-            b'/' => Some(63),
-            _ => None,
-        };
-        let sextets: Vec<u8> = text.iter().filter_map(|&c| value(c)).collect();
-        let mut out = Vec::new();
-        for chunk in sextets.chunks(4) {
-            let n = chunk
-                .iter()
-                .enumerate()
-                .fold(0u32, |n, (i, &v)| n | u32::from(v) << (18 - 6 * i));
-            let bytes = n.to_be_bytes();
-            out.extend_from_slice(&bytes[1..chunk.len()]);
-        }
-        out
-    }
-
-    /// The last picture the TUI showed as the preview's image in `written`:
-    /// its width, its height and its RGBA pixels, from the kitty graphics
-    /// commands that carry it, chunk by chunk.
-    fn last_picture(written: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-        let text = String::from_utf8_lossy(written);
-        let start = text.rfind(&format!("\x1b_Ga=T,f=32,t=d,{PREVIEW_IMAGE}"))?;
-        let mut size = (0u32, 0u32);
-        let mut rgba = Vec::new();
-        for command in text[start..].split("\x1b_G").skip(1) {
-            let (keys, rest) = command.split_once(';')?;
-            let payload = rest.split("\x1b\\").next()?;
-            for key in keys.split(',') {
-                match key.split_once('=') {
-                    Some(("s", n)) => size.0 = n.parse().ok()?,
-                    Some(("v", n)) => size.1 = n.parse().ok()?,
-                    _ => {}
-                }
-            }
-            rgba.extend(base64(payload.as_bytes()));
-            if keys.contains("m=0") {
-                let whole = usize::try_from(size.0 * size.1 * 4).ok()?;
-                return (rgba.len() == whole).then_some((size.0, size.1, rgba));
-            }
-        }
-        None
-    }
-
-    /// In a vtium console that shows pictures, the Looks tab's preview of a
-    /// look is a picture of the sample drawn with the look, not the
-    /// console's own text: the font helper draws it in the look's font set at
-    /// its size, the line under the box names them, and the picture fills
-    /// the box on the look's color scheme's background, with the text in its
-    /// foreground and none of the grey paper of the Fonts tab's specimen.
+    /// The sample fits the frame and keeps the look's palette. Check
+    /// the placement that the console hands the renderer.
     ///
     /// References:
     /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look, on the look's own background.
@@ -996,29 +1047,63 @@ mod look_picture {
         let mut c = Console::start(master, 100, 30, Kind::Pictures, TAKES);
         let child = tui(&slave, &root, &fonts);
         to_looks(&mut c);
-        highlighted(&c, "eight");
+        to_eight(&mut c);
         let screen = c.until("showed the look's picture", |s| {
-            last_picture(&s.written).is_some() && s.screen.contains("vtium-builtin at 12 pt")
+            s.picture.is_some() && s.screen.contains("vtium-builtin at 12 pt")
         });
         assert!(screen.contains(LOOK_PICTURE_TITLE), "{screen}");
         assert!(!screen.contains(SAMPLE_TITLE), "{screen}");
-        let (width, height, rgba) = last_picture(&c.written()).expect("a picture");
-        // the box's inside is 61 columns of the terminal's assumed 8×16
-        // cells, and the picture fills it in whole rows of them
-        assert_eq!(width, 61 * 8, "{width}×{height}");
-        assert!(height >= 3 * 16 && height % 16 == 0, "{width}×{height}");
+        let picture = || {
+            c.seen
+                .0
+                .lock()
+                .expect("the lock")
+                .picture
+                .clone()
+                .expect("a picture")
+        };
+        let p = picture();
+        // With no cell size, let the terminal fit the sample. After
+        // resize it reports 8×16 cells, enough for an exact 2× copy.
+        assert_eq!(p.cols, 61);
+        assert_eq!(p.height, p.rows * p.cell_height);
+        assert!(p.width < p.cols * p.cell_width);
+        c.resize(&slave, 160, 50);
+        c.until("refitted the picture", |s| {
+            s.picture.as_ref().is_some_and(|next| next.rows > p.rows)
+        });
+        let tall = picture();
+        assert_eq!(
+            (tall.width, tall.height),
+            (p.image_width * 2, p.image_height * 2)
+        );
+        assert_eq!(
+            (tall.image_width, tall.image_height),
+            (tall.width, tall.height)
+        );
+        let original = p.pixels.as_slice().chunks_exact(p.image_width as usize);
+        let width = tall.width as usize;
+        let doubled = tall.pixels.as_slice().chunks_exact(2 * width);
+        for (row, pair) in original.zip(doubled) {
+            let (first, second) = pair.split_at(width);
+            assert_eq!(first, second);
+            assert!(
+                row.iter()
+                    .zip(first.as_chunks::<2>().0)
+                    .all(|(&pixel, &block)| block == [pixel, pixel])
+            );
+        }
         let solarized = vtium_term::Palette::named("solarized").expect("solarized");
-        let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
-        let pixels: Vec<[u8; 3]> = rgba.chunks(4).map(|p| [p[0], p[1], p[2]]).collect();
+        let rgb = |c: vtium_term::Rgb| u32::from_be_bytes([255, c.r, c.g, c.b]);
+        let pixels = p.pixels.as_slice();
         let (bg, fg) = (rgb(solarized.bg()), rgb(solarized.fg()));
-        // the picture's last pixel is past the sample, on the background
         assert_eq!(pixels.last(), Some(&bg));
         let on_bg = pixels.iter().filter(|&&p| p == bg).count();
         let in_fg = pixels.iter().filter(|&&p| p == fg).count();
         assert!(on_bg * 2 > pixels.len(), "{on_bg} of {}", pixels.len());
         assert!(in_fg > 100, "the sample's text in the foreground: {in_fg}");
         assert!(
-            !pixels.contains(&[0x10, 0x10, 0x10]),
+            !pixels.contains(&0xff10_1010),
             "none of the specimen's grey paper"
         );
         c.key(b"q");
@@ -1027,57 +1112,89 @@ mod look_picture {
     }
 }
 
-/// `vtium-config use-frit NAME` on the pty, as its controlling terminal.
-fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
+/// `vtium-config look use eight` on the pty, as its controlling
+/// terminal, with [`LOOKS`] as the installed vtium.conf. Where the trial
+/// of the look runs, `banner` is the key pressed in vtium's banner. Gives
+/// the exit status, what the command printed on both outputs, and the
+/// bytes it wrote to the console.
+fn look_use(name: &str, kind: Kind, banner: &str) -> (i32, String, Vec<u8>) {
     let (master, slave) = pair(80, 25);
-    let label = match kind {
-        Kind::Vtium { ops: true } => "vtium",
-        Kind::Vtium { ops: false } => "ops-off",
-        Kind::Da1Only => "da1",
-        #[cfg(feature = "kitty-check")]
-        Kind::Pictures => "pictures",
-    };
-    let (root, fonts) = fixture(&format!("set-{name}-{label}"));
+    let root = system_fixture(&format!("look-use-{name}"));
+    std::fs::write(system(&root).1.join("vtium.conf"), LOOKS).expect("vtium.conf");
     let c = Console::start(master, 80, 25, kind, TAKES);
-    let out = home::command("setsid")
+    let child = home::command("setsid")
         .arg("--ctty")
         .arg(env!("CARGO_BIN_EXE_vtium-config"))
-        .arg("--frits")
-        .arg(&fonts)
-        .args(["use-frit", name])
+        .arg("--sys")
+        .arg(root.join("sys"))
+        .arg("--udev-data")
+        .arg(root.join("udev/data"))
+        .args(["look", "use", "eight"])
         .envs([system(&root)])
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
         .stdin(Stdio::from(
             slave.as_fd().try_clone_to_owned().expect("dup"),
         ))
-        .output()
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
         .expect("setsid runs");
+    if kind != Kind::Da1Only {
+        c.banner(banner);
+    }
+    let out = child.wait_with_output().expect("look use ends");
     c.drained(&slave);
-    // a vtium console gets the switch and its query, and DA1 after them
-    let queries = usize::from(kind != Kind::Da1Only);
-    each_batch_ends_with_da1(&c.written(), queries);
+    let said = [out.stdout, out.stderr].concat();
     (
         out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        c.switches(),
+        String::from_utf8_lossy(&said).into_owned(),
+        c.written(),
     )
 }
 
+// look use asks vtium for the trial of the look as u does, and k in
+// vtium's banner keeps it: the command names the change, in the TUI's
+// words, and says that it is not saved.
+//
+// References:
+// - The UI spec's rules on every screen, rule 9: Use's command runs the code that u runs.
 #[test]
-fn set_switches_a_vtium_console() {
-    let (status, out, switches) = set("tiny5", Kind::Vtium { ops: true });
-    assert_eq!((status, out.as_str()), (0, "set\ttiny5\n"));
-    assert_eq!(switches, ["tiny5"]);
+fn look_use_keeps_the_look_once_k_answers_vtium_s_banner() {
+    let (status, said, written) = look_use("kept", Kind::Vtium { ops: true }, "k");
+    assert_eq!(status, 0, "{said}");
+    assert!(said.contains("changed to eight."), "{said}");
+    assert!(
+        said.contains(vtium_config_core::using::words::KEPT_NOT_SAVED),
+        "{said}"
+    );
+    assert!(
+        String::from_utf8_lossy(&written).contains("\x1b]50;trial:look:"),
+        "the request went to the console"
+    );
 }
 
+// Any other key in vtium's banner puts the console back: the command
+// says so in the TUI's words, and exits 1.
 #[test]
-fn set_sends_nothing_to_a_terminal_that_is_not_vtium() {
-    let (status, out, switches) = set("tiny5", Kind::Da1Only);
-    assert_eq!(status, 1, "{out}");
+fn look_use_says_the_console_went_back_after_another_key() {
+    let (status, said, _) = look_use("back", Kind::Vtium { ops: false }, "x");
+    assert_eq!(status, 1, "{said}");
+    assert!(said.contains("The console went back."), "{said}");
+}
+
+// A terminal that does not name vtium gets the question of what it is,
+// and nothing more: no request for the trial of a look.
+#[test]
+fn look_use_sends_nothing_to_a_terminal_that_is_not_vtium() {
+    let (status, said, written) = look_use("da1", Kind::Da1Only, "k");
+    assert_eq!(status, 1, "{said}");
+    let off = vtium_config_core::using::words::off(Live::NotVtium).expect("Use is off");
+    assert!(said.contains(&off.line), "{said}");
     assert!(
-        out.contains(&vtium_config_core::words::use_frit_not_a_console("tiny5")),
-        "{out}"
+        !String::from_utf8_lossy(&written).contains("\x1b]50;"),
+        "no OSC 50 went to the terminal"
     );
-    assert_eq!(switches, Vec::<String>::new());
 }
 
 /// Spawns the TUI on `slave` with `options` before its own.
@@ -1105,6 +1222,10 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
     home::command("setsid")
         .env(var, bin)
         .envs([system(root)])
+        // the TUI runs on a console of vtium, as for a person at the
+        // machine, whatever terminal runs the tests
+        .env("VTIUM_CONSOLE", "1")
+        .env_remove("TMUX")
         .arg("--ctty")
         .arg(binary)
         .arg("--no-banner")
@@ -1125,7 +1246,11 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
 /// keeps the name, and Esc closes its card.
 fn new_look(c: &mut Console) {
     c.key(b"n");
-    c.until("typed the name", |s| s.screen.contains(" new-look "));
+    c.until("typed the name", |s| {
+        s.screen
+            .lines()
+            .any(|l| l.split_whitespace().last() == Some("new-look"))
+    });
     c.key(b"\r");
     c.until("the card", |s| s.screen.contains("[Esc] Back"));
     c.key(b"\x1b");
@@ -1182,24 +1307,21 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
         s.screen.contains("[Ctrl+S] Save  [w] Whole file") && s.screen.contains(&title)
     });
     c.key(SAVE);
-    // the last screen says what the save did, and [o] shows what the
-    // step printed, which never reached the terminal by itself
+    // with nothing more to say, Save closes, the message row says what it
+    // saved, and F1 there shows what the step printed, which never
+    // reached the terminal by itself
     let done = format!("Saved {}:", vtium_config_tui::save::shown(&target));
     let shown = c.until("saved", |s| {
-        s.screen.contains(&done) && s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
+        s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
     });
     assert!(!shown.contains("installed draft"), "{shown}");
-    c.key(b"o");
+    c.key(b"\x1bOP");
     c.until("the step's output", |s| {
-        s.screen.contains("installed draft")
-    });
-    c.key(b"\r");
-    c.until("back", |s| {
-        s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
+        s.screen.contains(vtium_config_tui::sheets::words::MESSAGE)
     });
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     // the look written, the old file kept, and sudo never asked
     let saved = std::fs::read_to_string(root.join("vtium.conf")).expect("vtium.conf");
@@ -1257,18 +1379,11 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
         ],
     );
     to_looks(&mut c);
-    highlighted(&c, "eight");
+    to_eight(&mut c);
     c.key(b"u");
     c.until("drew unscii-8", |s| s.font == "unscii-8");
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    // Enter ends the countdown, during which q would only put the font back
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
-    c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
 }
 
 #[test]
@@ -1280,7 +1395,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     // the draft starts as the shipped example, which the check passes on
     // any machine, since the stand-in for vtium checks without the
@@ -1327,7 +1442,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     // sudo's own -n, since the TUI holds the terminal, then the command a
     // sudo rule names whole
@@ -1365,7 +1480,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1405,7 +1520,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     save(&mut c);
     c.until("failed", |s| s.screen.contains(" Nothing saved: "));
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
     let argv: Vec<&str> = argv.lines().collect();
@@ -1433,11 +1548,11 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\ncase \"$1 $2\" in\n\"check-config \"*) echo \"$4: checked\"; exit 0 ;;\n\"console status\") cat \"$d/status\"; exit 0 ;;\n\"console enable\")\n  [ -n \"$VTIUM_ROOT\" ] || { echo \"vtium console enable $3 $4: this needs root, because it changes systemd units. For example: sudo vtium console enable $3 $4\" >&2; exit 1; }\n  echo \"enable $3 $4\" >> \"$d/ran\"\n  echo \"vtium is enabled in direct mode on VT $4. systemd starts it there at the next boot.\"; exit 0 ;;\nesac\nexit 9\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\ncase \"$1 $2\" in\n\"check-config \"*) echo \"$4: checked\"; exit 0 ;;\n\"console status\") cat \"$d/status\"; exit 0 ;;\n\"console enable\")\n  [ -n \"$VTIUM_ROOT\" ] || { echo \"vtium console enable $3 $4: this command needs root because the command changes systemd units. For example: sudo vtium console enable $3 $4\" >&2; exit 1; }\n  echo \"enable $3 $4\" >> \"$d/ran\"\n  echo \"vtium is enabled in direct mode on VT $4. systemd starts vtium there at the next boot.\"; exit 0 ;;\nesac\nexit 9\n",
     );
     script::executable(
         &bin.join("systemctl"),
@@ -1452,7 +1567,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&drafts).expect("the store");
     std::fs::write(
         drafts.join("pty.conf"),
-        format!("# the {name} test's draft\nversion = 1\n[look default]\n[head desk]\n[head terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"),
+        format!("# the {name} test's draft\nversion = 1\n[look default]\n[display-group desk]\n[display-group terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"),
     )
     .expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
@@ -1518,7 +1633,7 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert_eq!(
@@ -1540,12 +1655,34 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
 fn the_tui_steps_aside_only_for_sudo_s_password() {
     let (master, slave) = pair(100, 30);
     let root = system_fixture("save-password");
-    // the stand-in for sudo needs a password: with -n it says so, and
-    // without it reads one from the terminal, then "installs"
+    // The first status check waits for a key to take the TUI to Looks.
+    // A synchronous check would block that key until the stand-in gives up.
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        r#"#!/bin/sh
+case "$*" in
+  '-n -N -v')
+    i=0
+    while [ ! -e "$0.opened" ]; do
+      if [ "$i" -ge 100 ]; then touch "$0.blocked"; exit 1; fi
+      sleep 0.05
+      i=$((i + 1))
+    done
+    test -e "$0.pw" && ! test -e "$0.forgot"
+    exit $? ;;
+  '-k') touch "$0.forgot"; exit 0 ;;
+esac
+if [ "$1" = -n ]; then
+  echo "$LC_ALL" > "$0.locale"
+  echo 'sudo: a password is required' >&2
+  exit 1
+fi
+printf '[sudo] password for test: ' > /dev/tty
+read -r pw < /dev/tty
+echo "$pw" > "$0.pw"
+echo 'wrote /etc/vtium/vtium.conf'
+"#,
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1566,6 +1703,7 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
         ],
     );
     to_looks(&mut c);
+    std::fs::write(root.join("sudo.opened"), []).expect("release the status check");
     new_look(&mut c);
     save(&mut c);
     c.until("sudo's prompt", |s| {
@@ -1573,12 +1711,27 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     });
     c.key(b"secret\r");
     let saved = saved_system(&root);
-    c.until("saved", |s| s.screen.contains(&saved));
+    c.until("saved", |s| {
+        s.screen.contains(&saved) && s.screen.contains("sudo active")
+    });
     c.key(b"\r");
+    c.key(b"\x1b[<0;93;29M");
+    c.until("authorization forgotten", |s| {
+        !s.screen.contains("sudo active")
+    });
+    assert!(root.join("sudo.forgot").exists());
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
+    assert!(
+        !root.join("sudo.blocked").exists(),
+        "the status check blocked the TUI"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("sudo.locale")).expect("quiet sudo ran"),
+        "C\n"
+    );
     assert_eq!(
         std::fs::read_to_string(root.join("sudo.pw")).expect("sudo read it"),
         "secret\n"
@@ -1609,7 +1762,7 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
-        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
     );
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1640,7 +1793,7 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
     c.until("saved", |s| s.screen.contains(&saved));
     c.key(b"\r");
     c.key(b"\x03");
-    assert_eq!(status(child), 0);
+    assert_eq!(status(child), 130);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert!(written.contains("Switch to VT 3 to try"), "{written}");
@@ -1782,7 +1935,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     // vtium.conf, and installs nothing
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     let draft =
         std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
@@ -1827,7 +1980,16 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     );
     assert!(
         out.contains(
-            "Running vtiums reload the new vtium.conf.\nAfter installing, vtium-config prints the restarts a change needs.\nsudo asks for your password once.\n"
+            &vtium_config_core::effect::words::takes_effect(vtium_config_core::effect::Parts {
+                conf: true,
+                system: true,
+                sudo: true,
+                offer: vtium_config_core::effect::Offer::PrintsCommands,
+                ..Default::default()
+            })
+            .into_iter()
+            .map(|line| format!("{line}\n"))
+            .collect::<String>()
         ),
         "{out}"
     );
@@ -1852,7 +2014,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
         // vtium.conf, and installs nothing
         script::executable(
             &root.join("sudo"),
-            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+            "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
         );
         let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
         let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
@@ -1924,33 +2086,26 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
     }
 }
 
+// A key typed in the same write as u reaches vtium-config while vtium's
+// banner asks, and does nothing: vtium reads the console's keys itself.
 #[test]
-fn two_keys_at_once_send_one_switch_and_the_next_after_its_reply() {
+fn a_key_typed_with_u_does_nothing_while_the_banner_asks() {
     let (mut c, child, slave) = started("in-flight", Kind::Vtium { ops: true }, 80, 25);
-    // in one write: u to use the look eight, and a key that puts unifont
-    // back, which waits for unscii-8's reply
     c.key(b"ux");
-    c.until("drew unscii-8 and then unifont", |s| {
-        s.font == "unifont"
-            && String::from_utf8_lossy(&s.written)
-                .matches("\x1b]50;back:unifont\x1b\\")
-                .count()
-                == 1
+    c.until("said vtium's banner asks", |s| s.screen.contains(TRYING));
+    c.banner("x");
+    c.until("said the console went back", |s| {
+        s.screen.contains("The console went back.")
     });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
-    each_batch_ends_with_da1(&c.written(), 3);
-    let per_read = c.seen.0.lock().expect("the lock").switches_per_read.clone();
-    assert!(
-        per_read.iter().all(|&n| n == 1),
-        "one switch at a time: {per_read:?}"
-    );
+    assert_eq!(c.switches(), Vec::<String>::new());
+    assert_eq!(c.font(), "unifont");
 }
 
 #[test]
-fn sighup_sigint_and_sigquit_give_the_start_font_back() {
+fn sighup_sigint_and_sigquit_give_nothing_back() {
     use rustix::process::Signal;
     for (signal, n) in [(Signal::HUP, 1), (Signal::INT, 2), (Signal::QUIT, 3)] {
         let (mut c, child, slave) =
@@ -1961,13 +2116,8 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
         rustix::process::kill_process(pid, signal).expect("kill");
         assert_eq!(status(child), 128 + n, "signal {n}");
         c.drained(&slave);
-        assert_eq!(
-            c.switches(),
-            ["trial:0:unscii-8", "back:unifont"],
-            "signal {n}"
-        );
-        each_batch_ends_with_da1(&c.written(), 3);
-        assert_eq!(c.font(), "unifont", "signal {n}");
+        assert_eq!(c.switches(), Vec::<String>::new(), "signal {n}");
+        assert_eq!(c.font(), "unscii-8", "signal {n}");
         assert!(cooked(&slave), "signal {n}");
     }
 }
@@ -1991,8 +2141,9 @@ fn a_terminal_that_closes_ends_the_tui() {
     // the TUI opens on the Flow tab: the Looks tab, then a look
     master.write_all(LOOKS_TAB).expect("Alt-L");
     master.write_all(b"u").expect("Use's key");
-    while !got.windows(17).any(|w| w == b"\x1b]50;trial:0:unsc") {
-        let n = master.read(&mut buf).expect("the switch");
+    let asked = b"\x1b]50;trial:look:";
+    while !got.windows(asked.len()).any(|w| w == asked) {
+        let n = master.read(&mut buf).expect("the request");
         got.extend_from_slice(&buf[..n]);
     }
     drop(master);
@@ -2106,17 +2257,12 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
         fds.iter().all(|(_, to)| !to.starts_with("/dev/pts")),
         "no terminal: {fds:?}"
     );
-    // a key reaches the TUI while the helper is silent
+    // keys reach the TUI while the helper is silent
+    to_eight(&mut c);
     c.key(b"u");
     c.until("switched", |s| s.font == "unscii-8");
-    c.until("counted down", |s| s.screen.contains(COUNTING));
-    keep_then_leave_save(&mut c);
+    keep_then_discard(&mut c);
     assert_eq!(status(child), 0);
-    c.drained(&slave);
-    assert_eq!(
-        c.switches(),
-        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
-    );
 }
 
 /// Now, for a wait bounded only so the test fails instead of hanging.

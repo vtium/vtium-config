@@ -2,27 +2,32 @@
 //! `/etc/vtium/vtium.conf`, or to the vtium.conf of the directory that
 //! `--configdir` names. Its sheet's title and its done line name that
 //! file, cut before the file name where the path is long. The first
-//! Ctrl+S reads the installed file
-//! again, through the loop, and opens one of three screens as a sheet
-//! over the tab:
-//!
-//! - [`review`]: Save's review of what saving changes, with the problems
-//!   the check reports. Ctrl+S again, or Enter, saves, and asks first
-//!   whether to save anyway where the check refuses the file.
-//! - [`changed`]: the installed file changed on disk while the person
-//!   worked, so the review shows that change beside theirs, with Update,
-//!   Overwrite and Revert.
-//! - [`settle`]: Update found lines both sides changed, and lists them one
-//!   at a time for `[m]` mine or `[i]` installed.
+//! Ctrl+S, from any screen and whether or not anything changed, reads the
+//! installed file again, through the loop, and opens [`review`] as a
+//! sheet over the tab: Save's review of what saving changes against the
+//! installed file, with the problems the check reports. Ctrl+S again, or
+//! Enter, saves, and where the check refuses the file asks first the one
+//! question, "Save anyway, with 2 problems?", with `[p] Problems` and
+//! `[e] Edit as text`. Where the installed file changed on disk while the
+//! person worked, Save asks nothing about it: the review counts against
+//! the file on disk, and the save installs what vtium-config shows in its
+//! place. History keeps the file the save replaces. Where the file on
+//! disk changes again after the review showed it, or a command changes
+//! the draft, the save installs nothing, and the review opens again over
+//! what Save installs now.
 //!
 //! Saving the system's file asks first, before sudo, whether to restart
 //! vtium so that the new file applies now ([`restart`]), and the answer
 //! goes into the install bundle. Where a vtium with a control socket
 //! runs, `apply` tries the install there before it writes, and the screen
-//! says meanwhile which VT to switch to and the seconds left to press `k`
-//! there ([`trial`]). Every save ends on the screen that says what it did
-//! ([`done`]), with `[o]` for everything it printed. After a trial that
-//! went back, nothing is saved, and the document keeps its changes.
+//! says meanwhile which VT to switch to and that `k` there keeps the new
+//! configuration, while vtium's banner counts down ([`trial`]). Away from
+//! the console, `apply` runs no trial and asks no vtium to reload. A save
+//! with nothing more to say closes its sheet,
+//! and the tab's message row says that the configuration is saved.
+//! Otherwise it ends on the screen that says what it did ([`done`]), with
+//! `[o]` for everything it printed. After a trial that went back, nothing
+//! is saved, and the document keeps its changes.
 //!
 //! [`privileged`] is the step that saves: the check, the install bundle
 //! and `vtium-config apply` through sudo. The loop runs it with the TUI on
@@ -31,7 +36,7 @@
 //! the last screen and never reaches the terminal.
 //!
 //! The functions behind these screens are vtium-config-core's: the
-//! document's review, `versions` for the change on disk, and `drafts` for
+//! document's review, `versions` for the file on disk, and `drafts` for
 //! the install. This module draws them and routes their keys. Every key
 //! that changes the document makes one step of its undo history, through
 //! the one change function, and Ctrl+Z and Ctrl+Y do nothing on these
@@ -43,8 +48,11 @@
 //!   the question before Save saves a file the check refuses, a file with
 //!   no complete route among them.
 //! - ADR-1403 D8, "When the installed file changed on disk": what counts
-//!   as a change on disk, Update, Overwrite, Revert, and settling lines
-//!   both sides changed with `[m]` and `[i]`.
+//!   as a change on disk. The UI spec's every screen rule 3 replaces its
+//!   Update, Overwrite and Revert: Save writes what vtium-config shows.
+//! - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 2, 3
+//!   and 12: Save opens from any screen with nothing changed too, writes
+//!   what vtium-config shows, and closes once it has nothing more to say.
 //! - ADR-1403 D3, "A valid configuration wires at least one complete
 //!   route": what the check refuses a file with no complete route for.
 //! - ADR-1403 D11, "One flow for every change": one Save makes the
@@ -59,13 +67,16 @@
 //!   back only what a tryout changed since.
 //! - ADR-1401 D12, its note of 2026-12-03: every install onto a running
 //!   vtium runs the trial, and a trial that goes back installs nothing.
+//! - The UI spec's Fonts and looks, decision 2
+//!   (docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md): away
+//!   from the console, as over ssh, Save installs with no
+//!   trial, leaves the running sessions, and its line says that the next
+//!   login on a VT takes the change.
 
-pub mod changed;
 pub mod done;
 pub mod privileged;
 pub mod restart;
 pub mod review;
-pub mod settle;
 pub mod trial;
 pub mod words;
 
@@ -75,11 +86,11 @@ use std::path::{Path, PathBuf};
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::Change;
-use vtium_config_core::document::Installed;
+use vtium_config_core::document::{self, Content, Installed};
 use vtium_config_core::draft::After;
 use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
-use vtium_config_core::versions::{self, base::Disk, merge::Side};
+use vtium_config_core::versions::{self, base::Disk};
 use vtium_config_core::vts::{Outcome, Question};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::contract;
@@ -94,13 +105,33 @@ use crate::sheets::{Act, Sheet};
 /// check refuses.
 pub const ANYWAY: &str = "y.question.save-anyway";
 
+/// The node of Save anyway's question, which Save and Edit as text ask
+/// where the check finds problems.
+pub const QUESTION: &str = "any.question.anyway";
+
+/// The row of `[p] Problems` on Save anyway's question: the Problems list
+/// opens under the question.
+pub const PROBLEMS: &str = "p.question.anyway";
+
+/// The row of `[e] Edit as text` on Save anyway's question: the person's
+/// editor runs on vtium.conf, and the check runs again when it exits.
+pub const EDIT: &str = "e.question.anyway";
+
+/// The row of `[Esc] Back` on Save anyway's question: nothing is saved.
+pub const BACK: &str = "esc.question.anyway";
+
+/// The node of the Problems list that `[p]` opens under Save anyway's
+/// question: the Problems screen's keys, with Esc going back to the
+/// question.
+pub const PROBLEMS_UNDER: &str = "any.problems.anyway";
+
+/// The row of `[Esc] Back` on the Problems list under Save anyway's
+/// question: the question is asked again.
+pub const PROBLEMS_BACK: &str = "esc.layer.problems.anyway";
+
 /// The row of `[f]` on the review, which goes to a font set that names a
 /// font this machine lacks.
 pub const GO_TO_SET: &str = "f.layer.save";
-
-/// The row a yes to Revert's question hands back: start again from the
-/// installed file.
-pub const REVERTED: &str = "y.question.save-revert";
 
 /// The key of Save's screens that the shell acts on, by its row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,16 +144,6 @@ pub enum Press {
     Save,
     /// The yes to Save anyway's question.
     Anyway,
-    /// `[u]` Update.
-    Update,
-    /// `[o]` Overwrite.
-    Overwrite,
-    /// `[r]` Revert, which asks first.
-    Revert,
-    /// The yes to Revert's question.
-    Reverted,
-    /// `[m]` or `[i]`, which settles the lines on screen.
-    Settle(Side),
     /// `[y]` or `[n]` on the restart question: saves, and restarts vtium
     /// after a yes.
     Restart(bool),
@@ -143,9 +164,6 @@ pub enum Came {
     /// While the privileged step runs, `apply` said the trial went on to
     /// this step.
     Trial(vtium_config_core::vts::Trial),
-    /// While the trial's VT shows it, this many seconds are left to press
-    /// `k` there.
-    Left(u64),
 }
 
 /// The trial screen's node of the interface tree, whose keys the loop
@@ -196,10 +214,26 @@ pub enum Step {
     /// Nothing is installed yet: sudo needs the password, so the loop
     /// steps aside and runs the step again on the terminal it hands back.
     Password,
+    /// Nothing is installed: what the review showed changed before the
+    /// step wrote it, so the review opens again over what Save installs
+    /// now.
+    Changed(Changed),
+}
+
+/// What changed after Save's review showed it, so that the privileged
+/// step installed nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Changed {
+    /// The installed vtium.conf, or the batch file, changed on disk: before
+    /// the step ran, or while `apply` ran its trial.
+    Disk,
+    /// The draft changed, as `vtium config set` writes it while the review
+    /// is open.
+    Draft,
 }
 
 /// Save's sheet: the screen it shows, what is installed as Save read it,
-/// which Update, Overwrite and Revert take, and the file it saves to.
+/// and the file it saves to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Save {
     screen: Screen,
@@ -208,6 +242,9 @@ pub struct Save {
     /// What the person accepted from the check when they saved, which the
     /// restart question keeps for the save it starts.
     accepts: Accepts,
+    /// The draft the review showed, which the save's plan carries, so
+    /// the step installs only that draft.
+    reviewed: Option<Box<Content>>,
     /// The first line in view.
     top: usize,
     /// The rows the sheet drew its lines in last, 0 before it drew, so
@@ -220,8 +257,6 @@ pub struct Save {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Screen {
     Review(review::Review),
-    Changed(changed::Changed),
-    Settle(settle::Settle),
     Restart(restart::Restart),
     /// The trial, while `apply` runs it.
     Trial(trial::Trying),
@@ -237,6 +272,7 @@ impl Save {
             installed,
             target,
             accepts: Accepts::Nothing,
+            reviewed: None,
             top: 0,
             rows: Cell::new(0),
         }
@@ -247,6 +283,22 @@ impl Save {
         words::title(&self.target)
     }
 
+    /// What the key of the row `row` does on this sheet, where it differs
+    /// from the key table's words, for F1's list of its keys: away from
+    /// the console, `[Ctrl+S]` on the review installs with no trial, and
+    /// the next login on each VT takes the change.
+    ///
+    /// References:
+    /// - The steering session's call on the hands-on walk of 2026-12-17, finding W6: every Save message and its help say what this Save will do.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match &self.screen {
+            Screen::Review(r) if r.away && row == "ctrl-s.layer.save" => {
+                Some(words::save_away_key(&self.target))
+            }
+            _ => None,
+        }
+    }
+
     pub fn screen(&self) -> &Screen {
         &self.screen
     }
@@ -255,24 +307,20 @@ impl Save {
     pub fn node(&self) -> &'static str {
         match self.screen {
             Screen::Review(_) => "any.save",
-            Screen::Changed(_) => "any.save.changed",
-            Screen::Settle(_) => "any.save.settle",
             Screen::Restart(_) => "any.save.restart",
             Screen::Trial(_) => TRIAL_NODE,
             Screen::Done(_) => "any.save.done",
         }
     }
 
-    /// The action bar: the node's buttons, without Update while it cannot
-    /// merge, and without Go to the font set where no font set lacks a
-    /// font. Save stays on the review whatever the check reports, since
+    /// The action bar: the node's buttons, without Go to the font set
+    /// where no font set lacks a font. Save stays on the review whatever the check reports, since
     /// it asks before it saves a file the check refuses. The trial
     /// screen's node gives none, since the loop reads only the keys that
     /// end the trial, which the screen names.
     pub fn bar(&self) -> Bar {
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
-            Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),
             Screen::Review(r) if r.lacking().is_none() => Some(GO_TO_SET),
             _ => None,
         };
@@ -283,8 +331,6 @@ impl Save {
     fn lines(&self) -> Vec<(String, Role)> {
         match &self.screen {
             Screen::Review(r) => r.lines(),
-            Screen::Changed(c) => c.lines(),
-            Screen::Settle(s) => s.lines(),
             Screen::Restart(r) => r.lines(),
             Screen::Trial(t) => t.lines(),
             Screen::Done(d) => d.lines(),
@@ -338,15 +384,6 @@ impl Save {
                 }
                 Act::Stay
             }
-            // Esc while settling cancels the update: the document stays as
-            // it was, and the screen for the file changed on disk is back
-            "esc.layer.save-settle" => {
-                if let Screen::Settle(s) = &self.screen {
-                    self.screen = Screen::Changed(s.back());
-                    self.top = 0;
-                }
-                Act::Stay
-            }
             _ => Act::Pass,
         }
     }
@@ -388,12 +425,13 @@ impl Save {
         let lines = self.lines();
         // the done screen's message lines run as long as the path they
         // name, so they wrap between words to show all of it; what the
-        // save printed stays one line to a line; the trial's sentences
-        // wrap as they do
+        // save printed stays one line to a line; the trial's and the
+        // restart question's sentences wrap as they do, so each ends with
+        // its last word (every-screen.md rule 16)
         let lines = match self.screen {
             Screen::Done(_) => wrapped_above_output(lines, width),
-            Screen::Trial(_) => wrapped(lines, width),
-            _ => lines,
+            Screen::Trial(_) | Screen::Restart(_) => wrapped(lines, width),
+            Screen::Review(_) => lines,
         };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
@@ -456,7 +494,7 @@ const PAGE: usize = 10;
 /// navigation state: the effects for the loop.
 pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
     match press {
-        Press::Open => open(shared),
+        Press::Open => open(),
         Press::Save => save(shared, nav),
         Press::Anyway => install(shared, nav, Accepts::Problems, After::Caller),
         Press::Done => {
@@ -476,51 +514,6 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
             let after = if yes { After::Restart } else { After::Enable };
             install(shared, nav, accepts, after)
         }
-        Press::Update => update(shared, nav),
-        Press::Overwrite => {
-            if let Some(s) = top(nav) {
-                let installed = s.installed.text.clone();
-                let change = versions::overwrite::overwrite(installed.as_deref());
-                if shared.change(change).is_ok() {
-                    s.screen = Screen::Review(review::Review::of(shared, None));
-                    s.top = 0;
-                }
-            }
-            Vec::new()
-        }
-        Press::Revert => {
-            nav.ask(words::revert_question(shared), Action::of(REVERTED));
-            Vec::new()
-        }
-        Press::Reverted => {
-            let installed = top(nav).map(|s| s.installed.text.clone());
-            if let Some(installed) = installed {
-                let change = versions::revert::revert(installed.as_deref());
-                if shared.change(change).is_ok() {
-                    nav.close_sheet();
-                    shared.say(words::REVERTED.to_owned());
-                }
-            }
-            Vec::new()
-        }
-        Press::Settle(side) => {
-            let Some(s) = top(nav) else {
-                return Vec::new();
-            };
-            let Screen::Settle(settle) = &mut s.screen else {
-                return Vec::new();
-            };
-            settle.settle(side);
-            // once the last lines are settled, the merge is one change and
-            // the review shows the merged document
-            if let Some(change) = settle.update() {
-                if shared.change(change).is_ok() {
-                    s.screen = Screen::Review(review::Review::of(shared, None));
-                }
-                s.top = 0;
-            }
-            Vec::new()
-        }
     }
 }
 
@@ -528,15 +521,8 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 /// `scratch` holds. A save that activated or deactivated a resource asks
 /// the loop to read the batch again, since the fonts' marks and the
 /// problems are judged against it, and a save that installed system fonts
-/// finds the fonts again. `live` is the live console's state, which a save
-/// tells what leaving gives back.
-pub(crate) fn came(
-    came: Came,
-    shared: &mut Shared,
-    nav: &mut Nav,
-    live: &mut crate::live::State,
-    scratch: bool,
-) -> Vec<Effect> {
+/// finds the fonts again.
+pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool) -> Vec<Effect> {
     match came {
         Came::Read(Ok(installed)) => {
             read(installed, shared, nav);
@@ -544,18 +530,9 @@ pub(crate) fn came(
         Came::Read(Err(why)) => shared.say(why),
         Came::Saved(done) => {
             shared.installs.running = false;
-            return saved(done, shared, nav, live, scratch);
+            return saved(done, shared, nav, scratch);
         }
         Came::Trial(trial) => tried(trial, nav),
-        Came::Left(left) => {
-            if let Some(Save {
-                screen: Screen::Trial(t),
-                ..
-            }) = top(nav)
-            {
-                t.count(left);
-            }
-        }
     }
     Vec::new()
 }
@@ -577,13 +554,14 @@ fn tried(trial: vtium_config_core::vts::Trial, nav: &mut Nav) {
 }
 
 /// The privileged step handed back `done`: the restart question before
-/// anything is saved, or the last screen, which says what the save did,
-/// and leaves the done line on the tab's message row once it closes.
+/// anything is saved; or the last screen, which says what the save did,
+/// and leaves the done line on the tab's message row once it closes; or,
+/// for a save with nothing more to say, the done line on the message row
+/// at once.
 fn saved(
     done: Result<Saved, String>,
     shared: &mut Shared,
     nav: &mut Nav,
-    live: &mut crate::live::State,
     scratch: bool,
 ) -> Vec<Effect> {
     let done = match done {
@@ -594,6 +572,10 @@ fn saved(
             ask_restart(question, shared, nav);
             return Vec::new();
         }
+        Ok(Saved {
+            step: Step::Changed(changed),
+            ..
+        }) => return review_again(changed, shared, nav),
         // the loop steps aside for the password, so a step that still
         // needs it had no terminal to ask on
         Ok(Saved {
@@ -623,17 +605,26 @@ fn saved(
                 .filter(|(_, copy)| active.get(copy) == Some(Change::Activate))
                 .count();
             let installed = fonts > 0;
+            // History keeps a file only where the save replaced one, an
+            // installed vtium.conf other than the one it wrote: a save
+            // with nothing changed writes the same vtium.conf again
+            let replaced = shared
+                .document()
+                .installed()
+                .text
+                .as_deref()
+                .is_some_and(|was| was != shared.document().text());
             shared.documents.saved(saved.installed.clone());
             if installed {
                 shared.found.again();
             }
-            // the console now draws the saved configuration's font, so
-            // leaving gives back only what a tryout changes after this
-            crate::live::leave::saved(&mut shared.console, live);
+            // the console now draws the saved configuration's font, which
+            // the screen below the minimum size puts back from now on
+            crate::live::leave::saved(&mut shared.console);
             let (outcome, unrecorded) = match saved.step {
                 Step::Done(outcome) => (outcome, None),
                 Step::Unrecorded { outcome, why } => (outcome, Some(why)),
-                Step::Asks(_) | Step::Password => (None, None),
+                Step::Asks(_) | Step::Password | Step::Changed(_) => (None, None),
             };
             let (line, first) = if scratch {
                 (
@@ -645,8 +636,16 @@ fn saved(
                     words::saved_unrecorded(n, &target),
                     words::done_saved(n, &target),
                 )
-            } else {
+            } else if vtium_config_core::vts::Trial::read(&saved.said)
+                == Some(vtium_config_core::vts::Trial::Away)
+            {
+                // away from the console the running sessions keep what
+                // they run, and the line says when the change applies
+                (words::saved_away(n, &target), words::done_saved(n, &target))
+            } else if replaced {
                 (words::saved(n, &target), words::done_saved(n, &target))
+            } else {
+                (words::saved_same(n, &target), words::done_saved(n, &target))
             };
             let system = !scratch && review::system(shared);
             (
@@ -656,6 +655,7 @@ fn saved(
                 },
                 done::Done::saved(first, outcome, system, saved.said)
                     .with_fonts(if scratch { 0 } else { fonts }, activated)
+                    .replaced(replaced)
                     .unrecorded(unrecorded),
             )
         }
@@ -679,6 +679,12 @@ fn saved(
             )
         }
     };
+    // a save with nothing more to say leaves its done line on the tab's
+    // message row, and F1 there opens what it printed
+    if !screen.says_more() {
+        shared.message = Some(message);
+        return effects;
+    }
     let installed = shared.document().installed().clone();
     nav.open_sheet(Sheet::Save(Box::new(Save::new(
         Screen::Done(screen.with_message(message)),
@@ -688,13 +694,97 @@ fn saved(
     effects
 }
 
+/// The step installed nothing, because `changed` changed after the review
+/// showed it: Save's sheet closes, a draft that a command changed comes
+/// into the document as one change, the message row says why, and the
+/// loop reads the installed file again for a new review, which shows what
+/// Save installs now. A draft that cannot be read leaves the review closed
+/// and says why.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 3: Save
+///   writes what vtium-config shows, and asks nothing about the file on
+///   disk.
+fn review_again(changed: Changed, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
+    while matches!(nav.sheets().last(), Some(Sheet::Save(_))) {
+        nav.close_sheet();
+    }
+    let line = match changed {
+        Changed::Disk => words::changed_on_disk(&shared.installs.target),
+        Changed::Draft => {
+            if draft_again(shared).is_err() {
+                return Vec::new();
+            }
+            words::DRAFT_CHANGED.to_owned()
+        }
+    };
+    shared.say(line);
+    vec![Effect::Desk(Op::Prepare)]
+}
+
+/// The draft as a command left it, read again into the open document as
+/// one change. `Err` where the draft is gone or cannot be read, or the
+/// change cannot be made; the message row then says why.
+fn draft_again(shared: &mut Shared) -> Result<(), ()> {
+    match take_draft(shared)? {
+        Draft::Gone => {
+            let name = shared.document().name().to_owned();
+            shared.say(words::draft_gone(&name));
+            Err(())
+        }
+        Draft::Same | Draft::Taken => Ok(()),
+    }
+}
+
+/// What reading the open document's draft again found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Draft {
+    /// The draft holds what the document holds.
+    Same,
+    /// The draft is gone.
+    Gone,
+    /// A command changed the draft, which came into the document as one
+    /// change.
+    Taken,
+}
+
+/// Reads the open document's draft again: where a command changed it
+/// since the document last wrote it, whether its vtium.conf, its font
+/// sets, its color schemes or its changes to the active resources, the
+/// draft comes into the document whole as one change, which Ctrl+Z takes
+/// back. Save's review and Quit and discard read it so that neither acts
+/// on a document that leaves out a command's change. `Err` where the
+/// draft cannot be read, or the change cannot be made; the message row
+/// then says why.
+pub(crate) fn take_draft(shared: &mut Shared) -> Result<Draft, ()> {
+    let name = shared.document().name().to_owned();
+    let draft = match shared.documents.desk().read(&name) {
+        Ok(Some(content)) => content,
+        Ok(None) => return Ok(Draft::Gone),
+        Err(why) => {
+            shared.say(why);
+            return Err(());
+        }
+    };
+    if draft.holds_same(shared.document().content()) {
+        return Ok(Draft::Same);
+    }
+    shared
+        .change(document::Change::new(
+            words::DRAFT_READ,
+            document::Edit::Draft(Box::new(draft)),
+        ))
+        .map(|_| Draft::Taken)
+        .map_err(|_| ())
+}
+
 /// The restart question, on Save's sheet in place of the review it was
 /// saved from: nothing is saved until the person answers.
 fn ask_restart(question: Question, shared: &mut Shared, nav: &mut Nav) {
     let sudo = shared.installs.euid != 0;
     let review = match top(nav).map(|s| &s.screen) {
         Some(Screen::Review(r)) => r.clone(),
-        _ => review::Review::of(shared, None),
+        _ => review::Review::of(shared),
     };
     let accepts = top(nav).map_or(Accepts::Nothing, |s| s.accepts);
     let screen = Screen::Restart(restart::Restart::new(question, accepts, sudo, review));
@@ -727,55 +817,64 @@ pub(crate) fn checked(shared: &Shared, nav: &mut Nav) {
     }
 }
 
-/// Ctrl+S on a tab: "Nothing to save" with nothing changed, else the loop
-/// reads the installed file again for the review.
-fn open(shared: &mut Shared) -> Vec<Effect> {
-    if shared.document().count() == 0 {
-        shared.say(words::NOTHING.to_owned());
-        return Vec::new();
-    }
+/// Ctrl+S or File › Save… from any screen: the loop reads the installed
+/// file again for the review, whether or not anything changed.
+fn open() -> Vec<Effect> {
     vec![Effect::Desk(Op::Prepare)]
 }
 
-/// The installed file, read again: the document counts against it, and
-/// Save opens the review, or the screen for a file changed on disk.
+/// The installed file, read again: Save opens the review of what saving
+/// changes against it. Where the file changed on disk since the document's
+/// base, the file on disk becomes the base as one change, so the review
+/// and the count show what the save changes in it, and the save installs
+/// what vtium-config shows in its place.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 3: Save
+///   writes what vtium-config shows, and asks nothing about the file on
+///   disk.
 fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
     shared.documents.refresh(installed.clone());
     let disk = versions::base::disk(
         &shared.document().content().clone(),
         installed.text.as_deref(),
     );
-    let mut note = None;
-    let screen = match disk {
-        Disk::Same | Disk::Missing => None,
-        // no change of the person's meets the change on disk, so the
-        // installed file comes in as the base without a choice
-        Disk::Taken => {
-            let text = installed.text.clone().unwrap_or_default();
-            if shared.change(versions::base::take(&text)).is_ok() {
-                note = Some(words::TAKEN.to_owned());
-            }
-            None
-        }
-        Disk::Changed(c) => {
-            let versions = shared.documents.desk().versions().unwrap_or_default();
-            let base = &shared.document().content().base;
-            Some(Screen::Changed(changed::Changed::new(c, base, &versions)))
-        }
-    };
-    let screen = match screen {
-        Some(screen) => screen,
-        None if shared.document().count() == 0 => {
-            shared.say(note.map_or_else(
-                || words::NOTHING.to_owned(),
-                |n| format!("{n} {}", words::NOTHING),
-            ));
-            return;
-        }
-        None => Screen::Review(review::Review::of(shared, note)),
-    };
+    // a base that cannot be recorded leaves the review closed, and the
+    // message row says why, since the save would count against the old one
+    if matches!(disk, Disk::Taken | Disk::Changed(_))
+        && shared
+            .change(versions::overwrite::overwrite(installed.text.as_deref()))
+            .is_err()
+    {
+        return;
+    }
+    let screen = reviewed(shared);
     let target = shared.installs.target.clone();
-    nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
+    let mut save = Save::new(screen, installed, target);
+    save.reviewed = Some(Box::new(shared.document().content().clone()));
+    nav.open_sheet(Sheet::Save(Box::new(save)));
+}
+
+/// Save's review of the open document in `shared`. Each old spelling of
+/// vtium.conf's words in the document is written as the new one first, as
+/// one change, such as `[head NAME]` as
+/// `[display-group NAME]`. So the review shows the file that Save writes,
+/// and the draft holds it before the privileged step reads the draft. A
+/// document with no old spelling stays as it is.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": vtium-config's Save writes the new
+///   spelling over the old one.
+fn reviewed(shared: &mut Shared) -> Screen {
+    let text = shared.document().text();
+    let respelled = vtium_settings::respell(text);
+    if respelled != text {
+        let _ = shared.change(document::Change::new(
+            words::RESPELLED,
+            document::Edit::Text(respelled),
+        ));
+    }
+    Screen::Review(review::Review::of(shared))
 }
 
 /// Ctrl+S on the review: saves, or, where the check refuses the file,
@@ -795,10 +894,38 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
     if !r.refused() {
         return install(shared, nav, Accepts::Nothing, After::Caller);
     }
-    let question = words::anyway_question(r);
+    let n = r.refusing().len();
     s.show_refused();
-    nav.ask(question, Action::of(ANYWAY));
+    ask_anyway(nav, n);
     Vec::new()
+}
+
+/// Asks the one question over `n` problems, "Save anyway, with 2
+/// problems?", with `[p] Problems`, `[e] Edit as text`, `[y]` and
+/// `[Esc] Back`: Save's review asks it, and so does Edit as text when the
+/// check finds problems in what the editor left. A yes saves anyway.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19:
+///   every check asks one question, with its count and its four choices.
+pub(crate) fn ask_anyway(nav: &mut Nav, n: usize) {
+    use vtium_config_core::anyway::{Verb, question};
+    nav.ask_on(QUESTION, question(Verb::Save, n.max(1)), Action::of(ANYWAY));
+}
+
+/// The editor that `[e]` on Save anyway's question ran left no problem:
+/// the save goes on. Save's review, where it is open, shows the document
+/// as the editor left it, and the save installs that text with nothing to
+/// accept.
+pub(crate) fn go_on(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
+    if let Some(s) = top(nav)
+        && matches!(s.screen, Screen::Review(_))
+    {
+        s.screen = Screen::Review(review::Review::of(shared));
+        s.reviewed = Some(Box::new(shared.document().content().clone()));
+        s.top = 0;
+    }
+    install(shared, nav, Accepts::Nothing, After::Caller)
 }
 
 /// The privileged step, with `accepts` what the person said yes to and
@@ -806,43 +933,18 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
 /// records. [`After::Caller`] has the step ask the question first, where
 /// it has one, and save nothing yet.
 fn install(shared: &mut Shared, nav: &mut Nav, accepts: Accepts, after: After) -> Vec<Effect> {
-    if let Some(s) = top(nav) {
+    let reviewed = top(nav).and_then(|s| {
         s.accepts = accepts;
-    }
+        s.reviewed.clone()
+    });
     shared.installs.running = true;
     vec![Effect::Install(Plan {
         accepts,
         after,
+        reviewed,
+        away: shared.installs.away,
         ..Plan::default()
     })]
-}
-
-/// Update on the screen for a file changed on disk: the merge as one
-/// change and the review, or the lines both sides changed to settle.
-fn update(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
-    let Some(s) = top(nav) else {
-        return Vec::new();
-    };
-    let Screen::Changed(c) = &s.screen else {
-        return Vec::new();
-    };
-    match c.merge() {
-        Err(why) => shared.say(why.to_owned()),
-        Ok(merge) if merge.touches() => {
-            s.screen = Screen::Settle(settle::Settle::new(merge, c.clone()));
-            s.top = 0;
-        }
-        Ok(merge) => {
-            let installed = c.installed().to_owned();
-            if let Some(change) = versions::merge::update(&merge, &installed)
-                && shared.change(change).is_ok()
-            {
-                s.screen = Screen::Review(review::Review::of(shared, None));
-                s.top = 0;
-            }
-        }
-    }
-    Vec::new()
 }
 
 /// Save's sheet, while it is the sheet on top.
@@ -850,18 +952,6 @@ fn top(nav: &mut Nav) -> Option<&mut Save> {
     match nav.sheet_mut() {
         Some(Sheet::Save(s)) => Some(s),
         _ => None,
-    }
-}
-
-/// The lines of `diff`, as the review and the screen for a file changed
-/// on disk show them: each hunk's place, then its lines with their numbers
-/// and `-` or `+`, so the mark survives without color.
-pub(crate) fn hunks(diff: &versions::diff::Diff, out: &mut Vec<(String, Role)>) {
-    for hunk in &diff.hunks {
-        out.push((format!(" @@ {}", hunk.section), Role::Dim));
-        for line in &hunk.lines {
-            out.push(diff_line(line));
-        }
     }
 }
 

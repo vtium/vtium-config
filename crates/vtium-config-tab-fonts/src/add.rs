@@ -32,8 +32,6 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use crate::facts::FactLine;
-use crate::layout::Panes;
-use crate::list::Sel;
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
 use crate::{Fonts, words};
@@ -59,7 +57,7 @@ impl Font {
     /// that fits; for another role, the first file whose face fits it;
     /// else the first file.
     fn file_for(&self, role: SetRole) -> Option<&PathBuf> {
-        let fits = |faces: &[Face]| faces.iter().any(|f| fontset::fits(f, role));
+        let fits = |faces: &[Face]| faces.iter().any(|f| fontset::suitable(f, role));
         let regular = |faces: &[Face]| {
             faces
                 .iter()
@@ -88,7 +86,7 @@ impl Font {
                     || self
                         .files
                         .iter()
-                        .any(|(_, faces)| faces.iter().any(|f| fontset::fits(f, *r)))
+                        .any(|(_, faces)| faces.iter().any(|f| fontset::suitable(f, *r)))
             })
             .collect()
     }
@@ -222,17 +220,6 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// What a style's file gives Add to a font set.
-enum Usable {
-    /// The file a font set draws, with the faces the font helper described.
-    File(PathBuf, Vec<Face>),
-    /// The style is not active.
-    NotActive,
-    /// A font of your own whose system copy only the changes not saved
-    /// make, so no font set can name the copy before the save.
-    AfterSave,
-}
-
 /// The font the highlighted row stands for, or what the message line says
 /// instead: a family's active files, or a style's file where it is
 /// active. A font of your own that is a system font too is active through
@@ -242,20 +229,27 @@ enum Usable {
 fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> {
     let fonts = &shared.found.fonts;
     let table = shared.fonts.table();
-    let one = |at: usize| -> Usable {
-        let Some(f) = known.items.get(at).and_then(|item| match item {
-            Item::File(i) => fonts.files().get(*i),
-            _ => None,
-        }) else {
-            return Usable::NotActive;
+    let changes = &shared.document().content().active;
+    let one = |at: usize| {
+        let Item::File(i) = known.items.get(at)? else {
+            return None;
         };
         if known.state(at) != Some(&State::Active) {
-            return Usable::NotActive;
+            return None;
         }
-        match fonts.file(table.acting(f.path())) {
-            Some(drawn) => Usable::File(drawn.path().to_path_buf(), drawn.faces().to_vec()),
-            None => Usable::AfterSave,
+        let path = table.acting(fonts.files().get(*i)?.path());
+        if let Some(file) = fonts.file(path)
+            && (file.resource.own || file.resource.hidden || file.resource.trust.is_err())
+        {
+            return None;
         }
+        // The set keeps the system path. Until Save, the home file
+        // describes the faces even when it replaces another font.
+        let source = changes
+            .installs()
+            .find_map(|(from, to)| (to == path).then_some(from))
+            .unwrap_or(path);
+        Some((path.to_owned(), fonts.file(source)?.faces().to_vec()))
     };
     // a style by its family and style, as its facts head it
     let name_of = |at: usize| {
@@ -273,29 +267,21 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
             _ => family,
         }
     };
-    let e = match tab.sel {
-        Sel::Node(id) => known.node_entry(id),
-        Sel::Item(item) => known.item_entry(item),
-        Sel::Active(item) => known.active_entry(item),
-        Sel::Filter | Sel::Activate => None,
-    }
-    .ok_or_else(|| words::ADD_ON_GROUP.to_owned())?;
+    let e = tab
+        .sel_entry(known)
+        .ok_or_else(|| words::ADD_ON_GROUP.to_owned())?;
     match known.entry(e) {
         Some(Entry::Node(n)) if n.level == Level::Family => {
-            let name = vtium_config_widgets::canvas::printable(&n.name);
-            let mut after_save = false;
-            let mut files = Vec::new();
-            for at in known.tree.under(&known.layout, e) {
-                match one(at) {
-                    Usable::File(path, faces) => files.push((path, faces)),
-                    Usable::AfterSave => after_save = true,
-                    Usable::NotActive => {}
-                }
-            }
-            match (files.is_empty(), after_save) {
-                (false, _) => Ok(Font { name, files }),
-                (true, true) => Err(words::add_after_save(&name)),
-                (true, false) => Err(words::add_not_active(&name)),
+            let (name, indices) = match tab.selected_text(known) {
+                Some(row) => (&row.family.name, row.items.clone()),
+                None => (&n.name, known.tree.under(&known.layout, e)),
+            };
+            let name = vtium_config_widgets::canvas::printable(name);
+            let files: Vec<_> = indices.into_iter().filter_map(one).collect();
+            if files.is_empty() {
+                Err(words::add_not_active(&name))
+            } else {
+                Ok(Font { name, files })
             }
         }
         Some(Entry::Node(_)) | None => Err(words::ADD_ON_GROUP.to_owned()),
@@ -303,14 +289,11 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
             Some(Item::BuiltIn(_)) => Err(words::ADD_BUILT_IN.to_owned()),
             _ => {
                 let name = vtium_config_widgets::canvas::printable(&name_of(*at));
-                match one(*at) {
-                    Usable::File(path, faces) => Ok(Font {
-                        name,
-                        files: vec![(path, faces)],
-                    }),
-                    Usable::AfterSave => Err(words::add_after_save(&name)),
-                    Usable::NotActive => Err(words::add_not_active(&name)),
-                }
+                let file = one(*at).ok_or_else(|| words::add_not_active(&name))?;
+                Ok(Font {
+                    name,
+                    files: vec![file],
+                })
             }
         },
     }
@@ -345,7 +328,7 @@ pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// Where the question's list box goes: under the highlighted row of the
 /// list, or under the filter line where the row is not in sight.
 pub fn rect(tab: &Fonts, shared: &Shared, adding: &Adding) -> Rect {
-    let panes = Panes::of(tab.seen.get());
+    let panes = tab.panes(tab.seen.get());
     let area = Rect::new(
         panes.list.x,
         panes.list.y,

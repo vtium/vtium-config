@@ -82,6 +82,9 @@ pub struct Known {
     /// How many fonts are under each entry of the tree, and how many of
     /// them are active.
     pub counts_of: Vec<(usize, usize)>,
+    /// The fonts for text, one row for each family, the list the tab
+    /// opens on.
+    pub text: Vec<crate::text::TextRow>,
 }
 
 thread_local! {
@@ -161,10 +164,12 @@ impl Known {
             fields,
             sources,
             counts_of: Vec::new(),
+            text: Vec::new(),
             layout,
             tree,
         };
         known.counts_of = known.count_nodes();
+        known.text = crate::text::rows(&known, shared);
         known
     }
 
@@ -178,8 +183,10 @@ impl Known {
         self.fonts.counts
     }
 
-    /// How many fonts are under each entry, and how many of them are
-    /// active, from one walk of the tree's fonts.
+    /// How many font files are under each entry, and how many of them are
+    /// active, from one walk of the tree's fonts. The built-in font has no
+    /// file, so it counts nowhere, and the File types filter's count of
+    /// files is the same number as the files its groups count.
     fn count_nodes(&self) -> Vec<(usize, usize)> {
         let mut out = vec![(0usize, 0usize); self.tree.len()];
         let listed = self.tree.active_of.iter().enumerate();
@@ -191,6 +198,9 @@ impl Known {
             .enumerate()
             .chain(listed.filter_map(|(at, e)| e.map(|e| (at, e))));
         for (at, e) in entries {
+            if matches!(self.items.get(at), Some(Item::BuiltIn(_))) {
+                continue;
+            }
             let active = usize::from(self.active(at));
             let mut up = Some(e);
             while let Some(x) = up {
@@ -214,9 +224,33 @@ impl Known {
         self.tree.node(&self.layout, e)
     }
 
+    /// A family shows its first face. The built-in heading stands for
+    /// its single face, which has neither a family node nor a file.
+    pub(super) fn node_sample(&self, e: usize) -> Option<Item> {
+        if !matches!(
+            self.node(e)?.level,
+            tree::Level::Family | tree::Level::Class(families::Class::BuiltIn)
+        ) {
+            return None;
+        }
+        let first = self.tree.under(&self.layout, e).into_iter().next()?;
+        self.items.get(first).copied()
+    }
+
     /// The entry of the node named `id`.
     pub fn node_entry(&self, id: NodeId) -> Option<usize> {
         self.tree.nodes.get(&id).copied()
+    }
+
+    /// The row among the fonts for text of the family node named `id`.
+    pub fn text_row(&self, id: NodeId) -> Option<&crate::text::TextRow> {
+        let e = self.node_entry(id)?;
+        self.text.iter().find(|r| r.entry == e)
+    }
+
+    /// The row among the fonts for text that holds the font at `at`.
+    pub fn text_row_of(&self, at: usize) -> Option<&crate::text::TextRow> {
+        self.text.iter().find(|r| r.items.contains(&at))
     }
 
     /// The entry of `item`: its place in the tree above the divider.
@@ -274,6 +308,21 @@ impl Known {
                 .get(u)
                 .map_or(&[], |f| f.users.as_slice()),
             Item::BuiltIn(_) => &[],
+        }
+    }
+
+    /// Whether the console draws `item` now: the font built into vtium
+    /// that the console said it draws, or a file of the font set it said
+    /// it draws. A terminal that is not a vtium console names no font, so
+    /// there it draws none of them.
+    pub fn console_draws(&self, shared: &Shared, item: Item) -> bool {
+        let Some(shown) = shared.console.shown_font.as_deref() else {
+            return false;
+        };
+        match item {
+            Item::BuiltIn(name) => name == shown,
+            Item::File(_) => self.users(shared, item).iter().any(|u| u.font_set == shown),
+            Item::Named(_) => false,
         }
     }
 

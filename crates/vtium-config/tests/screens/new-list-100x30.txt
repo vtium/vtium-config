@@ -1,30 +1,30 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set
 
-   Text font          none
-   Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ Other…                                                    │
-   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Fallback          │ ○ vtium-builtin     built in                                │
-   Name              └─────────────────────────────────────────────────────────────┘
+ Text font
+   Regular            Choose a font
+                     ┌─────────────────────────────────────────┐
+                     │ ○ Other…                                │
+                     │ ○ DejaVu Sans Mono  outline, monospaced │
+                     │ ○ Cullet Mono       outline, monospaced │
+                     │ ○ vtium-builtin     built in            │
+                     └─────────────────────────────────────────┘
+   Emoji              No extra font
+   Fallback           None
+ Drawing
+   Box drawing        vtium sprites (inherited)
+   Block elements     vtium sprites (inherited)
+   Braille            vtium sprites (inherited)
+   Sextants           vtium sprites (inherited)
+   Octants            vtium sprites (inherited)
+   Legacy computing   vtium sprites (inherited)
+
+   Name               new-font-set
    Add this font set
-
- vtium tries the fonts in row order; each one supplies what those above lack.
-
-
-
-
-
-
-
-
-
-
 
 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help  [Ctrl+S] Save                       [q] Quit

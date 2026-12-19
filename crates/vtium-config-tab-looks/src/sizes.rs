@@ -6,26 +6,27 @@
 //! point sizes that draw each strike at the displays' density, and no
 //! other. The text font is the font set's first source of its own, found
 //! among the font files that the font helper described when vtium-config
-//! started, so working the sizes out reads no folder.
+//! started, so working the sizes out reads no folder. A source that names
+//! a family draws from one file of it, the one the font helper finds, so
+//! only that file's strikes count.
 //!
 //! References:
 //! - ADR-1205 D7: a look offers the sizes its fonts supply.
 //! - ADR-1200 D17: a size in points is points × DPI ÷ 72 pixels, rounded to the nearest pixel.
 //! - ADR-1204 D2: each cell draws the tallest strike that fits it.
+//! - ADR-1200 D1: a `font:` source is a console font of that name, else an installed outline font of that family.
 
 use std::path::Path;
 
+use vtium_config_core::fontpick::names::family_face;
 use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::ui::Shared;
+use vtium_font_helper::describe::Face;
 use vtium_font_helper::frit::{Frit, Origin};
 
 /// vtium-config's usual sizes, in points, which a font that draws at any
 /// size offers.
 pub const USUAL: [u32; 15] = [6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32];
-
-/// The density sizes are worked out at where vtium.conf sets none: the
-/// console's own default.
-pub const DPI: u32 = 96;
 
 /// The sizes a text font supplies.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,9 +34,18 @@ pub enum Supplied {
     /// The font draws at any size, or vtium-config cannot tell which
     /// sizes it draws, so the usual sizes stand.
     Any,
-    /// A bitmap font: the point size that draws each of its strikes, each
-    /// with the strike's height in pixels, smallest first.
-    Strikes(Vec<(u32, u32)>),
+    /// A bitmap font: the point size that draws each of its strikes,
+    /// smallest first.
+    Strikes(Vec<Strike>),
+}
+
+/// A point size that draws one of a bitmap font's strikes, and the
+/// character cell that strike draws in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Strike {
+    pub points: u32,
+    /// The character cell in pixels, width by height.
+    pub cell: (u32, u32),
 }
 
 impl Supplied {
@@ -43,31 +53,33 @@ impl Supplied {
     pub fn points(&self) -> Vec<u32> {
         match self {
             Supplied::Any => USUAL.to_vec(),
-            Supplied::Strikes(s) => s.iter().map(|(p, _)| *p).collect(),
+            Supplied::Strikes(s) => s.iter().map(|s| s.points).collect(),
+        }
+    }
+
+    /// The character cell that `points` draws in, where the font's file
+    /// gives it: a strike of a bitmap font. An outline font's cell at a
+    /// size is known only once the font helper measures it, so it has
+    /// none here.
+    pub fn cell(&self, points: u32) -> Option<(u32, u32)> {
+        match self {
+            Supplied::Any => None,
+            Supplied::Strikes(s) => s.iter().find(|s| s.points == points).map(|s| s.cell),
         }
     }
 }
 
-/// The density the document gives sizes at: its `display-dpi`, else
-/// [`DPI`].
-pub fn dpi(shared: &Shared) -> u32 {
-    vtium_settings::setting(shared.document().text(), "display-dpi")
-        .and_then(|v| v.parse::<u32>().ok())
-        .filter(|d| *d > 0)
-        .unwrap_or(DPI)
+/// The density the console uses when it tries this look.
+pub fn dpi(shared: &Shared, look: &str) -> u32 {
+    let head = vtium_config_core::using::console_head(shared);
+    vtium_config_core::preview::dpi(shared, head.as_deref(), look)
 }
 
 /// The font set `name`'s text, as the document holds it: the document's
 /// own where it adds or changes the set, else the installed set unless
 /// the document removes it.
 pub fn font_set_text<'a>(shared: &'a Shared, name: &str) -> Option<&'a [u8]> {
-    let document = shared.document();
-    let sets = &document.content().font_sets;
-    match sets.kept.get(name) {
-        Some(text) => Some(text.as_bytes()),
-        None if sets.removed.contains(name) => None,
-        None => document.installed().frits.get(name).map(Vec::as_slice),
-    }
+    vtium_config_core::fontset::change::Sets::of(shared).text(name)
 }
 
 /// The font set `name` read as the console reads it, without its layers;
@@ -78,79 +90,85 @@ pub fn font_set(shared: &Shared, name: &str) -> Option<Result<Frit, String>> {
     Some(Frit::parse(text, &file, name).map_err(|e| e.to_string()))
 }
 
-/// The sizes the text font of the font set `name` supplies at `dpi`.
-pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
-    let Some(Ok(frit)) = name.and_then(|n| font_set(shared, n)) else {
-        return Supplied::Any;
-    };
-    let Some(text) = frit
+/// The Regular face of the set's text font. A file source can name
+/// the destination of a home font still waiting for Save.
+fn text_file<'a>(shared: &'a Shared, name: &str) -> Option<(&'a FontFile, &'a [Face])> {
+    let frit = font_set(shared, name)?.ok()?;
+    let text = frit
         .sources
         .iter()
-        .find(|s| s.layer.is_none() && !s.style.bold && !s.style.italic)
-    else {
+        .find(|s| s.layer.is_none() && !s.style.bold && !s.style.italic)?;
+    let path = match &text.origin {
+        Origin::Font(family) => {
+            let (file, face) = family_face(&shared.found.fonts, family)?;
+            return Some((file, std::slice::from_ref(face)));
+        }
+        Origin::File(p) | Origin::Bdf(p) | Origin::Hex(p) | Origin::Outline(p) => shared
+            .document()
+            .content()
+            .active
+            .installs()
+            .find_map(|(from, to)| (to == p).then_some(from))
+            .unwrap_or(p),
+        Origin::Kbd(_) => shared
+            .fonts
+            .used()
+            .fonts
+            .iter()
+            .find(|f| f.named == text.spelling)?
+            .path
+            .as_deref()?,
+        _ => return None,
+    };
+    let file = shared.found.fonts.file(path)?;
+    Some((file, file.faces()))
+}
+
+/// The sizes the text font of the font set `name` supplies at `dpi`.
+pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
+    let Some((_, faces)) = name.and_then(|n| text_file(shared, n)) else {
         return Supplied::Any;
     };
-    let files: Vec<&FontFile> = match &text.origin {
-        Origin::File(p) | Origin::Bdf(p) | Origin::Hex(p) | Origin::Outline(p) => {
-            shared.found.fonts.file(p).into_iter().collect()
-        }
-        Origin::Font(family) => {
-            let key = squashed(family);
-            shared
-                .found
-                .fonts
-                .files()
-                .iter()
-                .filter(|f| f.faces().iter().any(|face| squashed(&face.family) == key))
-                .collect()
-        }
-        _ => Vec::new(),
-    };
-    let faces: Vec<_> = files.iter().flat_map(|f| f.faces()).collect();
     if faces.is_empty() || faces.iter().any(|f| f.outline) {
         return Supplied::Any;
     }
-    let mut heights: Vec<u32> = faces
-        .iter()
-        .flat_map(|f| f.strikes.iter().map(|s| s.height))
-        .collect();
-    heights.sort_unstable();
-    heights.dedup();
-    if heights.is_empty() {
+    // each height once, with the width of the first face that draws it
+    let mut cells: Vec<(u32, u32)> = Vec::new();
+    for s in faces.iter().flat_map(|f| f.strikes.iter()) {
+        if !cells.iter().any(|(_, h)| *h == s.height) {
+            cells.push((s.width, s.height));
+        }
+    }
+    cells.sort_unstable_by_key(|(_, h)| *h);
+    if cells.is_empty() {
         return Supplied::Any;
     }
-    Supplied::Strikes(strike_points(&heights, dpi))
+    Supplied::Strikes(strike_points(&cells, dpi))
 }
 
-/// A family with case, blanks, `-` and `_` ignored, as the font helper
-/// compares one.
-fn squashed(family: &str) -> String {
-    family
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '-' && *c != '_')
-        .flat_map(char::to_lowercase)
-        .collect()
-}
-
-/// The point size that draws each strike of `heights`, shortest first, at
-/// `dpi`: the smallest whole size whose height in pixels reaches the
-/// strike's and stays below the next strike's. A strike that no whole size
-/// reaches before the next one is left out.
-pub fn strike_points(heights: &[u32], dpi: u32) -> Vec<(u32, u32)> {
+/// The point size that draws each strike of `cells`, each a cell's width
+/// and height in pixels, shortest first, at `dpi`: the smallest whole size
+/// whose height in pixels reaches the strike's and stays below the next
+/// strike's. A strike that no whole size reaches before the next one is
+/// left out.
+pub fn strike_points(cells: &[(u32, u32)], dpi: u32) -> Vec<Strike> {
     let dpi = u64::from(dpi.max(1));
     let pixels = |points: u32| (u64::from(points) * dpi * 2 + 72) / 144;
     let most = USUAL.iter().copied().max().unwrap_or(32).saturating_mul(4);
-    let mut out: Vec<(u32, u32)> = Vec::new();
-    for (i, &height) in heights.iter().enumerate() {
-        let next = heights
+    let mut out: Vec<Strike> = Vec::new();
+    for (i, &(width, height)) in cells.iter().enumerate() {
+        let next = cells
             .get(i.saturating_add(1))
-            .map_or(u64::MAX, |h| u64::from(*h));
+            .map_or(u64::MAX, |(_, h)| u64::from(*h));
         let points = (1..=most).find(|p| pixels(*p) >= u64::from(height));
         if let Some(points) = points
             && pixels(points) < next
-            && !out.iter().any(|(p, _)| *p == points)
+            && !out.iter().any(|s| s.points == points)
         {
-            out.push((points, height));
+            out.push(Strike {
+                points,
+                cell: (width, height),
+            });
         }
     }
     out

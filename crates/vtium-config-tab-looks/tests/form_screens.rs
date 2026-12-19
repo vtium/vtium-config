@@ -71,7 +71,7 @@ fn open_form(tab: &mut Looks, shared: &mut Shared) {
 fn n_makes_a_look_and_types_its_name() {
     check_screen(
         "looks-new-look",
-        &["new-look", "Name", words::LINE_FONT_SET, "[Enter] Keep"],
+        &["new-look", "Name", words::LINE_FONT, "[Enter] Keep"],
         |tab, shared| {
             go_to(
                 tab,
@@ -94,7 +94,7 @@ fn the_form_for_a_new_font_set() {
             forms::words::FIELD_BOX,
             "Fallback",
             forms::words::ADD,
-            "row order",
+            forms::words::ROW_ORDER,
             "[Enter]",
         ],
         open_form,

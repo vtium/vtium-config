@@ -1,20 +1,20 @@
-== map machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
+== map machine, 100×30: looks.scheme-edit.list (keys: Alt-P Enter Esc Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                                     new, not saved 
+ Color scheme legacy-copy › Edit · new, not saved                                                   
                    ┌────────────────────────────────┐                                               
-  The 16 colors    │ ○ Type a color as #rrggbb…     │                                               
-   0 black         │ ● ██  0 black          #000000 │██ #7f7f7f                                     
-   1 red           │ ○ ██  1 red            #cd0000 │██ #ff0000                                     
-   2 green         │ ○ ██  2 green          #00cd00 │██ #00ff00                                     
-   3 yellow        │ ○ ██  3 yellow         #cdcd00 │██ #ffff00                                     
-   4 blue          │ ○ ██  4 blue           #0000ee │██ #5c5cff                                     
-   5 magenta       │ ○ ██  5 magenta        #cd00cd │██ #ff00ff                                     
-   6 cyan          │ ○ ██  6 cyan           #00cdcd │██ #00ffff                                     
-   7 white         │ ○ ██  7 white          #e5e5e5 │██ #ffffff                                     
+                   │ ○ Type a color as #rrggbb…     │                                               
+                   │ ● ██  0 black          #000000 │                                               
+                   │ ○ ██  1 red            #cd0000 │                                               
+                   │ ○ ██  2 green          #00cd00 │                                               
+                   │ ○ ██  3 yellow         #cdcd00 │                                               
+                   │ ○ ██  4 blue           #0000ee │                                               
+                   │ ○ ██  5 magenta        #cd00cd │                                               
+                   │ ○ ██  6 cyan           #00cdcd │                                               
+                   │ ○ ██  7 white          #e5e5e5 │                                               
                    │ ○ ██  8 bright black   #7f7f7f │                                               
-  Foreground       │ ○ ██  9 bright red     #ff0000 │██ #000000                                     
-  Cursor           │ ○ ██ 10 bright green   #00ff00 │not set                                        
+                   │ ○ ██  9 bright red     #ff0000 │                                               
+                   │ ○ ██ 10 bright green   #00ff00 │                                               
                    │ ○ ██ 11 bright yellow  #ffff00 │                                               
                    │ ○ ██ 12 bright blue    #5c5cff │                                               
                    │ ○ ██ 13 bright magenta #ff00ff │                                               
@@ -28,14 +28,14 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
 ....................................................................................................
-..bbbbbbbbbbbbb.....................................................................................
-..rrrrrrrrrrrrrrrrr.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
+....................................................................................................
+....................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -59,24 +59,24 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbrrrrrr
-== map machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down c Enter e Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+== map machine, 80×25: looks.scheme-edit.list (keys: Alt-P Enter Esc Down Down c Enter e Enter)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                 new, not saved 
+ Color scheme legacy-copy › Edit · new, not saved                               
                    ┌────────────────────────────────┐                           
-  The 16 colors    │ ○ Type a color as #rrggbb…     │                           
-   0 black         │ ● ██  0 black          #000000 │██ #7f7f7f                 
-   1 red           │ ○ ██  1 red            #cd0000 │██ #ff0000                 
-   2 green         │ ○ ██  2 green          #00cd00 │██ #00ff00                 
-   3 yellow        │ ○ ██  3 yellow         #cdcd00 │██ #ffff00                 
-   4 blue          │ ○ ██  4 blue           #0000ee │██ #5c5cff                 
-   5 magenta       │ ○ ██  5 magenta        #cd00cd │██ #ff00ff                 
-   6 cyan          │ ○ ██  6 cyan           #00cdcd │██ #00ffff                 
-   7 white         │ ○ ██  7 white          #e5e5e5 │██ #ffffff                 
+                   │ ○ Type a color as #rrggbb…     │                           
+                   │ ● ██  0 black          #000000 │                           
+                   │ ○ ██  1 red            #cd0000 │                           
+                   │ ○ ██  2 green          #00cd00 │                           
+                   │ ○ ██  3 yellow         #cdcd00 │                           
+                   │ ○ ██  4 blue           #0000ee │                           
+                   │ ○ ██  5 magenta        #cd00cd │                           
+                   │ ○ ██  6 cyan           #00cdcd │                           
+                   │ ○ ██  7 white          #e5e5e5 │                           
                    │ ○ ██  8 bright black   #7f7f7f │                           
-  Foreground       │ ○ ██  9 bright red     #ff0000 │██ #000000                 
-  Cursor           │ ○ ██ 10 bright green   #00ff00 │not set                    
+                   │ ○ ██  9 bright red     #ff0000 │                           
+                   │ ○ ██ 10 bright green   #00ff00 │                           
                    │ ○ ██ 11 bright yellow  #ffff00 │                           
                    │ ○ ██ 12 bright blue    #5c5cff │                           
                    │ ○ ██ 13 bright magenta #ff00ff │                           
@@ -85,14 +85,14 @@
                    └────────────────────────────────┘                           
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help   [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ................................................................................
-..bbbbbbbbbbbbb.................................................................
-..rrrrrrrrrrrrrrrrr.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................
+................................................................................
+....................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -111,24 +111,24 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr..bbbrrrrrr
-== large machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
+== large machine, 100×30: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                                       new, not saved 
+ Color scheme nord-copy › Edit · new, not saved                                                     
                    ┌────────────────────────────────┐                                               
-  The 16 colors    │ ○ Type a color as #rrggbb…     │                                               
-   0 black         │ ● ██  0 black          #3b4252 │██ #4c566a                                     
-   1 red           │ ○ ██  1 red            #bf616a │██ #bf616a                                     
-   2 green         │ ○ ██  2 green          #a3be8c │██ #a3be8c                                     
-   3 yellow        │ ○ ██  3 yellow         #ebcb8b │██ #ebcb8b                                     
-   4 blue          │ ○ ██  4 blue           #81a1c1 │██ #81a1c1                                     
-   5 magenta       │ ○ ██  5 magenta        #b48ead │██ #b48ead                                     
-   6 cyan          │ ○ ██  6 cyan           #88c0d0 │██ #8fbcbb                                     
-   7 white         │ ○ ██  7 white          #e5e9f0 │██ #eceff4                                     
+                   │ ○ Type a color as #rrggbb…     │                                               
+                   │ ● ██  0 black          #3b4252 │                                               
+                   │ ○ ██  1 red            #bf616a │                                               
+                   │ ○ ██  2 green          #a3be8c │                                               
+                   │ ○ ██  3 yellow         #ebcb8b │                                               
+                   │ ○ ██  4 blue           #81a1c1 │                                               
+                   │ ○ ██  5 magenta        #b48ead │                                               
+                   │ ○ ██  6 cyan           #88c0d0 │                                               
+                   │ ○ ██  7 white          #e5e9f0 │                                               
                    │ ○ ██  8 bright black   #4c566a │                                               
-  Foreground       │ ○ ██  9 bright red     #bf616a │██ #2e3440                                     
-  Cursor           │ ○ ██ 10 bright green   #a3be8c │not set                                        
+                   │ ○ ██  9 bright red     #bf616a │                                               
+                   │ ○ ██ 10 bright green   #a3be8c │                                               
                    │ ○ ██ 11 bright yellow  #ebcb8b │                                               
                    │ ○ ██ 12 bright blue    #81a1c1 │                                               
                    │ ○ ██ 13 bright magenta #b48ead │                                               
@@ -142,14 +142,14 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+S] Save        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................................
 ....................................................................................................
-..bbbbbbbbbbbbb.....................................................................................
-..rrrrrrrrrrrrrrrrr.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
+....................................................................................................
+....................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,24 +173,24 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbrrrrrr
-== large machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+== large machine, 80×25: looks.scheme-edit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e Enter)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                   new, not saved 
+ Color scheme nord-copy › Edit · new, not saved                                 
                    ┌────────────────────────────────┐                           
-  The 16 colors    │ ○ Type a color as #rrggbb…     │                           
-   0 black         │ ● ██  0 black          #3b4252 │██ #4c566a                 
-   1 red           │ ○ ██  1 red            #bf616a │██ #bf616a                 
-   2 green         │ ○ ██  2 green          #a3be8c │██ #a3be8c                 
-   3 yellow        │ ○ ██  3 yellow         #ebcb8b │██ #ebcb8b                 
-   4 blue          │ ○ ██  4 blue           #81a1c1 │██ #81a1c1                 
-   5 magenta       │ ○ ██  5 magenta        #b48ead │██ #b48ead                 
-   6 cyan          │ ○ ██  6 cyan           #88c0d0 │██ #8fbcbb                 
-   7 white         │ ○ ██  7 white          #e5e9f0 │██ #eceff4                 
+                   │ ○ Type a color as #rrggbb…     │                           
+                   │ ● ██  0 black          #3b4252 │                           
+                   │ ○ ██  1 red            #bf616a │                           
+                   │ ○ ██  2 green          #a3be8c │                           
+                   │ ○ ██  3 yellow         #ebcb8b │                           
+                   │ ○ ██  4 blue           #81a1c1 │                           
+                   │ ○ ██  5 magenta        #b48ead │                           
+                   │ ○ ██  6 cyan           #88c0d0 │                           
+                   │ ○ ██  7 white          #e5e9f0 │                           
                    │ ○ ██  8 bright black   #4c566a │                           
-  Foreground       │ ○ ██  9 bright red     #bf616a │██ #2e3440                 
-  Cursor           │ ○ ██ 10 bright green   #a3be8c │not set                    
+                   │ ○ ██  9 bright red     #bf616a │                           
+                   │ ○ ██ 10 bright green   #a3be8c │                           
                    │ ○ ██ 11 bright yellow  #ebcb8b │                           
                    │ ○ ██ 12 bright blue    #81a1c1 │                           
                    │ ○ ██ 13 bright magenta #b48ead │                           
@@ -199,14 +199,14 @@
                    └────────────────────────────────┘                           
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help   [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+S] Save  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................
 ................................................................................
-..bbbbbbbbbbbbb.................................................................
-..rrrrrrrrrrrrrrrrr.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................
+................................................................................
+....................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr..bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

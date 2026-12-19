@@ -1,6 +1,6 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Version 2026-11-27 09:00  against the open document, read-only   ✓ Changes only    Whole file
+ Snapshot of 2026-11-27 09:00  against the open document, read-only  ✓ Changes only    Whole file
 
  @@ settings
    1 -font-size=12
@@ -21,10 +21,10 @@
  @@ [look proof]
    6 +vtlook = sepia
 
- @@ [head desk]
-     7  [head desk]
+ @@ [display-group desk]
+     7  [display-group desk]
    8 -look = big
    8 +look = proof
-                                                                           lines 1 to 23 of 29
+                                                                              lines 1 to 23 of 29
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Whole file  [Esc] Back                                                           [Ctrl+C] Quit
+ [w] Whole file  [Esc] Back  [Ctrl+S] Save                                            [Ctrl+C] Quit

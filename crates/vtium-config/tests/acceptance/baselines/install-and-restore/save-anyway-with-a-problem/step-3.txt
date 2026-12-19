@@ -1,0 +1,25 @@
+ File  Actions │ Fonts Effects Looks Flow Settings Help      LIVE ● 1, 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Problems                                                                       
+ 1 problem stops Save.                                                          
+                                                                                
+ Fix these before you save                                                      
+   BAD is not a key vtium reads                             [f] Show vtium.conf 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ Save anyway, with 1 problem?                                                   
+────────────────────────────────────────────────────────────────────────────────
+ [F1] Help  [Esc] Back  [Ctrl+F] Find  [Ctrl+S] Save                   [q] Quit 

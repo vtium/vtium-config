@@ -60,10 +60,11 @@ impl Log for Said {
 ///
 /// A macro with a `Set Live` line plays live on the in-memory machine, so
 /// Save installs the draft there. The live run leaves out
-/// `Player::start`, which marks the top row LIVE and refuses a draft with
-/// changes not saved, so each screen is the one a person sees and the
-/// book can play from any chapter's state. Any other macro rehearses on a
-/// scratch copy, as `vtium config tui --macro` rehearses it.
+/// `Player::start`, which marks the top row LIVE, so each screen is the
+/// one a person sees. The book can play from any chapter's state, changes
+/// not saved included, because vtium-config opens a draft with the
+/// changes it holds. Any other macro rehearses on a scratch copy, as
+/// `vtium config tui --macro` rehearses it.
 pub fn play(play: &Play, shared: Shared, book: &mut Book) -> Result<Played, String> {
     let parsed = vtium_config_macro::parse(play.text).map_err(|e| format!("{e}"))?;
     let live = play.text.lines().any(|l| l.trim() == "Set Live");
@@ -75,7 +76,7 @@ pub fn play(play: &Play, shared: Shared, book: &mut Book) -> Result<Played, Stri
     options.debug = Some(Debug::create(play.out)?);
     options.out = Some(Box::new(std::io::stdout()));
     let mut player = Player::new(&parsed, options).map_err(|r| r.why)?;
-    let tabs = vtium_config::start::tabs(false, vtium_config::start::Start::Tabs);
+    let tabs = vtium_config::start::tabs(false, vtium_config::start::Start::Tabs, &shared);
     let mut headless;
     let mut vtium;
     let port: &mut dyn Port = match play.console {

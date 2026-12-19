@@ -44,7 +44,7 @@ use vtium_config_widgets::canvas::{Row, span};
 use vtium_config_widgets::color::Style;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
-    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
+    Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow, message_rows,
 };
 use vtium_config_widgets::menu::{self, MenuLayout, Open as Drawn, Opens, Pull};
 use vtium_config_widgets::roles::Role;
@@ -63,7 +63,7 @@ pub struct Layout {
     pub bar: Bar,
     /// The frame's regions and the places a click hits.
     pub frame: FrameLayout,
-    /// The lines of More's menu: the buttons the bar has no room for.
+    /// The actions behind [.] More, including any that do not fit.
     pub more: Vec<Line>,
     /// The open menu: its lines, its submenu's lines, and where it is
     /// drawn.
@@ -94,13 +94,12 @@ fn layout_at(app: &App, size: Size) -> Layout {
         node_at(app, size)
     };
     let tab_node = nav.tab_node(app.tabs());
-    // More's menu opens over the bar of the screen under it, and lists
-    // what that bar has no room for
+    // More opens over the bar of the screen under it.
     let bar_node = match nav.menu() {
         Some(m) if m.which == Which::More => nav.under_menu(app.tabs(), size.too_small()),
         _ => node,
     };
-    let bar = bar_of(app, bar_node, tab_node);
+    let bar = buttons_of(app, bar_node, tab_node);
     let names: Vec<TabName<'_>> = app
         .tabs()
         .iter()
@@ -130,8 +129,14 @@ fn layout_at(app: &App, size: Size) -> Layout {
     let find_rows = nav.sheets().last().map_or(0, |s| s.search_rows());
     let options = Options {
         search_rows: find_rows.max(u16::from(search_shown(app).is_some())),
-        message: shared.message.is_some() || nav.question().is_some() || app.live().using.is_some(),
+        message: message(app).map_or(0, |m| message_rows(&m.text, area.width)),
     };
+    let bar = sheet_with_save(app, bar_node, bar, |b| {
+        FrameLayout::new(area, options, &top, b)
+            .places()
+            .hidden
+            .is_empty()
+    });
     let frame = FrameLayout::new(area, options, &top, &bar);
     let places = frame.places();
     let more: Vec<Line> = places
@@ -202,10 +207,10 @@ fn layout_at(app: &App, size: Size) -> Layout {
     }
 }
 
-/// The node the person is on, on a screen of `size`: Use's countdown
-/// while one runs, as [`App::node`] says at the App's own size.
+/// The node the person is on, on a screen of `size`: Use's wait while
+/// vtium's banner asks, as [`App::node`] says at the App's own size.
 fn node_at(app: &App, size: Size) -> &'static str {
-    if app.live().using.is_some() {
+    if app.trying() {
         return crate::app::USING;
     }
     app.nav().node(app.tabs(), size.too_small())
@@ -288,6 +293,40 @@ fn rows(buf: &Buffer) -> Vec<Row> {
         .collect()
 }
 
+/// The sheet open over the viewer, such as the question before a system
+/// font is installed, if one is, with the part of the viewer it leaves
+/// the open tab and the area it takes.
+fn live_sheet(app: &App, viewer: Rect) -> Option<(crate::live::sheet::Open, Rect, Rect)> {
+    let tab = app.tabs().get(app.nav().tab());
+    crate::live::sheet::open(app, viewer).map(|open| {
+        let taken = tab.and_then(|t| t.rows_taken(app.shared(), viewer));
+        let (viewer, area) = open.place(viewer, taken);
+        (open, viewer, area)
+    })
+}
+
+/// The area the open tab draws in at `app`'s size: the viewer, or the
+/// part of it that a sheet open over the viewer leaves. `None` where the
+/// screen is too small to draw the tab.
+pub fn tab_area(app: &App) -> Option<Rect> {
+    if app.size().too_small() {
+        return None;
+    }
+    let viewer = layout(app).frame.regions().viewer;
+    Some(live_sheet(app, viewer).map_or(viewer, |s| s.1))
+}
+
+/// The sudo indicator also works as a button.
+pub(crate) fn sudo_badge(app: &App) -> Option<Rect> {
+    (app.shared().sudo_available && !app.size().too_small())
+        .then(|| badge(layout(app).frame.regions().bottom_rule))
+}
+
+fn badge(rule: Rect) -> Rect {
+    let width = menus::words::SUDO_ACTIVE.len() as u16;
+    Rect::new(rule.right().saturating_sub(width + 1), rule.y, width, 1)
+}
+
 /// Draws the screen for `app` on a screen of `size` into `frame`.
 fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
@@ -298,11 +337,7 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let regions = *shown.frame.regions();
     let nav = app.nav();
     let tab = app.tabs().get(nav.tab());
-    let sheet = crate::live::sheet::open(app, regions.viewer).map(|open| {
-        let taken = tab.and_then(|t| t.rows_taken(app.shared(), regions.viewer));
-        let (viewer, area) = open.place(regions.viewer, taken);
-        (open, viewer, area)
-    });
+    let sheet = live_sheet(app, regions.viewer);
     if let Some(tab) = tab {
         let viewer = sheet.as_ref().map_or(regions.viewer, |s| s.1);
         tab.draw(app.shared(), frame, viewer);
@@ -311,6 +346,14 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let color = app.color();
     let buf = frame.buffer_mut();
     shown.frame.draw(buf, message.as_ref(), color);
+    if app.shared().sudo_available {
+        let area = badge(regions.bottom_rule);
+        let style = Style {
+            bold: true,
+            ..Role::Warning.style(color)
+        };
+        buf.set_string(area.x, area.y, menus::words::SUDO_ACTIVE, style.cell());
+    }
     if let Some((open, _, area)) = &sheet {
         open.draw(buf, *area, color);
     }
@@ -318,11 +361,77 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if let (Some(search), Some(area), false) = (search_shown(app), regions.search, find) {
         search::row::draw(search, buf, area, color);
     }
+    let mut cursor = None;
     for sheet in nav.sheets() {
-        sheet.draw(buf, &sheet.place(&regions), color);
+        cursor = sheet.draw(buf, &sheet.place(&regions), color).or(cursor);
+    }
+    if nav
+        .question()
+        .is_some_and(|q| q.node == crate::app::keep::QUIT_QUESTION || q.then.is(crate::revert::YES))
+    {
+        unsaved_changes(app, buf, regions.viewer, color);
     }
     if let Some(menu) = &shown.menu {
         menu.layout.draw(buf, color);
+    }
+    // the console's cursor on the `_` of a name being typed in a sheet
+    if let Some(at) = cursor {
+        frame.set_cursor_position(at);
+    }
+}
+
+/// The changes not saved that the question before quitting, and Revert to
+/// saved's question, name, each on its own line, in a box across the foot
+/// of the viewer, above the question on the message row. A name wider
+/// than the box wraps inside it. Where the viewer has no room for every
+/// line, the last row counts the changes it leaves out, which Save's
+/// review lists.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7: the
+///   question names each change on its own line.
+/// - The UI spec's Installing page, "How do I drop my changes and keep
+///   working?": Revert to saved names each change it drops.
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rules 15
+///   and 17: a line wraps inside its column, and a box covers each row
+///   it sits on from edge to edge.
+fn unsaved_changes(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
+    let shared = app.shared();
+    let mut names = shared.documents.history().unsaved();
+    if names.is_empty() {
+        names = shared.document().changes_named();
+    }
+    let room = usize::from(viewer.width.saturating_sub(4)).max(1);
+    let wrapped: Vec<Vec<String>> = names
+        .iter()
+        .map(|n| vtium_config_widgets::canvas::wrap(n, room, usize::MAX))
+        .collect();
+    let rows = usize::from(viewer.height.saturating_sub(2));
+    let mut lines: Vec<String> = Vec::new();
+    for (i, name) in wrapped.iter().enumerate() {
+        let left = names.len().saturating_sub(i);
+        // the last row counts what does not fit, where any is left
+        let spare = if left > 1 { 1 } else { 0 };
+        if lines.len().saturating_add(name.len()).saturating_add(spare) > rows {
+            lines.push(words::more_changes(left));
+            break;
+        }
+        lines.extend(name.iter().cloned());
+    }
+    let height = u16::try_from(lines.len().saturating_add(2))
+        .unwrap_or(u16::MAX)
+        .min(viewer.height);
+    let area = Rect::new(
+        viewer.x,
+        viewer.bottom().saturating_sub(height),
+        viewer.width,
+        height,
+    );
+    let frame = menu::sheet::layout(area, words::QUIT_CHANGES, false);
+    frame.draw(buf, color);
+    let inner = frame.inner();
+    for (y, line) in (0..inner.height).zip(&lines) {
+        crate::sheets::put(buf, inner, 0, y, line, Role::Row, color);
     }
 }
 
@@ -335,22 +444,15 @@ pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
         .or_else(|| app.tabs().get(nav.tab()).and_then(|t| t.search()))
 }
 
-/// The message on the viewer's last row: Use's question while its
-/// countdown runs, or the line that says vtium-config asks the console
-/// before it does; the question while one is open; or the message line's.
+/// The message on the viewer's last row: the question while one is open,
+/// or Save anyway's question while the Problems list its `[p]` opened is
+/// on top, or the message line's.
 fn message(app: &App) -> Option<Message> {
-    if let Some(u) = &app.live().using {
-        let text = if u.answered {
-            crate::live::words::keep_question(u.left)
-        } else {
-            crate::live::words::asking(&u.what)
-        };
-        return Some(Message {
-            text,
-            role: Role::Heading,
-        });
-    }
-    if let Some(q) = app.nav().question() {
+    let under = match app.nav().sheets().last() {
+        Some(crate::sheets::Sheet::Problems(p)) => p.back(),
+        _ => None,
+    };
+    if let Some(q) = app.nav().question().or(under) {
         return Some(Message {
             text: q.text.clone(),
             role: Role::Heading,
@@ -365,29 +467,10 @@ fn message(app: &App) -> Option<Message> {
 /// The screen below the minimum size: the line that says how large the
 /// screen must be, then `[u]` where it can put the console's font back,
 /// or else what the last key did there, or the question before quitting,
-/// each broken between words to the screen's width. While Use counts
-/// down, its question takes the screen instead.
+/// each broken between words to the screen's width.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let area = frame.area();
     let width = usize::from(area.width);
-    // while Use counts down, its question takes the screen: the look the
-    // console draws left it this small, and the question says so beside
-    // the countdown, broken between words to the screen's width
-    if let Some(u) = &app.live().using {
-        let text = if u.answered {
-            crate::live::words::keep_small_question(
-                u.left, size.cols, size.rows, MIN_SIZE.0, MIN_SIZE.1,
-            )
-        } else {
-            crate::live::words::asking(&u.what)
-        };
-        let style = Role::Heading.style(app.color()).cell();
-        let rows = joined(text.split(' ').map(str::to_owned), " ", width);
-        for (y, row) in (0..area.height).zip(rows) {
-            frame.buffer_mut().set_stringn(0, y, &row, width, style);
-        }
-        return;
-    }
     // the line that says how large the screen must be, broken between
     // words to the screen's width, so `[q] Quit` at its end shows on a
     // screen narrower than the line
@@ -410,7 +493,7 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
                 .chain(joined(keys, "  ", width))
                 .map(|r| (r, style)),
         );
-    } else if crate::live::leave::changed(app.shared(), app.live()) {
+    } else if crate::live::leave::changed(app.shared()) {
         // where vtium-config changed the console's font, `u` puts it back,
         // and the row below says so
         rows.push((words::PUT_FONT_BACK.to_owned(), row_style));
@@ -452,13 +535,6 @@ fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<S
 /// References:
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
-    buttons_of(app, node, tab_node)
-}
-
-/// The buttons of the action bar on `node`, as the sheet on top, the open
-/// tab or the tables give them. Undo shows only while there is a step to
-/// undo, and Redo only while there is one to redo, on a sheet's bar too.
 fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     let shared = app.shared();
     let history = shared.documents.history();
@@ -487,11 +563,55 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
             button.label = label;
         }
     }
-    // the More menu names in full a button the bar shortens
-    for (row, name) in tab.map(|t| t.more_labels(shared)).unwrap_or_default() {
-        if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
-            button.more = Some(name);
-        }
+    with_save(bar, node)
+}
+
+/// `bar`, the bar of the tab's node `node` with no sheet over it, with
+/// `[Ctrl+S] Save` where Ctrl+S opens Save's review there and the bar
+/// does not name it yet, as on a look's card or a Settings group. It goes
+/// last on the left, and the bar keeps it at every width.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen.
+fn with_save(bar: Bar, node: &str) -> Bar {
+    let named = bar.buttons.iter().any(|b| b.key == "Ctrl+S");
+    if named || !crate::nav::levels::saves_from(node) {
+        return bar;
+    }
+    save_added(bar)
+}
+
+/// `bar`, the bar of the sheet on top at `node`, with `[Ctrl+S] Save`
+/// where Ctrl+S opens Save's review there, the bar does not name it yet,
+/// and the bar has room for it with no button left out, which `fits`
+/// says. Where it has no room, as on Manage configurations at 80
+/// columns, the bar leaves the label off, and the key works all the
+/// same.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 2:
+///   Ctrl+S opens Save's review from any screen.
+fn sheet_with_save(app: &App, node: &str, bar: Bar, fits: impl Fn(&Bar) -> bool) -> Bar {
+    let on_sheet = app.nav().sheets().last().is_some_and(|s| s.node() == node);
+    let named = bar.buttons.iter().any(|b| b.key == "Ctrl+S");
+    if !on_sheet || named || !crate::nav::levels::saves_from(node) {
+        return bar;
+    }
+    let with = save_added(bar.clone());
+    if fits(&with) { with } else { bar }
+}
+
+/// `bar` with Save's button last on the left, before Menu and Quit.
+fn save_added(mut bar: Bar) -> Bar {
+    let save = contract::row(crate::nav::levels::SAVE).into_iter();
+    let at = bar
+        .buttons
+        .iter()
+        .position(|b| b.side == vtium_config_widgets::frame::Side::Right)
+        .unwrap_or(bar.buttons.len());
+    for (i, button) in Bar::from_rows(save).buttons.into_iter().enumerate() {
+        bar.buttons.insert(at + i, button);
     }
     bar
 }

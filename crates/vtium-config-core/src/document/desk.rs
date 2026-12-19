@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use super::{Base, Content, Document, Installed};
+use super::{Base, Content, Document, History, Installed};
 use crate::outcome::Fail;
 
 pub mod words;
@@ -62,6 +62,35 @@ pub trait Desk: std::fmt::Debug {
         let _ = name;
         Ok(())
     }
+
+    /// Which font families to show across drafts.
+    fn font_visibility(&self) -> crate::store::FontVisibility {
+        Default::default()
+    }
+
+    /// Saves the preference for the next run. A desk in memory keeps
+    /// the choice only for this run, in Documents.
+    fn set_font_hidden(&mut self, name: &str, _hidden: bool) -> Result<(), String> {
+        check_family(name)
+    }
+
+    /// The undo steps kept beside the draft `name`: `None` when it keeps
+    /// none, and `Err` when they cannot be read. A desk that keeps no
+    /// steps has none.
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9: the draft keeps its undo steps beside it.
+    fn steps(&self, name: &str) -> Result<Option<History>, String> {
+        let _ = name;
+        Ok(None)
+    }
+
+    /// Keeps `history` beside the draft `name` as its undo steps, or with
+    /// `None` ends them. A desk that keeps no steps keeps nothing.
+    fn keep_steps(&mut self, name: &str, history: Option<&History>) -> Result<(), String> {
+        let _ = (name, history);
+        Ok(())
+    }
 }
 
 /// A version installed before, which the installed history keeps.
@@ -89,6 +118,8 @@ pub struct InMemory {
     refuse: Option<String>,
     /// The draft last recorded as current.
     current: Option<String>,
+    /// The undo steps kept beside each draft, by its name.
+    steps: BTreeMap<String, History>,
 }
 
 impl InMemory {
@@ -160,10 +191,14 @@ impl Desk for InMemory {
             .remove(from)
             .ok_or_else(|| words::no_such(from))?;
         self.drafts.insert(to.to_owned(), content);
+        if let Some(steps) = self.steps.remove(from) {
+            self.steps.insert(to.to_owned(), steps);
+        }
         Ok(())
     }
 
     fn remove(&mut self, name: &str) -> Result<(), String> {
+        self.steps.remove(name);
         self.drafts
             .remove(name)
             .map(|_| ())
@@ -172,6 +207,18 @@ impl Desk for InMemory {
 
     fn set_current(&mut self, name: &str) -> Result<(), String> {
         self.current = Some(name.to_owned());
+        Ok(())
+    }
+
+    fn steps(&self, name: &str) -> Result<Option<History>, String> {
+        Ok(self.steps.get(name).cloned())
+    }
+
+    fn keep_steps(&mut self, name: &str, history: Option<&History>) -> Result<(), String> {
+        match history {
+            Some(h) => self.steps.insert(name.to_owned(), h.clone()),
+            None => self.steps.remove(name),
+        };
         Ok(())
     }
 }
@@ -231,6 +278,7 @@ impl OnDisk {
             font_sets: store.frit_changes(&name)?,
             schemes: store.scheme_changes(&name)?,
             active: store.batch_changes(&name)?,
+            picked: store.picked(&name)?,
             base,
         };
         Ok(Document::new(name, content, now))
@@ -249,7 +297,12 @@ impl OnDisk {
         Ok(Installed {
             text: session.installed()?,
             frits,
-            schemes: crate::schemes::installed(&session.schemes_dir()),
+            // a configuration directory that names no palette folder does
+            // not exist, so nothing is installed there
+            schemes: session
+                .schemes_dir()
+                .map(|dir| crate::schemes::installed(&dir))
+                .unwrap_or_default(),
         })
     }
 }
@@ -258,7 +311,7 @@ impl OnDisk {
 /// folders, by its name, as its bytes, when it is no larger than the
 /// largest font set the glyph helper reads. A built-in font's name is no
 /// font set.
-fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+pub(crate) fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
     use std::io::Read;
     let max = u64::try_from(crate::frit::FRIT_BYTES_MAX).unwrap_or(0);
     let mut out = BTreeMap::new();
@@ -278,7 +331,7 @@ fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
 
 impl OnDisk {
     /// Writes the draft's files that differ from `content`, one after
-    /// another: vtium.conf, `NAME.batch`, each font set change in
+    /// another: vtium.conf, `NAME.batch`, `NAME.picked`, each font set change in
     /// `NAME.frits/`, each color scheme change in `NAME.palettes/`, and
     /// the base. Each file is written whole, but a failure part way leaves
     /// the files before it written, which [`Desk::write`] puts back.
@@ -289,6 +342,7 @@ impl OnDisk {
         store
             .set_batch_changes(name, &content.active)
             .map_err(fail)?;
+        store.set_picked(name, &content.picked).map_err(fail)?;
         let now = store.frit_changes(name).map_err(fail)?;
         let sets = &content.font_sets;
         for frit in now.kept.keys().chain(&now.removed) {
@@ -327,7 +381,26 @@ impl OnDisk {
     }
 }
 
+/// A family name must fit on one settings line and read back unchanged.
+fn check_family(name: &str) -> Result<(), String> {
+    if name.is_empty() || name.trim() != name || name.contains(['\n', '\r']) {
+        return Err(words::BAD_FAMILY.to_owned());
+    }
+    Ok(())
+}
+
 impl Desk for OnDisk {
+    fn font_visibility(&self) -> crate::store::FontVisibility {
+        self.store.settings().map(|s| s.fonts).unwrap_or_default()
+    }
+
+    fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
+        check_family(name)?;
+        self.store
+            .set_font_hidden(name, hidden)
+            .map_err(|f| f.text().to_owned())
+    }
+
     /// Writes the draft's files that differ from `content`, so the draft
     /// holds `content` or, when a write fails, what it held before. The
     /// draft is several files, and a failure part way, such as a full
@@ -371,6 +444,7 @@ impl Desk for OnDisk {
             font_sets: store.frit_changes(name).map_err(fail)?,
             schemes: store.scheme_changes(name).map_err(fail)?,
             active: store.batch_changes(name).map_err(fail)?,
+            picked: store.picked(name).map_err(fail)?,
             base: Base {
                 hash: store.base(name).map_err(fail)?.flatten(),
                 text: store.base_text(name).map_err(fail)?,
@@ -411,6 +485,24 @@ impl Desk for OnDisk {
             return Err(words::no_such(from));
         }
         store.rename_draft(from, to).map_err(fail)
+    }
+
+    /// The steps the store keeps in `NAME.undo` beside the draft.
+    fn steps(&self, name: &str) -> Result<Option<History>, String> {
+        let text = self
+            .store
+            .read_steps(name)
+            .map_err(|f| f.text().to_owned())?;
+        text.map(|t| super::steps::parse(&t)).transpose()
+    }
+
+    /// Writes `history` into `NAME.undo` beside the draft, or with `None`
+    /// removes the file.
+    fn keep_steps(&mut self, name: &str, history: Option<&History>) -> Result<(), String> {
+        let text = history.map(|h| super::steps::text(h, name));
+        self.store
+            .write_steps(name, text.as_deref())
+            .map_err(|f| f.text().to_owned())
     }
 
     /// Deletes the draft with everything beside it, as `vtium config draft
@@ -469,8 +561,8 @@ impl super::Documents {
         }
         if open {
             to.clone_into(&mut self.open.name);
-        } else if let Some(history) = self.kept.remove(from) {
-            self.kept.insert(to.to_owned(), history);
+        } else if let Some(kept) = self.kept.remove(from) {
+            self.kept.insert(to.to_owned(), kept);
         }
         Ok(())
     }
@@ -521,6 +613,147 @@ mod tests {
             state: dir.join("state"),
         };
         (paths, store)
+    }
+
+    #[test]
+    fn hidden_fonts_follow_the_user_across_drafts() {
+        let dir = Scratch::new("hidden-fonts");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let open = || {
+            Documents::new(
+                OnDisk::open(&session).unwrap(),
+                Box::new(OnDisk::new(store.clone(), session.installed_path())),
+            )
+        };
+        store.write_draft("work", INSTALLED).unwrap();
+        let settings = store.config.join(crate::store::SETTINGS);
+        store.set_current(Some("work")).unwrap();
+        assert!(
+            std::fs::read_to_string(&settings)
+                .unwrap()
+                .contains("always-show-font = @shipped")
+        );
+        std::fs::write(&settings, "hidden-font = Old\n").unwrap();
+        assert!(open().font_visibility.always_show.is_none());
+        std::fs::write(&settings, "always-show-font =\n").unwrap();
+        assert_eq!(open().font_visibility.always_show, Some(Default::default()));
+        let kept = "# Preferences\nhistory = 6\nother = yes\nhidden-font = Old\nalways-show-font = Old\nalways-show-font = Other\n";
+        std::fs::write(&settings, kept).unwrap();
+        let shared = crate::ui::Shared::new(open(), Default::default());
+        assert!(!shared.font_hidden("Old"));
+        assert!(shared.font_reserved("other"));
+        let mut docs = shared.documents;
+        assert!(docs.hidden_font_keys().contains("old"));
+        let stamp = docs.stamp();
+        docs.set_font_hidden("Mono = Wide", true).unwrap();
+        assert_eq!(docs.stamp(), stamp);
+        assert!(docs.hidden_font_keys().contains("mono=wide"));
+        store.set_current(Some("work")).unwrap();
+        let mut docs = open();
+        assert!(docs.hidden_font_keys().contains("mono=wide"));
+        assert!(docs.set_font_hidden("Bad\ndraft = x", true).is_err());
+        docs.set_font_hidden("Mono = Wide", false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(settings).unwrap(),
+            format!("draft = work\n{kept}")
+        );
+        assert!(!open().hidden_font_keys().contains("mono=wide"));
+    }
+
+    // The record of the activations a pick made lives beside the draft, so
+    // the next command, which opens the draft again, reads it; undo and
+    // redo take it back and bring it again; Space on the path ends it; and
+    // a rename takes it along.
+    #[test]
+    fn the_activations_a_pick_made_are_kept_beside_the_draft_across_commands() {
+        let dir = Scratch::new("document-desk-picked");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let desk = || OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
+        let open = || Documents::new(OnDisk::open(&session).unwrap(), Box::new(desk()));
+        let font = std::path::PathBuf::from("/usr/share/fonts/Cascadia.ttf");
+        let activate = |path: &std::path::Path| Edit::Active {
+            path: path.to_path_buf(),
+            change: Some(crate::batch::Change::Activate),
+        };
+        let mut first = open();
+        let name = first.document().name().to_owned();
+        first
+            .change(Change::new(
+                "pick".to_owned(),
+                Edit::All(vec![activate(&font), Edit::Picked(vec![font.clone()])]),
+            ))
+            .unwrap();
+        assert!(store.picked(&name).unwrap().contains(&font));
+        assert!(
+            !store
+                .read_draft(&name)
+                .unwrap()
+                .unwrap_or_default()
+                .contains("Cascadia"),
+            "the record stays out of vtium.conf"
+        );
+        // the next command
+        let mut second = open();
+        assert!(second.document().content().picked.contains(&font));
+        second.undo().unwrap();
+        assert!(open().document().content().picked.is_empty());
+        let mut third = open();
+        third.redo().unwrap();
+        assert!(open().document().content().picked.contains(&font));
+        // Space on the path, here off and on again, ends the record
+        let mut fourth = open();
+        for change in [None, Some(crate::batch::Change::Activate)] {
+            fourth
+                .change(Change::new(
+                    "space".to_owned(),
+                    Edit::Active {
+                        path: font.clone(),
+                        change,
+                    },
+                ))
+                .unwrap();
+        }
+        assert!(open().document().content().picked.is_empty());
+        fourth.undo().unwrap();
+        fourth.undo().unwrap();
+        assert!(store.picked(&name).unwrap().contains(&font));
+        store.rename_draft(&name, "renamed").unwrap();
+        assert!(store.picked("renamed").unwrap().contains(&font));
+        assert!(store.picked(&name).unwrap().is_empty());
+        store.remove_draft("renamed").unwrap();
+        assert!(!store.picked_path("renamed").unwrap().exists());
+    }
+
+    // The activate and deactivate commands, and an install that settles the
+    // draft's changes, write NAME.batch straight; a path whose change they
+    // change leaves the record, and the other paths stay in it.
+    #[test]
+    fn a_change_written_straight_to_the_batch_ends_that_path_s_record() {
+        let dir = Scratch::new("document-desk-picked-batch");
+        let (_, store) = machine(&dir);
+        let (a, b) = (
+            std::path::PathBuf::from("/f/a.ttf"),
+            std::path::PathBuf::from("/f/b.ttf"),
+        );
+        let mut changes = crate::batch::Changes::default();
+        changes.set(a.clone(), Some(crate::batch::Change::Activate));
+        changes.set(b.clone(), Some(crate::batch::Change::Activate));
+        store.write_draft("desk", "version = 1\n").unwrap();
+        store.set_batch_changes("desk", &changes).unwrap();
+        store
+            .set_picked("desk", &[a.clone(), b.clone()].into_iter().collect())
+            .unwrap();
+        changes.set(a.clone(), None);
+        store.set_batch_changes("desk", &changes).unwrap();
+        assert_eq!(store.picked("desk").unwrap(), [b].into_iter().collect());
     }
 
     #[test]
@@ -820,5 +1053,123 @@ mod tests {
         assert_eq!(docs.desk().configurations().unwrap(), ["laptop"]);
         let etc = std::fs::read_to_string(paths.configdir.join("vtium.conf")).unwrap();
         assert_eq!(etc, INSTALLED, "/etc is untouched");
+    }
+
+    /// The steps a change writes beside the draft let another run, the
+    /// TUI's or a command's, take the change back and make it again, in
+    /// the words the change was named with. A draft changed outside
+    /// vtium-config is not undone, and ending the steps leaves nothing to
+    /// undo.
+    #[test]
+    fn another_run_takes_back_the_steps_kept_beside_the_draft() {
+        let dir = Scratch::new("document-steps");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let desk = || {
+            Box::new(OnDisk::new(
+                store.clone(),
+                paths.configdir.join("vtium.conf"),
+            ))
+        };
+        let open = || Documents::new(OnDisk::open(&session).unwrap(), desk());
+        let mut first = open();
+        let name = first.document().name().to_owned();
+        let mouse = format!("{INSTALLED}mouse\n");
+        first
+            .change(Change::new(
+                "mouse in vtium.conf",
+                Edit::Text(mouse.clone()),
+            ))
+            .unwrap();
+        drop(first);
+        let mut second = open();
+        assert_eq!(second.document().count(), 1);
+        assert_eq!(
+            second.undo().unwrap().as_deref(),
+            Some("mouse in vtium.conf")
+        );
+        assert_eq!(store.read_draft(&name).unwrap().as_deref(), Some(INSTALLED));
+        drop(second);
+        let mut third = open();
+        assert_eq!(
+            third.redo().unwrap().as_deref(),
+            Some("mouse in vtium.conf")
+        );
+        assert_eq!(store.read_draft(&name).unwrap(), Some(mouse.clone()));
+        drop(third);
+        // a draft an editor changed no longer holds what the last step left
+        let by_hand = format!("{mouse}# by hand\n");
+        store.write_draft(&name, &by_hand).unwrap();
+        let mut fourth = open();
+        assert_eq!(
+            fourth.undo(),
+            Err(crate::document::words::STEPS_UNMATCHED.to_owned())
+        );
+        assert_eq!(store.read_draft(&name).unwrap(), Some(by_hand));
+        fourth.end_steps();
+        drop(fourth);
+        assert_eq!(open().undo(), Ok(None));
+    }
+
+    /// Two runs open on one draft, as the TUI and a command in another
+    /// terminal are, each read the draft back before they write it. Where
+    /// the other run changed the draft, a run takes up the steps that run
+    /// kept beside it, so its undo takes back the other run's change
+    /// first, and no change or step is lost. Where the draft changed
+    /// outside vtium-config, a run writes nothing.
+    #[test]
+    fn a_run_takes_up_the_steps_another_run_made_on_the_same_draft() {
+        let dir = Scratch::new("document-steps-two-runs");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let open = || {
+            Documents::new(
+                OnDisk::open(&session).unwrap(),
+                Box::new(OnDisk::new(
+                    store.clone(),
+                    paths.configdir.join("vtium.conf"),
+                )),
+            )
+        };
+        let mut tui = open();
+        let name = tui.document().name().to_owned();
+        let mouse = format!("{INSTALLED}mouse\n");
+        let sized = format!("{mouse}font-size = 14\n");
+        tui.change(Change::new("mouse", Edit::Text(mouse.clone())))
+            .unwrap();
+        let mut command = open();
+        command
+            .change(Change::new("font-size", Edit::Text(sized.clone())))
+            .unwrap();
+        // the TUI's undo takes back the command's step, the newest
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(mouse.clone()));
+        assert_eq!(tui.document().text(), mouse);
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("mouse"));
+        assert_eq!(store.read_draft(&name).unwrap().as_deref(), Some(INSTALLED));
+        // and the command takes up the TUI's undos in turn
+        assert_eq!(command.redo().unwrap().as_deref(), Some("mouse"));
+        assert_eq!(command.redo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(sized.clone()));
+        assert_eq!(tui.undo().unwrap().as_deref(), Some("font-size"));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(mouse.clone()));
+        // a draft an editor changed is neither changed nor undone
+        let by_hand = format!("{mouse}# by hand\n");
+        store.write_draft(&name, &by_hand).unwrap();
+        let unmatched = crate::document::words::STEPS_UNMATCHED.to_owned();
+        let edit = Edit::Text(format!("{mouse}cursor-blink = off\n"));
+        assert_eq!(
+            tui.change(Change::new("cursor", edit)),
+            Err(unmatched.clone())
+        );
+        assert_eq!(tui.undo(), Err(unmatched.clone()));
+        assert_eq!(command.redo(), Err(unmatched));
+        assert_eq!(store.read_draft(&name).unwrap(), Some(by_hand));
     }
 }

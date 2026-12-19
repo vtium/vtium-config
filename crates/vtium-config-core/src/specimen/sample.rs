@@ -17,8 +17,8 @@ use vtium_font::{Cell, Face, Script, Source, Style};
 use crate::made::Made;
 use crate::serve::FritText;
 
-use super::card::{CardAsk, Laid, asks, draw_laid, frit_braille_source, lay_out_card};
-use super::draw::{lay_out, over};
+use super::card::{CardAsk, Laid, asks, draw_card, draw_laid, lay_out_card};
+use super::draw::{View, lay_out, over};
 use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
 use super::shot::{Shot, shown, shown_text};
@@ -34,14 +34,16 @@ use super::{Origin, draw::origin};
 pub struct Sample {
     /// The specimen's lines.
     pub lines: Vec<&'static str>,
-    /// The frit's cell at the height asked.
+    /// Additional characters from the font file, outside the coverage count.
+    pub(super) extra: String,
+    /// The console cell at the size asked for, before any enlargement on the Fonts tab.
     pub cell: Cell,
     /// The height the faces are drawn at.
     pub(super) face_height: u32,
     /// The frit's glyphs, each set the helper sent.
     pub(super) sets: Vec<Arc<Set>>,
-    /// Whether the detailed picture draws [`SCRIPT_LINE`] after `lines`.
-    pub(super) script_line: bool,
+    /// Which lines and colors the picture uses.
+    pub(super) view: View,
     /// The superscript and subscript glyphs of [`SCRIPT_LINE`]'s
     /// characters, each set the helper sent with its script.
     pub(super) scripts: Vec<(Script, Arc<Set>)>,
@@ -82,7 +84,7 @@ pub struct Summary {
 pub fn own_cell(helper: &Helper, frit: &FritText, height: u32) -> Result<(Cell, u32), String> {
     let frit = frit.clone();
     with_helper(helper, move |stdin, stdout| {
-        ask_cell(stdin, stdout, &frit, height)
+        ask_cell(stdin, stdout, &frit, height).map(|(cell, height, _)| (cell, height))
     })
 }
 
@@ -94,13 +96,18 @@ pub fn sample(
     height: u32,
     locale: &str,
 ) -> Result<Sample, String> {
-    sample_of(helper, frit, height, (lines(locale), false), Vec::new())
+    sample_of(
+        helper,
+        frit,
+        height,
+        (lines(locale), View::Plain),
+        (String::new(), Vec::new()),
+    )
 }
 
 /// The detailed specimen of `frit` at `height` pixels, [`DETAIL`] and the
 /// locale's line where it has one, then [`SCRIPT_LINE`], as the helper at
-/// `helper` draws it: what the TUI's Fonts view and `preview` show of what
-/// a font covers, and of its superscripts and subscripts. The same helper
+/// `helper` draws it. The `preview` command marks gaps in this sample. The same helper
 /// draws the glyphs of each script card of `cards`, its sentences laid out
 /// at the frit's cell, which [`Sample::cards`] draws.
 ///
@@ -115,11 +122,37 @@ pub fn detail(
     locale: &str,
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
-    sample_of(helper, frit, height, (detail_lines(locale), true), cards)
+    sample_of(
+        helper,
+        frit,
+        height,
+        (detail_lines(locale), View::Marked),
+        (String::new(), cards),
+    )
+}
+
+/// The Fonts tab measures the console grid at `height`. The same helper
+/// renders the sample at a size that leaves room for several lines of text
+/// and the groups of letters and digits a person compares.
+pub fn font_sample(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+    locale: &str,
+    max: (u32, u32),
+    text: (String, Vec<CardAsk>),
+) -> Result<Sample, String> {
+    sample_of(
+        helper,
+        frit,
+        height,
+        (detail_lines(locale), View::Fonts(max)),
+        text,
+    )
 }
 
 /// `lines` of `frit` at `height` pixels, as the helper at `helper` draws
-/// them, [`SCRIPT_LINE`] after them where `script_line` says: its cell,
+/// them, [`SCRIPT_LINE`] after them in the marked view: its cell,
 /// then the glyphs of the lines' characters at that cell, then the
 /// superscript and subscript glyphs of [`SCRIPT_LINE`]'s characters and how
 /// the helper made each, which the summary names, then the glyphs of the
@@ -133,19 +166,41 @@ fn sample_of(
     helper: &Helper,
     frit: &FritText,
     height: u32,
-    (lines, script_line): (Vec<&'static str>, bool),
-    cards: Vec<CardAsk>,
+    (lines, view): (Vec<&'static str>, View),
+    (extra, cards): (String, Vec<CardAsk>),
 ) -> Result<Sample, String> {
-    let codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
+    let mut requested = lines.clone();
+    if matches!(view, View::Fonts(_)) {
+        requested.extend(vtium_script_samples::terminal());
+        requested.extend(extra.lines());
+    }
+    let codepoints = characters(&requested).into_iter().map(u32::from).collect();
     let card_braille = cards
         .first()
         .and_then(|c| c.braille)
-        .or_else(|| frit_braille_source(&frit.text));
+        .or_else(|| vtium_settings::glyph::Drawing::from_frit(&frit.text).source(Range::Braille));
     let frit = frit.clone();
     let (sets, scripts, made, cell, face_height, (laid, card_sets)) =
         with_helper(helper, move |stdin, stdout| {
-            let (cell, face_height) = ask_cell(stdin, stdout, &frit, height)?;
-            let sets = ask_glyphs(stdin, stdout, &frit, cell, codepoints)?;
+            let (cell, face_height, bitmap) = ask_cell(stdin, stdout, &frit, height)?;
+            let actual = drawn_cell(cell, face_height);
+            let (reported, cell, face_height) = if let View::Fonts(max) = view {
+                // An outline gets a fresh raster at the larger size. A bitmap
+                // keeps its strike and SetFace repeats each pixel.
+                let scale = super::sample_scale(actual, max);
+                let target = actual.height.saturating_mul(scale);
+                if bitmap {
+                    (actual, cell, target)
+                } else if scale > 1 {
+                    let (strike, size, _) = ask_cell(stdin, stdout, &frit, target)?;
+                    (actual, strike, size)
+                } else {
+                    (actual, cell, face_height)
+                }
+            } else {
+                (cell, cell, face_height)
+            };
+            let sets = ask_glyphs(stdin, stdout, &frit, cell, Style::default(), codepoints)?;
             // the console asks for a script glyph at the cell it draws, a
             // bitmap frit's own cell at the whole multiple the faces draw it
             // at, where a smaller multiple can give it (ADR-1202 D3)
@@ -173,14 +228,22 @@ fn sample_of(
             } else {
                 Vec::new()
             };
-            Ok((sets, scripts, made, cell, face_height, (laid, card_sets)))
+            Ok((
+                sets,
+                scripts,
+                made,
+                reported,
+                face_height,
+                (laid, card_sets),
+            ))
         })?;
     Ok(Sample {
         lines,
+        extra,
         cell,
         face_height,
         sets,
-        script_line,
+        view,
         scripts,
         made,
         cards: laid,
@@ -212,35 +275,52 @@ pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
 /// The picture `shot` asks for, its glyphs drawn by the helper at
 /// `helper`.
 pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, String> {
-    let mut chars: Vec<char> = Vec::new();
-    for row in &shot.screen {
-        for span in row {
-            for c in shown_text(span).chars() {
-                if c != ' ' && !c.is_control() && !chars.contains(&c) {
-                    chars.push(c);
-                }
-            }
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut styles = BTreeMap::new();
+    for span in shot.screen.iter().flatten() {
+        let style = (span.style.bold, span.style.italic);
+        for c in shown_text(span)
+            .chars()
+            .filter(|c| *c != ' ' && !c.is_control())
+        {
+            styles
+                .entry(style)
+                .or_insert_with(BTreeSet::new)
+                .insert(u32::from(c));
         }
     }
-    let codepoints: Vec<u32> = chars.into_iter().map(u32::from).collect();
-    let frit = frit.clone();
+    let set = frit.clone();
     let cell = shot.cell;
     let sets = with_helper(helper, move |stdin, stdout| {
-        ask_glyphs(stdin, stdout, &frit, cell, codepoints)
+        let mut sets = Vec::new();
+        // A regular strike can synthesize another style. Try the helper's
+        // own styled strikes first, then regular, then the built-in face.
+        for ((bold, italic), points) in styles.into_iter().rev() {
+            sets.extend(ask_glyphs(
+                stdin,
+                stdout,
+                &set,
+                cell,
+                Style { bold, italic },
+                points.into_iter().collect(),
+            )?);
+        }
+        Ok(sets)
     })?;
     let sample = Sample {
         lines: Vec::new(),
+        extra: String::new(),
         cell,
         face_height: shot.face_height,
         sets,
-        script_line: false,
+        view: View::Plain,
         scripts: Vec::new(),
         made: Vec::new(),
         cards: Vec::new(),
         card_sets: Vec::new(),
         card_braille: None,
     };
-    sample.screen(shot)
+    sample.screen(&frit.text, shot)
 }
 
 /// The specimen of `frit` at `height` pixels in `locale`, drawn by the
@@ -258,6 +338,41 @@ pub fn draw(
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
     sample(helper, frit, height, locale)?.picture(max)
+}
+
+/// The helper returns a strike for each requested style. Present them as
+/// one face so the console's Font chooses sprites and missing glyphs here too.
+struct ScreenFace<'a> {
+    faces: &'a [SetFace],
+    cell: Cell,
+    builtin: Option<&'a vtium_font::set::own::OwnFace>,
+    style: Style,
+    policy: vtium_font::SpritePolicy,
+}
+
+impl Face for ScreenFace<'_> {
+    fn cell(&self) -> Cell {
+        self.cell
+    }
+    fn size_step(&self) -> u32 {
+        self.cell.height
+    }
+    fn has_glyph(&self, c: char) -> bool {
+        self.faces.iter().any(|f| f.has_style(c, self.style))
+            || self.builtin.is_some_and(|f| f.has_glyph(c))
+    }
+    fn sprite_policy(&self) -> vtium_font::SpritePolicy {
+        self.policy
+    }
+    fn draw(&self, cluster: &[char], style: Style) -> Option<vtium_font::Glyph> {
+        self.draw_cells(cluster, style, 1)
+    }
+    fn draw_cells(&self, cluster: &[char], style: Style, cells: u32) -> Option<vtium_font::Glyph> {
+        self.faces
+            .iter()
+            .find_map(|f| f.draw_cells(cluster, style, cells))
+            .or_else(|| self.builtin?.draw_cells(cluster, style, cells))
+    }
 }
 
 impl Sample {
@@ -312,7 +427,12 @@ impl Sample {
         });
         self.cards
             .iter()
-            .map(|laid| draw_laid(&faces, count, laid, braille))
+            .map(|laid| match self.view {
+                // A font file's sample shows its own coverage, even when
+                // the console draws this group from another source.
+                View::Fonts(_) => draw_card(&faces, count, laid, Source::Font, true),
+                _ => draw_laid(&faces, count, laid, braille),
+            })
             .collect()
     }
 
@@ -328,22 +448,35 @@ impl Sample {
             .collect()
     }
 
-    /// The specimen as a picture that shows which characters the font has: a
-    /// character the frit draws in the ink, one the built-in font draws in
-    /// grey, and one neither draws as an empty grey box, so a gap shows
-    /// (ADR-1201 D4).
-    /// The detailed specimen ends with [`SCRIPT_LINE`], its superscripts
-    /// and subscripts the glyphs the helper made for them (ADR-1202 D14).
+    /// The Fonts tab draws the characters the font supplies, sized
+    /// for its pane. The command-line preview marks fallback characters
+    /// in grey and gaps with boxes, and ends with superscripts and subscripts.
+    ///
+    /// References:
+    /// - ADR-1201 D4: the tab and the command-line coverage test.
+    /// - ADR-1202 D14: the helper draws the small digits.
     pub fn detailed(&self, max: (u32, u32)) -> Result<Picture, String> {
         let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
+        if let View::Fonts(limit) = self.view {
+            let faces = self.frit_faces();
+            let max = (max.0.min(limit.0), max.1.min(limit.1));
+            let lines = super::lines::for_fonts(&faces, &self.lines, &self.extra, max.0);
+            return lay_out(
+                &faces,
+                (faces.len(), self.view),
+                &lines,
+                &self.script_faces(),
+                max,
+            );
+        }
         let mut lines = plain(&self.lines);
-        if self.script_line {
+        if self.view == View::Marked {
             lines.push(script_line());
         }
         let own = self.frit_faces().len();
         lay_out(
             &self.faces(),
-            (own, true),
+            (own, View::Marked),
             &lines,
             &self.script_faces(),
             max,
@@ -374,27 +507,42 @@ impl Sample {
     pub fn picture(&self, max: (u32, u32)) -> Result<Picture, String> {
         let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
         let own = self.frit_faces().len();
-        lay_out(&self.faces(), (own, false), &plain(&self.lines), &[], max)
+        lay_out(
+            &self.faces(),
+            (own, View::Plain),
+            &plain(&self.lines),
+            &[],
+            max,
+        )
     }
 
     /// The picture `shot` asks for: its screen laid out cell by cell in its
     /// cell on its display, each cell in its colors from the shot's
     /// palette, the rest of the display in the palette's background.
-    /// One pixel of the console is one pixel of the picture, and the
-    /// picture is as many whole character cells of the screen's content,
-    /// from its top left, as the shot's `max` holds: the sizing of the
-    /// detailed specimen, [`shown`] (ADR-1201 D4). A shot that fills its
-    /// frame is the whole of `max`, its content from the top left and the
-    /// rest in the palette's background.
-    pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
+    /// Draw whole cells at console resolution. The preview fits the
+    /// sample to the frame and shows a console picture at actual size.
+    pub(super) fn screen(&self, text: &str, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
-        let faces = self.faces();
-        let cell = shot.cell;
-        let palette = shot.palette.palette();
+        let faces = self.frit_faces();
+        let cell = drawn_cell(shot.cell, shot.face_height);
+        let builtin = vtium_font::set::own::face(cell);
+        let base = builtin
+            .as_ref()
+            .map_or(vtium_font::SpritePolicy::SPRITES, Face::sprite_policy);
+        let set = vtium_settings::glyph::Drawing::from_frit(text).apply(base);
+        let policy = shot.drawing.apply(set);
+        let decorations = faces.first().map_or_else(
+            || vtium_font::Decorations::for_height(cell.height),
+            Face::decorations,
+        );
+        let underline = decorations.underline
+            ..decorations
+                .underline
+                .saturating_add(decorations.underline_thickness);
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are
         // the background, as is a cell the screen has no text for
-        let paper = rgb(palette.bg());
+        let paper = rgb(shot.palette.bg);
         let mut picture = Picture {
             width,
             height,
@@ -414,7 +562,7 @@ impl Sample {
                 .saturating_mul(cell.height)
                 .min(height),
         );
-        let mut drawn: std::collections::BTreeMap<char, Option<vtium_font::Glyph>> =
+        let mut drawn: std::collections::BTreeMap<(char, bool, bool), Option<vtium_font::Glyph>> =
             std::collections::BTreeMap::new();
         for (row, line) in shot.screen.iter().take(shot.grid.1).enumerate() {
             let top = u32::try_from(row)
@@ -424,52 +572,57 @@ impl Sample {
                 break;
             }
             let mut col = 0usize;
-            let mut cells: Vec<(char, [u8; 3], [u8; 3], usize)> = Vec::new();
-            for span in line {
+            'spans: for span in line {
                 let style = span.style;
-                let pick = |c: Option<vtium_config_widgets::color::Color>,
-                            default: vtium_term::Rgb| match c {
-                    Some(c) if shot.color => rgb(palette.color(c.index())),
-                    _ => rgb(default),
-                };
-                let (mut ink, mut back) =
-                    (pick(style.fg, palette.fg()), pick(style.bg, palette.bg()));
-                if style.reverse {
-                    std::mem::swap(&mut ink, &mut back);
-                }
+                let (fg, bg) = shot.palette.pair(style, shot.color);
+                let (ink, back) = (rgb(fg), rgb(bg));
                 for c in shown_text(span).chars() {
-                    let wide = vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2);
-                    cells.push((c, ink, back, wide));
-                }
-            }
-            for (c, ink, back, wide) in cells {
-                let left = u32::try_from(col)
-                    .unwrap_or(u32::MAX)
-                    .saturating_mul(cell.width);
-                if col >= shot.grid.0 || left >= grid_w {
-                    break;
-                }
-                let span = cell.width.saturating_mul(u32::try_from(wide).unwrap_or(1));
-                let glyph = drawn.entry(c).or_insert_with(|| {
-                    if c == ' ' || c.is_control() {
-                        return None;
+                    let wide = super::columns(c);
+                    let (bold, italic) = (style.bold, style.italic);
+                    let left = u32::try_from(col)
+                        .unwrap_or(u32::MAX)
+                        .saturating_mul(cell.width);
+                    if col >= shot.grid.0 || left >= grid_w {
+                        break 'spans;
                     }
-                    faces
-                        .iter()
-                        .find(|f| f.has_glyph(c))
-                        .and_then(|f| f.draw(&[c], Style::default()))
-                });
-                for y in 0..cell.height {
-                    for x in 0..span {
-                        let (px, py) = (left.saturating_add(x), top.saturating_add(y));
-                        if px >= grid_w || py >= grid_h {
-                            continue;
+                    let span = cell.width.saturating_mul(u32::from(wide));
+                    let glyph = drawn.entry((c, bold, italic)).or_insert_with(|| {
+                        if c == ' ' || c.is_control() {
+                            return None;
                         }
-                        let color = glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back));
-                        picture.put(px, py, color);
+                        let width = if wide == 2 {
+                            vtium_font::Width::Wide
+                        } else {
+                            vtium_font::Width::Narrow
+                        };
+                        let style = Style { bold, italic };
+                        let face = ScreenFace {
+                            faces: &faces,
+                            builtin: builtin.as_ref(),
+                            cell,
+                            style,
+                            policy,
+                        };
+                        vtium_font::Font::new(face)
+                            .with_missing(shot.drawing.missing)
+                            .glyph(&[c], width, style)
+                    });
+                    for y in 0..cell.height {
+                        for x in 0..span {
+                            let (px, py) = (left.saturating_add(x), top.saturating_add(y));
+                            if px >= grid_w || py >= grid_h {
+                                continue;
+                            }
+                            let color = if style.underline && underline.contains(&y) {
+                                ink
+                            } else {
+                                glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back))
+                            };
+                            picture.put(px, py, color);
+                        }
                     }
+                    col = col.saturating_add(usize::from(wide));
                 }
-                col = col.saturating_add(wide);
             }
         }
         Ok(picture)

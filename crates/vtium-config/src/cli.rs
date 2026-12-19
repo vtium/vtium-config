@@ -41,6 +41,9 @@ struct Options {
     /// are the command's own, so `help`, `--help` and `-h` there ask for
     /// nothing.
     before_dashes: Option<usize>,
+    /// The note that [`Options::words`] named a renamed command by its old
+    /// word, which they now name by the new one.
+    old_word: Option<String>,
 }
 
 impl Options {
@@ -241,6 +244,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
             _ => o.words.push(arg),
         }
     }
+    o.old_word = crate::flowcli::respell(&mut o.words);
     Ok(o)
 }
 
@@ -385,6 +389,9 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             return usage_error(&mut err, &why);
         }
     };
+    if let Some(note) = &o.old_word {
+        let _ = writeln!(err, "{note}");
+    }
     let route = route(&o.words, o.before_dashes);
     let reached = match &route {
         Route::Run { node, .. } => contract::command(node),
@@ -530,8 +537,36 @@ impl Drop for TryLine<'_> {
 }
 
 impl Cli<'_> {
+    /// Runs `command` with its arguments `rest`, and records the change it
+    /// made to the current draft as one undo step, where it changes the
+    /// draft ([`vtium_config_core::document::command_step`]).
+    ///
+    /// References:
+    /// - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): every change to the draft is a step that `vtium-config undo` takes back.
+    fn command(self, command: Command, rest: &[String]) -> u8 {
+        let paths = self.o.paths();
+        let session = vtium_config_core::store::Store::system()
+            .ok()
+            .filter(|_| makes_steps(command))
+            .map(|store| vtium_config_core::drafts::Session {
+                store,
+                paths: &paths,
+            });
+        let before = session
+            .as_ref()
+            .map(vtium_config_core::document::command_step::Before::read);
+        let status = self.run(command, rest);
+        if let (Some(session), Some(before)) = (&session, before) {
+            let words: Vec<String> = std::iter::once(command.name().to_owned())
+                .chain(rest.iter().cloned())
+                .collect();
+            before.record(session, &words);
+        }
+        status
+    }
+
     /// Runs `command` with its arguments `rest`.
-    fn command(mut self, command: Command, rest: &[String]) -> u8 {
+    fn run(mut self, command: Command, rest: &[String]) -> u8 {
         let o = self.o;
         match command {
             Command::Fonts => crate::commands::fonts(rest, &o.paths(), self.out, self.err),
@@ -565,13 +600,6 @@ impl Cli<'_> {
                 crate::commands::new(rest, &o.paths(), &o.devices(), self.out, self.err)
             }
             Command::Preview => crate::preview::command(rest, &o.paths(), self.out, self.err),
-            Command::UseFrit => match o.paths().frits {
-                Ok(frits) => crate::switch::command(rest, &frits, self.out, self.err),
-                Err(why) => {
-                    let _ = writeln!(self.err, "{}", words::says(&why));
-                    1
-                }
-            },
             Command::Apply => {
                 let paths = o.paths();
                 crate::apply::command(rest, &paths.targets(), &paths.helper, self.out, self.err)
@@ -615,6 +643,25 @@ impl Cli<'_> {
             _ => self.usage(words::WORKS_ON_DRAFT),
         }
     }
+}
+
+/// Whether a run of `command` can change the current draft as a step of
+/// its own. The TUI records its own steps, `undo` and `redo` move along
+/// them, `draft` changes which draft is current, and the rest change no
+/// draft or run as root.
+fn makes_steps(command: Command) -> bool {
+    !matches!(
+        command,
+        Command::Tui
+            | Command::Undo
+            | Command::Redo
+            | Command::Draft
+            | Command::Apply
+            | Command::ActivateShipped
+            | Command::Completion
+            | Command::Complete
+            | Command::Report
+    )
 }
 
 /// Writes the usage error `why` on `err`, with the line that points at
@@ -716,6 +763,8 @@ mod tests {
         ("set KEY VALUE", "set font-size 12", "set"),
         ("set --unset KEY", "set --unset font-size", "set"),
         ("revert [--dry-run]", "revert --dry-run", "revert"),
+        ("undo", "undo", "undo"),
+        ("redo", "redo", "redo"),
         ("new [--dry-run]", "new --dry-run", "new"),
         (
             "rule add [--before N] 'KIND MATCH -> TARGET'",
@@ -744,28 +793,63 @@ mod tests {
         ),
         ("rule rm N", "rule rm 1", "rule.rm"),
         (
-            "head add NAME [--look L]",
-            "head add main --look big",
-            "head.add",
+            "display-group add NAME [--look L]",
+            "display-group add main --look big",
+            "display-group.add",
         ),
         (
-            "head set NAME [--name NEW] [--look L] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
-            "head set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
-            "head.set",
+            "display-group set NAME [--name NEW] [--look L] [--display-dpi DPI|inherit] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
+            "display-group set main --name m --look L --display-dpi 142 --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
+            "display-group.set",
         ),
-        ("head rm NAME", "head rm main", "head.rm"),
-        ("head active NAME", "head active main", "head.active"),
+        (
+            "display-group rm NAME",
+            "display-group rm main",
+            "display-group.rm",
+        ),
+        (
+            "display-group active NAME",
+            "display-group active main",
+            "display-group.active",
+        ),
+        (
+            "route add [--display NAME]... [--input NAME]... [--name NAME] [--look L]",
+            "route add --display HDMI-A-1 --input kbd --name side --look L",
+            "route.add",
+        ),
+        (
+            "route set NAME [--display NAME]... [--input NAME]... [--name NEW] [--look L]",
+            "route set side --display DP-1",
+            "route.set",
+        ),
+        ("route rm NAME", "route rm side", "route.rm"),
+        (
+            "route use [--display NAME]... [--input NAME]...",
+            "route use --display HDMI-A-1 --input kbd",
+            "route.use",
+        ),
+        (
+            "label [--display | --input] PART LABEL",
+            "label --display HDMI-A-1 Left",
+            "label",
+        ),
         (
             "look add NAME [--frit F] [--size PT] [--cell WxH]",
             "look add big --frit F --size 12 --cell 8x16",
             "look.add",
         ),
         (
-            "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME]",
-            "look set big --name b --size 14 --palette P --vtlook V",
+            "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME] [--unset KEY]...",
+            "look set big --name b --size 14 --palette P --vtlook V --unset cell",
             "look.set",
         ),
+        (
+            "look copy NAME NEW [--dry-run] [--install]",
+            "look copy big large --dry-run",
+            "look.copy",
+        ),
         ("look rm NAME [--force]", "look rm big --force", "look.rm"),
+        ("look use NAME", "look use big", "look.use"),
         ("draft list", "draft list", "draft.list"),
         (
             "draft new [NAME] [--from installed|empty|DRAFT]",
@@ -798,37 +882,37 @@ mod tests {
         ),
         ("library list", "library list", "library.list"),
         (
-            "library add look|head NAME",
+            "library add look|display-group NAME",
             "library add look big",
             "library.add.look",
         ),
         (
-            "library add look|head NAME",
-            "library add head main",
-            "library.add.head",
+            "library add look|display-group NAME",
+            "library add display-group main",
+            "library.add.display-group",
         ),
         (
-            "library take look|head NAME",
+            "library take look|display-group NAME",
             "library take look big",
             "library.take.look",
         ),
         (
-            "library take look|head NAME",
-            "library take head main",
-            "library.take.head",
+            "library take look|display-group NAME",
+            "library take display-group main",
+            "library.take.display-group",
         ),
         (
-            "library rm look|head|rule NAME",
+            "library rm look|display-group|rule NAME",
             "library rm look big",
             "library.rm.look",
         ),
         (
-            "library rm look|head|rule NAME",
-            "library rm head main",
-            "library.rm.head",
+            "library rm look|display-group|rule NAME",
+            "library rm display-group main",
+            "library.rm.display-group",
         ),
         (
-            "library rm look|head|rule NAME",
+            "library rm look|display-group|rule NAME",
             "library rm rule 1",
             "library.rm.rule",
         ),
@@ -866,6 +950,35 @@ mod tests {
             "tui",
         ),
         ("remove-frit NAME", "remove-frit F", "remove-frit"),
+        ("copy-frit NAME NEW", "copy-frit F G", "copy-frit"),
+        ("rename-frit NAME NEW", "rename-frit F G", "rename-frit"),
+        (
+            "edit-frit NAME [--text FONT] [--bold FONT] [--italic FONT] [--bold-italic FONT] [--script FONT]... [--symbols FONT] [--emoji FONT] [--fallback FONT] [--cell WxH] [--size POINTS]",
+            "edit-frit F --text a.ttf --bold b.ttf --italic c.ttf --bold-italic d.ttf --script e.ttf --script f.ttf --symbols g.ttf --emoji h.ttf --fallback i.ttf --cell 8x16 --size 12",
+            "edit-frit",
+        ),
+        ("scheme add NAME", "scheme add mine --dry-run", "scheme.add"),
+        (
+            "scheme copy NAME NEW",
+            "scheme copy nord mine",
+            "scheme.copy",
+        ),
+        (
+            "scheme rename NAME NEW",
+            "scheme rename mine ours",
+            "scheme.rename",
+        ),
+        ("scheme rm NAME", "scheme rm mine --install", "scheme.rm"),
+        (
+            "scheme keep NAME",
+            "scheme keep mine --dry-run",
+            "scheme.keep",
+        ),
+        (
+            "scheme set NAME [--color N=COLOR]... [--foreground COLOR] [--background COLOR] [--cursor COLOR] [--selection COLOR]",
+            "scheme set mine --color 1=#ff5555 --foreground #ffffff --background #000000 --cursor '' --selection #333333",
+            "scheme.set",
+        ),
         (
             "activate PATH... [--dry-run] [--install]",
             "activate a.ttf b.ttf --dry-run --install",
@@ -887,7 +1000,6 @@ mod tests {
             "preview a.ttf --size 12",
             "preview",
         ),
-        ("use-frit NAME", "use-frit F", "use-frit"),
         ("apply DIR", "apply /tmp/d", "apply"),
         ("activate-shipped", "activate-shipped", "activate-shipped"),
         (
@@ -996,6 +1108,60 @@ mod tests {
                     .map(|w| w.iter().map(|w| w.to_string_lossy().into_owned()).collect())
             );
         }
+    }
+    // ADR-1520 D8: for one release the old words of the renamed commands
+    // still run.
+
+    /// Each old form of a renamed command parses to the route of its new
+    /// form, a card's included, and keeps the note that names the new
+    /// command, which `run` prints on standard error.
+    #[test]
+    fn the_old_words_of_a_renamed_command_route_as_the_new_words() {
+        let route_of = |line: &str| {
+            let o = parse_args(&split(line)).unwrap();
+            (route(&o.words, o.before_dashes), o.old_word)
+        };
+        let head = crate::flowcli::words::old_command("head", "display-group");
+        for (old, new, note) in [
+            (
+                "head add main --look big",
+                "display-group add main --look big",
+                head.clone(),
+            ),
+            ("head rm main", "display-group rm main", head.clone()),
+            (
+                "--configdir /c head active main",
+                "--configdir /c display-group active main",
+                head.clone(),
+            ),
+            ("help head set", "help display-group set", head.clone()),
+            ("head set --help", "display-group set --help", head),
+            (
+                "library add head main",
+                "library add display-group main",
+                crate::flowcli::words::old_command("library add head", "library add display-group"),
+            ),
+            (
+                "library take head main",
+                "library take display-group main",
+                crate::flowcli::words::old_command(
+                    "library take head",
+                    "library take display-group",
+                ),
+            ),
+            (
+                "library rm head main",
+                "library rm display-group main",
+                crate::flowcli::words::old_command("library rm head", "library rm display-group"),
+            ),
+        ] {
+            let (old_route, old_note) = route_of(old);
+            assert_eq!(route_of(new), (old_route, None), "{old}");
+            assert_eq!(old_note, Some(note), "{old}");
+        }
+        // head as a name, after the command's own words, is only a name
+        assert_eq!(route_of("look add head").1, None);
+        assert_eq!(route_of("display-group add head").1, None);
     }
 
     /// Each way of asking for help reaches the card of the node that the

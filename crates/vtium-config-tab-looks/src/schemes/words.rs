@@ -19,46 +19,9 @@ pub fn title(name: &str) -> String {
 /// The heading over the sixteen colors.
 pub const SIXTEEN: &str = "The 16 colors";
 
-/// The name of each of the sixteen colors, by its number, as programs
-/// ask for it with the SGR codes 30 to 37 and 90 to 97. Code and tests
-/// reach a name through [`name`].
-const NAMES: [&str; 16] = [
-    "black",
-    "red",
-    "green",
-    "yellow",
-    "blue",
-    "magenta",
-    "cyan",
-    "white",
-    "bright black",
-    "bright red",
-    "bright green",
-    "bright yellow",
-    "bright blue",
-    "bright magenta",
-    "bright cyan",
-    "bright white",
-];
-
-/// The name of the color numbered `n`, `color N` past the sixteen.
-pub fn name(n: u8) -> String {
-    NAMES
-        .get(usize::from(n))
-        .map_or_else(|| format!("color {n}"), |s| (*s).to_owned())
-}
-
-/// The label of the scheme's foreground color, past the sixteen.
-pub const FOREGROUND: &str = "Foreground";
-
-/// The label of the scheme's background color.
-pub const BACKGROUND: &str = "Background";
-
-/// The label of the scheme's cursor color.
-pub const CURSOR: &str = "Cursor";
-
-/// The label of the scheme's selection color.
-pub const SELECTION: &str = "Selection";
+pub use vtium_config_core::schemes::words::{
+    BACKGROUND, CURSOR, FOREGROUND, SELECTION, color_set, color_unset, edited_comment, name, what,
+};
 
 /// The value of a cursor or selection color that the scheme leaves
 /// unset, beside its label.
@@ -67,11 +30,11 @@ pub const NOT_SET: &str = "not set";
 /// The line under the colors while the cursor color is unset, which says
 /// what the console draws instead.
 pub const CURSOR_NOT_SET: &str =
-    "No cursor color is set, so the cursor inverts the character under it.";
+    "No cursor color is set. The cursor inverts the colors of the character under the cursor.";
 
 /// The line under the colors while the selection color is unset.
 pub const SELECTION_NOT_SET: &str =
-    "No selection color is set, so selected text is shown inverted.";
+    "No selection color is set. Selected text shows in inverse colors.";
 
 /// The first choice of a color's list box, which lets the person type
 /// the color.
@@ -98,36 +61,12 @@ pub fn not_a_color(typed: &str) -> String {
     format!("{typed:?} is not a color. Type # and six hex digits, as #1e90ff.")
 }
 
-/// What a color is called in the names of changes and on the message
-/// line: `red` for color 1, `foreground`, `cursor`, `selection`.
-pub fn what(label: &str) -> String {
-    label.to_lowercase()
-}
-
-/// The name of the change that sets the scheme `scheme`'s color `what`
-/// to `hex`.
-pub fn color_set(scheme: &str, what: &str, hex: &str) -> String {
-    format!("set {scheme}'s {what} color to {hex}")
-}
-
-/// The name of the change that leaves the scheme `scheme`'s color `what`
-/// unset.
-pub fn color_unset(scheme: &str, what: &str) -> String {
-    format!("unset {scheme}'s {what} color")
-}
-
-/// The first line of a scheme that the editor writes where its text has
-/// no comment at its head.
-pub fn edited_comment(scheme: &str) -> String {
-    format!("{scheme}: a color scheme edited with vtium-config")
-}
-
 /// Why the editor does not open on a scheme the document removes.
 pub fn cannot_edit_removed(name: &str) -> String {
-    format!("{name} is removed at the next save, so it cannot be edited. [r] keeps it.")
+    format!("You cannot edit {name}: Save removes the scheme. [r] cancels the removal.")
 }
 
 /// The editor's line once its scheme is gone, as after an undo.
 pub fn scheme_gone(name: &str) -> String {
-    format!("The color scheme {name} is no longer in the configuration. [Esc] goes back.")
+    format!("The color scheme {name} is no longer in the configuration. Press [Esc] to go back.")
 }

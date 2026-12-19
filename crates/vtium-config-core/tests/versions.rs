@@ -62,7 +62,8 @@ fn update_brings_in_a_change_that_does_not_touch_the_persons_lines() {
     let Disk::Changed(changed) = on_disk(&docs, Some(ON_DISK)) else {
         panic!("the file changed on disk");
     };
-    let installed_change = changed.installed_change().expect("the base's text is kept");
+    let base = changed.base.as_deref().expect("the base's text is kept");
+    let installed_change = diff(base, &changed.installed);
     assert_eq!(
         installed_change
             .hunks
@@ -74,7 +75,10 @@ fn update_brings_in_a_change_that_does_not_touch_the_persons_lines() {
         ["osd=full", "osd=minimal"]
     );
     let merged = changed.merge().expect("a base to merge from");
-    assert!(!merged.touches(), "the two changes touch different lines");
+    assert!(
+        merged.both().next().is_none(),
+        "the two changes touch different lines"
+    );
     let change = update(&merged, ON_DISK).expect("nothing to settle");
     assert_eq!(change.name, said::UPDATE);
     docs.change(change).expect("updated");
@@ -105,7 +109,7 @@ fn lines_both_sides_changed_wait_for_the_person_to_settle_them() {
             panic!("the file changed on disk");
         };
         let mut merged = changed.merge().expect("a base to merge from");
-        assert!(merged.touches());
+        assert!(merged.both().next().is_some());
         assert_eq!(merged.settled(), (1, 0));
         let place = merged.both().next().expect("one place").clone();
         assert_eq!(
@@ -205,7 +209,7 @@ fn a_draft_with_only_its_bases_hash_finds_the_text_in_the_installed_history() {
         panic!("the file changed on disk");
     };
     assert_eq!(changed.merge().err(), Some(said::NO_BASE_TEXT));
-    assert_eq!(changed.installed_change(), None);
+    assert_eq!(changed.base, None);
     let version = |text: &str| Version {
         draft: "padnoir".to_owned(),
         number: 1,
@@ -224,7 +228,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     let mut docs = open(BASE, Some(BASE), Some(BASE));
     let terminus = PathBuf::from("/usr/share/fonts/Terminus.otb");
     for edit in [
-        Edit::Text(format!("{MINE}[head console]\nlook = My-Look\n")),
+        Edit::Text(format!("{MINE}[display-group console]\nlook = My-Look\n")),
         Edit::FontSet {
             frit: "mine".to_owned(),
             edit: FontSetEdit::Keep("source=builtin:unifont\n".to_owned()),
@@ -252,7 +256,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     assert_eq!(lost.changes, docs.document().count(), "the top row's count");
     assert_eq!(
         said::lost(&lost),
-        "3 changes are lost: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
+        "You lose 3 changes: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
     );
     let before = docs.document().content().clone();
     docs.change(revert::revert(Some(BASE))).expect("reverted");
@@ -309,7 +313,7 @@ fn a_version_from_history_is_one_step_and_its_view_reads_only() {
         "viewing changes nothing"
     );
     let change = history::use_version(&version);
-    assert_eq!(change.name, "the version of 2026-11-27 09:00");
+    assert_eq!(change.name, "the snapshot of 2026-11-27 09:00");
     docs.change(change).expect("used");
     assert_eq!(docs.document().text(), ON_DISK);
     assert_eq!(docs.history().made(), 1);
@@ -344,7 +348,7 @@ fn figure_new() -> String {
             1,
         )
         .replace("font-size = 10", "font-size = 11")
-        + "[head console]\nlook = My-Look\n"
+        + "[display-group console]\nlook = My-Look\n"
 }
 
 fn line(mark: Mark, old: Option<usize>, new: Option<usize>, at: usize, text: &str) -> Line {
@@ -392,9 +396,9 @@ fn the_figures_changes_show_hunk_for_hunk() {
                 ]
             ),
             hunk(
-                "[head console]",
+                "[display-group console]",
                 vec![
-                    line(Added, None, Some(18), 18, "[head console]"),
+                    line(Added, None, Some(18), 18, "[display-group console]"),
                     line(Added, None, Some(19), 19, "look = My-Look"),
                 ]
             ),
@@ -534,11 +538,9 @@ fn history_lists_only_the_versions_of_the_open_vtium_conf() {
     };
     let trial = paths.configdir.with_file_name("trial").join("vtium.conf");
     store
-        .save_history("desk", BASE, 10, &session.installed_path())
+        .save_history("desk", BASE, &session.installed_path())
         .expect("kept");
-    store
-        .save_history("trial", ON_DISK, 10, &trial)
-        .expect("kept");
+    store.save_history("trial", ON_DISK, &trial).expect("kept");
     let desk = OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
     let listed: Vec<(String, String)> = desk
         .versions()
@@ -547,4 +549,93 @@ fn history_lists_only_the_versions_of_the_open_vtium_conf() {
         .map(|v| (v.draft, v.text))
         .collect();
     assert_eq!(listed, [("desk".to_owned(), BASE.to_owned())]);
+}
+
+/// The command changes the draft after Save hands off the install and before the install returns.
+fn change_during_save(test: &str, edit: Edit) -> Documents {
+    let (paths, store) = machine(test, BASE);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let open = || {
+        Documents::new(
+            OnDisk::open(&session).expect("opened"),
+            Box::new(OnDisk::new(store.clone(), session.installed_path())),
+        )
+    };
+    let mut docs = open();
+    docs.change(Change::new("font-size = 11", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    let name = docs.document().name();
+    open()
+        .change(Change::new("command", edit))
+        .expect("command");
+    std::fs::write(session.installed_path(), MINE).expect("installed");
+    session
+        .finish(
+            name,
+            MINE,
+            &docs.document().content().active,
+            None,
+            &mut Vec::new(),
+        )
+        .expect("recorded");
+    docs.saved(OnDisk::installed(&session).expect("installed files"));
+    docs
+}
+
+#[test]
+fn a_command_during_save_keeps_its_text_and_undo_step() {
+    let mut docs = change_during_save("concurrent-text", Edit::Text(SAME_LINE.to_owned()));
+    assert_eq!(docs.read_again(), None);
+    assert_eq!(docs.document().text(), SAME_LINE);
+    assert_eq!(docs.document().count(), 1);
+    let name = docs.document().name().to_owned();
+    docs.change(Change::new(
+        "activate",
+        Edit::Active {
+            path: "/fonts/foo.ttf".into(),
+            change: Some(batch::Change::Activate),
+        },
+    ))
+    .expect("edited");
+    assert_eq!(
+        docs.desk().read(&name).expect("read").expect("draft").text,
+        SAME_LINE
+    );
+    docs.undo().expect("activation undone");
+    docs.undo().expect("command undone");
+    assert_eq!(docs.document().text(), MINE);
+    assert_eq!(docs.document().content().base, Base::of(Some(MINE)));
+    assert_eq!(docs.document().count(), 0);
+}
+
+#[test]
+fn a_font_added_during_save_still_needs_installing_and_activating() {
+    let source = PathBuf::from("/home/user/.fonts/Foo.ttf");
+    let target = PathBuf::from("/usr/local/share/fonts/Foo.ttf");
+    let edit = Edit::All(vec![
+        Edit::Install {
+            source: source.clone(),
+            target: Some(target.clone()),
+        },
+        Edit::Active {
+            path: target.clone(),
+            change: Some(batch::Change::Activate),
+        },
+    ]);
+    let mut docs = change_during_save("concurrent-font", edit);
+    let draft = docs
+        .desk()
+        .read(docs.document().name())
+        .expect("read")
+        .expect("draft");
+    assert_eq!(draft.active.install_of(&source), Some(target.as_path()));
+    assert_eq!(draft.active.get(&target), Some(batch::Change::Activate));
+    assert_eq!(docs.read_again(), None);
+    assert_eq!(docs.document().content(), &draft);
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.undo().expect("undone").as_deref(), Some("command"));
+    assert_eq!(docs.document().count(), 0);
 }

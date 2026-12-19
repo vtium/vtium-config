@@ -5,10 +5,11 @@ use vtium_use_cases::{
     Case, Check, Device, Draft, Entry, Fact, FileCheck, Kind, Section, Step, Which,
 };
 
-/// A short case of one kind with the steps and checks of `body`.
+/// A short case of one kind whose `Given` goes on with `body`, which
+/// begins on line 14 and holds the rest of the case.
 fn case(body: &str) -> String {
     format!(
-        "kind how-do-i\ntitle How do I do a thing?\nintro The thing.\n\nfile etc/vtium.conf\n    version = 1\n    [head console]\n    vt = 5\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n\n{body}"
+        "kind how-do-i\ntitle How do I do a thing?\nintro The thing.\n\nGiven\nfile etc/vtium.conf\n    version = 1\n    [display-group console]\n    vt = 5\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n\n{body}"
     )
 }
 
@@ -65,6 +66,19 @@ fn each_sentence_reads_as_its_step() {
         Step::Run(own("vtium-config activate ROOT/fonts/wide.bdf --dry-run"))
     );
     assert_eq!(s("Restart vtium."), Step::Restart);
+    assert_eq!(s("Log out of the console and log in again."), Step::Login);
+    assert_eq!(
+        s("A program asks for a grid of 100x40."),
+        Step::Grid {
+            cols: 100,
+            rows: 40
+        }
+    );
+    // the text comes from the indented lines below, which the case reads
+    assert_eq!(
+        s("Edit vtium.conf in another editor."),
+        Step::Edit(String::new())
+    );
 }
 
 #[test]
@@ -78,6 +92,10 @@ fn a_sentence_that_is_no_step_fails() {
         ("Run vtium-config install.", "Run `COMMAND`"),
         ("Type \"\".", "the text is empty"),
         ("Jump to the moon.", "is not a step"),
+        ("A program asks for a grid of 100.", "COLSxROWS"),
+        ("A program asks for a grid of 0x40.", "each 1 or more"),
+        ("A program asks for a grid of 100x40 cells.", "COLSxROWS"),
+        ("Edit batch.conf in another editor.", "is not a step"),
     ] {
         let e = Step::parse(sentence).expect_err(sentence);
         assert!(e.contains(says), "{sentence}: {e}");
@@ -162,6 +180,7 @@ fn each_check_reads() {
         c("draft input Visitor keyboard reaches ignored"),
         Check::File(FileCheck::Reaches {
             file: Which::Draft,
+            input: true,
             device: own("Visitor keyboard"),
             place: own("ignored")
         })
@@ -170,6 +189,7 @@ fn each_check_reads() {
         c("draft display HDMI-A-1 reaches terminal-1"),
         Check::File(FileCheck::Reaches {
             file: Which::Draft,
+            input: false,
             device: own("HDMI-A-1"),
             place: own("terminal-1")
         })
@@ -290,7 +310,7 @@ fn each_device_reads() {
 #[test]
 fn a_case_reads_its_machine_and_its_lines_in_order() {
     let text = format!(
-        "{}\ndevice display HDMI-A-1 GSM:0x5b88:LEFT0001\ndraft\n    version = 1\n    font-name = ROOT/fonts\n\nat the start\ncheck console draws vtium-builtin\n1. Go to the Looks tab.\nnote The Looks tab lists the looks.\n# a comment the help leaves out\n2. Choose New look.\nlook-for the new look's card\nat the card\ncheck screen shows \"New look\"\n",
+        "{}\ndevice display HDMI-A-1 GSM:0x5b88:LEFT0001\ndraft\n    version = 1\n    font-name = ROOT/fonts\n\nThen\nat the start\ncheck console draws vtium-builtin\n\nWhen\n1. Go to the Looks tab.\nnote The Looks tab lists the looks.\n# a comment the help leaves out\n2. Choose New look.\nThen\nlook-for the new look's card\nat the card\ncheck screen shows \"New look\"\n",
         case("")
     );
     let c = Case::parse("looks/a-thing", &text).expect("the case");
@@ -305,7 +325,7 @@ fn a_case_reads_its_machine_and_its_lines_in_order() {
         [
             (
                 "etc/vtium.conf".to_owned(),
-                "version = 1\n[head console]\nvt = 5\n".to_owned()
+                "version = 1\n[display-group console]\nvt = 5\n".to_owned()
             ),
             (
                 "etc/fonts/mono.vtfrit".to_owned(),
@@ -320,7 +340,7 @@ fn a_case_reads_its_machine_and_its_lines_in_order() {
         Draft::Text("version = 1\nfont-name = ROOT/fonts\n".to_owned())
     );
     let numbers: Vec<usize> = c.lines.iter().map(|l| l.number).collect();
-    assert_eq!(numbers, [19, 20, 21, 22, 24, 25, 26, 27]);
+    assert_eq!(numbers, [21, 22, 25, 26, 28, 30, 31, 32]);
     let e = entries(&c);
     assert_eq!(*e[0], Entry::At("the start".to_owned()));
     assert!(matches!(e[1], Entry::Check { text, .. } if text == "console draws vtium-builtin"));
@@ -345,10 +365,8 @@ fn a_case_reads_its_machine_and_its_lines_in_order() {
 
 #[test]
 fn the_optional_lines_read() {
-    let text = case(
-        "terminal 80x25\nhead desk\nwaits-for the fix of the grid\nsee looks/other\nsee docs/config.md\ndraft from-installed\n1. Press q.\n",
-    );
-    let c = Case::parse("looks/a-thing", &text).expect("the case");
+    let text = "kind how-do-i\ntitle How do I do a thing?\nwaits-for the fix of the grid\nsee looks/other\nsee docs/config.md\n\nGiven\nterminal 80x25\nhead desk\ndraft from-installed\n\nWhen\n1. Press q.\n";
+    let c = Case::parse("looks/a-thing", text).expect("the case");
     assert_eq!(c.terminal, (80, 25));
     assert_eq!(c.head, "desk");
     assert_eq!(c.waits_for.as_deref(), Some("the fix of the grid"));
@@ -363,10 +381,10 @@ fn each_kind_needs_its_title() {
         ("i-want-to", "I want to go.", Kind::IWantTo),
         ("check-if", "Check if it went.", Kind::CheckIf),
     ] {
-        let text = format!("kind {kind}\ntitle {title}\n1. Press q.\n");
+        let text = format!("kind {kind}\ntitle {title}\nGiven\nWhen\n1. Press q.\n");
         let c = Case::parse("a/b", &text).unwrap_or_else(|e| panic!("{e}"));
         assert_eq!(c.kind, k);
-        let wrong = format!("kind {kind}\ntitle Go somewhere.\n1. Press q.\n");
+        let wrong = format!("kind {kind}\ntitle Go somewhere.\nGiven\nWhen\n1. Press q.\n");
         let e = Case::parse("a/b", &wrong).expect_err(kind);
         assert!(e.contains("begins"), "{e}");
     }
@@ -375,40 +393,51 @@ fn each_kind_needs_its_title() {
 #[test]
 fn a_line_that_does_not_read_fails_with_its_number() {
     for (body, line, says) in [
-        ("1. Press q.\n3. Press q.\n", 14, "step 3 should be step 2"),
-        ("1. Fly away.\n", 13, "is not a step"),
-        ("1. Press q.\ncheck the moon\n", 14, "unknown check"),
         (
-            "1. Press q.\nwhatever this is\n",
-            14,
+            "When\n1. Press q.\n3. Press q.\n",
+            16,
+            "step 3 should be step 2",
+        ),
+        ("When\n1. Fly away.\n", 15, "is not a step"),
+        (
+            "When\n1. Press q.\nThen\ncheck the moon\n",
+            17,
+            "unknown check",
+        ),
+        (
+            "When\n1. Press q.\nwhatever this is\n",
+            16,
             "unknown line whatever",
         ),
-        ("    stray\n", 13, "indented line"),
-        ("look-for the card\n1. Press q.\n", 13, "follows a step"),
-        ("note The card.\n1. Press q.\n", 13, "follows a step"),
-        ("font fonts/x.bdf big\n1. Press q.\n", 13, "WxH"),
+        ("    stray\n", 14, "indented line"),
         (
-            "font fonts/x.bdf 99x16\n1. Press q.\n",
-            13,
+            "Then\nlook-for the card\nWhen\n1. Press q.\n",
+            15,
+            "follows a step",
+        ),
+        ("When\nnote The card.\n1. Press q.\n", 15, "follows a step"),
+        ("font fonts/x.bdf big\nWhen\n1. Press q.\n", 14, "WxH"),
+        (
+            "font fonts/x.bdf 99x16\nWhen\n1. Press q.\n",
+            14,
             "1 to 64 pixels wide",
         ),
-        ("file ../outside\n1. Press q.\n", 13, "under the root"),
-        ("file /etc/passwd\n1. Press q.\n", 13, "under the root"),
-        ("terminal big\n1. Press q.\n", 13, "COLSxROWS"),
+        ("file ../outside\nWhen\n1. Press q.\n", 14, "under the root"),
         (
-            "draft from-somewhere\n1. Press q.\n",
-            13,
+            "file /etc/passwd\nWhen\n1. Press q.\n",
+            14,
+            "under the root",
+        ),
+        ("terminal big\nWhen\n1. Press q.\n", 14, "COLSxROWS"),
+        (
+            "draft from-somewhere\nWhen\n1. Press q.\n",
+            14,
             "draft from-installed",
         ),
         (
-            "device tablet 1:2 Pen\n1. Press q.\n",
-            13,
-            "not display, keyboard or mouse",
-        ),
-        (
-            "1. Press q.\nfile etc/late.conf\n",
+            "device tablet 1:2 Pen\nWhen\n1. Press q.\n",
             14,
-            "before the first step",
+            "not display, keyboard or mouse",
         ),
     ] {
         let e = Case::parse("a/b", &case(body)).expect_err(body);
@@ -416,17 +445,20 @@ fn a_line_that_does_not_read_fails_with_its_number() {
         assert!(e.contains(says), "{body:?}: {e}");
     }
     for (text, says) in [
-        ("title How do I go?\n1. Press q.\n", "needs a kind line"),
         (
-            "kind how-do-i\ntitle How do I go?\n",
+            "title How do I go?\nGiven\nWhen\n1. Press q.\n",
+            "needs a kind line",
+        ),
+        (
+            "kind how-do-i\ntitle How do I go?\nGiven\n",
             "needs numbered steps",
         ),
         (
-            "kind how-do-i\nkind how-do-i\ntitle How do I go?\n1. Press q.\n",
+            "kind how-do-i\nkind how-do-i\ntitle How do I go?\nGiven\nWhen\n1. Press q.\n",
             "one kind line",
         ),
         (
-            "kind maybe\ntitle How do I go?\n1. Press q.\n",
+            "kind maybe\ntitle How do I go?\nGiven\nWhen\n1. Press q.\n",
             "how-do-i, i-want-to or check-if",
         ),
     ] {
@@ -435,9 +467,162 @@ fn a_line_that_does_not_read_fails_with_its_number() {
     }
 }
 
+/// A case reads in three parts, each under its heading: the machine under
+/// Given, once and first; the steps and their notes under When; and the
+/// checks, their points and what to look for under Then, after Given or
+/// after a When. A line in the wrong part fails with its line.
+#[test]
+fn each_line_belongs_to_its_part() {
+    for (body, line, says) in [
+        (
+            "When\n1. Press q.\nfile etc/late.conf\n",
+            16,
+            "file lines belong under Given",
+        ),
+        (
+            "When\n1. Press q.\nintro Late.\n",
+            16,
+            "intro lines come before Given",
+        ),
+        (
+            "When\n1. Press q.\ncheck exited 0\n",
+            16,
+            "check lines belong under Then",
+        ),
+        (
+            "When\n1. Press q.\nat the end\n",
+            16,
+            "at lines belong under Then",
+        ),
+        (
+            "When\n1. Press q.\nThen\nnote Late.\n",
+            17,
+            "note lines belong under When",
+        ),
+        (
+            "When\n1. Press q.\nThen\n2. Press q.\n",
+            17,
+            "a numbered step belongs under When",
+        ),
+        ("1. Press q.\n", 14, "a numbered step belongs under When"),
+        (
+            "When\nWhen\n1. Press q.\n",
+            15,
+            "a When follows Given or a Then",
+        ),
+        (
+            "When\nThen\ncheck exited 0\n",
+            15,
+            "a When holds a numbered step before its Then",
+        ),
+        (
+            "When\n1. Press q.\nThen\ncheck exited 0\nThen\n",
+            18,
+            "Then follows Given or a When",
+        ),
+        ("When\n1. Press q.\nGiven\n", 16, "Given comes once"),
+        (
+            "When\n1. Press q.\nThen\nWhen\n",
+            17,
+            "a When holds a numbered step",
+        ),
+    ] {
+        let e = Case::parse("a/b", &case(body)).expect_err(body);
+        assert!(e.starts_with(&format!("a/b:{line}: ")), "{body:?}: {e}");
+        assert!(e.contains(says), "{body:?}: {e}");
+    }
+    // the head comes first, and Given before the first When
+    for (text, line, says) in [
+        (
+            "kind how-do-i\ntitle How do I go?\nWhen\n1. Press q.\n",
+            3,
+            "When follows Given",
+        ),
+        (
+            "kind how-do-i\ntitle How do I go?\nThen\n",
+            3,
+            "Then follows Given or a When",
+        ),
+        (
+            "kind how-do-i\ntitle How do I go?\nfile etc/vtium.conf\n",
+            3,
+            "file lines belong under Given",
+        ),
+    ] {
+        let e = Case::parse("a/b", text).expect_err(text);
+        assert!(e.starts_with(&format!("a/b:{line}: ")), "{text:?}: {e}");
+        assert!(e.contains(says), "{text:?}: {e}");
+    }
+    // a Then may follow Given, for the checks at the start, and a case
+    // may end after a When or after a Then
+    for body in [
+        "Then\ncheck console draws mono\nWhen\n1. Press q.\n",
+        "When\n1. Press q.\n",
+        "When\n1. Press q.\nThen\ncheck exited 0\n",
+    ] {
+        Case::parse("a/b", &case(body)).unwrap_or_else(|e| panic!("{body:?}: {e}"));
+    }
+}
+
 #[test]
 fn a_tab_in_a_case_fails() {
     // the plan is tab-separated, so no field of a case may hold a tab
-    let e = Case::parse("a/b", &case("1. Type a\tb.\n")).expect_err("a tab");
+    let e = Case::parse("a/b", &case("When\n1. Type a\tb.\n")).expect_err("a tab");
     assert!(e.contains("tab"), "{e}");
+}
+
+/// An edit as text takes the indented lines below its step as the text
+/// the person leaves in the editor, and one with none fails at its line.
+#[test]
+fn an_edit_as_text_holds_the_indented_text_below_it() {
+    let text = case(
+        "When\n1. Go to the Looks tab.\n2. Press e to edit as text.\n    version = 1\nnote The editor saves the file.\n",
+    );
+    let c = Case::parse("looks/a-thing", &text).expect("the case");
+    let e = entries(&c);
+    assert!(
+        matches!(e[1], Entry::Step { number: 2, step: Step::EditAsText { key, text }, .. } if key == "e" && text == "version = 1\n"),
+        "{e:?}"
+    );
+    let bare = case("When\n1. Go to the Looks tab.\n2. Press e to edit as text.\n");
+    let why = Case::parse("looks/a-thing", &bare).expect_err("an edit as text with no text");
+    assert!(
+        why.starts_with("looks/a-thing:16: an edit as text holds the text"),
+        "{why}"
+    );
+}
+
+/// An edit in another editor takes the indented lines below its step as
+/// vtium.conf's new text, as a `file` line takes its own; a line after
+/// them ends the text, and an edit with none fails at its step's line.
+#[test]
+fn an_edit_in_another_editor_holds_the_indented_text_below_it() {
+    let text = case(
+        "When\n1. Go to the Looks tab.\n2. Edit vtium.conf in another editor.\n    version = 1\n    font-size = 30\nnote The other editor saves the file.\n3. Press Ctrl-S to save.\n",
+    );
+    let c = Case::parse("looks/a-thing", &text).expect("the case");
+    let e = entries(&c);
+    assert!(
+        matches!(e[1], Entry::Step { number: 2, step: Step::Edit(t), .. } if t == "version = 1\nfont-size = 30\n"),
+        "{e:?}"
+    );
+    assert_eq!(
+        *e[2],
+        Entry::Note("The other editor saves the file.".to_owned())
+    );
+    let bare = case(
+        "When\n1. Go to the Looks tab.\n2. Edit vtium.conf in another editor.\n3. Press Ctrl-S to save.\n",
+    );
+    let why = Case::parse("looks/a-thing", &bare).expect_err("an edit with no text");
+    assert!(
+        why.starts_with("looks/a-thing:16: an edit in another editor holds vtium.conf's new text"),
+        "{why}"
+    );
+    // an indented line under any other step belongs to nothing
+    let stray = case("When\n1. Go to the Looks tab.\n    font-size = 30\n");
+    let why = Case::parse("looks/a-thing", &stray).expect_err("a stray indented line");
+    assert!(
+        why.starts_with("looks/a-thing:16: an indented line belongs under"),
+        "{why}"
+    );
 }

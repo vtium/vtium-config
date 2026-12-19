@@ -1,7 +1,8 @@
 //! What the flow's commands say on the command line: `flow`, `diff`,
-//! `install`, `update`, `get`, `set`, `revert`, `new`, `rule`, `head`,
-//! `look`, `draft`, `history`, `restore`, `library` and `edit`, their
-//! usage errors and the lines they print as they change the draft.
+//! `install`, `update`, `get`, `set`, `revert`, `new`, `rule`,
+//! `display-group`, `look`, `draft`, `history`, `restore`, `library` and
+//! `edit`, their usage errors, the lines they print as they change the
+//! draft, and the note on the old words of a renamed command.
 //!
 //! References:
 //! - ADR-1514 D1, D2: each text lives beside the code that shows it, as a
@@ -11,16 +12,16 @@
 use std::fmt::Display;
 
 /// `flow`'s usage error.
-pub const FLOW_TAKES: &str = "flow takes only --json";
+pub const FLOW_TAKES: &str = "flow accepts only --json";
 
 /// `diff`'s usage error.
-pub const DIFF_TAKES: &str = "diff takes no argument";
+pub const DIFF_TAKES: &str = "diff accepts only --verbose";
 
 /// `install`'s usage error.
-pub const INSTALL_TAKES: &str = "install takes only --force";
+pub const INSTALL_TAKES: &str = "install accepts only --force";
 
 /// `get`'s usage error.
-pub const GET_TAKES: &str = "get takes one key";
+pub const GET_TAKES: &str = "get requires one key";
 
 /// `set`'s usage error.
 pub const SET_TAKES: &str = "set takes KEY VALUE, or --unset KEY";
@@ -30,50 +31,53 @@ pub const RULE_TAKES: &str = "rule takes add, set, move or rm";
 
 /// `rule add`'s usage error.
 pub const RULE_ADD_TAKES: &str =
-    "rule add takes one rule, such as 'input class:keyboard -> roaming'";
+    "rule add requires one rule, such as 'input class:keyboard -> roaming'";
 
 /// `rule set`'s usage error.
-pub const RULE_SET_TAKES: &str = "rule set takes N and a rule, or N with --selector or --target";
+pub const RULE_SET_TAKES: &str = "rule set requires N and a rule, or N with --selector or --target";
 
 /// `rule move`'s usage error without a rule number.
-pub const RULE_MOVE_TAKES: &str = "rule move takes N with --before M or --last";
+pub const RULE_MOVE_TAKES: &str = "rule move requires N with --before M or --last";
 
 /// `rule move`'s usage error without where to move the rule.
-pub const RULE_MOVE_WHERE: &str = "rule move takes --before M or --last";
+pub const RULE_MOVE_WHERE: &str = "rule move requires --before M or --last";
 
 /// `rule rm`'s usage error.
-pub const RULE_RM_TAKES: &str = "rule rm takes N";
+pub const RULE_RM_TAKES: &str = "rule rm requires N";
 
-/// `head`'s usage error with no subcommand.
-pub const HEAD_TAKES: &str = "head takes add, set, rm or active";
+/// `display-group`'s usage error with no subcommand.
+pub const HEAD_TAKES: &str = "display-group takes add, set, rm or active";
 
-/// `head add`'s usage error.
-pub const HEAD_ADD_TAKES: &str = "head add takes NAME";
+/// `display-group add`'s usage error.
+pub const HEAD_ADD_TAKES: &str = "display-group add requires NAME";
 
-/// `head set`'s usage error without a head's name.
-pub const HEAD_SET_TAKES: &str = "head set takes NAME and the settings to change";
+/// `display-group set`'s usage error without a display group's name.
+pub const HEAD_SET_TAKES: &str = "display-group set requires NAME and the settings to change";
 
-/// `head set`'s usage error without a setting to change.
-pub const HEAD_SET_NEEDS: &str = "head set needs at least one setting to change";
+/// `display-group set`'s usage error without a setting to change.
+pub const HEAD_SET_NEEDS: &str = "display-group set requires at least one setting to change";
 
-/// `head rm`'s usage error.
-pub const HEAD_RM_TAKES: &str = "head rm takes NAME";
+/// `display-group rm`'s usage error.
+pub const HEAD_RM_TAKES: &str = "display-group rm requires NAME";
 
-/// Why `head active` does nothing yet.
+/// Why `display-group active` does nothing yet.
 pub const HEAD_ACTIVE_NOT_YET: &str =
-    "head active does not work yet: the running vtium has no way to receive the request";
+    "display-group active does not work yet: vtium has no way to receive the request";
 
 /// `look`'s usage error with no subcommand.
-pub const LOOK_TAKES: &str = "look takes add, set or rm";
+pub const LOOK_TAKES: &str = "look takes add, set, copy, rm or use";
 
 /// `look add`'s usage error.
-pub const LOOK_ADD_TAKES: &str = "look add takes NAME";
+pub const LOOK_ADD_TAKES: &str = "look add requires NAME";
 
 /// `look set`'s usage error without a look's name.
-pub const LOOK_SET_TAKES: &str = "look set takes NAME and the settings to change";
+pub const LOOK_SET_TAKES: &str = "look set requires NAME and the settings to change";
+
+/// `look use`'s usage error.
+pub const LOOK_USE_TAKES: &str = "look use requires NAME";
 
 /// `look set`'s usage error without a setting to change.
-pub const LOOK_SET_NEEDS: &str = "look set needs at least one setting to change";
+pub const LOOK_SET_NEEDS: &str = "look set requires at least one setting to change or unset";
 
 /// Why `look add` and `look set` refuse `--frit FONT` for the look
 /// `look`: no font of that name is on this machine, as `vtium
@@ -84,16 +88,91 @@ pub const LOOK_SET_NEEDS: &str = "look set needs at least one setting to change"
 pub fn no_such_font(look: &str, font: &str, folder: Option<impl Display>, kbd: &str) -> String {
     match folder {
         Some(folder) => format!(
-            "Look {look} cannot use the font {font}, because this machine has no font of that name. vtium-config looked for the font set file {font}.vtfrit in {folder} and the category folders inside it, and for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. vtium-config looked for the font set file {font}.vtfrit in {folder} and in its category folders. vtium-config also looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
         ),
         None => format!(
-            "Look {look} cannot use the font {font}, because this machine has no font of that name. There is no font sets' directory to look in, and vtium-config looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. There is no font set folder to look in. vtium-config looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
         ),
     }
 }
 
 /// `look rm`'s usage error.
-pub const LOOK_RM_TAKES: &str = "look rm takes NAME";
+pub const LOOK_RM_TAKES: &str = "look rm requires NAME";
+
+/// `look copy`'s usage error.
+pub const LOOK_COPY_TAKES: &str = "look copy requires NAME and NEW";
+
+/// `scheme`'s usage error without a subcommand.
+pub const SCHEME_TAKES: &str = "scheme takes add, copy, rename, rm, keep or set";
+
+/// `scheme`'s usage error for a subcommand it does not have.
+pub fn scheme_not(sub: &str) -> String {
+    format!("scheme takes add, copy, rename, rm, keep or set, not {sub}")
+}
+
+/// `scheme add`'s usage error.
+pub const SCHEME_ADD_TAKES: &str = "scheme add requires NAME";
+
+/// `scheme copy`'s usage error.
+pub const SCHEME_COPY_TAKES: &str = "scheme copy requires NAME and NEW";
+
+/// `scheme rename`'s usage error.
+pub const SCHEME_RENAME_TAKES: &str = "scheme rename requires NAME and NEW";
+
+/// `scheme rm`'s usage error.
+pub const SCHEME_RM_TAKES: &str = "scheme rm requires NAME";
+
+/// `scheme keep`'s usage error.
+pub const SCHEME_KEEP_TAKES: &str = "scheme keep requires NAME";
+
+/// `scheme set`'s usage error without a scheme's name or a color to set.
+pub const SCHEME_SET_TAKES: &str = "scheme set requires NAME and at least one color to set";
+
+/// Why `scheme set` refuses the value `value` of `--color`, which is no
+/// color number and color.
+pub fn not_a_numbered_color(value: &str) -> String {
+    format!("--color takes N=#rrggbb, with N from 0 to 15, not {value}")
+}
+
+/// Why `scheme set` refuses the value `value` of the option `option`,
+/// which is no color.
+pub fn not_a_color(option: &str, value: &str) -> String {
+    format!("{option} takes a color as #rrggbb, not {value}")
+}
+
+/// Why `look set --unset` refuses the key `key`, which no look sets.
+pub fn not_a_look_key(key: &str) -> String {
+    format!("look set --unset takes a key that a look sets, such as vtlook or font-size, not {key}")
+}
+
+/// Why a look cannot take `option` alongside `--font`.
+pub fn not_with_font(option: &str) -> String {
+    format!("With --font, you can use only --size, --dry-run, and --install. Remove {option}.")
+}
+
+/// Why `look add` and `look set` refuse the option `option` beside
+/// `--frit FONT`, where FONT names no font set: the command then gives the
+/// look the installed font of that name, as `look set --font` does.
+pub fn not_with_font_name(font: &str, option: &str) -> String {
+    format!(
+        "{font} names no font set, so --frit gives the look the installed font of that name. With such a font, look set takes only --size, --dry-run and --install, not {option}."
+    )
+}
+
+/// Why `look set` refuses the key `key`, which it is asked both to set
+/// with `option` and to unset.
+pub fn given_and_unset(key: &str, option: &str) -> String {
+    format!("look set cannot both set and unset {key}. Give {option} or --unset {key}, not both.")
+}
+
+/// `copy-frit`'s usage error.
+pub const COPY_FRIT_TAKES: &str = "copy-frit requires NAME and NEW";
+
+/// `rename-frit`'s usage error.
+pub const RENAME_FRIT_TAKES: &str = "rename-frit requires NAME and NEW";
+
+/// `edit-frit`'s usage error.
+pub const EDIT_FRIT_TAKES: &str = "edit-frit requires NAME and at least one of --text, --bold, --italic, --bold-italic, --script, --symbols, --emoji, --fallback, --cell, --size, or --glyph-source-RANGE";
 
 /// `draft`'s usage error with no subcommand.
 pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";
@@ -109,23 +188,34 @@ pub const DRAFT_FORMS: &str =
     "draft takes list, new [NAME] [--from installed|empty|DRAFT], switch NAME or rm [NAME]";
 
 /// `history`'s usage error.
-pub const HISTORY_TAKES: &str = "history takes no argument";
+pub const HISTORY_TAKES: &str = "history takes no arguments";
+
+/// `undo`'s usage error.
+pub const UNDO_TAKES: &str = "undo takes no arguments";
+
+/// `redo`'s usage error.
+pub const REDO_TAKES: &str = "redo takes no arguments";
+
+/// The undo step of `new`, which starts the draft again from vtium's
+/// defaults, named as File › New… names that starting point. `undo` says
+/// it when it takes the step back.
+pub const NEW_FROM_DEFAULTS: &str = "New from vtium's defaults";
 
 /// `restore`'s usage error.
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 
 /// What `restore N --apply --dry-run` says last when the check passes.
 pub const APPLY_DRY_RUN_PASSES: &str =
-    "the check passes; nothing was copied into the draft or installed (--dry-run)";
+    "Validation passed. Dry run (--dry-run). No files copied to the draft or installed.";
 
 /// What `restore N --apply --dry-run` says last when the check finds
 /// problems.
 pub const APPLY_DRY_RUN_PROBLEMS: &str =
-    "the check finds problems; nothing was copied into the draft or installed (--dry-run)";
+    "Validation found problems. Dry run (--dry-run). No files copied to the draft or installed.";
 
 /// `restore --default`'s usage error, for a number or `--apply` beside it.
 pub const RESTORE_DEFAULT_TAKES: &str =
-    "restore --default takes only --yes and --dry-run; it installs, so it needs no --apply";
+    "restore --default takes only --yes and --dry-run, and installs without --apply";
 
 /// `restore`'s usage error for `--yes` without `--default`.
 pub const YES_GOES_WITH_DEFAULT: &str = "--yes goes with restore --default";
@@ -136,7 +226,7 @@ pub const DEFAULT_DRAFT: &str = "default";
 
 /// Why `restore --default` installs nothing with no terminal to ask at
 /// and no `--yes`.
-pub const DEFAULT_NEEDS_YES: &str = "Nothing installed: restore --default asks before it replaces vtium.conf, and standard input is not a terminal, so it cannot ask. Run vtium-config restore --default --yes to install vtium's default configuration without asking.";
+pub const DEFAULT_NEEDS_YES: &str = "Nothing installed: restore --default asks before it replaces vtium.conf, but standard input is not a terminal. To install vtium's default configuration with no question, run vtium-config restore --default --yes.";
 
 /// What `restore --default` says when the installed vtium.conf at `path`
 /// is already vtium's default configuration.
@@ -148,7 +238,7 @@ pub fn already_default(path: impl Display) -> String {
 /// shows: the vtium.conf at `path`, which the history then keeps.
 pub fn default_replaces(path: impl Display) -> String {
     format!(
-        "This replaces {path} with vtium's default configuration. vtium-config keeps the file it replaces, and vtium-config restore 1 --apply puts it back."
+        "restore --default replaces {path} with vtium's default configuration. vtium-config keeps the replaced file as a snapshot. vtium-config restore 1 --apply puts the snapshot back."
     )
 }
 
@@ -156,7 +246,7 @@ pub fn default_replaces(path: impl Display) -> String {
 /// installed at `path`.
 pub fn default_replaces_nothing(path: impl Display) -> String {
     format!(
-        "This installs vtium's default configuration as {path}, where no vtium.conf is installed now."
+        "restore --default installs vtium's default configuration as {path}. No vtium.conf is installed there now."
     )
 }
 
@@ -165,22 +255,23 @@ pub fn default_replaces_nothing(path: impl Display) -> String {
 pub const DEFAULT_QUESTION: &str = "Install vtium's default configuration?";
 
 /// Why `restore --default` installs nothing after a no to its question.
-pub const DEFAULT_NOT_INSTALLED: &str = "Nothing installed: you answered no. The installed vtium.conf and your drafts are as they were.";
+pub const DEFAULT_NOT_INSTALLED: &str =
+    "Installation canceled. The installed vtium.conf and your drafts are unchanged.";
 
 /// What `restore --default --dry-run` says last when the check passes.
 pub const DEFAULT_DRY_RUN_PASSES: &str =
-    "the check passes; no draft was made and nothing was installed (--dry-run)";
+    "Validation passed. Dry run (--dry-run). No draft created or installed.";
 
 /// What `restore --default --dry-run` says last when the check finds
 /// problems.
 pub const DEFAULT_DRY_RUN_PROBLEMS: &str =
-    "the check finds problems; no draft was made and nothing was installed (--dry-run)";
+    "Validation found problems. Dry run (--dry-run). No draft created or installed.";
 
 /// `library`'s usage error with no subcommand.
 pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
 
 /// `library`'s usage error for a form it does not take, which lists its forms.
-pub const LIBRARY_FORMS: &str = "library takes list, add look|head NAME, add rule N, take look|head NAME, take rule N or rm look|head NAME or rm rule N";
+pub const LIBRARY_FORMS: &str = "library takes list, add look|display-group NAME, add rule N, take look|display-group NAME, take rule N or rm look|display-group NAME or rm rule N";
 
 /// `edit`'s usage error.
 pub const EDIT_TAKES: &str = "edit takes only --install";
@@ -197,7 +288,13 @@ pub fn unknown_option(option: &str) -> String {
 
 /// The usage error for a rule number that is not one.
 pub fn not_a_rule_number(word: &str) -> String {
-    format!("{word:?} is not a rule number; rules are numbered from 1")
+    format!("{word:?} is not a rule number. Rule numbers start at 1")
+}
+
+/// The name `--dry-run`'s difference gives the file at `path` as the
+/// change would leave it.
+pub fn after(path: &str) -> String {
+    format!("{path} (after)")
 }
 
 /// The name `diff` gives the file at `path` as installing the draft would
@@ -207,10 +304,11 @@ pub fn after_install(path: &str) -> String {
 }
 
 /// What `--dry-run` says when the check passes.
-pub const DRY_RUN_PASSES: &str = "the check passes; nothing was saved (--dry-run)";
+pub const DRY_RUN_PASSES: &str = "Validation passed. Dry run (--dry-run). No files written.";
 
 /// What `--dry-run` says when the check finds problems.
-pub const DRY_RUN_PROBLEMS: &str = "the check finds problems; nothing was saved (--dry-run)";
+pub const DRY_RUN_PROBLEMS: &str =
+    "Validation found problems. Dry run (--dry-run). No files written.";
 
 /// What a command says when its change leaves the draft as it was.
 pub fn unchanged(name: &str) -> String {
@@ -238,7 +336,7 @@ pub fn nothing_to_remove(font_set: &str, name: &str) -> String {
 
 /// The usage error of `revert` and `new`, which take only `--dry-run`.
 pub fn takes_only_dry_run(command: &str) -> String {
-    format!("{command} takes only --dry-run")
+    format!("{command} accepts only --dry-run")
 }
 
 /// What `revert --dry-run` and `new --dry-run` say the command would lose:
@@ -253,34 +351,76 @@ pub fn rule_not(sub: &str) -> String {
     format!("rule takes add, set, move or rm, not {sub}")
 }
 
-/// `head set`'s usage error for a `--switch-on-enter` value it does not
-/// take.
+/// `route`'s usage error with no subcommand.
+pub const ROUTE_TAKES: &str = "route takes add, set, rm or use";
+
+/// `route`'s usage error for a subcommand it does not take.
+pub fn route_not(sub: &str) -> String {
+    format!("route takes add, set, rm or use, not {sub}")
+}
+
+/// `route add`'s and `route use`'s usage error.
+pub fn route_parts_take(sub: &str) -> String {
+    format!("route {sub} takes no word of its own. Name the parts with --display and --input")
+}
+
+/// `route set`'s usage error.
+pub const ROUTE_SET_TAKES: &str = "route set requires NAME, the name of the route's display group";
+
+/// `route set`'s usage error when it names nothing to change.
+pub const ROUTE_SET_NEEDS: &str =
+    "route set requires at least one of --display, --input, --name and --look";
+
+/// `route rm`'s usage error.
+pub const ROUTE_RM_TAKES: &str = "route rm requires NAME, the name of the route's display group";
+
+/// `label`'s usage error.
+pub const LABEL_TAKES: &str = "label requires PART and LABEL. An empty LABEL removes the label";
+
+/// `label`'s usage error when it names both kinds of part.
+pub const LABEL_ONE_KIND: &str = "label takes --display or --input, not both";
+
+/// `display-group set`'s usage error for a `--switch-on-enter` value it
+/// does not take.
 pub fn yes_or_no(value: &str) -> String {
     format!("--switch-on-enter takes yes or no, not {value}.")
 }
 
-/// What `head rm` says of the `rules`, separated by commas, that still
-/// send to the head it removed.
+/// What `display-group rm` says of the `rules`, separated by commas, that
+/// still send to the display group it removed.
 pub fn rules_still_send(rules: &str, name: &str) -> String {
     format!(
-        "rules {rules} still send to {name}; the check reports them until you change or remove each one"
+        "rules {rules} still send to {name}. The check reports these rules until you change or remove each one"
     )
 }
 
-/// `head`'s usage error for a subcommand it does not take.
+/// `display-group`'s usage error for a subcommand it does not take.
 pub fn head_not(sub: &str) -> String {
-    format!("head takes add, set, rm or active, not {sub}")
+    format!("display-group takes add, set, rm or active, not {sub}")
+}
+
+/// The note on standard error when a command line names `old`, the old
+/// words of the command `new`, such as `head` for `display-group`. For
+/// one release vtium-config runs the old words as the new command.
+///
+/// References:
+/// - ADR-1520 D8, "The migration": a renamed command still runs for one
+///   release and prints a warning that names the new word.
+pub fn old_command(old: &str, new: &str) -> String {
+    format!(
+        "vtium-config {old} is the old name of this command. vtium-config runs it as vtium-config {new}. Write vtium-config {new}."
+    )
 }
 
 /// `look`'s usage error for a subcommand it does not take.
 pub fn look_not(sub: &str) -> String {
-    format!("look takes add, set or rm, not {sub}")
+    format!("look takes add, set, copy, rm or use, not {sub}")
 }
 
 /// Why `draft new` refuses `name` as a draft's name.
 pub fn bad_draft_name(name: &str) -> String {
     format!(
-        "{name:?} cannot be a draft's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-'"
+        "{name:?} cannot be a draft's name. A draft's name has 1 to 64 letters, digits, '.', '_', '+' or '-'"
     )
 }
 
@@ -296,14 +436,10 @@ pub fn removed_draft(name: &str) -> String {
 
 /// Why `restore` restores nothing: there is no earlier file `n`.
 pub fn no_earlier_file(n: usize) -> String {
-    format!("there is no earlier file {n}; vtium config history lists them")
+    format!("there is no snapshot {n}. vtium config history lists the snapshots")
 }
 
 /// Why `edit` leaves the draft as it was: the editor failed.
 pub fn editor_failed(editor: &str) -> String {
     format!("the editor {editor} failed, so the draft is unchanged")
 }
-
-/// `edit`'s question after a check that finds problems; the answer is
-/// typed after it on the same line.
-pub const EDIT_AGAIN: &str = "The check found problems. Edit again? [y/N]";

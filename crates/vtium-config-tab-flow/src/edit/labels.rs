@@ -11,25 +11,20 @@
 //! - ADR-1403 D8, "What the Flow view writes": the `[labels]` lines.
 
 use ratatui_core::buffer::Buffer;
-use ratatui_core::layout::Rect;
+use ratatui_core::layout::{Position, Rect};
+use vtium_config_core::route;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_widgets::roles::Role;
 
 use super::plan;
 use super::words;
-use super::{Typed, entry, typing};
+use super::{Typed, cursor_at, entry, typing};
 use crate::page::Model;
 use crate::page::draw::Sheet;
 use crate::page::layout::{Obj, Slot};
-use crate::parts::{self, detail_target};
+use crate::parts::{self, LABEL_ROW, LABEL_VALUE_X, detail_target};
 use crate::paths::{self, Piece};
 use crate::{FlowTab, Level, say};
-
-/// The row of the detail's screen that holds the label line.
-const LABEL_ROW: u16 = 3;
-
-/// The cell of the label line where the label starts.
-const LABEL_X: usize = 13;
 
 impl FlowTab {
     /// Enter on the detail's label line: typing starts from the label the
@@ -76,24 +71,18 @@ impl FlowTab {
                 vec![Command::Change(Change::Quiet)]
             }
             Typed::Keep => {
-                let label = typed.trim();
-                if label.starts_with('#') {
-                    return say(words::LABEL_HASH);
-                }
                 let Some((kind, sel)) = detail_target(obj) else {
                     self.level = back;
                     return Vec::new();
                 };
-                let mut doc = model.full.clone();
-                plan::set_label(&mut doc, kind, sel, label);
-                let edits = plan::plan(&model.flow, &doc);
-                let said = if label.is_empty() {
-                    words::LABEL_REMOVED.to_owned()
-                } else {
-                    words::label_set(label)
+                let (edits, said) = match route::label(&model.flow, &model.full, kind, sel, &typed)
+                {
+                    Ok(labelled) => labelled,
+                    Err(why) => return say(why),
                 };
                 let part = paths::title(&model.flow, kind, sel).0;
-                match super::changed(shared, words::labelling(&part, label), edits, said) {
+                let name = words::labelling(&part, typed.trim());
+                match super::changed(shared, name, edits, said) {
                     Ok(out) => {
                         self.level = back;
                         out
@@ -142,20 +131,34 @@ fn narrowed(slot: &Slot, sel: String) -> Piece {
 
 /// Draws the detail of `obj` with its label being typed: the detail as
 /// it is, with the label line showing the entry and what Enter does.
-pub fn draw(model: &Model, obj: &Obj, typed: &str, buf: &mut Buffer, area: Rect, color: bool) {
+/// Returns where the console's cursor goes, on the entry's `_`.
+pub fn draw(
+    model: &Model,
+    obj: &Obj,
+    typed: &str,
+    buf: &mut Buffer,
+    area: Rect,
+    color: bool,
+) -> Option<Position> {
     parts::draw_detail(model, obj, 0, buf, area, color);
     if detail_target(obj).is_none() || area.height <= LABEL_ROW {
-        return;
+        return None;
     }
     let row = Rect::new(area.x, area.y.saturating_add(LABEL_ROW), area.width, 1);
     let mut s = Sheet::new(buf, row, color);
     s.highlight(0);
-    s.put(3, 0, crate::words::LABEL_FIELD, Role::RowHighlight);
+    s.put(
+        usize::from(parts::LABEL_AT),
+        0,
+        crate::words::LABEL_FIELD,
+        Role::RowHighlight,
+    );
     let width = usize::from(area.width);
     let room = vtium_settings::LABEL_MAX
         .saturating_add(1)
-        .min(width.saturating_sub(LABEL_X).saturating_sub(1));
-    let x = s.put(LABEL_X, 0, &entry(typed, room), Role::RowHighlight);
+        .min(width.saturating_sub(LABEL_VALUE_X).saturating_sub(1));
+    let x = s.put(LABEL_VALUE_X, 0, &entry(typed, room), Role::RowHighlight);
+    let cursor = cursor_at(row, x, 0);
     let hint_x = x.saturating_add(4).max(40.min(width / 2));
     s.put(
         hint_x,
@@ -166,4 +169,5 @@ pub fn draw(model: &Model, obj: &Obj, typed: &str, buf: &mut Buffer, area: Rect,
         ),
         Role::RowHighlight,
     );
+    cursor
 }

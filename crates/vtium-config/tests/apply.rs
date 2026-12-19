@@ -5,6 +5,8 @@
 
 #[path = "common/home.rs"]
 mod home;
+#[path = "common/pty.rs"]
+mod pty;
 
 use std::ffi::OsString;
 use std::os::unix::fs::PermissionsExt;
@@ -19,6 +21,7 @@ use vtium_config::apply::{
 mod console;
 use console::vtium;
 use vtium_config::draft::{Accepts, FileEdit, Plan, Removal};
+use vtium_config_core::apply::words as aw;
 
 /// A fixture: a configuration directory with `conf` as vtium.conf, a
 /// frits directory, and a drafts directory, all of the test's own.
@@ -81,14 +84,22 @@ impl Fixture {
         self.apply_with(draft, &[])
     }
 
-    /// `apply` with `env` set in its environment.
-    fn apply_with(&self, draft: &Path, env: &[(&str, &Path)]) -> (i32, String, String) {
-        let out = home::command(env!("CARGO_BIN_EXE_vtium-config"))
-            .args(self.targets.options())
+    /// The command `vtium-config apply DIR` with the fixture's path
+    /// options, and `env` set in its environment.
+    fn apply_command(&self, draft: &Path, env: &[(&str, &Path)]) -> std::process::Command {
+        let mut c = home::command(env!("CARGO_BIN_EXE_vtium-config"));
+        c.args(self.targets.options())
             .arg("apply")
             .arg(draft)
             .env("XDG_RUNTIME_DIR", self.root.join("run"))
-            .envs(env.iter().copied())
+            .envs(env.iter().copied());
+        c
+    }
+
+    /// `apply` with `env` set in its environment.
+    fn apply_with(&self, draft: &Path, env: &[(&str, &Path)]) -> (i32, String, String) {
+        let out = self
+            .apply_command(draft, env)
             .output()
             .expect("the binary runs");
         (
@@ -110,6 +121,8 @@ impl Fixture {
             removals: Vec::new(),
             system_fonts: Vec::new(),
             accepts: Accepts::Nothing,
+            reviewed: None,
+            away: false,
         }
     }
 }
@@ -255,6 +268,8 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     let draft = f.draft(&plan);
     let (status, out, err) = f.apply(&draft);
@@ -312,13 +327,45 @@ fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
     );
 }
 
+// The UI spec's every screen rule 19, and docs/configure.md's promise
+// that a sudo rule may allow exactly `apply DIR`: apply asks nothing, even
+// at a terminal, and runs no editor, since it runs as root. It refuses a
+// bundle the check refuses, and names `vtium-config install`, which asks
+// the question as the person who runs it.
+#[test]
+fn apply_at_a_terminal_asks_nothing_and_runs_no_editor() {
+    let f = fixture("at-a-terminal", Some("font-size=10\n"));
+    let draft = f.draft(&f.conf_plan("font-size=lots\n"));
+    let ran_editor = f.root.join("the editor ran");
+    let editor = f.root.join("editor");
+    std::fs::write(
+        &editor,
+        format!(
+            "#!/bin/sh\ntouch '{}'\necho font-size=11 > \"$1\"\n",
+            ran_editor.display()
+        ),
+    )
+    .expect("the editor");
+    std::fs::set_permissions(&editor, std::fs::Permissions::from_mode(0o755))
+        .expect("the editor's mode");
+    let c = f.apply_command(&draft, &[("VISUAL", &editor), ("EDITOR", &editor)]);
+    let ran = pty::run(c, "e\ny\n", pty::Stdout::Terminal);
+    let said = &ran.terminal;
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(!said.contains("[y/N/p/e]"), "{said}");
+    assert!(!ran_editor.exists(), "{said}");
+    assert_eq!(f.conf(), "font-size=10\n");
+    assert!(said.contains(aw::REFUSED_DRAFT_LIST), "{said}");
+    assert!(said.contains(aw::INSTALL_ANYWAY_ASKS), "{said}");
+}
+
 // ADR-1403 D3: the check reads both parts of the draft's vtium.conf, so
 // an error in its sections refuses it as one in its keys does
 #[test]
 fn a_vtium_conf_whose_sections_hold_errors_is_refused() {
     let old = format!("font-frits={}\n", fixture_fonts("heads"));
     let f = fixture("heads", Some(&old));
-    let draft = f.draft(&f.conf_plan(&format!("{old}[head desk]\n")));
+    let draft = f.draft(&f.conf_plan(&format!("{old}[display-group desk]\n")));
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");
     assert!(
@@ -383,6 +430,8 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     let draft = f.draft(&plan);
     let mut bare = f.targets.clone();
@@ -418,7 +467,7 @@ fn a_vtium_conf_with_sections_installs_as_one_file() {
         Some(&format!("font-frits={}\n", fixture_fonts("both"))),
     );
     let conf = format!(
-        "font-frits={}\nversion = 1\n[look small]\nfont-name = tiny\n[head desk]\nlook = small\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
+        "font-frits={}\nversion = 1\n[look small]\nfont-name = tiny\n[display-group desk]\nlook = small\n[rules]\ndisplay * -> desk\ninput * -> desk\n",
         fixture_fonts("both")
     );
     let draft = f.draft(&f.conf_plan(&conf));
@@ -507,7 +556,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
     // font-frits names the fixture's frits' directory, so the console's
     // check finds the frits there
     let conf = format!(
-        "font-name=tiny\nfont-frits={}\nversion = 1\n[look big]\nfont-name = desk\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\n",
+        "font-name=tiny\nfont-frits={}\nversion = 1\n[look big]\nfont-name = desk\n[display-group desk]\nlook = big\n[rules]\ndisplay * -> desk\n",
         fixture_fonts("named-frit")
     );
     let f = fixture("named-frit", Some(&conf));
@@ -523,17 +572,17 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
         }],
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     };
     for (name, says) in [
-        ("tiny", "font-name in vtium.conf uses it"),
-        (
-            "desk",
-            "desk.vtfrit is not removed: `font-name` in `[look big]`, vtium.conf line 5, uses it",
-        ),
+        ("tiny", aw::named_at_top("font-name")),
+        ("desk", aw::named_in_look("font-name", "big", 5)),
     ] {
+        let says = aw::not_removed(fonts.join(format!("{name}.vtfrit")).display(), &says);
         let (status, out, err) = f.apply(&f.draft(&removal(name)));
         assert_eq!(status, 1, "{name}: {out}{err}");
-        assert!(err.contains(says), "{name}: {err}");
+        assert!(err.contains(&says), "{name}: {err}");
         assert!(!err.contains("check-config"), "{name}: {err}");
         assert!(fonts.join(format!("{name}.vtfrit")).exists(), "{name} kept");
         assert!(!fonts.join(format!("{name}.vtfrit.bak")).exists(), "{name}");
@@ -717,10 +766,9 @@ fn the_user_a_draft_belongs_to_comes_from_sudo_pkexec_or_doas() {
         for name in named {
             assert!(why.contains(name), "{pairs:?}: {why}");
         }
-        assert!(
-            why.contains("at least one came from your own environment"),
-            "{why}"
-        );
+        let refusal = aw::several_set("\0");
+        let (before, after) = refusal.split_once('\0').expect("the names' place");
+        assert!(why.starts_with(before) && why.ends_with(after), "{why}");
     }
 }
 
@@ -783,6 +831,8 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
         removals: Vec::new(),
         system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
+        reviewed: None,
+        away: false,
     });
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");

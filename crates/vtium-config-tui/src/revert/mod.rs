@@ -1,8 +1,9 @@
 //! File › Revert to saved…: drops every change since the last save, so the
 //! document is the installed file again, font set changes and changes to
 //! the active fonts included. It asks first, in one line that counts what
-//! is lost, and the change is one step, so Ctrl+Z brings every dropped
-//! change back. With nothing to drop, it asks nothing and says so, and the
+//! is lost, and the view names each change it drops on its own line, as
+//! it names them on the question before quitting. The change is one step,
+//! so Ctrl+Z brings every dropped change back. With nothing to drop, it asks nothing and says so, and the
 //! File menu greys the item out.
 //!
 //! The count and the change come from vtium-config-core's
@@ -12,6 +13,8 @@
 //! - ADR-1403 D11, "One flow for every change": Revert to saved asks
 //!   first, and its question counts what is lost.
 //! - ADR-1403 D11, "Undo and redo": Revert to saved is one step.
+//! - The UI spec's Installing page, "How do I drop my changes and keep
+//!   working?": the question names each change it drops.
 
 use vtium_config_core::document::{Change, Document};
 use vtium_config_core::versions::revert;

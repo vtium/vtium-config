@@ -1,30 +1,30 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 59  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 71  [PgUp] [PgDn]
                      │
-  Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
-  Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
-  Looks              │ with its active mark and trust mark, then below a divider Active fonts,
-  Flow               │ every font the configuration presents to vtium by family and style, each
-  Settings           │ with where its activation comes from, with a preview of the highlighted font
-  Help               │
-  Menus and Save     │   [Space]  On a family, activates every file of it that passes the trust
-  Mouse              │            rule, or deactivates them where they are all active, as one
-  Commands           │            change. On a style, activates its file, or deactivates it where
-  About              │            it is active. Deactivating asks first when a look uses it. On a
-                     │            family or a style of your own, asks whether to install every file
-                     │            of it that is not installed yet as a system font and activate it,
-                     │            as one change. Under Active fonts, deactivates the style or the
-                     │            family in the same way, as one change, so it leaves the list. On
-                     │            bitmap or outline, on a class and on Active fonts itself, does
-                     │            nothing, since a whole group is too wide to activate, and the
-                     │            action bar does not offer it there.
-                     │   [A]      Activates the fonts the configuration uses that are installed and
-                     │            trusted but not active, as one change, which Undo takes back and
-                     │            Save makes real. Says what it activated.
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
-                     │            outline, a class, a family or Active fonts, opens it to show what
-                     │            is in it, or closes it where it is open. On a style or another
-                     │            font, opens its detail: its files, what it covers, its sizes, its
+  Fonts              │ Group fonts by family features, by writing system, or by both in either
+  Effects            │ order. For example, open Bitmap and then Latin, or Latin and then Bitmap. A
+  Looks              │ family appears in every group it matches. When Family comes first, open All
+  Flow               │ families below File types to see each visible family once. File types lists
+  Settings           │ individual files by format, class, family, and style. Active fonts shows
+  Help               │ what activates each file. Hidden fonts starts closed at the bottom of the
+  Menus and Save     │ list. The sample below the list shows the selected writing system or
+  Mouse              │ feature. Press [s] to switch samples.
+  Commands           │
+  About              │   [Space]  Activates the eligible files of a family together, or one style
+                     │            at a time. If all are active, deactivates them instead. A
+                     │            deactivation asks first when a look uses the font. For a user
+                     │            font, Save copies the files for everyone. Reversing the
+                     │            activation before Save cancels the copy. In Active fonts,
+                     │            deactivating a family or style removes it from that list. Groups
+                     │            and hidden families have no [Space] action. On built-in fonts,
+                     │            missing fonts, or files that fail the trust rule and cannot be
+                     │            copied, [Space] explains why.
+                     │            Activate a font, color scheme, color map, shader, or pointer
+                     │            theme.
+                     │            On the command line: vtium-config activate
+                     │            Deactivate a resource, so that vtium does not use it.
+                     │            On the command line: vtium-config deactivate
+                     │   [A]      Activates, as one change, the fonts that the configuration uses
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit

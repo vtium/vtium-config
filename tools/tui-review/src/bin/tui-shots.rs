@@ -1,30 +1,30 @@
-//! Draws each of vtium-config's TUI screen goldens as a PNG, the way a
+//! Draws each of vtium-config's TUI screen baselines as a PNG, the way a
 //! vtium console shows it:
 //!
 //! ```text
 //! tui-shots SCREENS BYTES OUT
 //! ```
 //!
-//! BYTES holds what vtium-config's golden test, `tests/screens.rs`, writes
-//! under `VTIUM_CONFIG_SHOTS`: for each golden `NAME-COLSxROWS`,
+//! BYTES holds what vtium-config's baseline test, `tests/screens.rs`, writes
+//! under `VTIUM_CONFIG_SHOTS`: for each baseline `NAME-COLSxROWS`,
 //! `NAME-COLSxROWS.bytes`, the bytes the TUI sends to show the screen on a
 //! terminal that shows nothing yet, and `NAME-COLSxROWS.txt`, the screen as
-//! the golden test read it. Each byte stream goes through vtium-term and
+//! the baseline test read it. Each byte stream goes through vtium-term and
 //! vtium-render in unifont, as tier 2 draws its screens, into
 //! `OUT/NAME-COLSxROWS.png`. SCREENS is the directory of the committed
-//! goldens, `crates/vtium-config/tests/screens`. Before it writes a
+//! baselines, `crates/vtium-config/tests/screens`. Before it writes a
 //! picture, the tool checks that the same bytes played into a terminal of
 //! its own read as the screen the test read.
 //!
-//! A settled golden must also be the screen the test read: one that
-//! drifted is named and not drawn, and the tool exits non-zero. A
-//! provisional golden, one that `SCREENS/provisional.tsv` lists, judges
+//! An approved baseline must also be the screen the test read: one that
+//! drifted is named and not drawn, and the tool exits non-zero. An
+//! unapproved baseline, one that `SCREENS/unapproved.tsv` lists, judges
 //! nothing until the maintainer accepts it, so the tool draws it whatever
 //! its committed text says. The maintainer reviews those pictures, so each
-//! one is marked provisional in the tool's output, with a note where the
-//! screen differs from its committed golden. The tool also fails when
-//! BYTES holds no screen, and names each golden in SCREENS that BYTES
-//! holds no bytes for, because a golden test that `make tui-shots` does
+//! one is marked unapproved in the tool's output, with a note where the
+//! screen differs from its committed baseline. The tool also fails when
+//! BYTES holds no screen, and names each baseline in SCREENS that BYTES
+//! holds no bytes for, because a baseline test that `make tui-shots` does
 //! not run would otherwise leave its screens out of the review unseen.
 
 use std::path::{Path, PathBuf};
@@ -33,8 +33,9 @@ use std::process::ExitCode;
 use vtium_specimens::draw::Image;
 use vtium_term::{Glyph, Terminal};
 use vtium_tier2::draw::{Screen, draw};
+use vtium_unapproved::{FILE, List};
 
-/// The grid a golden's name ends in, as `-100x30`.
+/// The grid a baseline's name ends in, as `-100x30`.
 fn grid(name: &str) -> Option<(usize, usize)> {
     let (_, size) = name.rsplit_once('-')?;
     let (cols, rows) = size.split_once('x')?;
@@ -42,7 +43,7 @@ fn grid(name: &str) -> Option<(usize, usize)> {
 }
 
 /// The screen `bytes` leave in a terminal of `cols` by `rows`, one line a
-/// row with its trailing spaces cut, as the golden tests read it.
+/// row with its trailing spaces cut, as the baseline tests read it.
 fn text(bytes: &[u8], cols: usize, rows: usize) -> String {
     let mut t = Terminal::new(cols, rows, 0);
     let mut rest = bytes;
@@ -72,21 +73,16 @@ fn text(bytes: &[u8], cols: usize, rows: usize) -> String {
         .collect()
 }
 
-/// The names `provisional.tsv` in `screens` lists: the first field of each
-/// line that is not blank and not a comment. A missing file lists none.
-fn provisional(screens: &Path) -> Vec<String> {
-    std::fs::read_to_string(screens.join("provisional.tsv"))
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
-        .filter_map(|l| l.split('\t').next())
-        .map(str::to_owned)
-        .collect()
+/// The names `unapproved.tsv` in `screens` lists. A missing file lists
+/// none.
+fn unapproved(screens: &Path) -> Result<Vec<String>, String> {
+    let list = List::read_or_empty(screens.join(FILE))?;
+    Ok(list.keys().map(str::to_owned).collect())
 }
 
-/// The goldens in `screens`: the name of each `NAME-COLSxROWS.txt` file,
+/// The baselines in `screens`: the name of each `NAME-COLSxROWS.txt` file,
 /// sorted.
-fn goldens(screens: &Path) -> std::io::Result<Vec<String>> {
+fn baselines(screens: &Path) -> std::io::Result<Vec<String>> {
     let mut names: Vec<String> = std::fs::read_dir(screens)?
         .filter_map(Result::ok)
         .filter_map(|e| e.file_name().into_string().ok())
@@ -97,54 +93,54 @@ fn goldens(screens: &Path) -> std::io::Result<Vec<String>> {
     Ok(names)
 }
 
-/// The goldens that have no bytes among `drawn`, the names BYTES holds.
-fn without_bytes<'a>(goldens: &'a [String], drawn: &[String]) -> Vec<&'a str> {
-    goldens
+/// The baselines that have no bytes among `drawn`, the names BYTES holds.
+fn without_bytes<'a>(baselines: &'a [String], drawn: &[String]) -> Vec<&'a str> {
+    baselines
         .iter()
         .filter(|g| !drawn.contains(g))
         .map(String::as_str)
         .collect()
 }
 
-/// Whether `bytes` may be drawn as a golden: the bytes draw `read`, the
-/// screen the golden test read, at `cols` by `rows`, and `read` is
-/// `golden`, the committed golden, unless the golden is `provisional`.
+/// Whether `bytes` may be drawn as a baseline: the bytes draw `read`, the
+/// screen the baseline test read, at `cols` by `rows`, and `read` is
+/// `baseline`, the committed baseline, unless the baseline is `unapproved`.
 fn check(
     bytes: &[u8],
     read: &str,
-    golden: &str,
-    provisional: bool,
+    baseline: &str,
+    unapproved: bool,
     cols: usize,
     rows: usize,
 ) -> Result<(), String> {
-    if read != golden && !provisional {
+    if read != baseline && !unapproved {
         return Err(
-            "the screen the golden test drew differs from its committed golden, so it is not drawn"
+            "the screen the baseline test drew differs from its committed baseline, so it is not drawn"
                 .into(),
         );
     }
     if text(bytes, cols, rows) != read {
-        return Err("its bytes do not draw the screen its golden test read".into());
+        return Err("its bytes do not draw the screen its baseline test read".into());
     }
     Ok(())
 }
 
-/// Draws the golden `name` from `dir` into `out`, when [`check`] allows it.
+/// Draws the baseline `name` from `dir` into `out`, when [`check`] allows it.
 fn shot(
     screens: &Path,
     dir: &Path,
     out: &Path,
     name: &str,
-    provisional: bool,
+    unapproved: bool,
 ) -> Result<PathBuf, String> {
     let (cols, rows) = grid(name).ok_or("its name ends in no COLSxROWS")?;
     let bytes = std::fs::read(dir.join(format!("{name}.bytes"))).map_err(|e| e.to_string())?;
     let read =
         std::fs::read_to_string(dir.join(format!("{name}.txt"))).map_err(|e| e.to_string())?;
     let committed = screens.join(format!("{name}.txt"));
-    let golden =
+    let baseline =
         std::fs::read_to_string(&committed).map_err(|e| format!("{}: {e}", committed.display()))?;
-    check(&bytes, &read, &golden, provisional, cols, rows)?;
+    check(&bytes, &read, &baseline, unapproved, cols, rows)?;
     // tier 2's screens hold their bytes for the whole run
     let screen = Screen::new(
         Box::leak(name.to_owned().into_boxed_str()),
@@ -191,30 +187,36 @@ fn main() -> ExitCode {
         eprintln!("tui-shots: {}: {e}", out.display());
         return ExitCode::FAILURE;
     }
-    let committed = match goldens(screens) {
+    let committed = match baselines(screens) {
         Ok(committed) => committed,
         Err(e) => {
             eprintln!("tui-shots: {}: {e}", screens.display());
             return ExitCode::FAILURE;
         }
     };
-    let listed = provisional(screens);
-    let (mut failed, mut drawn_provisional) = (0usize, 0usize);
+    let listed = match unapproved(screens) {
+        Ok(listed) => listed,
+        Err(e) => {
+            eprintln!("tui-shots: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (mut failed, mut drawn_unapproved) = (0usize, 0usize);
     for name in &names {
-        let is_provisional = listed.contains(name);
-        match shot(screens, dir, out, name, is_provisional) {
-            Ok(path) if is_provisional => {
-                drawn_provisional = drawn_provisional.saturating_add(1);
+        let is_unapproved = listed.contains(name);
+        match shot(screens, dir, out, name, is_unapproved) {
+            Ok(path) if is_unapproved => {
+                drawn_unapproved = drawn_unapproved.saturating_add(1);
                 let moved = std::fs::read_to_string(dir.join(format!("{name}.txt"))).ok()
                     != std::fs::read_to_string(screens.join(format!("{name}.txt"))).ok();
                 let note = if moved {
-                    ", differs from its committed golden"
+                    ", differs from its committed baseline"
                 } else {
                     ""
                 };
-                println!("{}\tprovisional{note}", path.display());
+                println!("{}\tunapproved{note}", path.display());
             }
-            Ok(path) => println!("{}\tsettled", path.display()),
+            Ok(path) => println!("{}\tapproved", path.display()),
             Err(why) => {
                 eprintln!("tui-shots: {name}: {why}");
                 failed = failed.saturating_add(1);
@@ -224,11 +226,11 @@ fn main() -> ExitCode {
     let missing = without_bytes(&committed, &names);
     for name in &missing {
         eprintln!(
-            "tui-shots: {name}: the bytes directory holds no bytes for this golden, so it is not drawn. Its golden test may be one that make tui-shots does not run."
+            "tui-shots: {name}: the bytes directory holds no bytes for this baseline, so it is not drawn. Its baseline test may be one that make tui-shots does not run."
         );
     }
     println!(
-        "{} of {} screens drawn, {drawn_provisional} of them provisional",
+        "{} of {} screens drawn, {drawn_unapproved} of them unapproved",
         names.len().saturating_sub(failed),
         names.len().saturating_add(missing.len())
     );
@@ -249,7 +251,7 @@ mod tests {
     const SCREEN: &str = "ab\n\n";
 
     #[test]
-    fn bytes_that_draw_their_golden_are_drawn() {
+    fn bytes_that_draw_their_baseline_are_drawn() {
         assert_eq!(check(BYTES, SCREEN, SCREEN, false, 4, 2), Ok(()));
     }
 
@@ -260,31 +262,31 @@ mod tests {
     }
 
     #[test]
-    fn a_settled_screen_that_drifted_from_its_committed_golden_is_refused() {
-        let why = check(BYTES, SCREEN, "ab c\n\n", false, 4, 2).expect_err("a drifted golden");
-        assert!(why.contains("golden"), "{why}");
+    fn an_approved_screen_that_drifted_from_its_committed_baseline_is_refused() {
+        let why = check(BYTES, SCREEN, "ab c\n\n", false, 4, 2).expect_err("a drifted baseline");
+        assert!(why.contains("baseline"), "{why}");
     }
 
     #[test]
-    fn a_provisional_screen_that_drifted_from_its_committed_golden_is_drawn() {
+    fn an_unapproved_screen_that_drifted_from_its_committed_baseline_is_drawn() {
         assert_eq!(check(BYTES, SCREEN, "ab c\n\n", true, 4, 2), Ok(()));
     }
 
     #[test]
-    fn a_golden_without_bytes_is_named() {
-        let dir = std::env::temp_dir().join(format!("tui-shots-goldens-{}", std::process::id()));
+    fn a_baseline_without_bytes_is_named() {
+        let dir = std::env::temp_dir().join(format!("tui-shots-baselines-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a directory");
         for file in [
             "help-80x25.txt",
             "help-100x30.txt",
-            "provisional.tsv",
+            "unapproved.tsv",
             "notes.txt",
         ] {
             std::fs::write(dir.join(file), "").expect("a file");
         }
-        let committed = goldens(&dir);
+        let committed = baselines(&dir);
         std::fs::remove_dir_all(&dir).expect("the directory removed");
-        let committed = committed.expect("the goldens");
+        let committed = committed.expect("the baselines");
         assert_eq!(committed, ["help-100x30", "help-80x25"]);
         assert_eq!(
             without_bytes(&committed, &["help-80x25".to_owned()]),
@@ -294,15 +296,15 @@ mod tests {
     }
 
     #[test]
-    fn the_provisional_list_is_the_first_field_of_each_line_that_is_not_a_comment() {
+    fn the_unapproved_list_is_the_key_of_each_row() {
         let dir = std::env::temp_dir().join(format!("tui-shots-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a directory");
         std::fs::write(
-            dir.join("provisional.tsv"),
+            dir.join("unapproved.tsv"),
             "# names\nhelp-80x25\tthe Help view\n\nflow-default-120x32\tthe Flow view\n",
         )
         .expect("the list");
-        let got = provisional(&dir);
+        let got = unapproved(&dir).expect("the list read");
         std::fs::remove_dir_all(&dir).expect("the directory removed");
         assert_eq!(got, ["help-80x25", "flow-default-120x32"]);
     }

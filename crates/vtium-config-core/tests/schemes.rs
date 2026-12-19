@@ -302,7 +302,10 @@ fn the_draft_keeps_the_scheme_changes_across_a_reopen() {
     );
     assert!(again.content().schemes.removed.contains("dusk"));
     assert_eq!(again.review().count(), 2);
-    assert_eq!(again.count(), 1, "the changes it opens with count as one");
+    // the document alone, without the steps kept beside the draft, counts
+    // each line of Save's review once: one line counts the scheme Save
+    // installs, and one the scheme it removes
+    assert_eq!(again.count(), 2, "the files Save installs and removes");
 }
 
 #[test]
@@ -372,7 +375,7 @@ fn under_a_configdir_the_schemes_found_are_the_installed_ones() {
     let document = OnDisk::open(&session).expect("the draft opens");
     assert!(document.installed().schemes.contains_key("dusk"));
     let mut places = Places::system(None, 0, &paths.targets());
-    assert_eq!(places.palettes.first(), Some(&session.schemes_dir()));
+    assert_eq!(places.palettes.first(), session.schemes_dir().ok().as_ref());
     // the scan reads only the folders this test makes
     places.fonts.folders.clear();
     let found = Found::find(places);
@@ -417,5 +420,35 @@ fn an_edited_scheme_keeps_the_comments_at_its_head() {
     assert_eq!(
         schemes::edited(None, "edited", &palette),
         schemes::text("edited", &palette)
+    );
+}
+
+/// New, Copy and Rename of a color scheme, which the TUI's Looks tab runs,
+/// refuse a configuration directory that does not exist and whose path
+/// holds `..`, with the reason the scheme commands give: the activation
+/// line they would write names a folder through `..`, which a batch line
+/// may not, and the folder the kernel reaches by it is not known.
+#[test]
+fn a_new_scheme_under_a_dotted_configdir_that_does_not_exist_is_refused() {
+    use vtium_config_core::found::{Found, Places};
+    let (dir, _) = machine("dotted-configdir");
+    let configdir = dir.join("gone/../etc-gone");
+    let targets = vtium_config_core::apply::Targets {
+        configdir: configdir.clone(),
+        frits: Ok(dir.join("fonts")),
+        vtium: "vtium".into(),
+    };
+    let mut places = Places::system(None, 0, &targets);
+    // the scan reads only the folders this test makes
+    places.fonts.folders.clear();
+    let found = Found::find(places);
+    let docs = open();
+    let schemes = schemes::change::Schemes::new(docs.document(), &found.palettes);
+    let refused = Err(schemes::words::dotted_configdir(&configdir.display()));
+    assert_eq!(schemes.add("mine").map(|m| m.change), refused);
+    assert_eq!(schemes.copy("legacy", "mine").map(|m| m.change), refused);
+    assert_eq!(
+        schemes.rename("dusk", "mine").map(|m| m.map(|m| m.change)),
+        refused.map(Some)
     );
 }

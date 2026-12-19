@@ -1,0 +1,25 @@
+ File  Actions │ Fonts Effects Looks Flow Settings Help      LIVE ● 1, 1 problem
+────────────────────────────────────────────────────────────────────────────────
+┌ Save to etc/../etc/vtium/vtium.conf ────────────────────────────────────── × ┐
+│  What saving changes:                                                        │
+│    The setting font-size is BAD.                                             │
+│                                                                              │
+│  1 problem to fix: vtium check-config refuses the file as it is.             │
+│    vtium.conf line 3  BAD is not a key vtium reads                           │
+│  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.           │
+│  You can stop here and resume later. Your changes are still in the draft.    │
+│  To save anyway, press [Ctrl+S] again. vtium-config asks first.              │
+│    If vtium cannot use the file, vtium may fall back to its defaults.        │
+│    History keeps the replaced file. Use this snapshot puts the file back.    │
+│                                                                              │
+│  Console will not restart. vtium reads only the configuration in /etc/vtium. │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+ Save anyway, with 1 problem?                                                   
+────────────────────────────────────────────────────────────────────────────────
+ [p] Problems  [e] Edit as text  [y] Yes  [Esc] Back                            

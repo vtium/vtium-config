@@ -23,6 +23,7 @@ use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
+use vtium_config_tui::player::label::{self, Screen};
 use vtium_config_tui::player::words;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
@@ -128,7 +129,7 @@ impl Tab<Shared, Action, Command> for Looks {
 
     fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         let picked = self.picked.map_or_else(|| "none".to_owned(), font);
-        self.list.draw(frame, area, &format!("Picked: {picked}"));
+        self.list.draw(frame, area, &format!("Picked  {picked}"));
     }
 
     fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
@@ -240,9 +241,9 @@ fn looks(len: usize, pages: bool) -> BoxTab {
 }
 
 /// Plays `text` on the Looks tab `tab` makes at each size, checks that
-/// every step passed, and gives the keys from the start, which are the
-/// same at each size.
-fn passes(tab: fn() -> BoxTab, text: &str) -> String {
+/// every step passed and that the line Picked then shows `picked`, and
+/// gives the keys from the start, which are the same at each size.
+fn passes(tab: fn() -> BoxTab, text: &str, picked: &str) -> String {
     let mut keys = Vec::new();
     for size in SIZES {
         let run = play(tab(), text, size);
@@ -253,6 +254,15 @@ fn passes(tab: fn() -> BoxTab, text: &str) -> String {
             size.0,
             size.1,
             run.keys
+        );
+        let screen = Screen::of(&run.app);
+        assert_eq!(
+            label::field(&screen, "Picked").as_deref(),
+            Ok(picked),
+            "{}x{}:\n{}",
+            size.0,
+            size.1,
+            screen.rows().join("\n")
         );
         keys.push(run.keys);
     }
@@ -296,7 +306,8 @@ fn click_pages_down_to_a_label_below_the_rows_shown_then_moves_onto_it() {
     // three pages, and the highlight then moves up onto it
     let keys = passes(
         || looks(FONTS, true),
-        "Alt+L\nClick \"font-25\"\nEnter\nExpect \"Picked: font-25\"\n",
+        "Alt+L\nClick \"font-25\"\nEnter\n",
+        "font-25",
     );
     assert_eq!(
         keys,
@@ -310,7 +321,8 @@ fn click_pages_to_the_end_and_back_up_to_a_label_above_the_rows_shown() {
     // one Down move nothing, then PgUp pages up until font-02 is in sight
     let keys = passes(
         || looks(FONTS, true),
-        "Alt+L\nClick \"font-30\"\nClick \"font-02\"\nEnter\nExpect \"Picked: font-02\"\n",
+        "Alt+L\nClick \"font-30\"\nClick \"font-02\"\nEnter\n",
+        "font-02",
     );
     assert_eq!(
         keys,
@@ -328,7 +340,8 @@ fn click_pages_to_the_end_and_back_up_to_a_label_above_the_rows_shown() {
 fn choose_pages_to_a_line_below_the_rows_shown_and_presses_enter() {
     let keys = passes(
         || looks(FONTS, true),
-        "Alt+L\nChoose \"font-12\"\nExpect \"Picked: font-12\"\n",
+        "Alt+L\nChoose \"font-12\"\n",
+        "font-12",
     );
     assert_eq!(
         keys,
@@ -342,7 +355,8 @@ fn a_list_that_does_not_page_scrolls_a_line_at_a_time() {
     // nowhere near there and the rest of the scroll moves by lines
     let keys = passes(
         || looks(FONTS, false),
-        "Alt+L\nClick \"font-25\"\nEnter\nExpect \"Picked: font-25\"\n",
+        "Alt+L\nClick \"font-25\"\nEnter\n",
+        "font-25",
     );
     assert_eq!(keys, format!("Alt+L PageDown {}Enter", times("Down", 25)));
 }
@@ -354,7 +368,8 @@ fn a_label_above_the_rows_shown_in_a_long_list_is_found_within_the_key_bound() {
     // line at a time, and few a page at a time
     let keys = passes(
         || looks(1000, true),
-        "Alt+L\nClick \"font-300\"\nClick \"font-05\"\nEnter\nExpect \"Picked: font-05\"\n",
+        "Alt+L\nClick \"font-300\"\nClick \"font-05\"\nEnter\n",
+        "font-05",
     );
     assert!(keys.ends_with("Down Down Down Down Down Enter"), "{keys}");
 }

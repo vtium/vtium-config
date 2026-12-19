@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 21 to 44 of 44  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 25 to 48 of 50  [PgUp] [PgDn]                                
                      │                                                                              
-  Fonts              │   history      list the earlier vtium.conf files that installs replaced      
-  Effects            │   restore      copy an earlier vtium.conf into the draft; --apply installs   
-  Looks              │                it                                                            
-  Flow               │   library      keep looks, heads and rules outside any draft                 
-  Settings           │ Fonts and resources:                                                         
-  Help               │   fonts        list the font sets and built-in fonts, and the font files     
-  Menus and Save     │                each is missing                                               
-  Mouse              │   check        check a font set (NAME.vtfrit) or a vtium.conf                
-  Commands           │   new-frit     make a font set from fonts, in your draft                     
-  About              │   remove-frit  remove a font set, in your draft                              
-                     │   activate     let vtium use a font, color scheme, color map, shader or      
-                     │                pointer theme                                                 
-                     │   deactivate   stop vtium using a resource                                   
-                     │   active       list the resources vtium may use, with the draft's changes    
-                     │   preview      show a preview of each font, as an image if this terminal     
-                     │                supports images                                               
-                     │   use-frit     switch the running console to a font set or built-in font     
+  Fonts              │   restore        copy a snapshot into the draft and optionally install it    
+  Effects            │                  with --apply                                                
+  Looks              │   library        keep looks, display groups and rules outside any draft      
+  Flow               │ Fonts and resources:                                                         
+  Settings           │   fonts          list font sets and built-in fonts, including any missing    
+  Help               │                  font files                                                  
+  Menus and Save     │   check          check a font set (NAME.vtfrit) or a vtium.conf              
+  Mouse              │   new-frit       create a font set in your draft from the specified fonts    
+  Commands           │   remove-frit    remove a font set from your draft                           
+  About              │   copy-frit      copy a font set in your draft                               
+                     │   rename-frit    rename a font set of your own in your draft                 
+                     │   edit-frit      change the fonts of a font set of your own in your draft    
+                     │   scheme         make, copy, rename, remove or change a color scheme of your 
+                     │                  own                                                         
+                     │   activate       activate a font, color scheme, color map, shader, or        
+                     │                  pointer theme                                               
+                     │   deactivate     deactivate a resource, so that vtium does not use it        
+                     │   active         list the resources vtium may use, with the draft's changes  
+                     │   preview        show a preview of each font, as an image if this terminal   
+                     │                  supports images                                             
                      │ More:                                                                        
-                     │   tui          open the full-screen tool                                     
-                     │   report       collect what a bug report needs into one document             
-                     │   completion   print the script that completes vtium-config's commands in a  
-                     │                shell                                                         
-                     │                                                                              
-                     │ Help on one command: vtium-config COMMAND help.                              
+                     │   tui            open the full-screen tool                                   
+                     │   report         collect diagnostic information for a bug report             
+                     │   completion     print a shell completion script for vtium-config            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -37,12 +37,15 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
 .......................bbbbbbbbbbbbbbbbbbbb.........................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -56,53 +59,50 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 21 to 39 of 53  [PgUp] [PgDn]               
+ Help             │ Commands  lines 25 to 43 of 66  [PgUp] [PgDn]               
                   │                                                             
-  Fonts           │   look         add, change or delete a look                 
-  Effects         │ Drafts and earlier versions:                                
-  Looks           │   draft        list, make, switch, rename or delete drafts  
-  Flow            │   history      list the earlier vtium.conf files that       
-  Settings        │                installs replaced                            
-  Help            │   restore      copy an earlier vtium.conf into the draft;   
-  Menus and Save  │                --apply installs it                          
-  Mouse           │   library      keep looks, heads and rules outside any      
-  Commands        │                draft                                        
-  About           │ Fonts and resources:                                        
-                  │   fonts        list the font sets and built-in fonts, and   
-                  │                the font files each is missing               
-                  │   check        check a font set (NAME.vtfrit) or a          
-                  │                vtium.conf                                   
-                  │   new-frit     make a font set from fonts, in your draft    
-                  │   remove-frit  remove a font set, in your draft             
-                  │   activate     let vtium use a font, color scheme, color    
-                  │                map, shader or pointer theme                 
-                  │   deactivate   stop vtium using a resource                  
+  Fonts           │   label          give a display or an input device a label  
+  Effects         │   look           add, change, delete or use a look          
+  Looks           │ Drafts and snapshots:                                       
+  Flow            │   draft          list, create, switch between, rename, or   
+  Settings        │                  delete drafts                              
+  Help            │   history        list snapshots of vtium.conf from previous 
+  Menus and Save  │                  installations                              
+  Mouse           │   restore        copy a snapshot into the draft and         
+  Commands        │                  optionally install it with --apply         
+  About           │   library        keep looks, display groups and rules       
+                  │                  outside any draft                          
+                  │ Fonts and resources:                                        
+                  │   fonts          list font sets and built-in fonts,         
+                  │                  including any missing font files           
+                  │   check          check a font set (NAME.vtfrit) or a        
+                  │                  vtium.conf                                 
+                  │   new-frit       create a font set in your draft from the   
+                  │                  specified fonts                            
+                  │   remove-frit    remove a font set from your draft          
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbb........................bbbbbbbbbbbbb...............
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbb................................
 ................................................................................
+....................bbbbbbbbbbbbbbbbbbbbb.......................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
+................................................................................
 ....................bbbbbbbbbbbbbbbbbbbb........................................
-................................................................................
-................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,32 +115,32 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 21 to 44 of 44  [PgUp] [PgDn]                                
+ Help                │ Commands  lines 25 to 48 of 50  [PgUp] [PgDn]                                
                      │                                                                              
-  Fonts              │   history      list the earlier vtium.conf files that installs replaced      
-  Effects            │   restore      copy an earlier vtium.conf into the draft; --apply installs   
-  Looks              │                it                                                            
-  Flow               │   library      keep looks, heads and rules outside any draft                 
-  Settings           │ Fonts and resources:                                                         
-  Help               │   fonts        list the font sets and built-in fonts, and the font files     
-  Menus and Save     │                each is missing                                               
-  Mouse              │   check        check a font set (NAME.vtfrit) or a vtium.conf                
-  Commands           │   new-frit     make a font set from fonts, in your draft                     
-  About              │   remove-frit  remove a font set, in your draft                              
-                     │   activate     let vtium use a font, color scheme, color map, shader or      
-                     │                pointer theme                                                 
-                     │   deactivate   stop vtium using a resource                                   
-                     │   active       list the resources vtium may use, with the draft's changes    
-                     │   preview      show a preview of each font, as an image if this terminal     
-                     │                supports images                                               
-                     │   use-frit     switch the running console to a font set or built-in font     
+  Fonts              │   restore        copy a snapshot into the draft and optionally install it    
+  Effects            │                  with --apply                                                
+  Looks              │   library        keep looks, display groups and rules outside any draft      
+  Flow               │ Fonts and resources:                                                         
+  Settings           │   fonts          list font sets and built-in fonts, including any missing    
+  Help               │                  font files                                                  
+  Menus and Save     │   check          check a font set (NAME.vtfrit) or a vtium.conf              
+  Mouse              │   new-frit       create a font set in your draft from the specified fonts    
+  Commands           │   remove-frit    remove a font set from your draft                           
+  About              │   copy-frit      copy a font set in your draft                               
+                     │   rename-frit    rename a font set of your own in your draft                 
+                     │   edit-frit      change the fonts of a font set of your own in your draft    
+                     │   scheme         make, copy, rename, remove or change a color scheme of your 
+                     │                  own                                                         
+                     │   activate       activate a font, color scheme, color map, shader, or        
+                     │                  pointer theme                                               
+                     │   deactivate     deactivate a resource, so that vtium does not use it        
+                     │   active         list the resources vtium may use, with the draft's changes  
+                     │   preview        show a preview of each font, as an image if this terminal   
+                     │                  supports images                                             
                      │ More:                                                                        
-                     │   tui          open the full-screen tool                                     
-                     │   report       collect what a bug report needs into one document             
-                     │   completion   print the script that completes vtium-config's commands in a  
-                     │                shell                                                         
-                     │                                                                              
-                     │ Help on one command: vtium-config COMMAND help.                              
+                     │   tui            open the full-screen tool                                   
+                     │   report         collect diagnostic information for a bug report             
+                     │   completion     print a shell completion script for vtium-config            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -151,12 +151,15 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
 .......................bbbbbbbbbbbbbbbbbbbb.........................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -170,53 +173,50 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 21 to 39 of 53  [PgUp] [PgDn]               
+ Help             │ Commands  lines 25 to 43 of 66  [PgUp] [PgDn]               
                   │                                                             
-  Fonts           │   look         add, change or delete a look                 
-  Effects         │ Drafts and earlier versions:                                
-  Looks           │   draft        list, make, switch, rename or delete drafts  
-  Flow            │   history      list the earlier vtium.conf files that       
-  Settings        │                installs replaced                            
-  Help            │   restore      copy an earlier vtium.conf into the draft;   
-  Menus and Save  │                --apply installs it                          
-  Mouse           │   library      keep looks, heads and rules outside any      
-  Commands        │                draft                                        
-  About           │ Fonts and resources:                                        
-                  │   fonts        list the font sets and built-in fonts, and   
-                  │                the font files each is missing               
-                  │   check        check a font set (NAME.vtfrit) or a          
-                  │                vtium.conf                                   
-                  │   new-frit     make a font set from fonts, in your draft    
-                  │   remove-frit  remove a font set, in your draft             
-                  │   activate     let vtium use a font, color scheme, color    
-                  │                map, shader or pointer theme                 
-                  │   deactivate   stop vtium using a resource                  
+  Fonts           │   label          give a display or an input device a label  
+  Effects         │   look           add, change, delete or use a look          
+  Looks           │ Drafts and snapshots:                                       
+  Flow            │   draft          list, create, switch between, rename, or   
+  Settings        │                  delete drafts                              
+  Help            │   history        list snapshots of vtium.conf from previous 
+  Menus and Save  │                  installations                              
+  Mouse           │   restore        copy a snapshot into the draft and         
+  Commands        │                  optionally install it with --apply         
+  About           │   library        keep looks, display groups and rules       
+                  │                  outside any draft                          
+                  │ Fonts and resources:                                        
+                  │   fonts          list font sets and built-in fonts,         
+                  │                  including any missing font files           
+                  │   check          check a font set (NAME.vtfrit) or a        
+                  │                  vtium.conf                                 
+                  │   new-frit       create a font set in your draft from the   
+                  │                  specified fonts                            
+                  │   remove-frit    remove a font set from your draft          
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbbbbb........................bbbbbbbbbbbbb...............
 ................................................................................
 ................................................................................
-....................bbbbbbbbbbbbbbbbbbbbbbbbbbbb................................
 ................................................................................
+....................bbbbbbbbbbbbbbbbbbbbb.......................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
+................................................................................
 ....................bbbbbbbbbbbbbbbbbbbb........................................
-................................................................................
-................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 use common::{
     FAMILY_FILES, SIZES, act, apply, check_rows, check_without_color, families, open_search,
-    rows_of, screen, search_type, snapshot, snapshot_text,
+    rows_of, screen, search_key, search_type, snapshot, snapshot_text,
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
@@ -29,6 +29,7 @@ use vtium_config_core::found;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_tab_fonts::list::Sel;
 use vtium_config_tab_fonts::{Fonts, states, tree, words};
+use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::tab::Tab;
 
 /// Highlights the font whose file name is `name`, through Find, after a
@@ -98,10 +99,82 @@ fn offers_space(tab: &Fonts, shared: &Shared) -> bool {
     tab.bar(shared).iter().any(|r| r.id == "space.view.fonts")
 }
 
+/// A step that reaches a font by its name opens the closed nodes over it
+/// on its way: the tab names every node over it, outermost first, with
+/// whether each is closed. A family's styles count once, a family's own
+/// row names it, a file's name lies inside its family, and a font in no
+/// closed node or a name no font has gives none.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 13.
+#[test]
+fn closed_over_names_the_nodes_over_a_font_outermost_first() {
+    use vtium_config_core::found::families::Kind;
+    use vtium_config_core::found::words::{BUILT_IN, MONOSPACE};
+    use vtium_config_widgets::tab::Group;
+    let group = |name: &str, closed: bool| Group {
+        name: name.to_owned(),
+        closed,
+    };
+    let shared = families();
+    let mut tab = Fonts::by_file_type(true);
+    screen(&tab, &shared, 100, 30, true);
+    let bitmap = group(Kind::Bitmap.name(), false);
+    let outline = group(Kind::Outline.name(), false);
+    assert_eq!(
+        tab.closed_over(&shared, "vtium-builtin"),
+        [vec![bitmap, group(BUILT_IN, true)]]
+    );
+    assert_eq!(
+        tab.closed_over(&shared, "Liberation Mono"),
+        [vec![outline.clone(), group(MONOSPACE, true)]],
+        "the family's four styles count once"
+    );
+    assert_eq!(
+        tab.closed_over(&shared, "LiberationMono-Bold.ttf"),
+        [vec![
+            outline,
+            group(MONOSPACE, true),
+            group("Liberation Mono", true)
+        ]]
+    );
+    assert!(tab.closed_over(&shared, "no-such-font").is_empty());
+    go_to(&mut tab, &shared, "vtium-builtin");
+    assert!(tab.closed_over(&shared, "vtium-builtin").is_empty());
+}
+
+/// The player reaches a family through the same group as Find.
+#[test]
+fn closed_over_names_the_group_that_reveals_a_family() {
+    use vtium_config_widgets::tab::Group;
+    let shared = families();
+    let mut tab = Fonts::new(true);
+    let name = "Liberation Mono";
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "All families".to_owned(),
+            closed: true
+        }]]
+    );
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "Latin".to_owned(),
+            closed: true
+        }]]
+    );
+    assert!(
+        tab.closed_over(&shared, "LiberationMono-Bold.ttf")
+            .is_empty()
+    );
+}
+
 #[test]
 fn the_tree_opens_bitmap_and_outline_and_keeps_each_class_closed() {
     let shared = families();
-    let tab = Fonts::new(true);
+    let tab = Fonts::by_file_type(true);
     let rows = list_rows(&tab, &shared, 100, 30);
     for want in [
         " ▾ Bitmap",
@@ -130,7 +203,7 @@ fn the_tree_opens_bitmap_and_outline_and_keeps_each_class_closed() {
 #[test]
 fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     let fam = tab.sel();
     // the family is closed: Right opens it and stays on it
@@ -147,7 +220,7 @@ fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
     assert!(matches!(tab.sel(), Sel::Item(_)), "{:?}", tab.sel());
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
-        rows.contains("file    LiberationMono-Regular.ttf"),
+        rows.contains("file     LiberationMono-Regular.ttf"),
         "{rows}"
     );
     // Left on a style closes its family and highlights it
@@ -190,7 +263,7 @@ fn enter_and_right_open_a_node_and_left_and_esc_close_the_one_the_row_is_in() {
 #[test]
 fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     let row = |tab: &Fonts, shared: &Shared| {
         list_rows(tab, shared, 100, 30)
@@ -205,10 +278,10 @@ fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
     screen(&tab, &shared, 100, 30, true);
     let facts = tab.full_text(&shared).unwrap_or_default();
     assert!(
-        facts.contains("styles  Regular, Bold, Italic, Bold Italic"),
+        facts.contains("styles   Regular, Bold, Italic, Bold Italic"),
         "{facts}"
     );
-    assert!(facts.contains("files   4 files"), "{facts}");
+    assert!(facts.contains("files    4 files"), "{facts}");
     assert_eq!(
         words::family_aside(
             &["Regular", "Bold", "Italic", "Bold Italic"].map(str::to_owned),
@@ -228,7 +301,7 @@ fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
 #[test]
 fn space_on_a_family_activates_every_trusted_file_as_one_change_and_then_deactivates_them() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     assert!(offers_space(&tab, &shared));
     let made = act(&mut tab, &shared, "space.view.fonts");
@@ -284,7 +357,7 @@ fn space_on_a_family_activates_every_trusted_file_as_one_change_and_then_deactiv
 #[test]
 fn space_on_a_partly_active_family_activates_the_rest() {
     let mut shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     go_to(&mut tab, &shared, "LiberationMono-Italic.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     // a style is one file, one change
@@ -317,14 +390,11 @@ fn space_on_a_partly_active_family_activates_the_rest() {
 #[test]
 fn space_on_a_family_leaves_its_files_that_fail_trust_and_says_so() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "NotoSerif-Regular.ttf");
     let made = act(&mut tab, &shared, "space.view.fonts");
     let line = said(&made).unwrap_or_default();
-    assert_eq!(
-        line,
-        "NotoSerif-Bold.ttf fails the trust rule, so it stays off ([F1])."
-    );
+    assert_eq!(line, words::family_untrusted(1, "NotoSerif-Bold.ttf"));
     // the message comes first, so a refusal would replace it
     assert!(matches!(
         made.first(),
@@ -350,7 +420,7 @@ fn space_on_a_family_leaves_its_files_that_fail_trust_and_says_so() {
 #[test]
 fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     family(&mut tab, &shared, "LiberationMono-Regular.ttf");
     // the class over the family, then the first level over the class
     for _ in 0..2 {
@@ -365,15 +435,44 @@ fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it
         let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(rows.contains("not a whole group"), "{rows}");
     }
-    // nor on the filter line or the configuration's row
+    // Space on the File types heading explains what to select.
     act(&mut tab, &shared, "home.view");
     assert!(!offers_space(&tab, &shared));
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
+}
+
+/// The File types heading counts files once and excludes the built-in font.
+///
+/// References:
+/// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
+#[test]
+fn file_types_counts_the_font_files_once() {
+    let shared = families();
+    let tab = Fonts::by_file_type(true);
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+    let files = shared.found.fonts.files().len();
+    let Some(heading) = rows.iter().find(|r| r.contains("▾ File types")) else {
+        panic!("no File types heading\n{}", rows.join("\n"));
+    };
+    assert!(
+        heading.contains(&format!("{files} files · ")),
+        "{heading}\n{}",
+        rows.join("\n")
+    );
+    for gone in ["found", " fonts · "] {
+        assert!(
+            !rows.iter().any(|r| r.contains(gone)),
+            "{gone:?}\n{}",
+            rows.join("\n")
+        );
+    }
 }
 
 #[test]
 fn the_search_shows_each_match_with_the_nodes_over_it_open() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "liberation");
@@ -401,7 +500,7 @@ fn the_search_shows_each_match_with_the_nodes_over_it_open() {
     // a group counts what the search keeps under it
     assert!(
         rows.iter()
-            .any(|r| r.starts_with("   ▾ Monospace") && r.contains("4 fonts · 0 active")),
+            .any(|r| r.starts_with("   ▾ Monospace") && r.contains("4 files · 0 active")),
         "{}",
         rows.join("\n")
     );
@@ -410,7 +509,7 @@ fn the_search_shows_each_match_with_the_nodes_over_it_open() {
 #[test]
 fn the_search_opens_every_family_it_matches_and_not_only_the_highlighted_one_s() {
     let shared = families();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let mut search = open_search(&mut tab, &shared);
     search_type(&mut tab, &shared, &mut search, "mono");
@@ -438,12 +537,12 @@ fn the_families_screen_at_both_sizes() {
             go_to(tab, shared, "NotoSerif-Bold.ttf");
         };
         let mut shared = families();
-        let mut tab = Fonts::new(true);
+        let mut tab = Fonts::by_file_type(true);
         build(&mut tab, &mut shared);
         let with = screen(&tab, &shared, w, h, true);
         check_rows(&with, w, h);
         let mut mono_shared = families();
-        let mut mono = Fonts::new(false);
+        let mut mono = Fonts::by_file_type(false);
         build(&mut mono, &mut mono_shared);
         let without = screen(&mono, &mono_shared, w, h, false);
         check_without_color(&with, &without, true);
@@ -458,14 +557,17 @@ fn the_families_screen_at_both_sizes() {
 }
 
 #[test]
-fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_again() {
+fn navigation_and_search_reuse_the_tree_and_states_on_the_large_machine() {
     let mut shared = vtium_config_core::fixture::large::shared();
-    let mut tab = Fonts::new(true);
+    let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let scans = found::scans();
     let layouts = tree::layouts();
     let builds = states::builds();
-    // open and close nodes, move, and filter
+    assert_eq!(
+        shared.found.fonts.files().len(),
+        vtium_config_core::fixture::found::LARGE_FONTS
+    );
     for row in [
         "down.view",
         "down.view",
@@ -510,5 +612,50 @@ fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_ag
     screen(&tab, &shared, 100, 30, true);
     screen(&tab, &shared, 100, 30, true);
     assert_eq!(states::builds(), builds + 1);
+
+    // Return from File types and search by writing system.
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, "enter.view.fonts");
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, "enter.view.fonts");
+    let mut search = open_search(&mut tab, &shared);
+    for c in "family 01".chars() {
+        search_key(&mut tab, &shared, &mut search, Key::char(c));
+        screen(&tab, &shared, 100, 30, true);
+    }
+    for _ in 0..5 {
+        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Backspace));
+        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Down));
+        screen(&tab, &shared, 100, 30, true);
+    }
+    search_key(&mut tab, &shared, &mut search, Key::plain(Code::Enter));
+    common::repeat(&mut tab, &shared, "down.view", 50);
+    screen(&tab, &shared, 80, 25, true);
+    assert_eq!(found::scans(), scans);
+    assert_eq!(states::builds(), builds + 1);
     assert_eq!(tree::layouts(), layouts);
+}
+
+/// Space and Enter act on the highlighted font, and the tab says so, so
+/// the shell closes a kept search's filter; a move, `p`'s picture and a
+/// letter the tab leaves alone act on no line.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 12.
+#[test]
+fn space_and_enter_act_on_the_highlighted_line_and_p_and_other_keys_do_not() {
+    let shared = families();
+    for (row, on_line) in [
+        ("space.view.fonts", true),
+        ("enter.view.fonts", true),
+        ("p.view.fonts", false),
+        ("n.view.fonts", false),
+        ("down.view", false),
+    ] {
+        let mut tab = Fonts::by_file_type(true);
+        screen(&tab, &shared, 100, 30, true);
+        go_to(&mut tab, &shared, "LiberationMono-Regular.ttf");
+        let acted = tab.act(&shared, Action::of(row));
+        assert_eq!(acted.on_line, on_line, "{row}");
+    }
 }

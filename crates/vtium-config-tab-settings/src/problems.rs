@@ -1,8 +1,7 @@
 //! The keys whose value vtium cannot take, as `vtium check-config` found
 //! them in the open configuration: the row of such a key shows the mark
 //! `problem`, the foot says the check's words while the key is
-//! highlighted, and `[f] Fix` plays the key's fix from vtium-config-core's
-//! fixes table.
+//! highlighted, and Fix goes to the key in its section.
 //!
 //! The check names a key's bad value on the line of vtium.conf that sets
 //! it. The tab shows the top-level keys, so a line inside a section, such

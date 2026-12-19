@@ -1,0 +1,58 @@
+kind how-do-i
+title How do I copy a look?
+intro A copy of a look is a look of your own with every key that the look sets. Change the copy, and the first look stays as it is.
+intro On the command line, `vtium-config look copy` makes the same copy.
+see looks/create-a-new-look
+
+Given
+terminal 80x25
+file etc/vtium.conf
+    version = 1
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 24
+    smooth-scroll = on
+    [display-group console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Run `vtium-config look copy big large`.
+Then
+at the copy from the command line
+check command exited 0
+check said shows "The look large is a copy of big."
+check draft look large font-name mono
+check draft look large font-size 24
+check draft look large smooth-scroll on
+
+When
+2. Go to the Looks tab.
+3. Highlight big.
+4. Press c.
+note vtium-config offers a name that no look has. Type another name, or press Enter to keep it.
+Then
+at the copy's name
+check field "Name" shows "big-copy"
+check draft lacks "big-copy"
+
+When
+5. Type huge.
+6. Press Enter.
+Then
+at the copy
+check screen shows "The look huge is a copy of big."
+check field "Text font" shows "mono"
+check draft look huge font-name mono
+check draft look huge font-size 24
+check draft look huge smooth-scroll on
+check draft lacks "big-copy"
+check changes wait to be saved
+check the screen matches its baseline

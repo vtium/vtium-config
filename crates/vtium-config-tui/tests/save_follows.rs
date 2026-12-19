@@ -38,7 +38,7 @@ use vtium_config_tui::port::{self, Wake};
 use vtium_config_tui::save::review::Review;
 use vtium_config_tui::save::{Came, Saved};
 use vtium_config_widgets::frame::Mode;
-use vtium_config_widgets::keys::{Code, Key};
+use vtium_config_widgets::keys::Key;
 
 use common::{Machine, Script, app_on, keys, press, text};
 
@@ -159,7 +159,6 @@ fn a_save_on_a_scratch_copy_says_that_the_file_is_unchanged() {
     review_and_save(&mut app);
     let done = saved(&app);
     app.event(Event::Save(Came::Saved(Ok(done))));
-    press(&mut app, Key::plain(Code::Enter));
     let line = app.shared().message.clone().expect("a done line").line;
     assert_eq!(
         line,
@@ -171,7 +170,6 @@ fn a_save_on_a_scratch_copy_says_that_the_file_is_unchanged() {
     review_and_save(&mut app);
     let done = saved(&app);
     app.event(Event::Save(Came::Saved(Ok(done))));
-    press(&mut app, Key::plain(Code::Enter));
     let line = app.shared().message.clone().expect("a done line").line;
     assert!(
         line.starts_with("Saved /etc/vtium/vtium.conf: 1 change."),
@@ -347,9 +345,24 @@ fn review_and_save_open(app: &mut App) {
 
 #[test]
 fn the_review_says_sudo_asks_only_where_sudo_runs() {
-    let sudo = " sudo asks for your password once.".to_owned();
+    use vtium_config_core::effect::{Parts, words::takes_effect};
+    // the last line: with sudo, the command Save runs under sudo, and
+    // without, the last line on when a change to the system's vtium.conf
+    // applies
+    let last_of = |sudo: bool| {
+        if sudo {
+            return format!(" {}", vtium_config_tui::save::words::RUNS_SUDO);
+        }
+        let lines = takes_effect(Parts {
+            conf: true,
+            system: true,
+            ..Parts::default()
+        });
+        format!(" {}", lines.last().expect("a line"))
+    };
+    let sudo = last_of(true);
     let last = |shared: &Shared| {
-        Review::of(shared, None)
+        Review::of(shared)
             .lines()
             .last()
             .map(|(line, _)| line.clone())
@@ -361,8 +374,5 @@ fn the_review_says_sudo_asks_only_where_sudo_runs() {
     shared.installs.euid = 0;
     let lines = last(&shared).expect("a last line");
     assert_ne!(lines, sudo);
-    assert_eq!(
-        lines,
-        " Before saving, vtium-config offers a restart where a change needs one."
-    );
+    assert_eq!(lines, last_of(false));
 }

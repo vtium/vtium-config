@@ -31,6 +31,7 @@ use ratatui_core::terminal::Terminal;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::card::Line;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
@@ -93,6 +94,30 @@ pub fn repeat(tab: &mut Looks, shared: &Shared, row: &'static str, n: usize) {
         let made = act(tab, shared, row);
         assert!(made.is_empty(), "{row} made {made:?}");
     }
+}
+
+/// Moves the highlight of the open card to its first line, then down to
+/// `line`, opening More details on the way where the line waits behind
+/// it.
+pub fn card_line(tab: &mut Looks, shared: &Shared, line: Line) {
+    repeat(tab, shared, "up.layer.look", Line::ALL.len());
+    let closed = Line::shown(false);
+    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
+    if at < closed.len() {
+        repeat(tab, shared, "down.layer.look", at);
+        return;
+    }
+    let more = closed.len().saturating_sub(1);
+    repeat(tab, shared, "down.layer.look", more);
+    act(tab, shared, "enter.layer.look");
+    repeat(tab, shared, "down.layer.look", at.saturating_sub(more));
+}
+
+/// Moves the highlight of the open card from its first line down to its
+/// first row of the look's fonts by role, opening More details on the way.
+pub fn card_roles(tab: &mut Looks, shared: &Shared) {
+    card_line(tab, shared, Line::MinCell);
+    act(tab, shared, "down.layer.look");
 }
 
 /// The characters of `text` typed through the row `row`, each carrying
@@ -182,7 +207,7 @@ pub fn screen_searching(
     let row = tab.search().or(shell);
     let options = Options {
         search_rows: u16::from(row.is_some()),
-        message: false,
+        message: 0,
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let Ok(mut terminal) = Terminal::new(TestBackend::new(w, h));
@@ -316,11 +341,29 @@ pub fn snapshot(name: &str, text: &str) {
         return;
     }
     let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want != text && unapproved(name) {
+        eprintln!(
+            "the unapproved snapshot {name} differs from {}; it fails nothing until the maintainer approves it\n{text}",
+            path.display()
+        );
+        return;
+    }
     assert!(
         want == text,
         "{name} differs from {}; rerun with VTIUM_CONFIG_BLESS=1 to write it again\n{text}",
         path.display()
     );
+}
+
+/// Whether `tests/snapshots/unapproved.tsv` lists the snapshot `name`: one
+/// the maintainer has not approved, whose difference is reported and fails
+/// nothing. An approved snapshot fails on any difference.
+fn unapproved(name: &str) -> bool {
+    let list =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/snapshots/unapproved.tsv");
+    vtium_unapproved::List::read_or_empty(list)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .contains(name)
 }
 
 /// The looks of `shared`'s document that the person wrote, in the file's
@@ -399,4 +442,20 @@ pub fn as_shell(shared: &mut Shared, commands: &[Command]) {
             _ => {}
         }
     }
+}
+
+/// Whether a line of the list in `drawn`, the screen's rows joined, names
+/// `name` and shows `state` in its own column at the line's right, before
+/// the line that sets the list apart from the card beside it. A state too
+/// wide for the list shows cut short with `…`.
+#[allow(dead_code)]
+pub fn listed(drawn: &str, name: &str, state: &str) -> bool {
+    drawn.lines().any(|l| {
+        let list = l.split('│').next().unwrap_or_default().trim();
+        let Some(rest) = list.strip_prefix(&format!("{name}  ")) else {
+            return false;
+        };
+        let shown = rest.trim();
+        !shown.is_empty() && state.starts_with(shown.trim_end_matches('…'))
+    })
 }

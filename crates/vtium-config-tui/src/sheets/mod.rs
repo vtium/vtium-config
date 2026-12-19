@@ -80,11 +80,13 @@ pub enum Act {
     },
     /// Asks `question`; a yes hands `then` to whoever acts on its row.
     Ask { question: String, then: Action },
+    /// The sheet closes, and the question it was opened under is asked
+    /// again, as Esc on the Problems list that Save anyway's `[p]` opened.
+    Again(crate::nav::Question),
     /// The shell acts on this row, as File › Show changes for a line of
     /// vtium.conf.
     Shell(Action),
-    /// Plays a problem's fix: its macro from the fixes table, in the open
-    /// session, once every sheet and level open over the tab closes.
+    /// Apply a fix to the draft or open the relevant editor.
     Fix(vtium_config_core::fixes::Fix),
     /// Opens the configuration of this name, keeping the one open.
     Open(String),
@@ -101,6 +103,7 @@ impl Sheet {
         match self {
             Sheet::About(_) => "any.about",
             Sheet::Find(_) => "any.find",
+            Sheet::Problems(p) if p.back().is_some() => crate::save::PROBLEMS_UNDER,
             Sheet::Problems(_) => "any.problems",
             Sheet::New(_) => new::NODE,
             Sheet::Manage(m) => m.node(),
@@ -145,11 +148,10 @@ impl Sheet {
         let Some(line) = placed.line_at(at) else {
             return Act::Stay;
         };
-        let rows = usize::from(placed.inner.height);
         match self {
             Sheet::Find(f) => f.click(line),
             Sheet::Problems(p) => p.click(line, placed.inner),
-            Sheet::Manage(m) => m.click(line, rows),
+            Sheet::Manage(m) => m.click(line, placed.inner),
             Sheet::Changes(c) => c.click(at, placed.inner),
             Sheet::Version(v) => v.click(line),
             Sheet::About(_) | Sheet::New(_) | Sheet::Save(_) => Act::Stay,
@@ -175,6 +177,16 @@ impl Sheet {
     pub fn full_text(&self) -> Option<(String, String)> {
         match self {
             Sheet::Problems(p) => p.full_text(),
+            _ => None,
+        }
+    }
+
+    /// What the key of the row `row` does on the sheet, where the sheet
+    /// says it in words of its own for F1's list of its keys, as Save's
+    /// review away from the console does.
+    pub fn means(&self, row: &str) -> Option<String> {
+        match self {
+            Sheet::Save(s) => s.means(row),
             _ => None,
         }
     }
@@ -211,8 +223,10 @@ impl Sheet {
         }
     }
 
-    /// Draws the sheet into `buf` where `placed` says.
-    pub fn draw(&self, buf: &mut Buffer, placed: &Placed, color: bool) {
+    /// Draws the sheet into `buf` where `placed` says. Returns where the
+    /// console's cursor goes while a name is typed in the sheet: on the
+    /// `_` drawn after the name.
+    pub fn draw(&self, buf: &mut Buffer, placed: &Placed, color: bool) -> Option<Position> {
         if let Some(frame) = &placed.frame {
             frame.draw(buf, color);
         }
@@ -220,12 +234,13 @@ impl Sheet {
             Sheet::Find(f) => f.draw(buf, placed.inner, color),
             Sheet::About(a) => a.draw(buf, placed.inner, color),
             Sheet::Problems(p) => p.draw(buf, placed.inner, color),
-            Sheet::New(n) => n.draw(buf, placed.inner, color),
-            Sheet::Manage(m) => m.draw(buf, placed.inner, color),
+            Sheet::New(n) => return n.draw(buf, placed.inner, color),
+            Sheet::Manage(m) => return m.draw(buf, placed.inner, color),
             Sheet::Save(s) => s.draw(buf, placed.inner, color),
             Sheet::Changes(c) => c.draw(buf, placed.inner, color),
             Sheet::Version(v) => v.draw(buf, placed.inner, color),
         }
+        None
     }
 }
 
@@ -344,6 +359,16 @@ fn bar_row(buf: &mut Buffer, area: Rect, y: u16, role: Role, color: bool) {
 /// two, and a vowel sign stays with its letter, as the screen draws them.
 pub(crate) fn cut(text: &str, width: usize) -> String {
     vtium_config_widgets::canvas::fit(text, width)
+}
+
+/// Where the console's cursor goes on the line `shown` being typed, which
+/// [`put`] drew on the row `y` of `area` up to the column `end` it
+/// returned: the cell of the `_` that ends the line, and none where the
+/// line was cut before it.
+pub(crate) fn cursor_at(area: Rect, y: u16, end: u16, shown: &str) -> Option<Position> {
+    let x = end.checked_sub(1)?;
+    (shown.ends_with('_') && x < area.width && y < area.height)
+        .then(|| Position::new(area.x.saturating_add(x), area.y.saturating_add(y)))
 }
 
 #[cfg(test)]

@@ -7,8 +7,9 @@
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.conf` | each draft, a whole vtium.conf |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.batch` | each draft's changes to the active resources, when it has any ([`crate::batch`]) |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
+//! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.undo` | each draft's undo steps, when it keeps any ([`crate::document::steps`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
-//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, and `history = N` |
+//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N`, `hidden-font`, and `always-show-font` for font visibility |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.base` | each draft's base: the SHA-256 of the installed file it was made from or installed as, or `none` |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.conf` | the base's text beside its hash, which Update merges from; absent when no file was installed |
@@ -18,8 +19,10 @@
 //! over from the user who ran it, so a root draft lands only in root's own
 //! home ([`Store::locate`]).
 
+use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 use vtium_font::{Sha256, sha256_hex};
 
@@ -126,12 +129,24 @@ pub fn hostname() -> String {
     name_from(&name)
 }
 
-/// The tool's settings: the current draft and how many installed files the
-/// history keeps.
+/// The current draft, how many installed files the history keeps and the
+/// user's choices of which families to show.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub draft: Option<String>,
     pub history: usize,
+    pub fonts: FontVisibility,
+}
+
+/// The user's choices across all drafts. A reservation takes precedence
+/// without erasing the user's earlier choice to hide a family.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FontVisibility {
+    /// Family keys match all the spellings grouped into one row.
+    pub hidden: BTreeSet<String>,
+    /// With no always-show-font key, reserve the shipped families.
+    /// A single empty value reserves none.
+    pub always_show: Option<BTreeSet<String>>,
 }
 
 /// A file of the installed history.
@@ -339,8 +354,9 @@ impl Store {
 
     /// The draft `name`'s file. Every path the store builds from a draft's
     /// name is built here or in `Store::base_path`, [`Store::batch_path`],
-    /// [`Store::edit_copy`] and [`Store::save_history`], each through
-    /// [`named`], so no name can reach outside the store.
+    /// [`Store::picked_path`], [`Store::edit_copy`] and
+    /// [`Store::save_history`], each through [`named`], so no name can
+    /// reach outside the store.
     pub fn draft_path(&self, name: &str) -> Result<PathBuf, Fail> {
         Ok(self.drafts_dir().join(format!("{}.conf", named(name)?)))
     }
@@ -363,13 +379,65 @@ impl Store {
 
     /// Keeps `changes` as the draft `name`'s changes to the active
     /// resources. A draft with no change has no file, so this removes the
-    /// file when `changes` is empty.
+    /// file when `changes` is empty. A path whose change this changes
+    /// leaves the record of the activations a pick made
+    /// ([`Store::picked`]), since its change is no longer the pick's: the
+    /// `activate` and `deactivate` commands, and an install that settles
+    /// the draft's changes, end that path's record.
     pub fn set_batch_changes(&self, name: &str, changes: &Changes) -> Result<(), Fail> {
         let path = self.batch_path(name)?;
+        let before = self.batch_changes(name)?;
+        let mut picked = self.picked(name)?;
+        let kept = picked.len();
+        picked.retain(|p| {
+            before.get(p) == changes.get(p) && before.install_of(p) == changes.install_of(p)
+        });
+        if picked.len() != kept {
+            self.set_picked(name, &picked)?;
+        }
         if changes.is_empty() {
             remove(&path)
         } else {
             write(&path, &changes.text(name))
+        }
+    }
+
+    /// The file beside the draft `name` that records which of its
+    /// activations and installs a font pick made, `NAME.picked`: one path a line.
+    /// vtium reads none of it.
+    pub fn picked_path(&self, name: &str) -> Result<PathBuf, Fail> {
+        Ok(self.drafts_dir().join(format!("{}.picked", named(name)?)))
+    }
+
+    /// The activations and installs a font pick made in draft `name`, none
+    /// when it has no file of them.
+    ///
+    /// References:
+    /// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 5: the activations a pick made leave with the look's old font, and the person's own stay.
+    pub fn picked(&self, name: &str) -> Result<BTreeSet<PathBuf>, Fail> {
+        let text = read(&self.picked_path(name)?)?.unwrap_or_default();
+        Ok(text
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(PathBuf::from)
+            .collect())
+    }
+
+    /// Keeps `picked` as the activations and installs in draft `name` that a font
+    /// pick made, and removes the file when there are none. A path a line
+    /// cannot hold, one with a newline in it, is left out, so its
+    /// activation stays as one the person made.
+    pub fn set_picked(&self, name: &str, picked: &BTreeSet<PathBuf>) -> Result<(), Fail> {
+        let path = self.picked_path(name)?;
+        let lines: Vec<&str> = picked
+            .iter()
+            .filter_map(|p| p.to_str())
+            .filter(|p| !p.contains('\n') && !p.is_empty())
+            .collect();
+        if lines.is_empty() {
+            remove(&path)
+        } else {
+            write(&path, &format!("{}\n", lines.join("\n")))
         }
     }
 
@@ -466,8 +534,9 @@ impl Store {
     /// vtium-config may have just made the folder to keep a change of its
     /// own and not yet written it, and removing the folder then would make
     /// that write fail. An empty folder holds no change wherever
-    /// vtium-config reads it ([`Store::frit_changes`]), and `revert`, `new`
-    /// and `draft rm` remove the folder with every change in it.
+    /// vtium-config reads it ([`Store::frit_changes`]). `revert` and `new`
+    /// remove the folder once they leave it empty, and `draft rm` removes
+    /// it with every change in it.
     pub fn forget_frit(&self, name: &str, frit: &str) -> Result<(), Fail> {
         let dir = self.frits_path(name)?;
         let frit = frit_name(frit)?;
@@ -475,7 +544,7 @@ impl Store {
         remove(&dir.join(format!("{frit}.removed")))
     }
 
-    /// Drops every font set change of the draft `name`, as `revert`, `new`
+    /// Drops every font set change of the draft `name`, as `draft new`
     /// and `draft rm` do: deletes its folder.
     pub fn drop_frits(&self, name: &str) -> Result<(), Fail> {
         let dir = self.frits_path(name)?;
@@ -547,6 +616,7 @@ impl Store {
         let mut settings = Settings {
             draft: None,
             history: HISTORY_DEFAULT,
+            fonts: FontVisibility::default(),
         };
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else {
@@ -555,6 +625,15 @@ impl Store {
             let value = value.trim();
             match key.trim() {
                 "draft" if valid_name(value) => settings.draft = Some(value.to_owned()),
+                "hidden-font" if !value.is_empty() => {
+                    settings.fonts.hidden.insert(family_key(value));
+                }
+                "always-show-font" => {
+                    let families = settings.fonts.always_show.get_or_insert_default();
+                    if !value.is_empty() {
+                        families.insert(family_key(value));
+                    }
+                }
                 "history" => {
                     if let Ok(n) = value.parse::<usize>() {
                         settings.history = n;
@@ -570,14 +649,38 @@ impl Store {
     /// it, keeping every other line.
     pub fn set_current(&self, name: Option<&str>) -> Result<(), Fail> {
         let name = name.map(named).transpose()?;
-        let text = read(&self.settings_path())?.unwrap_or_default();
-        let mut lines: Vec<String> = text
+        self.update_settings(
+            |key, _| key == "draft",
+            name.map(|name| format!("draft = {name}")),
+        )
+    }
+
+    /// Changes one family, keeping any others another run has hidden.
+    pub(crate) fn set_font_hidden(&self, name: &str, hidden: bool) -> Result<(), Fail> {
+        let wanted = family_key(name);
+        self.update_settings(
+            |key, value| key == "hidden-font" && family_key(value) == wanted,
+            hidden.then(|| format!("hidden-font = {name}")), // not on screen: a vtium-config.conf line
+        )
+    }
+
+    /// Replaces only the matching lines, preserving comments and unknown keys.
+    fn update_settings(
+        &self,
+        matches: impl Fn(&str, &str) -> bool,
+        replacement: Option<String>,
+    ) -> Result<(), Fail> {
+        let text = read(&self.settings_path())?
+            .unwrap_or_else(|| "always-show-font = @shipped\n".to_owned()); // not on screen: a vtium-config.conf line
+        let mut lines: Vec<&str> = text
             .lines()
-            .filter(|l| l.split_once('=').is_none_or(|(k, _)| k.trim() != "draft"))
-            .map(str::to_owned)
+            .filter(|l| {
+                l.split_once('=')
+                    .is_none_or(|(k, v)| !matches(k.trim(), v.trim()))
+            })
             .collect();
-        if let Some(name) = name {
-            lines.insert(0, format!("draft = {name}"));
+        if let Some(line) = &replacement {
+            lines.insert(0, line);
         }
         let mut out = lines.join("\n");
         if !out.is_empty() {
@@ -618,6 +721,49 @@ impl Store {
         Ok(name)
     }
 
+    /// The file beside the draft `name` that keeps its undo steps,
+    /// `NAME.undo` ([`crate::document::steps`]).
+    pub fn steps_path(&self, name: &str) -> Result<PathBuf, Fail> {
+        Ok(self.drafts_dir().join(format!("{}.undo", named(name)?)))
+    }
+
+    /// The text of the draft `name`'s undo steps, `None` when it keeps
+    /// none. A file larger than the steps file keeps is refused.
+    pub fn read_steps(&self, name: &str) -> Result<Option<String>, Fail> {
+        use std::io::Read;
+        let path = self.steps_path(name)?;
+        let fail = |e: std::io::Error| Fail::File(format!("{}: {e}", path.display()));
+        let file = match std::fs::File::open(&path) {
+            Ok(f) => f,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(fail(e)),
+        };
+        let max = crate::document::steps::STEPS_MAX;
+        let mut bytes = Vec::new();
+        file.take(u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1))
+            .read_to_end(&mut bytes)
+            .map_err(fail)?;
+        if bytes.len() > max {
+            return Err(Fail::File(crate::words::too_large(
+                &path.display().to_string(),
+                u64::try_from(max).unwrap_or(u64::MAX),
+            )));
+        }
+        String::from_utf8(bytes)
+            .map(Some)
+            .map_err(|_| Fail::File(crate::words::not_utf8(&path.display().to_string())))
+    }
+
+    /// Keeps `text` as the draft `name`'s undo steps, or with `None`
+    /// removes the file, which ends them.
+    pub fn write_steps(&self, name: &str, text: Option<&str>) -> Result<(), Fail> {
+        let path = self.steps_path(name)?;
+        match text {
+            Some(text) => write(&path, text),
+            None => remove(&path),
+        }
+    }
+
     /// The draft `name`'s text, `None` when it does not exist.
     pub fn read_draft(&self, name: &str) -> Result<Option<String>, Fail> {
         read(&self.draft_path(name)?)
@@ -627,12 +773,14 @@ impl Store {
         write(&self.draft_path(name)?, text)
     }
 
-    /// Removes the draft `name`, its changes to the active resources, its
-    /// font set folder, its color scheme folder and its base, the base's
-    /// text with it.
+    /// Removes the draft `name`, its changes to the active resources and
+    /// the record of which a pick made, its undo steps, its font set folder, its color scheme folder and its
+    /// base, the base's text with it.
     pub fn remove_draft(&self, name: &str) -> Result<(), Fail> {
         remove(&self.draft_path(name)?)?;
         remove(&self.batch_path(name)?)?;
+        remove(&self.picked_path(name)?)?;
+        remove(&self.steps_path(name)?)?;
         self.drop_frits(name)?;
         self.drop_schemes(name)?;
         remove(&self.base_text_path(name)?)?;
@@ -640,8 +788,8 @@ impl Store {
     }
 
     /// Renames the draft `name` to `new`, with its changes to the active
-    /// resources, its font set folder, its color scheme folder and its
-    /// base, and keeps it current when it was. It refuses a name another
+    /// resources and the record of which a pick made, its undo steps, its font set folder, its color scheme
+    /// folder and its base, and keeps it current when it was. It refuses a name another
     /// draft has, since vtium-config never overwrites a draft, and a draft
     /// that does not exist. The files beside the draft move first and the
     /// draft's own file last, so a draft is never listed under the new name
@@ -662,6 +810,8 @@ impl Store {
         }
         let moves = [
             (self.batch_path(name)?, self.batch_path(new)?),
+            (self.picked_path(name)?, self.picked_path(new)?),
+            (self.steps_path(name)?, self.steps_path(new)?),
             (self.frits_path(name)?, self.frits_path(new)?),
             (self.schemes_path(name)?, self.schemes_path(new)?),
             (self.base_text_path(name)?, self.base_text_path(new)?),
@@ -790,14 +940,15 @@ impl Store {
     }
 
     /// Saves `replaced`, the file at `target` that an install of the draft
-    /// `draft` replaced, as the draft's next `DRAFT-N.conf`, with
-    /// `DRAFT-N.target` naming `target`, then removes the oldest files of
-    /// `target`'s history past `keep`. Returns the saved file's path.
+    /// `draft` replaces, as the draft's next `DRAFT-N.conf`, with
+    /// `DRAFT-N.target` naming `target`. Returns the saved file's path. The
+    /// install keeps it before it writes anything, and once the install
+    /// has written the files, [`Store::prune_history`] removes the oldest
+    /// past the number History keeps.
     pub fn save_history(
         &self,
         draft: &str,
         replaced: &str,
-        keep: usize,
         target: &Path,
     ) -> Result<PathBuf, Fail> {
         let history = self.history()?;
@@ -817,11 +968,24 @@ impl Store {
             &format!("{}\n", named.display()),
         )?;
         write(&path, replaced)?;
+        Ok(path)
+    }
+
+    /// Removes the oldest files of `target`'s history past `keep`.
+    pub fn prune_history(&self, target: &Path, keep: usize) -> Result<(), Fail> {
         for old in self.history_of(target)?.iter().skip(keep) {
             remove(&old.path)?;
             remove(&old.path.with_extension(TARGET))?;
         }
-        Ok(path)
+        Ok(())
+    }
+
+    /// Removes the file at `path` that [`Store::save_history`] saved, with the
+    /// file beside it that names its target, for an install that then
+    /// replaced nothing.
+    pub fn drop_snapshot(&self, path: &Path) -> Result<(), Fail> {
+        remove(&path.with_extension(TARGET))?;
+        remove(path)
     }
 }
 
@@ -957,7 +1121,7 @@ mod tests {
             );
             assert_eq!(
                 store
-                    .save_history(bad, "x", 10, Path::new("/etc/vtium/vtium.conf"))
+                    .save_history(bad, "x", Path::new("/etc/vtium/vtium.conf"))
                     .map_err(|f| f.code()),
                 Err(2),
                 "{bad:?}"

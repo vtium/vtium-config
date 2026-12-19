@@ -1,12 +1,12 @@
-== map machine, 100×30: flow.maker (keys: Alt-O e Esc Enter)
+== map machine, 100×30: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
                                                                                                     
- ADD A DISPLAY   Which displays should this include?                                                
+ ADD A DISPLAY Which displays should this route include?                                            
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
-   ○ This monitor    one monitor by its EDID, on any port                                           
+   ○ This display    one display by its EDID, on any port                                           
    ○ Connector       the display on one connector, such as HDMI-A-1                                 
    ○ Hub port        the display on one port of a DisplayPort hub                                   
    ○ Graphics card   every display on one graphics card                                             
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                       [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,16 +59,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
-== map machine, 80×25: flow.maker (keys: Alt-O e Esc Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+== map machine, 80×25: flow.maker (keys: e Esc Enter)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 
                                                                                 
- ADD A DISPLAY   Which displays should this include?                            
+ ADD A DISPLAY Which displays should this route include?                        
    ○ All displays    every display, connected now or later                      
    OR CHOOSE BY                                                                 
-   ○ This monitor    one monitor by its EDID, on any port                       
+   ○ This display    one display by its EDID, on any port                       
    ○ Connector       the display on one connector, such as HDMI-A-1             
    ○ Hub port        the display on one port of a DisplayPort hub               
    ○ Graphics card   every display on one graphics card                         
@@ -85,9 +85,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find   [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 ........bbbbbbb.................................................................
 ................................................................................
@@ -111,16 +111,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr
-== large machine, 100×30: flow.maker (keys: Alt-O e Esc Enter)
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
+== large machine, 100×30: flow.maker (keys: e Esc Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
                                                                                                     
- ADD A DISPLAY   Which displays should this include?                                                
+ ADD A DISPLAY Which displays should this route include?                                            
    ○ All displays    every display, connected now or later                                          
    OR CHOOSE BY                                                                                     
-   ○ This monitor    one monitor by its EDID, on any port                                           
+   ○ This display    one display by its EDID, on any port                                           
    ○ Connector       the display on one connector, such as HDMI-A-1                                 
    ○ Hub port        the display on one port of a DisplayPort hub                                   
    ○ Graphics card   every display on one graphics card                                             
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                       [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,16 +173,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbrrrrrr
-== large machine, 80×25: flow.maker (keys: Alt-O e Esc Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+== large machine, 80×25: flow.maker (keys: e Esc Enter)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 
                                                                                 
- ADD A DISPLAY   Which displays should this include?                            
+ ADD A DISPLAY Which displays should this route include?                        
    ○ All displays    every display, connected now or later                      
    OR CHOOSE BY                                                                 
-   ○ This monitor    one monitor by its EDID, on any port                       
+   ○ This display    one display by its EDID, on any port                       
    ○ Connector       the display on one connector, such as HDMI-A-1             
    ○ Hub port        the display on one port of a DisplayPort hub               
    ○ Graphics card   every display on one graphics card                         
@@ -199,9 +199,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find   [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More    [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 ........bbbbbbb.................................................................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

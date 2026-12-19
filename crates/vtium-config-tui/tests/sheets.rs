@@ -374,6 +374,40 @@ fn f1_opens_the_full_text_behind_the_highlighted_line_else_every_key() {
     assert!(text(&app).contains("It covers Latin, Greek and Cyrillic"));
 }
 
+/// F1's list of the keys that work everywhere says what q does as the
+/// quit question does it: with changes not saved, `[s]` saves them and
+/// quits, `[q]` drops them and quits, and `[Esc]` goes back.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 7:
+///   the question offers Save now, Quit and discard, and Go back.
+#[test]
+fn f1_says_that_q_asks_to_save_the_changes_or_drop_them() {
+    let (mut app, ..) = app(Machine::Map);
+    press(&mut app, plain(Code::F(1)));
+    // each screen of the list as one line of words, without the box
+    let mut seen = Vec::new();
+    for _ in 0..10 {
+        let words: Vec<String> = text(&app)
+            .lines()
+            .map(|row| row.trim_matches(|c: char| c == '│' || c.is_whitespace()))
+            .flat_map(|row| {
+                row.split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        seen.push(words.join(" "));
+        press(&mut app, plain(Code::PageDown));
+    }
+    let q = "[s] saves them and then quits, [q] drops them and quits, and [Esc] goes back.";
+    assert!(seen.iter().any(|s| s.contains(q)), "{seen:#?}");
+    assert!(
+        !seen.iter().any(|s| s.contains("the draft keeps them")),
+        "{seen:#?}"
+    );
+}
+
 #[test]
 fn f1_wraps_a_full_text_between_its_words_inside_its_box() {
     for size in SIZES {
@@ -444,6 +478,7 @@ fn problem(stops: bool, tab: &'static str, place: &str, line: &str) -> Problem {
         more: None,
         goes: Goes::Item { tab, item: Some(1) },
         fix: Fix::new(Kind::ConfLine),
+        key: Kind::ConfLine.label().to_owned(),
     }
 }
 
@@ -483,7 +518,7 @@ fn the_problems_list_puts_a_stop_first_then_the_warnings_in_tab_order() {
 }
 
 #[test]
-fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
+fn f_and_enter_on_a_problem_choose_its_fix() {
     let enter = Key::plain(Code::Enter);
     let f = Key::char('f');
     for (key, id) in [(&enter, "enter.layer.problems"), (&f, "f.layer.problems")] {
@@ -505,7 +540,7 @@ fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
 }
 
 #[test]
-fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
+fn f_on_a_missing_font_opens_looks() {
     let (mut app, ..) = app_over(checked(Machine::Map), (100, 30), true);
     press(&mut app, Key::alt('p'));
     let shared_problems = listed(&app);
@@ -514,9 +549,8 @@ fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
         "the check found the font set's line"
     );
     press(&mut app, Key::char('f'));
-    assert!(app.nav().sheets().is_empty(), "the fix starts from a tab");
-    assert_eq!(app.take_fix(), Some(shared_problems[0].fix.clone()));
-    assert_eq!(app.take_fix(), None, "the loop takes a fix once");
+    assert!(app.nav().sheets().is_empty());
+    assert_eq!(app.node(), "looks");
 }
 
 #[test]
@@ -525,7 +559,7 @@ fn alt_p_opens_the_problems_list_and_esc_closes_it() {
         let (mut app, ..) = app(machine);
         press(&mut app, Key::alt('p'));
         assert_eq!(app.node(), "any.problems");
-        assert!(text(&app).contains("No problems listed"), "{}", text(&app));
+        assert!(text(&app).contains(words::NOT_CHECKED), "{}", text(&app));
         press(&mut app, plain(Code::Escape));
         assert_eq!(app.node(), "fonts");
     }
@@ -606,9 +640,11 @@ fn the_problems_list_lists_what_the_check_found_by_its_line_of_vtium_conf() {
             // the check names what is missing; the screen adds what to do,
             // with the package that installs the font
             assert!(
-                p.more.as_deref().is_some_and(|m| m.ends_with(
-                    "To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
-                )),
+                p.more.as_deref().is_some_and(|m| m.ends_with(&format!(
+                    "{} {}",
+                    vtium_config_core::packages::words::MAKE_AVAILABLE,
+                    vtium_config_core::packages::words::install("ttf-jetbrains-mono")
+                ))),
                 "{:?}",
                 p.more
             );
@@ -633,10 +669,50 @@ fn a_change_takes_the_check_s_findings_off_until_the_check_runs_again() {
     press(&mut app, Key::alt('p'));
     assert!(listed(&app).is_empty());
     assert!(
-        common::text(&app).contains("the check has not run on the configuration as it is now"),
+        common::text(&app).contains(words::NOT_CHECKED),
         "{}",
         common::text(&app)
     );
+}
+
+/// A problem in a file vtium-config does not edit has no place to go to:
+/// `[f]` on it, as its line says, shows the whole problem, as F1 does,
+/// with the file it names.
+#[test]
+fn f_on_a_problem_in_another_file_shows_the_whole_problem() {
+    let mut shared = Machine::Map.shared();
+    let shown = std::path::PathBuf::from("/etc/vtium/vtium.conf");
+    shared.checked(
+        vtium_config_core::drafts::Checked {
+            verdict: vtium_config_core::drafts::Verdict::Failed,
+            problems: vec![
+                "/etc/vtium/looks/amber.vtlook:3: The shader amber.glsl is not there.".to_owned(),
+            ],
+            notes: Vec::new(),
+        },
+        shown,
+    );
+    let (mut app, ..) = app_over(shared, (100, 30), true);
+    press(&mut app, Key::alt('p'));
+    let problems = listed(&app);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(problems[0].fix.kind, Kind::OtherFile);
+    assert!(
+        text(&app).contains(&format!(
+            "[f] {}",
+            vtium_config_core::fixes::words::SHOW_WHOLE
+        )),
+        "{}",
+        text(&app)
+    );
+    keys(&mut app, &["f"]);
+    assert_eq!(app.node(), "any.about", "{}", text(&app));
+    let screen = text(&app);
+    assert!(screen.contains("amber.vtlook"), "{screen}");
+    assert!(screen.contains("The shader amber.glsl"), "{screen}");
+    // Esc goes back to the list
+    keys(&mut app, &["Esc"]);
+    assert_eq!(app.node(), "any.problems");
 }
 
 #[test]
@@ -663,14 +739,14 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         lines,
         [
             (
-                "1 font the configuration uses is not active",
+                vtium_config_tui::sheets::words::inactive_line(1).as_str(),
                 &Goes::Item {
                     tab: "fonts",
                     item: None
                 }
             ),
             (
-                "NotoColorEmoji.ttf cannot be activated: it fails the trust rule.",
+                words::fails_trust("NotoColorEmoji.ttf").as_str(),
                 &Goes::Item {
                     tab: "fonts",
                     item: None
@@ -692,8 +768,14 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
     let fixes: Vec<Kind> = problems.iter().map(|p| p.fix.kind).collect();
     assert_eq!(fixes, [Kind::FontsNotActive, Kind::FontFailsTrust]);
     keys(&mut app, &["Up", "Enter"]);
-    assert_eq!(app.take_fix(), Some(Fix::new(Kind::FontsNotActive)));
-    assert_eq!(app.node(), "fonts", "the fix starts from the tab");
+    assert!(app.shared().fonts.used().to_activate().is_empty());
+    assert_eq!(app.node(), "fonts");
+    keys(&mut app, &["Alt-P", "Enter"]);
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(vtium_config_core::fixes::words::FAILS_TRUST)
+    );
 }
 
 // File › New….
@@ -762,7 +844,7 @@ fn new_refuses_a_name_another_configuration_has() {
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "any.new");
     assert_eq!(app.shared().document().name(), "lab");
-    assert!(text(&app).contains("lab-03 is taken"));
+    assert!(text(&app).contains(&words::taken("lab-03")));
     press(&mut app, plain(Code::Escape));
     assert_eq!(app.node(), "fonts");
 }
@@ -780,7 +862,7 @@ fn file_open_opens_the_one_chosen_and_keeps_the_one_open() {
     assert_eq!(app.node(), "fonts", "the menu closed");
     assert_eq!(
         message(&app).as_deref(),
-        Some("Opened lab-01. lab keeps its 1 change, not saved.")
+        Some(words::opened("lab-01", "lab", 1).as_str())
     );
     keys(&mut app, &["Alt-F", "o"]);
     assert!(text(&app).contains("✓ lab-01"), "the one open is marked");
@@ -807,13 +889,20 @@ fn manage_never_deletes_the_open_configuration_and_never_touches_etc() {
         for key in ["d", "Delete"] {
             keys(&mut app, &[key]);
             assert_eq!(app.node(), "any.menu.file.manage", "{key} asks nothing");
-            assert!(text(&app).contains("open another first"), "{key}");
+            // the note's first sentence, which the sheet's width shows whole
+            let note = vtium_config_core::document::desk::words::open_now(&open);
+            let (why, _) = note.split_once(". ").expect("two sentences");
+            assert!(text(&app).contains(why), "{key}");
         }
         assert_eq!(app.shared().documents.desk().configurations(), kept);
         if machine == Machine::Large {
             keys(&mut app, &["Down", "d"]);
             assert_eq!(app.node(), "any.question.confirm");
-            assert!(text(&app).contains("/etc is untouched"), "{}", text(&app));
+            let asked = text(&app);
+            assert!(
+                (0..4).any(|n| asked.contains(&words::delete("lab-01", n))),
+                "{asked}"
+            );
             press(&mut app, Key::char('y'));
             assert_eq!(app.node(), "any.menu.file.manage", "the sheet stays");
             let names = app
@@ -1004,7 +1093,7 @@ fn the_problems_screen_with_none_at_both_sizes_with_both_fixtures() {
         &|app| {
             press(app, Key::alt('p'));
         },
-        &["Problems", "No problems", "[Esc] Close"],
+        &["Problems", words::NOT_CHECKED, "[Esc] Close"],
     );
 }
 
@@ -1018,7 +1107,7 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
                 area,
                 Options {
                     search_rows: 0,
-                    message: false,
+                    message: 0,
                 },
             );
             let mut list = vec![inactive_fonts(1)];
@@ -1039,9 +1128,7 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
                 "1 stops Save",
                 words::STOP_HEADING,
                 words::WARN_HEADING,
-                "Looks › big",
-                words::FIX_BUTTON,
-                "Problems that stop Save come first",
+                &format!("[f] {}", Kind::ConfLine.label()),
             ],
             &mut out,
         );
@@ -1060,7 +1147,7 @@ fn file_new_at_both_sizes_with_both_fixtures() {
         &[
             words::NEW_TITLE,
             "kiosk-test",
-            "from what is saved",
+            words::FROM_SAVED,
             "[Enter] Make",
         ],
     );
@@ -1068,6 +1155,9 @@ fn file_new_at_both_sizes_with_both_fixtures() {
 
 #[test]
 fn manage_configurations_at_both_sizes_with_both_fixtures() {
+    // the start of the note on the open configuration, before its name
+    let note = vtium_config_core::document::desk::words::open_now("\0");
+    let (refused, _) = note.split_once('\0').expect("the name's place");
     screens(
         "sheets-manage",
         &|app| {
@@ -1077,7 +1167,7 @@ fn manage_configurations_at_both_sizes_with_both_fixtures() {
         &[
             words::MANAGE_TITLE,
             words::OPEN_NOW,
-            "open another first",
+            refused,
             "[Del] Delete…",
         ],
     );
@@ -1114,7 +1204,7 @@ fn manage_s_delete_question_at_both_sizes() {
             size,
             &draw(&color),
             &draw(&mono),
-            &["Delete lab-01?", "[y] Yes"],
+            &[&words::delete("lab-01", 1), "[y] Yes"],
             &mut out,
         );
     }

@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 108  [PgUp] [PgDn]                                   
+ Help                │ Looks  lines 1 to 24 of 123  [PgUp] [PgDn]                                   
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
   Looks              │ highlighted look, font set, color scheme or pointer theme. This node is the  
-  Flow               │ list while a look or a font set is highlighted                               
-  Settings           │                                                                              
-  Help               │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
-  Menus and Save     │            pointer theme, opens its detail.                                  
-  Mouse              │   [n]      Among the looks, makes a new look and lets you type its name.     
-  Commands           │            Among the font sets, opens the form for a new font set.           
-  About              │            Add a look.                                                       
+  Flow               │ list while a look or a font set is highlighted. On a look, press [s] to show 
+  Settings           │ or hide its test card.                                                       
+  Help               │                                                                              
+  Menus and Save     │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
+  Mouse              │            pointer theme, opens its detail.                                  
+  Commands           │   [n]      Among the looks, makes a new look and lets you type its name.     
+  About              │            Among the font sets, opens the form for a new font set.           
+                     │            Add a look.                                                       
                      │            On the command line: vtium-config look add                        
-                     │            Make a font set from fonts, in your draft.                        
+                     │            Create a font set in your draft from the specified fonts.         
                      │            On the command line: vtium-config new-frit                        
                      │   [r]      On a look of your own, asks whether to remove it. On a built-in   
                      │            look, says that it stays. On a font set, marks it for removal at  
                      │            the next save, or takes the mark back.                            
                      │            Delete a look.                                                    
                      │            On the command line: vtium-config look rm                         
-                     │            Remove a font set, in your draft.                                 
+                     │            Remove a font set from your draft.                                
                      │            On the command line: vtium-config remove-frit                     
-                     │   [e]      On a font set of your own, opens the form for a new font set      
-                     │            filled in with its roles, read from its file. [Enter] on the      
-                     │            form's last row writes the changed font set into the              
-                     │            configuration as one change. On a font set that ships with vtium, 
+                     │   [e]      On a font set of your own, opens the font set's form, filled in   
+                     │            with its roles from its file. [Enter] on the form's last row      
+                     │            writes the changed font set into the configuration as one change. 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -37,6 +37,7 @@
 ....................................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .........................bbbbbbb....................................................................
@@ -55,45 +56,45 @@
 ....................................................................................................
 ....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 137  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 159  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
   Looks           │ list, with a preview of the highlighted look, font set,     
   Flow            │ color scheme or pointer theme. This node is the list while  
-  Settings        │ a look or a font set is highlighted                         
-  Help            │                                                             
-  Menus and Save  │   [Enter]  On a look, opens its card. On a font set, a      
-  Mouse           │            color scheme or a pointer theme, opens its       
-  Commands        │            detail.                                          
-  About           │   [n]      Among the looks, makes a new look and lets you   
+  Settings        │ a look or a font set is highlighted. On a look, press [s]   
+  Help            │ to show or hide its test card.                              
+  Menus and Save  │                                                             
+  Mouse           │   [Enter]  On a look, opens its card. On a font set, a      
+  Commands        │            color scheme or a pointer theme, opens its       
+  About           │            detail.                                          
+                  │   [n]      Among the looks, makes a new look and lets you   
                   │            type its name. Among the font sets, opens the    
                   │            form for a new font set.                         
                   │            Add a look.                                      
                   │            On the command line: vtium-config look add       
-                  │            Make a font set from fonts, in your draft.       
+                  │            Create a font set in your draft from the         
+                  │            specified fonts.                                 
                   │            On the command line: vtium-config new-frit       
                   │   [r]      On a look of your own, asks whether to remove    
-                  │            it. On a built-in look, says that it stays. On a 
-                  │            font set, marks it for removal at the next save, 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbb........................bbbbbbbbbbbbb..................
 ................................................................................
 ................................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -107,40 +108,39 @@
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
 ......................bbb.......................................................
-................................................................................
-................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 108  [PgUp] [PgDn]                                   
+ Help                │ Looks  lines 1 to 24 of 123  [PgUp] [PgDn]                                   
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
   Looks              │ highlighted look, font set, color scheme or pointer theme. This node is the  
-  Flow               │ list while a look or a font set is highlighted                               
-  Settings           │                                                                              
-  Help               │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
-  Menus and Save     │            pointer theme, opens its detail.                                  
-  Mouse              │   [n]      Among the looks, makes a new look and lets you type its name.     
-  Commands           │            Among the font sets, opens the form for a new font set.           
-  About              │            Add a look.                                                       
+  Flow               │ list while a look or a font set is highlighted. On a look, press [s] to show 
+  Settings           │ or hide its test card.                                                       
+  Help               │                                                                              
+  Menus and Save     │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
+  Mouse              │            pointer theme, opens its detail.                                  
+  Commands           │   [n]      Among the looks, makes a new look and lets you type its name.     
+  About              │            Among the font sets, opens the form for a new font set.           
+                     │            Add a look.                                                       
                      │            On the command line: vtium-config look add                        
-                     │            Make a font set from fonts, in your draft.                        
+                     │            Create a font set in your draft from the specified fonts.         
                      │            On the command line: vtium-config new-frit                        
                      │   [r]      On a look of your own, asks whether to remove it. On a built-in   
                      │            look, says that it stays. On a font set, marks it for removal at  
                      │            the next save, or takes the mark back.                            
                      │            Delete a look.                                                    
                      │            On the command line: vtium-config look rm                         
-                     │            Remove a font set, in your draft.                                 
+                     │            Remove a font set from your draft.                                
                      │            On the command line: vtium-config remove-frit                     
-                     │   [e]      On a font set of your own, opens the form for a new font set      
-                     │            filled in with its roles, read from its file. [Enter] on the      
-                     │            form's last row writes the changed font set into the              
-                     │            configuration as one change. On a font set that ships with vtium, 
+                     │   [e]      On a font set of your own, opens the font set's form, filled in   
+                     │            with its roles from its file. [Enter] on the form's last row      
+                     │            writes the changed font set into the configuration as one change. 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -151,6 +151,7 @@
 ....................................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .........................bbbbbbb....................................................................
@@ -172,42 +173,42 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 137  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 159  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
   Looks           │ list, with a preview of the highlighted look, font set,     
   Flow            │ color scheme or pointer theme. This node is the list while  
-  Settings        │ a look or a font set is highlighted                         
-  Help            │                                                             
-  Menus and Save  │   [Enter]  On a look, opens its card. On a font set, a      
-  Mouse           │            color scheme or a pointer theme, opens its       
-  Commands        │            detail.                                          
-  About           │   [n]      Among the looks, makes a new look and lets you   
+  Settings        │ a look or a font set is highlighted. On a look, press [s]   
+  Help            │ to show or hide its test card.                              
+  Menus and Save  │                                                             
+  Mouse           │   [Enter]  On a look, opens its card. On a font set, a      
+  Commands        │            color scheme or a pointer theme, opens its       
+  About           │            detail.                                          
+                  │   [n]      Among the looks, makes a new look and lets you   
                   │            type its name. Among the font sets, opens the    
                   │            form for a new font set.                         
                   │            Add a look.                                      
                   │            On the command line: vtium-config look add       
-                  │            Make a font set from fonts, in your draft.       
+                  │            Create a font set in your draft from the         
+                  │            specified fonts.                                 
                   │            On the command line: vtium-config new-frit       
                   │   [r]      On a look of your own, asks whether to remove    
-                  │            it. On a built-in look, says that it stays. On a 
-                  │            font set, marks it for removal at the next save, 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B...B........rXrrrr...............
+.B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
 .bbbb...............bbbbb........................bbbbbbbbbbbbb..................
 ................................................................................
 ................................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrr..............................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -221,8 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
 ......................bbb.......................................................
-................................................................................
-................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
