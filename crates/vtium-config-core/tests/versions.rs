@@ -550,3 +550,92 @@ fn history_lists_only_the_versions_of_the_open_vtium_conf() {
         .collect();
     assert_eq!(listed, [("desk".to_owned(), BASE.to_owned())]);
 }
+
+/// The command changes the draft after Save hands off the install and before the install returns.
+fn change_during_save(test: &str, edit: Edit) -> Documents {
+    let (paths, store) = machine(test, BASE);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let open = || {
+        Documents::new(
+            OnDisk::open(&session).expect("opened"),
+            Box::new(OnDisk::new(store.clone(), session.installed_path())),
+        )
+    };
+    let mut docs = open();
+    docs.change(Change::new("font-size = 11", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    let name = docs.document().name();
+    open()
+        .change(Change::new("command", edit))
+        .expect("command");
+    std::fs::write(session.installed_path(), MINE).expect("installed");
+    session
+        .finish(
+            name,
+            MINE,
+            &docs.document().content().active,
+            None,
+            &mut Vec::new(),
+        )
+        .expect("recorded");
+    docs.saved(OnDisk::installed(&session).expect("installed files"));
+    docs
+}
+
+#[test]
+fn a_command_during_save_keeps_its_text_and_undo_step() {
+    let mut docs = change_during_save("concurrent-text", Edit::Text(SAME_LINE.to_owned()));
+    assert_eq!(docs.read_again(), None);
+    assert_eq!(docs.document().text(), SAME_LINE);
+    assert_eq!(docs.document().count(), 1);
+    let name = docs.document().name().to_owned();
+    docs.change(Change::new(
+        "activate",
+        Edit::Active {
+            path: "/fonts/foo.ttf".into(),
+            change: Some(batch::Change::Activate),
+        },
+    ))
+    .expect("edited");
+    assert_eq!(
+        docs.desk().read(&name).expect("read").expect("draft").text,
+        SAME_LINE
+    );
+    docs.undo().expect("activation undone");
+    docs.undo().expect("command undone");
+    assert_eq!(docs.document().text(), MINE);
+    assert_eq!(docs.document().content().base, Base::of(Some(MINE)));
+    assert_eq!(docs.document().count(), 0);
+}
+
+#[test]
+fn a_font_added_during_save_still_needs_installing_and_activating() {
+    let source = PathBuf::from("/home/user/.fonts/Foo.ttf");
+    let target = PathBuf::from("/usr/local/share/fonts/Foo.ttf");
+    let edit = Edit::All(vec![
+        Edit::Install {
+            source: source.clone(),
+            target: Some(target.clone()),
+        },
+        Edit::Active {
+            path: target.clone(),
+            change: Some(batch::Change::Activate),
+        },
+    ]);
+    let mut docs = change_during_save("concurrent-font", edit);
+    let draft = docs
+        .desk()
+        .read(docs.document().name())
+        .expect("read")
+        .expect("draft");
+    assert_eq!(draft.active.install_of(&source), Some(target.as_path()));
+    assert_eq!(draft.active.get(&target), Some(batch::Change::Activate));
+    assert_eq!(docs.read_again(), None);
+    assert_eq!(docs.document().content(), &draft);
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.undo().expect("undone").as_deref(), Some("command"));
+    assert_eq!(docs.document().count(), 0);
+}

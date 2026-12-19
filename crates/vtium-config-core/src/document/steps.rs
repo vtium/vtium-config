@@ -22,6 +22,7 @@
 //! - The UI spec's rules on every screen, rule 9 (docs/design-notes/vtium-config/ui-spec/every-screen.md): `vtium-config undo` and `redo`, once the draft keeps its undo steps beside it.
 //! - ADR-1403 D8, "vtium-config's store: drafts and the library": the files a draft keeps beside it.
 
+use std::collections::VecDeque;
 use std::path::Path;
 
 use super::undo::History;
@@ -38,30 +39,56 @@ pub const STEPS_MAX: usize = 4 << 20;
 /// `history`, its oldest steps forgotten until the text fits in
 /// [`STEPS_MAX`] bytes.
 pub fn text(history: &History, draft: &str) -> String {
-    let mut history = history.clone();
-    loop {
-        let out = write(&history, draft);
-        if out.len() <= STEPS_MAX || !history.forget_oldest() {
+    let header = |made, fork| format!("{FIRST}\nmade {made}\nfork {fork}\n"); // not on screen: the first three records of the steps file
+    let mut out = header(0, 0);
+    // With no steps left, every unsaved change needs its name. As steps fit, each unsaved step replaces the last such name.
+    let mut lost = String::new();
+    let mut starts = Vec::new();
+    for name in history.unsaved() {
+        starts.push(lost.len());
+        record(&mut lost, "lost", &name);
+        if out.len().saturating_add(lost.len()) > STEPS_MAX {
+            // Even the names exceed the limit. An empty history makes the next reader count changes from the draft.
             return out;
         }
     }
-}
-
-/// The text of `history`'s file, whatever its length.
-fn write(history: &History, draft: &str) -> String {
-    let mut out = format!("{FIRST}\n");
-    let (steps, made, fork, lost) = history.parts();
-    out.push_str(&format!("made {made}\nfork {fork}\n")); // not on screen: two records of a draft's NAME.undo file
-    for name in lost {
-        record(&mut out, "lost", name);
+    // Try steps in the reverse of the order they would be dropped. Redo keeps its nearest steps first, then Undo keeps its newest.
+    let steps = history.steps().iter().enumerate();
+    let redo = steps.clone().skip(history.made());
+    let undo = steps.take(history.made()).rev();
+    let mut kept = VecDeque::new();
+    let mut bytes = 0usize;
+    let (mut made, mut fork) = (0usize, 0usize);
+    for (at, step) in redo.chain(undo) {
+        let mut line = String::new();
+        record(&mut line, "step", &step.name);
+        line.push_str("before\n");
+        content(&mut line, &step.before, draft);
+        line.push_str("after\n");
+        content(&mut line, &step.after, draft);
+        if at < history.made() {
+            made = made.saturating_add(1);
+        }
+        if at < history.fork() {
+            fork = fork.saturating_add(1);
+        }
+        let remaining = history.away().saturating_sub(made.abs_diff(fork));
+        let names = starts.get(remaining).copied().unwrap_or(lost.len());
+        bytes = bytes.saturating_add(line.len());
+        let next = header(made, fork);
+        if next.len().saturating_add(names).saturating_add(bytes) > STEPS_MAX {
+            break;
+        }
+        lost.truncate(names);
+        out = next;
+        if at >= history.made() {
+            kept.push_back(line);
+        } else {
+            kept.push_front(line);
+        }
     }
-    for step in steps {
-        record(&mut out, "step", &step.name);
-        out.push_str("before\n");
-        content(&mut out, &step.before, draft);
-        out.push_str("after\n");
-        content(&mut out, &step.after, draft);
-    }
+    out.push_str(&lost);
+    out.extend(kept);
     out
 }
 
@@ -74,6 +101,8 @@ fn record(out: &mut String, key: &str, text: &str) {
 
 /// Writes the records of what the draft `draft` holds in `c`.
 fn content(out: &mut String, c: &Content, draft: &str) {
+    #[cfg(test)]
+    tests::CONTENTS.with(|n| n.set(n.get().saturating_add(1)));
     record(out, "text", &c.text);
     for (name, text) in &c.font_sets.kept {
         record(out, "font-set", &format!("{name}\n{text}"));
@@ -209,6 +238,48 @@ mod tests {
 
     use super::*;
     use crate::batch::Change;
+
+    thread_local! {
+        pub(super) static CONTENTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+
+    #[test]
+    fn trimming_writes_each_step_at_most_once() {
+        let mut h = History::default();
+        for n in 0..128 {
+            h.record(Step {
+                name: format!("step {n}"),
+                before: Content::default(),
+                after: Content {
+                    text: "x".repeat(STEPS_MAX / 64),
+                    ..Content::default()
+                },
+            });
+        }
+        h.saved_here();
+        for _ in 0..96 {
+            h.back();
+        }
+        CONTENTS.with(|n| n.set(0));
+        let file = text(&h, "desk");
+        let writes = CONTENTS.with(std::cell::Cell::get);
+        assert_eq!(
+            writes, 128,
+            "63 steps fit and the next one exceeds the limit"
+        );
+        let kept = parse(&file).unwrap();
+        assert_eq!(kept.steps().len(), 63);
+        assert_eq!(kept.to_redo(), h.to_redo());
+        assert_eq!(kept.unsaved(), h.unsaved());
+    }
+
+    #[test]
+    fn even_a_list_of_lost_names_must_fit_the_file() {
+        let h = History::opened(vec!["x".repeat(STEPS_MAX)]);
+        let file = text(&h, "desk");
+        assert!(file.len() <= STEPS_MAX);
+        assert!(parse(&file).is_ok());
+    }
 
     fn content(text: &str) -> Content {
         let mut c = Content {

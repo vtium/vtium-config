@@ -1019,9 +1019,9 @@ impl Documents {
     /// schemes and active resources again in the same way, so an Undo
     /// after it opens again counts against the system as the save left
     /// it. Those steps keep their own base, the installed file their
-    /// configuration was made from, which the save did not change. The
-    /// privileged step has already written the draft as it stands after
-    /// the install, so this writes nothing.
+    /// configuration was made from, which the save did not change.
+    ///
+    /// Save writes the history only when the draft matches the saved document or a command's changes to it. The command's steps remain unsaved.
     ///
     /// References:
     /// - ADR-1403 D11, "Undo and redo": undo goes on past a Save, and what it brings back is then a change not saved.
@@ -1041,10 +1041,31 @@ impl Documents {
         self.history.saved_here();
         let mut content = self.open.content.clone();
         rebase(&mut content);
+        // Save updates the base and removes the changes it installed. Anything else on disk can belong to a command that ran during Save.
+        let mut keep = false;
+        if let Ok(Some(now)) = self.desk.read(&self.open.name) {
+            if now.holds_same(&content) || now.holds_same(&self.open.content) {
+                self.seen = Some(now);
+                keep = true;
+            } else if let Ok(Some(mut steps)) = self.desk.steps(&self.open.name) {
+                // A command that ran before the base changed recorded its steps against the previous installation.
+                if !steps.matches(&now) {
+                    steps.rebase(rebase);
+                }
+                if steps.matches(&now) && steps.saved_at(&content) {
+                    self.history = steps;
+                    self.seen = Some(now.clone());
+                    content = now;
+                    keep = true;
+                }
+            }
+        }
         self.open.installed = installed;
         self.open.set(content, self.history.away());
-        self.seen = self.desk.read(&self.open.name).ok().flatten();
-        self.keep_history();
+        // Leave an unrecognized draft and its steps for read_again. The next edit must still check them.
+        if keep {
+            self.keep_history();
+        }
         self.stamp = crate::stamp::next();
     }
 

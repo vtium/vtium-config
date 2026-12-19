@@ -85,7 +85,7 @@ fn an_install_reads_back_and_settles_with_the_draft() {
     changes.set_install(other.clone(), Some(copy.clone()));
     assert_eq!(changes.install_of(&mine), None);
     assert_eq!(changes.install_of(&other), Some(copy.as_path()));
-    changes.settle(&batch(&[]));
+    changes.settle(&changes.clone(), &batch(&[]));
     assert_eq!(changes.installs().count(), 0);
     let why =
         Changes::parse("install /home/u/.fonts/Mine.ttf\n", Path::new("d.batch")).unwrap_err();
@@ -129,7 +129,7 @@ fn the_changes_apply_to_the_installed_file_and_keep_its_other_lines() {
     same.set("/gone".into(), Some(Change::Deactivate));
     assert_eq!(applied(None, &fresh, &same), None);
     assert_eq!(applied(Some("/f/one\n"), &fresh, &same), None);
-    same.settle(&fresh.fresh);
+    same.settle(&same.clone(), &fresh.fresh);
     assert!(same.is_empty());
 }
 
