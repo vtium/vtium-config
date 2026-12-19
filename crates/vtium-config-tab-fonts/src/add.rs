@@ -32,8 +32,6 @@ use vtium_config_widgets::tab::Choices;
 use vtium_font_helper::describe::Face;
 
 use crate::facts::FactLine;
-use crate::layout::Panes;
-use crate::list::Sel;
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
 use crate::{Fonts, words};
@@ -269,22 +267,17 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
             _ => family,
         }
     };
-    let e = match tab.sel {
-        Sel::Node(id) => known.node_entry(id),
-        Sel::Item(item) => known.item_entry(item),
-        Sel::Active(item) => known.active_entry(item),
-        Sel::Filter | Sel::Activate | Sel::Hidden => None,
-    }
-    .ok_or_else(|| words::ADD_ON_GROUP.to_owned())?;
+    let e = tab
+        .sel_entry(known)
+        .ok_or_else(|| words::ADD_ON_GROUP.to_owned())?;
     match known.entry(e) {
         Some(Entry::Node(n)) if n.level == Level::Family => {
-            let name = vtium_config_widgets::canvas::printable(&n.name);
-            let files: Vec<_> = known
-                .tree
-                .under(&known.layout, e)
-                .into_iter()
-                .filter_map(one)
-                .collect();
+            let (name, indices) = match tab.selected_text(known) {
+                Some(row) => (&row.family.name, row.items.clone()),
+                None => (&n.name, known.tree.under(&known.layout, e)),
+            };
+            let name = vtium_config_widgets::canvas::printable(name);
+            let files: Vec<_> = indices.into_iter().filter_map(one).collect();
             if files.is_empty() {
                 Err(words::add_not_active(&name))
             } else {
@@ -335,7 +328,7 @@ pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// Where the question's list box goes: under the highlighted row of the
 /// list, or under the filter line where the row is not in sight.
 pub fn rect(tab: &Fonts, shared: &Shared, adding: &Adding) -> Rect {
-    let panes = Panes::of(tab.seen.get());
+    let panes = tab.panes(tab.seen.get());
     let area = Rect::new(
         panes.list.x,
         panes.list.y,

@@ -11,7 +11,7 @@
  Font sets                        │ Fonts          ○ 1 font missing                                 
    broken                         │                [Enter] says which and why                       
    latin1                         │                                                                 
-   minspec-16                     │ ┌ drawn in the console's current font ────────────────────────┐ 
+   minspec-16                     │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐ 
    proof           1 font missing │ │user@desk:~/notes$ ls -l                                     │ 
    tiny5                          │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │ 
  Color schemes                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │ 
@@ -73,7 +73,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
  Font sets                      │ Fonts          ○ 1 font missing               
    broken                       │                [Enter] says which and why     
    latin1                       │                                               
-   minspec-16                   │ ┌ drawn in the console's current font ──────┐ 
+   minspec-16                   │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐ 
    proof         1 font missing │ │user@desk:~/notes$ ls -l                   │ 
    tiny5                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
  Color schemes                  │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 
@@ -125,7 +125,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
    card3           1 font missing │ Fonts          ○ 1 font missing                                 
      13 pt proof                  │                [Enter] says which and why                       
    card4           1 font missing │                                                                 
-     14 pt proof                  │ ┌ drawn in the console's current font ────────────────────────┐ 
+     14 pt proof                  │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐ 
    card5           1 font missing │ │user@desk:~/notes$ ls -l                                     │ 
      10 pt proof                  │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │ 
    card6           1 font missing │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │ 
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card3         1 font missing │ Fonts          ○ 1 font missing               
      13 pt proof                │                [Enter] says which and why     
    card4         1 font missing │                                               
-     14 pt proof                │ ┌ drawn in the console's current font ──────┐ 
+     14 pt proof                │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐ 
    card5         1 font missing │ │user@desk:~/notes$ ls -l                   │ 
      10 pt proof                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│ 
    card6         1 font missing │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│ 

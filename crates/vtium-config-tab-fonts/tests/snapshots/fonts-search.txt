@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching mono              2 of 5 files │ Cullet Mono Regular                 
+ ▾ File types · matching mono                    2 of 5 files │ Cullet Mono Regular                 
  ○ not all active · workstation's fonts: 1 missing            │                                     
  ▾ Outline                        2 files · 2 active          │ file     cullet-mono.otf            
    ▾ Monospace                    2 files · 2 active          │ folder   /usr/share/vtium/fonts     
@@ -16,7 +16,7 @@
                                                               │ used by  no look                    
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching mono  2 of 5 files │ Cullet Mono Regular         
+ ▾ File types · matching mono        2 of 5 files │ Cullet Mono Regular         
  ○ not all active · workstation's fonts: 1 missing│                             
  ▾ Outline                2 files · 2 active      │ file     cullet-mono.otf    
    ▾ Monospace            2 files · 2 active      │ folder   /usr/share/vtium/… 
@@ -75,7 +75,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    JetBrains Mono         ✗ missing · big         │          Cyrillic           
   ─────────────────────────────────────────────── │ sizes    any                
  ▸ Active fonts           2 files                 │ state    ● active           
-┌ sample characters ────────────────────────────┐ │ trust    trusted            
+┌ Terminal  [s] Specialty ──────────────────────┐ │ trust    trusted            
 │                                               │ │ set by   the vtium-fonts    
 │                                               │ │          package activates  
 │                                               │ │          this resource.     
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching mono           0 of 3000 files │ [Enter] lists the filters           
+ ▾ File types · matching mono                 0 of 3000 files │ [Enter] Back to families            
  ○ not all active · lab's fonts: 1 missing                    │                                     
  No font family or file name matches mono.                    │                                     
  [Backspace] edits the pattern. [Esc] clears it.              │                                     
@@ -130,16 +130,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
  ? mono_                                      ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾ · matching m… 0 of 3000 files │ [Enter] lists the filters   
+ ▾ File types · matching mono     0 of 3000 files │ [Enter] Back to families    
  ○ not all active · lab's fonts: 1 missing        │                             
  No font family or file name matches mono.        │                             
  [Backspace] edits the pattern. [Esc] clears it.  │                             
@@ -189,14 +189,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
                                                   │                             
                                                   │                             
                                                   │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
  ? mono_                  ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 

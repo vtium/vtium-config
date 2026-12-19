@@ -7,9 +7,6 @@
 //!   are named inside its text, with a comment that says what it is for
 //!   and where it shows.
 
-/// Why the card has no picture where the preview area is too small.
-pub const NO_ROOM: &str = "the preview area is too small to show the pointers at this size";
-
 /// A pointer file larger than vtium reads.
 pub fn too_large(path: &dyn std::fmt::Display, limit: usize) -> String {
     format!("{path} is larger than {limit} bytes, the largest pointer file that vtium reads")

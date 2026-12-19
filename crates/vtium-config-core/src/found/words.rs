@@ -88,3 +88,14 @@ pub const BAD_SCHEME_NAME: &str = "A look cannot name the color scheme in this f
 /// Why the Effects tab shows no header for a shader file: the file of
 /// its name is a pipe, a device or a socket, which vtium does not read.
 pub const NOT_A_REGULAR_FILE: &str = "this path is not a regular file";
+
+/// A face's kind: drawn with outlines or bitmaps, and its spacing.
+pub fn drawn(outline: bool, monospaced: bool) -> String {
+    let drawn = if outline { "outline" } else { "bitmap" };
+    let spacing = if monospaced {
+        "monospaced"
+    } else {
+        "proportional"
+    };
+    format!("{drawn}, {spacing}")
+}

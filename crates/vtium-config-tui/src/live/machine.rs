@@ -225,7 +225,13 @@ pub trait Machine {
     /// at `height` pixels, which comes back through `back` as
     /// [`Helped::Celled`]. A machine with no font helper answers
     /// [`Helped::Nothing`].
-    fn cell(&mut self, _font: String, _height: u32, back: &Back) {
+    fn cell(
+        &mut self,
+        _font: String,
+        _draft: Option<std::sync::Arc<str>>,
+        _height: u32,
+        back: &Back,
+    ) {
         back.send(Helped::Nothing);
     }
 
@@ -261,9 +267,8 @@ pub trait Machine {
         back.send(Helped::Nothing);
     }
 
-    /// Asks the font helper for the card of the pointer theme at `theme`:
-    /// its pointers at `size` pixels in at most `max` pixels, which comes
-    /// back as [`Helped::Pointers`]. A machine with no font helper answers
+    /// Asks for a pointer card laid out for the console size and frame.
+    /// It comes back as [`Helped::Pointers`]. A machine with no font helper answers
     /// [`Helped::Nothing`].
     fn pointers(&mut self, _theme: PathBuf, _size: u32, _max: (u32, u32), back: &Back) {
         back.send(Helped::Nothing);

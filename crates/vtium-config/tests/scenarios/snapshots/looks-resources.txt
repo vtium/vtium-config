@@ -11,7 +11,7 @@
    tiny5                          │ Used by   no look                                               
  Color schemes                    │                                                                 
    legacy                         │ vtium treats a theme that fails the trust rule as missing.      
-   vga                            │ ┌ pointers at 16 px ──────────────────────────────────────────┐ 
+   vga                            │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    nord                           │ │ arrow   the usual pointer                                   │ 
    solarized                      │ │ text    over text that you can select                       │ 
    solarized-black                │ │ hand    over a link or a button                             │ 
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    solarized                    │ Used by   no look                             
    solarized-black              │                                               
    solarized-white              │ vtium treats a theme that fails the trust     
-   soft-black                   │ ┌ pointers at 16 px ────────────────────────┐ 
+   soft-black                   │ ┌ pointer sample · 16 px on the console ────┐ 
    base16-dark                  │ │ arrow   the usual pointer                 │ 
    base16-light                 │ │ text    over text that you can select     │ 
    paper                        │ │ hand    over a link or a button           │ 
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
    Theme-21                       │                                                                 
    Theme-22                       │                                                                 
    Theme-23                       │                                                                 
-   Theme-24                       │ ┌ pointers at 16 px ──────────────────────────────────────────┐ 
+   Theme-24                       │ ┌ pointer sample · 16 px on the console ──────────────────────┐ 
    Theme-25                       │ │ arrow   the usual pointer                                   │ 
    Theme-26                       │ │ text    over text that you can select                       │ 
    Theme-27                       │ │ hand    over a link or a button                             │ 
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    Theme-26                     │                                               
    Theme-27                     │                                               
    Theme-28                     │                                               
-   Theme-29                     │ ┌ pointers at 16 px ────────────────────────┐ 
+   Theme-29                     │ ┌ pointer sample · 16 px on the console ────┐ 
    Theme-30                     │ │ arrow   the usual pointer                 │ 
    Theme-31                     │ │ text    over text that you can select     │ 
    Theme-32                     │ │ hand    over a link or a button           │ 

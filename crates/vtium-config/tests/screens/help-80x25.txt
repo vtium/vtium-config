@@ -1,25 +1,25 @@
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 82  [PgUp] [PgDn]
+ Help             │ Fonts  lines 1 to 19 of 89  [PgUp] [PgDn]
                   │
-  Fonts           │ The Fonts tab lists text fonts by family, with monospaced
-  Effects         │ fonts first. The Hidden fonts section starts closed at the
-  Looks           │ bottom of the list. The File types filter groups fonts by
-  Flow            │ format, class, family, and style, with activation and trust
-  Settings        │ marks. Active fonts lists the fonts vtium can use and what
-  Help            │ activates them. A preview of the highlighted font appears
-  Menus and Save  │ below the list.
-  Mouse           │
-  Commands        │   [Space]  Activates the eligible files of a family
-  About           │            together, or one style at a time. If all are
+  Fonts           │ Group fonts by family features, by writing system, or by
+  Effects         │ both in either order. For example, open Bitmap and then
+  Looks           │ Latin, or Latin and then Bitmap. A family appears in every
+  Flow            │ group it matches. When Family comes first, open All
+  Settings        │ families below File types to see each visible family once.
+  Help            │ File types lists individual files by format, class, family,
+  Menus and Save  │ and style. Active fonts shows what activates each file.
+  Mouse           │ Hidden fonts starts closed at the bottom of the list. The
+  Commands        │ sample below the list shows the selected writing system or
+  About           │ feature. Press [s] to switch samples.
+                  │
+                  │   [Space]  Activates the eligible files of a family
+                  │            together, or one style at a time. If all are
                   │            active, deactivates them instead. A deactivation
                   │            asks first when a look uses the font. For a user
                   │            font, Save copies the files for everyone.
                   │            Reversing the activation before Save cancels the
                   │            copy. In Active fonts, deactivating a family or
                   │            style removes it from that list. Groups and
-                  │            hidden families have no [Space] action. On
-                  │            built-in fonts, missing fonts, or files that
-                  │            fail the trust rule and cannot be copied,
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit

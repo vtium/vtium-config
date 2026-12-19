@@ -39,6 +39,7 @@ pub mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 pub use conf::ConfEdit;
 pub use desk::{Desk, InMemory, OnDisk, Version};
@@ -781,7 +782,7 @@ pub struct Documents {
     /// [`Documents::take_up`] reads the draft back against once it opens
     /// again.
     kept: BTreeMap<String, (History, Option<Content>)>,
-    hidden_fonts: BTreeSet<String>,
+    pub(crate) font_visibility: crate::store::FontVisibility,
     desk: Box<dyn Desk>,
     /// New each time the open document changes in any way, or another
     /// document opens ([`crate::stamp`]).
@@ -800,7 +801,7 @@ impl Documents {
             seen: desk.read(open.name()).ok().flatten(),
             open,
             kept: BTreeMap::new(),
-            hidden_fonts: desk.hidden_fonts(),
+            font_visibility: desk.font_visibility(),
             desk,
             stamp: crate::stamp::next(),
         }
@@ -900,9 +901,9 @@ impl Documents {
         &self.history
     }
 
-    /// The families hidden from the main list in Fonts across all drafts.
-    pub fn hidden_fonts(&self) -> &BTreeSet<String> {
-        &self.hidden_fonts
+    /// The saved choices, before reservations take effect.
+    pub fn hidden_font_keys(&self) -> &BTreeSet<String> {
+        &self.font_visibility.hidden
     }
 
     /// Hide and Show take effect once the settings file is written.
@@ -910,9 +911,9 @@ impl Documents {
     pub fn set_font_hidden(&mut self, name: &str, hidden: bool) -> Result<(), String> {
         self.desk.set_font_hidden(name, hidden)?;
         if hidden {
-            self.hidden_fonts.insert(name.to_owned());
+            self.font_visibility.hidden.insert(family_key(name));
         } else {
-            self.hidden_fonts.remove(name);
+            self.font_visibility.hidden.remove(&family_key(name));
         }
         Ok(())
     }
@@ -1018,9 +1019,9 @@ impl Documents {
     /// schemes and active resources again in the same way, so an Undo
     /// after it opens again counts against the system as the save left
     /// it. Those steps keep their own base, the installed file their
-    /// configuration was made from, which the save did not change. The
-    /// privileged step has already written the draft as it stands after
-    /// the install, so this writes nothing.
+    /// configuration was made from, which the save did not change.
+    ///
+    /// Save writes the history only when the draft matches the saved document or a command's changes to it. The command's steps remain unsaved.
     ///
     /// References:
     /// - ADR-1403 D11, "Undo and redo": undo goes on past a Save, and what it brings back is then a change not saved.
@@ -1040,10 +1041,31 @@ impl Documents {
         self.history.saved_here();
         let mut content = self.open.content.clone();
         rebase(&mut content);
+        // Save updates the base and removes the changes it installed. Anything else on disk can belong to a command that ran during Save.
+        let mut keep = false;
+        if let Ok(Some(now)) = self.desk.read(&self.open.name) {
+            if now.holds_same(&content) || now.holds_same(&self.open.content) {
+                self.seen = Some(now);
+                keep = true;
+            } else if let Ok(Some(mut steps)) = self.desk.steps(&self.open.name) {
+                // A command that ran before the base changed recorded its steps against the previous installation.
+                if !steps.matches(&now) {
+                    steps.rebase(rebase);
+                }
+                if steps.matches(&now) && steps.saved_at(&content) {
+                    self.history = steps;
+                    self.seen = Some(now.clone());
+                    content = now;
+                    keep = true;
+                }
+            }
+        }
         self.open.installed = installed;
         self.open.set(content, self.history.away());
-        self.seen = self.desk.read(&self.open.name).ok().flatten();
-        self.keep_history();
+        // Leave an unrecognized draft and its steps for read_again. The next edit must still check them.
+        if keep {
+            self.keep_history();
+        }
         self.stamp = crate::stamp::next();
     }
 

@@ -730,14 +730,39 @@ pub fn group(buf: &Buffer) -> String {
     let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
     let selected = span(buf, y, left, to);
     let own = indent(&selected);
-    // The text families sit under the filter, which is not a tree node.
-    // Explore each family separately, even with an activation notice above it.
-    if own == 3
-        && span(buf, buf.area.y.saturating_add(2), left, to).starts_with(
-            &vtium_config_tab_fonts::words::show(vtium_config_core::found::fonts::Filter::Text),
-        )
-    {
-        return format!("={}", first_word(&selected));
+    // The four organization headers share their first word. Match the
+    // longer labels first because the shorter ones can be prefixes.
+    if matches!(own, 1 | 3 | 5 | 7) {
+        use vtium_config_tab_fonts::list::Organization::{
+            Family, FamilyScript, Script, ScriptFamily,
+        };
+        use vtium_config_tab_fonts::words;
+        let top = buf.area.y.saturating_add(2);
+        let header = span(buf, top, left, to);
+        let mode = [FamilyScript, ScriptFamily, Family, Script]
+            .into_iter()
+            .find(|&mode| {
+                [false, true]
+                    .into_iter()
+                    .any(|compact| header.starts_with(words::heading(mode, compact)))
+            });
+        if let Some(mode) = mode {
+            if y == top {
+                return format!("={mode:?}");
+            }
+            // Keep the order through Activate needed fonts. Otherwise
+            // the walk merges all four paths before their first group.
+            // Right descends only from an open heading. Share each
+            // family across the groups that contain it.
+            let row = selected.trim_start();
+            let label = first_word(row);
+            let open = if row.starts_with('▾') { "▾" } else { "" };
+            return match own {
+                1 => format!("={mode:?}/{open}{label}"),
+                3 if row.starts_with(['▸', '▾']) => format!("=/{open}{label}"),
+                _ => format!("={label}"),
+            };
+        }
     }
     // the nearest row in `rows` that starts further left, until a rule or
     // a box's edge; a list box's edge starts at the column of its rule,

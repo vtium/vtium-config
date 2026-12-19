@@ -17,14 +17,14 @@
   glow.vtshad… ● active         │ │                                                               │
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
-  sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │
-  gamma       color: CPU+GPU    │
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
-  levels      color: CPU+GPU    │
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ │                                                               │
+  color-blind color: CPU+GPU    │ │                                                               │
+  cube        color: CPU+GPU    │ │                                                               │
+  levels      color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
   scanlines   spatial: CPU+GPU  │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit

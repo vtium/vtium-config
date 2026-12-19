@@ -1,8 +1,8 @@
 //! The Looks tab's preview as a picture drawn with the look: where this
 //! terminal shows pictures, in a vtium console too, the preview's box
 //! holds the sample screen drawn in the highlighted look's font set, at
-//! its size, in its color scheme's colors and through its vtlook, filling
-//! the box on the scheme's own background. The picture follows the
+//! its size, in its color scheme's colors and through its vtlook, centred
+//! in its frame. The picture follows the
 //! draft. Where this terminal shows no pictures, the preview keeps its
 //! text, and its line says that pictures need kitty graphics.
 //!
@@ -20,7 +20,7 @@
 mod common;
 
 use common::{act, apply, go_to, rows_of, screen};
-use vtium_config_core::preview::{Facts, SchemeColors, words as preview_words};
+use vtium_config_core::preview::{Facts, SchemeColors, kitty::Placement, words as preview_words};
 use vtium_config_core::specimen::{Filter, Picture, Shot, Summary};
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_config_tab_looks::card::{self, Line};
@@ -83,7 +83,7 @@ fn ask(tab: &Looks, shared: &mut Shared) -> Vec<Effect> {
 /// screen. Panics where the preview asks for no picture.
 fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
     let effects = ask(tab, shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the preview asks for the font's cell: {effects:?}");
     };
     let facts = facts(shared);
@@ -99,7 +99,7 @@ fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
     let [Effect::Picture(shot)] = answer.effects.as_slice() else {
         panic!("the cell asks for the picture of the sample: {answer:?}");
     };
-    assert_eq!(shot.max, place.max(facts.cell_px), "the box's pixels");
+    assert_eq!(shot.max, shot.display, "the whole sample before fitting");
     // the picture comes, so the next change asks for the next
     let (width, height) = shot.max;
     let shown = pictures.pictured(
@@ -111,8 +111,20 @@ fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
             rgba: vec![0; (width * height * 4) as usize],
         }),
     );
-    let at = shown.show.expect("the picture shows").at;
-    assert_eq!(at, place.at(), "from the box's top left");
+    let show = shown.show.expect("the picture shows");
+    let Placement::Pixels(x, y) = show.placement else {
+        panic!("known 8×16 cells")
+    };
+    let (row, col) = place.at();
+    let (w, h) = place.max(facts.cell_px);
+    assert_eq!(
+        u32::try_from(show.at.1 - col).unwrap() * 8 + x,
+        (w - show.picture.width) / 2
+    );
+    assert_eq!(
+        u32::try_from(show.at.0 - row).unwrap() * 16 + y,
+        (h - show.picture.height) / 2
+    );
     shared.pictures = pictures;
     shot.clone()
 }
@@ -126,8 +138,7 @@ fn scheme(name: &str) -> SchemeColors {
 /// does, the preview under the look's card is the place of a picture
 /// titled for the look, with none of the console's own text in it, and
 /// the shell asks for a picture of the sample screen in the look's font
-/// set, filling the box on the look's scheme's background, not the grey
-/// paper of the Fonts tab's specimen.
+/// set, in the colors of the look.
 #[test]
 fn where_pictures_show_the_look_s_preview_is_a_picture_drawn_with_the_look() {
     for live in [Live::On, Live::NotVtium] {
@@ -138,7 +149,6 @@ fn where_pictures_show_the_look_s_preview_is_a_picture_drawn_with_the_look() {
         assert!(!rows.contains("user@desk"), "{live:?}\n{rows}");
         let shot = shot(&tab, &mut shared);
         assert_eq!(shot.font, "proof", "{live:?}: the look's font set");
-        assert!(shot.fill, "{live:?}: the picture fills the box");
         // the screen map's machine names no scheme, so the look is drawn
         // in vtium's default, legacy
         assert_eq!(shot.palette, scheme("legacy"), "{live:?}");
@@ -203,7 +213,6 @@ fn a_font_set_s_preview_is_a_picture_drawn_with_the_font_set() {
     assert!(!rows.contains("user@desk"), "{rows}");
     let shot = shot(&tab, &mut shared);
     assert_eq!(shot.font, "proof");
-    assert!(shot.fill);
     assert_eq!(shot.palette, scheme("legacy"));
 }
 
@@ -248,7 +257,7 @@ fn an_automatic_size_draws_a_sample_without_setting_a_size() {
 /// The line above the sample, or beside the open size list.
 fn sizes_line(tab: &Looks, shared: &mut Shared, cell: Cell) -> String {
     let effects = ask(tab, shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the card asks for the font's cell: {effects:?}");
     };
     let facts = facts(shared);
@@ -349,7 +358,7 @@ fn a_look_s_card_names_the_cell_and_grid_of_its_size_and_of_the_size_its_list_hi
 fn a_picture_that_comes_after_the_card_opens_is_not_shown_over_it() {
     let (mut tab, mut shared) = on_the_look(Live::NotVtium, true);
     let effects = ask(&tab, &mut shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the list asks for the font's cell: {effects:?}");
     };
     let facts = facts(&shared);
@@ -473,11 +482,25 @@ fn the_open_card_draws_the_font_just_picked() {
         let family = "Cullet Mono";
         common::type_in(&mut tab, &shared, "char.typing.search", family);
         let file = tab.preview(&shared).expect("picker").font.expect("file");
+        assert!(file.ends_with("cullet-mono.otf"));
         let made = act(&mut tab, &shared, "enter.typing.search.list");
         apply(&mut shared, &made);
         let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(!rows.contains(words::SAMPLE_TITLE), "{rows}");
-        assert_eq!(shot(&tab, &mut shared).font, file, "{family}");
+        let picked = shot(&tab, &mut shared);
+        let sets = &shared.document().content().font_sets.kept;
+        assert_eq!(
+            picked.draft.as_deref(),
+            sets.get(&picked.font).map(String::as_str)
+        );
+        assert!(
+            picked
+                .draft
+                .as_deref()
+                .is_some_and(|text| text.contains(&format!("source=font:{family}"))),
+            "{:?}",
+            picked.draft
+        );
     }
 }
 

@@ -19,14 +19,14 @@
                                                               │ ● unset (default) │                 
                                                               │ ○ font            │                 
                                                               │ ○ sprites         │                 
+                                                              │ ○ none            │                 
                                                               │ ○ auto            │                 
                                                               └───────────────────┘                 
-                                     │ Missing characters                                           
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
-  or vtium itself.                                                                                  
+                                     │   blink-text             partial                 default     
+  glyph-source: how to draw six character groups, including box drawing and blocks.                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -69,11 +69,11 @@
    Colors             22  │   font-name              unset              default 
    Keyboard and mouse 18  │   font-frits             /etc/vtium/fonts   default 
    Key bindings       18  │   font-paths             unset              default 
-   Session and termi… 10  │   font-engine            unset              default 
                                                    ┌───────────────────┐        
                                                    │ ● unset (default) │        
                                                    │ ○ font            │        
                                                    │ ○ sprites         │        
+                                                   │ ○ none            │        
                                                    │ ○ auto            │        
                                                    └───────────────────┘        
    ────────────────────── │   glyph-source           unset              default 
@@ -82,8 +82,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-  glyph-source: who draws the characters of six ranges, such as box drawing and 
-  blocks: the font, or vtium itself.                                            
+  glyph-source: how to draw six character groups, including box drawing and     
+  blocks.                                                                       
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
@@ -96,8 +96,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
 ....................................................rrrrrrrrrrrrrrrrrrr.........
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -133,14 +133,14 @@
                                                               │ ● unset (default) │                 
                                                               │ ○ font            │                 
                                                               │ ○ sprites         │                 
+                                                              │ ○ none            │                 
                                                               │ ○ auto            │                 
                                                               └───────────────────┘                 
-                                     │ Missing characters                                           
                                      │   missing                box                     default     
                                      │ Blinking                                                     
                                      │   blink                  on                      default     
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
-  or vtium itself.                                                                                  
+                                     │   blink-text             partial                 default     
+  glyph-source: how to draw six character groups, including box drawing and blocks.                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
@@ -183,11 +183,11 @@
    Colors             22  │   font-name              unset              default 
    Keyboard and mouse 18  │   font-frits             /etc/vtium/fonts   default 
    Key bindings       18  │   font-paths             unset              default 
-   Session and termi… 10  │   font-engine            unset              default 
                                                    ┌───────────────────┐        
                                                    │ ● unset (default) │        
                                                    │ ○ font            │        
                                                    │ ○ sprites         │        
+                                                   │ ○ none            │        
                                                    │ ○ auto            │        
                                                    └───────────────────┘        
    ────────────────────── │   glyph-source           unset              default 
@@ -196,8 +196,8 @@
                           │   glyph-source-braille   unset              default 
                           │   glyph-source-sextants  unset              default 
                           │   glyph-source-octants   unset              default 
-  glyph-source: who draws the characters of six ranges, such as box drawing and 
-  blocks: the font, or vtium itself.                                            
+  glyph-source: how to draw six character groups, including box drawing and     
+  blocks.                                                                       
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
@@ -210,8 +210,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
 ....................................................rrrrrrrrrrrrrrrrrrr.........
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

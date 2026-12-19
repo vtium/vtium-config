@@ -24,8 +24,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
-  or vtium itself.                                                                                  
+                                     │                                                              
+  glyph-source: how to draw six character groups, including box drawing and blocks.                 
  ? *glyph_                                ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -81,8 +81,8 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  glyph-source: who draws the characters of six ranges, such as box drawing and 
-  blocks: the font, or vtium itself.                                            
+  glyph-source: how to draw six character groups, including box drawing and     
+  blocks.                                                                       
  ? *glyph_            ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
@@ -138,8 +138,8 @@
                                      │                                                              
                                      │                                                              
                                      │                                                              
-  glyph-source: who draws the characters of six ranges, such as box drawing and blocks: the font,   
-  or vtium itself.                                                                                  
+                                     │                                                              
+  glyph-source: how to draw six character groups, including box drawing and blocks.                 
  ? *glyph_                                ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
@@ -195,8 +195,8 @@
                           │                                                     
                           │                                                     
                           │                                                     
-  glyph-source: who draws the characters of six ranges, such as box drawing and 
-  blocks: the font, or vtium itself.                                            
+  glyph-source: how to draw six character groups, including box drawing and     
+  blocks.                                                                       
  ? *glyph_            ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 

@@ -38,20 +38,27 @@ The book's story runs on padnoir, a laptop with one built-in display, eDP-1, an 
 | `--devices screenmap` | The screen map's devices in place of the laptop's |
 | `--save-at SECONDS` | When the first Save happens; each later Save is ten minutes on |
 
-Each chapter's screens play in a vtium console at 100×30, from the laptop as the chapter starts. One macro under `book/` draws each chapter's screens, and chapter 2 has a second one for its screen at 80×25:
+Each chapter's screens play in a vtium console at 100×30, from the laptop as the chapter starts. The macros under `book/` draw the chapters' screens, including the examples at 80×25 in chapters 1 and 2.
 
 ```sh
 make tui-macro MACRO=tools/tui-review/book/01-first-run.vtmacro CONSOLE=vtium
+make tui-macro MACRO=tools/tui-review/book/02-fonts.vtmacro CONSOLE=vtium ARGS='--chapter 2'
 make tui-macro MACRO=tools/tui-review/book/02-font-and-size.vtmacro CONSOLE=vtium ARGS='--chapter 2'
 make tui-macro MACRO=tools/tui-review/book/02-small.vtmacro CONSOLE=vtium SIZE=80x25 ARGS='--chapter 2'
 make tui-macro MACRO=tools/tui-review/book/03-saving.vtmacro CONSOLE=vtium ARGS='--chapter 3'
 make tui-macro MACRO=tools/tui-review/book/04-changed-on-disk.vtmacro CONSOLE=vtium ARGS='--chapter 4'
+make tui-macro MACRO=tools/tui-review/book/05-schemes.vtmacro CONSOLE=vtium ARGS='--chapter 5'
 make tui-macro MACRO=tools/tui-review/book/05-effects.vtmacro CONSOLE=vtium ARGS='--chapter 5'
+make tui-macro MACRO=tools/tui-review/book/06-flow.vtmacro CONSOLE=vtium ARGS='--chapter 6'
+make tui-macro MACRO=tools/tui-review/book/07-settings.vtmacro CONSOLE=vtium ARGS='--chapter 7'
+make tui-macro MACRO=tools/tui-review/book/08-search.vtmacro CONSOLE=vtium ARGS='--chapter 8'
+make tui-macro MACRO=tools/tui-review/book/09-history.vtmacro CONSOLE=vtium ARGS='--chapter 9'
+make tui-macro MACRO=tools/tui-review/book/10-locate.vtmacro CONSOLE=vtium ARGS='--chapter 10'
 make tui-macro MACRO=tools/tui-review/book/10-problems-and-fonts.vtmacro CONSOLE=vtium ARGS='--chapter 10'
 make tui-macro MACRO=tools/tui-review/book/11-live.vtmacro CONSOLE=vtium ARGS='--chapter 11'
 ```
 
-The configurations those chapters start from are files under `book/`: `03-saving.conf` holds chapter 2's change of size, `04-on-disk.conf` the installed file as root edits it in chapter 4, and `05-looks.conf` the installed file from chapter 5 on. Chapter 10's screens start from chapter 5's file, and chapter 11's live run too.
+The configurations those chapters start from are files under `book/`: `03-saving.conf` holds chapter 2's change of size, `04-on-disk.conf` the installed file as root edits it in chapter 4, `05-looks.conf` starts chapter 5, `06-flow.conf` adds Evening and `07-work.conf` adds the work group for chapters 7 through 9. Chapter 10's screens start from chapter 5's file, and chapter 11's live run too.
 
 Each screenshot lands as `NAME.txt`, beside every step's screen as `step-NNNN.txt`. The book prints each screen's rows with the spaces at their ends removed.
 

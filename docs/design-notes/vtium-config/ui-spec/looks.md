@@ -92,7 +92,7 @@ The person highlights a look on the Looks tab. The preview beside the list names
 
 ## How do I check a look's font?
 
-The person highlights a look on the Looks tab. The preview names both the font set and its text font. Highlighting changes nothing.
+The person highlights a look on the Looks tab. The preview names both the font set and its text font. Pressing `s` shows a test card of symbols and writing systems. Pressing `s` again restores the usual sample. The preview leaves the console and the draft unchanged.
 
 **Hero shot:** the Looks tab at 80×25, with each look's font and size under its name.
 
@@ -160,7 +160,7 @@ To change a personal set for every look that uses it, the person opens the set a
 
 The form names each font by its job, such as Bold, Symbols and icons, Emoji, or Fallback. The person changes a role and presses Enter on the last row to keep the edit.
 
-Box drawing, Block elements, Braille, Sextants, Octants, and Legacy computing each have a separate drawing choice. The person can inherit the default, use the font set, use vtium's sprites, or choose Auto for sprites where fonts lack a character. The order of the fonts stays the same.
+Box drawing, Block elements, Braille, Sextants, Octants, and Legacy computing each have a separate drawing choice. The person can inherit the default, use the font set, use vtium's sprites, or choose Auto for sprites where fonts lack a character. None shows the missing character marker for every character in that group, even when a font has it. Inherited clears that choice. The order of the fonts stays the same.
 
 For example, `vtium-config edit-frit desk --glyph-source-box sprites` uses vtium's own shapes for box drawing in the set desk (every screen rule 9).
 

@@ -11,9 +11,6 @@
 
 use ratatui_core::layout::Rect;
 
-/// Allow six lines at four times the cell height, plus the border.
-const PICTURE_MAX: u16 = 26;
-
 /// The viewer's height under which the picture gives its rows to the list.
 const PICTURE_FROM: u16 = 16;
 
@@ -47,7 +44,7 @@ impl Panes {
             .clamp(FACTS_MIN, FACTS_AT_160.max(area.width / 4));
         let left = area.width.saturating_sub(facts_w).saturating_sub(2);
         let picture_h = if area.height >= PICTURE_FROM {
-            (area.height.saturating_mul(2) / 5).min(PICTURE_MAX)
+            area.height.saturating_mul(2) / 5
         } else {
             0
         };

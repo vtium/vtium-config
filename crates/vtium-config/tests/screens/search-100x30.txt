@@ -1,11 +1,12 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching               4 of 4 fonts │ [Enter] lists the filters
- ○ not all active · workstation's fonts: 1 missing            │
+ Organize by: Family · matching               5 of 5 families │ [Enter] By writing system
+ ○ not all active · workstation's fonts: 1 missing            │ [Ctrl+F] Search all families
    Cullet Mono                                active          │
    DejaVu Sans Mono                           active          │
    Terminus                                   system          │
    Mine                                       user            │
+   Noto Color Emoji                           not trusted     │
                                                               │
                                                               │
                                                               │
@@ -15,16 +16,15 @@
                                                               │
                                                               │
                                                               │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
  ? _                                          ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit

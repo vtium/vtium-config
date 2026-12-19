@@ -28,7 +28,7 @@ The tab reads keys, clicks, and the names and errors of the administrator's file
 |---|---|---|
 | `LIST_CELLS` in `src/lib.rs` | 32 columns for the list, or half of a narrower viewer | The pane beside the list takes the rest |
 | `NAME_CELLS` in `src/list.rs` | 12 cells for an item's name in the list, each group taking its own column | The name is cut with `…`, and the pane beside the list gives it whole |
-| `PICTURE_ROWS` in `src/lib.rs` | 12 rows for the picture's frame, its borders included | The frame takes the rows left under the chain; under 4 rows it is not drawn |
+| `PICTURE_MIN` in `src/lib.rs` | 4 rows for the frame, including its borders | The frame takes all rows between the details and the caption when at least four remain |
 
 `cargo test -p vtium-config-tab-effects` runs the crate's tests. `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-tab-effects --test screens` writes the screens' snapshots again.
 

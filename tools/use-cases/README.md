@@ -4,6 +4,24 @@ vtium-config's use cases are how-tos in the person's words, such as "How do I cr
 
 The scenario tests use the tool as a library. Tier 3 runs it as the program `use-cases`, which writes the plans onto the run's disc and judges the files the guest copies out. The guest runs no Rust of the tests.
 
+## Play one task in both runners
+
+For example, [hide an active family and keep its font in a look](../../crates/vtium-config/tests/acceptance/looks/keep-a-hidden-font-active.case). Run the case locally while editing its steps.
+
+```sh
+VTIUM_USE_CASE=looks/keep-a-hidden-font-active cargo test -p vtium-config --test scenarios every_use_case -- --nocapture
+```
+
+To play the same steps on VT 5 in the [tier 3 guest](../tier3/README.md#use-cases), run
+
+```sh
+T3_USE_CASE=looks/keep-a-hidden-font-active make tier3 VARIANTS=use-cases FEATURES=images
+```
+
+The guest drives the TUI through its macro player. It can also press a key on the console to keep a trial, save files under `/etc/vtium` in the guest and restart vtium. `FEATURES=images` lets the console draw the previews. To see the guide's example, record the steps of making and using a look with `make demo-video CASE=looks/make-a-look-and-use-it-on-the-console`.
+
+Both runners match a prefix. Use `looks/keep-` to check visibility, drawing choices and display density together. Omit the prefix variable to play every case. The VM report at `target/tier3/report.json` distinguishes cases the prefix left out from cases the guest could not run.
+
 ## How a case reads
 
 A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it, or to the step `Edit vtium.conf in another editor.` or `Press e to edit as text.` above it. A tab anywhere fails the case, because the plan separates its fields with tabs.

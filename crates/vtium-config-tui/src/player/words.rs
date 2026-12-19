@@ -133,7 +133,6 @@ pub fn place(node: &str) -> String {
         "looks.new-frit.list" => "the list box of the font set form",
         "looks.font-set-name" => "the name field of a font set",
         "fonts" => "the Fonts tab",
-        "fonts.filter" => "the filters of the Fonts tab",
         "fonts.add-to-set" => "the question of Add to a font set",
         "fonts.font" => "a font's detail",
         "fonts.card" => "a font's card",

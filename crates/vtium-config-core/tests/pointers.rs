@@ -142,6 +142,13 @@ fn a_late_card_is_dropped_and_the_line_names_what_vtium_draws_itself() {
             );
             assert!(came.show.is_some(), "{grid:?}");
             let line = next.line(&pictures).expect("a line");
+            // The same grid can cover a different number of pixels.
+            let larger = Facts {
+                cell_px: Some((12, 26)),
+                ..facts.clone()
+            };
+            let changed = Preview::of(&shared, &larger, Source::Pointers { theme: folder });
+            assert!(!pictures.ask(&changed, place(grid)).effects.is_empty());
             // the theme draws every shape but wait, which vtium draws itself
             let shapes = SHAPES.map(|(shape, _)| {
                 let got = if shape == PointerShape::Wait {
@@ -153,7 +160,7 @@ fn a_late_card_is_dropped_and_the_line_names_what_vtium_draws_itself() {
             });
             assert_eq!(
                 line.line,
-                vtium_config_core::preview::words::pointers_caption(24, Some(&shapes)).line
+                vtium_config_core::preview::words::pointers_caption(Some(&shapes)).line
             );
         }
     }

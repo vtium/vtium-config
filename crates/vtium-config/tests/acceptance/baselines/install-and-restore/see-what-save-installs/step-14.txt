@@ -20,7 +20,7 @@
 │     11  [rules]                                                                                                                                              │
 │     12  display connector:pci-0000:00:01.0/Virtual-1 -> console                                                                                              │
 │  Fonts that Save activates or deactivates                                                                                                                    │
-│         +<temporary folder>/machine/usr/local/share/fonts/vtium-use-cases/fonts… │                                                                            
+│         +<temporary folder>/machine/usr/local/sh… │                                                                                                           
 │                                                                                                                                                              │
 │  No problems with saved configuration.                                                                                                                       │
 │                                                                                                                                                              │

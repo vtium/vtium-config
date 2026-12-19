@@ -103,9 +103,6 @@ const NODE_SEARCH: &str = "any.search.list";
 /// The left pane's width: the list's columns, before the rule.
 pub const LIST_CELLS: u16 = 32;
 
-/// The most rows the picture's frame takes, its borders included.
-pub const PICTURE_ROWS: u16 = 12;
-
 /// The fewest rows the picture's frame is drawn in.
 const PICTURE_MIN: u16 = 4;
 
@@ -301,11 +298,7 @@ impl Effects {
             u16::try_from(self.side(shared, usize::from(side.width)).len()).unwrap_or(u16::MAX);
         let top = if used == 0 { 0 } else { used.saturating_add(1) };
         let under = u16::try_from(caption(shared, side.width).len().max(1)).unwrap_or(u16::MAX);
-        let rows = side
-            .height
-            .saturating_sub(top)
-            .saturating_sub(under)
-            .min(PICTURE_ROWS);
+        let rows = side.height.saturating_sub(top).saturating_sub(under);
         (rows >= PICTURE_MIN)
             .then(|| Rect::new(side.x, side.y.saturating_add(top), side.width, rows))
     }
@@ -650,6 +643,7 @@ impl Tab<Shared, Action, Command> for Effects {
             )
         });
         Some(Previewed {
+            article: Default::default(),
             font: font(shared, shared.machine.head.as_deref()),
             shows: Shows::Effect(effect),
             in_document: None,

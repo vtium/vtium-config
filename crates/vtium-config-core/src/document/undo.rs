@@ -118,6 +118,26 @@ impl History {
         self.lost.clear();
     }
 
+    /// Marks the step Save installed when a command has since changed the draft or undone the saved step.
+    pub(super) fn saved_at(&mut self, saved: &Content) -> bool {
+        let states = self
+            .steps
+            .iter()
+            .map(|step| &step.before)
+            .chain(self.steps.last().map(|step| &step.after));
+        let Some(fork) = states
+            .enumerate()
+            .filter(|(_, content)| content.holds_same(saved))
+            .map(|(at, _)| at)
+            .min_by_key(|at| at.abs_diff(self.made))
+        else {
+            return false;
+        };
+        self.fork = fork;
+        self.lost.clear();
+        true
+    }
+
     /// The step Ctrl+Z would take back.
     pub fn to_undo(&self) -> Option<&Step> {
         self.steps.get(self.made.checked_sub(1)?)
@@ -165,39 +185,12 @@ impl History {
         self.current().is_none_or(|c| c.holds_same(draft))
     }
 
-    /// Forgets one step: the oldest made, or with every step taken back,
-    /// the last that redo would make. A step that lies between the saved
-    /// document and the open one still counts as a change not saved, by
-    /// its name; `false` for a history of no step.
-    pub(super) fn forget_oldest(&mut self) -> bool {
-        if self.made == 0 {
-            let Some(step) = self.steps.pop() else {
-                return false;
-            };
-            if self.fork > self.steps.len() {
-                self.fork = self.steps.len();
-                self.lost.push(super::words::taken_back(&step.name));
-            }
-            return true;
-        }
-        let step = self.steps.remove(0);
-        self.made = self.made.saturating_sub(1);
-        match self.fork.checked_sub(1) {
-            Some(fork) => self.fork = fork,
-            None => self.lost.push(step.name),
-        }
-        true
+    /// How many steps the saved document and the open one share.
+    pub(super) fn fork(&self) -> usize {
+        self.fork
     }
 
-    /// The history's parts as the steps file writes them: the steps, how
-    /// many are made, where the saved document stands, and the changes not
-    /// saved that no step holds.
-    pub(super) fn parts(&self) -> (&[Step], usize, usize, &[String]) {
-        (&self.steps, self.made, self.fork, &self.lost)
-    }
-
-    /// The history of those parts, as the steps file reads them back;
-    /// `None` where a count lies past the steps.
+    /// Reads the history from the file's records. A count past the last step gives `None`.
     pub(super) fn of_parts(
         steps: Vec<Step>,
         made: usize,
@@ -243,8 +236,10 @@ pub(super) fn rebase(content: &mut Content, saved: &Changes, was: &Installed, no
     );
     // a font the save installed as a system font stays installed, so no
     // step installs it again or takes the install back
-    for (source, _) in saved.installs() {
-        content.active.set_install(source.to_path_buf(), None);
+    for (source, target) in saved.installs() {
+        if content.active.install_of(source) == Some(target) {
+            content.active.set_install(source.to_path_buf(), None);
+        }
     }
     // a resource is active or not, so the save's change tells what the
     // system held before it

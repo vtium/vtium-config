@@ -1,5 +1,5 @@
 node	option	value	kind	form	means
-flow	--json	-	-	-	output a single JSON object with the version field set to 1 instead of plain text
+flow	--json	-	-	-	output a single JSON object with the version field set to 2 instead of plain text
 diff	--verbose	-	-	-	show each line of batch.conf that an install of the draft changes, in place of the counts
 install	--force	-	-	-	install the draft with the problems that the check finds, and ask nothing
 install	--overwrite	-	-	-	overwrite changes to the installed file made since the draft was created
@@ -137,12 +137,12 @@ edit-frit	--script	FONT	file	-	use FONT for the scripts, in place of the set's s
 edit-frit	--symbols	FONT	file	-	set the font for symbols and icons
 edit-frit	--emoji	FONT	file	-	set the font for emoji
 edit-frit	--fallback	FONT	file	-	set the font for the characters that no other font of the set has
-edit-frit	--glyph-source-box	SOURCE	text	-	choose sprites, font or auto for box drawing. An empty value restores the default
-edit-frit	--glyph-source-block	SOURCE	text	-	choose sprites, font or auto for block elements. An empty value restores the default
-edit-frit	--glyph-source-braille	SOURCE	text	-	choose sprites, font or auto for braille. An empty value restores the default
-edit-frit	--glyph-source-sextants	SOURCE	text	-	choose sprites, font or auto for sextants. An empty value restores the default
-edit-frit	--glyph-source-octants	SOURCE	text	-	choose sprites, font or auto for octants. An empty value restores the default
-edit-frit	--glyph-source-legacy	SOURCE	text	-	choose sprites, font or auto for legacy computing. An empty value restores the default
+edit-frit	--glyph-source-box	SOURCE	text	-	choose sprites, font, auto or none for box drawing. An empty value restores the default
+edit-frit	--glyph-source-block	SOURCE	text	-	choose sprites, font, auto or none for block elements. An empty value restores the default
+edit-frit	--glyph-source-braille	SOURCE	text	-	choose sprites, font, auto or none for braille. An empty value restores the default
+edit-frit	--glyph-source-sextants	SOURCE	text	-	choose sprites, font, auto or none for sextants. An empty value restores the default
+edit-frit	--glyph-source-octants	SOURCE	text	-	choose sprites, font, auto or none for octants. An empty value restores the default
+edit-frit	--glyph-source-legacy	SOURCE	text	-	choose sprites, font, auto or none for legacy computing. An empty value restores the default
 edit-frit	--cell	WxH	cell	-	set the font set's character cell, in pixels
 edit-frit	--size	POINTS	number	-	set the font set's size, in points
 scheme.add	--dry-run	-	-	-	preview changes without saving

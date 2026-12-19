@@ -34,6 +34,7 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::batch;
 use vtium_config_core::discover::Described;
 use vtium_config_core::fontuse::State;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -79,9 +80,10 @@ pub fn lines(
     sel: Sel,
     space: &Space,
     width: usize,
-    text: bool,
+    filter: Filter,
+    mode: crate::list::Organization,
 ) -> Vec<FactLine> {
-    if text
+    if filter == Filter::Text
         && let Sel::Node(id) = sel
         && let Some(row) = known.text_row(id)
     {
@@ -91,7 +93,7 @@ pub fn lines(
         Sel::Filter => {
             let fonts = &shared.found.fonts;
             let mut out: Vec<FactLine> = Vec::new();
-            for l in words::filter_facts(fonts.waiting().count()) {
+            for l in words::filter_facts(fonts.waiting().count(), filter, mode) {
                 for part in canvas::wrap(&l, width.max(8), usize::MAX) {
                     out.push(vec![(part, Role::Row)]);
                 }
@@ -102,6 +104,23 @@ pub fn lines(
             }
             out
         }
+        Sel::Group(branch) => {
+            let mut out = vec![vec![(branch.heading(), Role::Heading)]];
+            out.push(vec![(words::SECTION_HINT.to_owned(), Role::Dim)]);
+            if matches!(branch, list::Branch::Group {root, child} if child.unwrap_or(root) == Filter::Cjk)
+            {
+                out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);
+            }
+            let scripts = branch.scripts(known, shared);
+            if !scripts.is_empty() {
+                out.push(Vec::new());
+                for part in canvas::wrap(&scripts, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
+                }
+            }
+            out
+        }
+        Sel::Files => vec![vec![(words::FILE_HINT.to_owned(), Role::Dim)]],
         Sel::Activate => activate(known),
         Sel::Hidden => vec![vec![(words::HIDDEN_GROUP.to_owned(), Role::Dim)]],
         Sel::Node(id) => known
@@ -124,10 +143,9 @@ fn text_family(
     width: usize,
 ) -> Vec<FactLine> {
     let mut out: Vec<FactLine> = vec![vec![(row.family.name.clone(), Role::Heading)], Vec::new()];
-    if let Some(n) = known.node(row.entry)
-        && !n.styles.is_empty()
-    {
-        out.push(fact(words::STYLES, n.styles.join(", ")));
+    let styles = row.styles(known);
+    if !styles.is_empty() {
+        out.push(fact(words::STYLES, styles));
     }
     out.push(vec![
         (
@@ -139,6 +157,10 @@ fn text_family(
             crate::card::state_role(row.state),
         ),
     ]);
+    let reserved = row.reserved(shared);
+    if reserved {
+        out.push(vec![(words::RESERVED_FONT.to_owned(), Role::Dim)]);
+    }
     let mut users = Vec::new();
     for &at in &row.items {
         if let Some(&item) = known.items.get(at) {
@@ -170,7 +192,9 @@ fn text_family(
         out.push(vec![(part, Role::Dim)]);
     }
     out.push(vec![(words::CARD_HINT.to_owned(), Role::Dim)]);
-    out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
+    if !reserved {
+        out.push(vec![(words::HIDE_HINT.to_owned(), Role::Dim)]);
+    }
     out
 }
 
@@ -189,6 +213,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
         .collect();
     let mut out: Vec<FactLine> = vec![vec![(n.name.clone(), Role::Heading)], Vec::new()];
     if n.level != Level::Family {
+        if let Some(item @ Item::BuiltIn(_)) = known.node_sample(e) {
+            return font(known, shared, item, width, false);
+        }
         if !over.is_empty() {
             out.push(fact(words::KIND, over.join(" › ")));
         }
@@ -386,7 +413,8 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 None => out.push(vec![(words::DESCRIBING.to_owned(), Role::Dim)]),
                 Some(Described::Font(d)) => {
                     if let Some(face) = d.faces.first() {
-                        let mut kind = words::drawn(face.outline, face.monospaced);
+                        let mut kind =
+                            vtium_config_core::found::words::drawn(face.outline, face.monospaced);
                         for g in &face.groups {
                             kind.push_str(", ");
                             kind.push_str(g.name());

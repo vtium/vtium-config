@@ -64,6 +64,11 @@ pub const ON_DISK_CONF: &str = include_str!("../book/04-on-disk.conf");
 /// 12 pt beside root's `osd = full`.
 pub const LOOKS_CONF: &str = include_str!("../book/05-looks.conf");
 
+/// Chapter 5 added Evening. Chapter 6 assigns it to the new work group.
+const EVENING_CONF: &str = include_str!("../book/06-flow.conf");
+const WORK_CONF: &str = include_str!("../book/07-work.conf");
+const DEJAVU: &str = include_str!("../book/dejavu-sans-mono.vtfrit");
+
 /// 2026-11-28 at `hour`:`minute` UTC, in seconds since 1970, as the book
 /// names the time of each save.
 const fn at(hour: u64, minute: u64) -> u64 {
@@ -130,43 +135,56 @@ impl Setup {
     /// what History lists and when the chapter's save happens. `None` for
     /// a chapter that no macro draws.
     pub fn chapter(n: u8) -> Option<Setup> {
-        let one = Setup::chapter_one();
-        let version = |number: u32, when: u64, text: &str| Version {
-            draft: one.name.clone(),
-            number,
-            when,
-            text: text.to_owned(),
-        };
-        let looks = |save_at: u64| Setup {
-            conf: LOOKS_CONF.to_owned(),
-            installed: LOOKS_CONF.to_owned(),
-            save_at,
-            ..Setup::chapter_one()
+        let installed = |text: &str, history: usize, save_at: u64| {
+            let mut setup = Setup::chapter_one();
+            setup.conf = text.to_owned();
+            setup.installed = text.to_owned();
+            setup.save_at = save_at;
+            // Each save records the file it replaced. History opens at the newest.
+            setup.versions = [
+                (at(9, 40), PADNOIR_CONF),
+                (at(10, 20), ON_DISK_CONF),
+                (at(11, 0), LOOKS_CONF),
+                (at(11, 30), EVENING_CONF),
+            ]
+            .into_iter()
+            .take(history)
+            .enumerate()
+            .rev()
+            .map(|(index, (when, text))| Version {
+                draft: setup.name.clone(),
+                number: index as u32 + 1,
+                when,
+                text: text.to_owned(),
+            })
+            .collect();
+            setup
         };
         Some(match n {
-            1 | 2 => one,
+            1 | 2 => Setup::chapter_one(),
             3 => Setup {
                 conf: SAVING_CONF.to_owned(),
                 save_at: at(9, 40),
-                ..one
+                ..Setup::chapter_one()
             },
             4 => Setup {
-                conf: SAVING_CONF.to_owned(),
-                installed: SAVING_CONF.to_owned(),
                 on_disk: Some(ON_DISK_CONF.to_owned()),
-                versions: vec![version(1, at(9, 40), PADNOIR_CONF)],
-                save_at: at(10, 20),
-                ..one
+                ..installed(SAVING_CONF, 1, at(10, 20))
             },
-            5 => Setup {
-                versions: vec![
-                    version(2, at(10, 20), ON_DISK_CONF),
-                    version(1, at(9, 40), PADNOIR_CONF),
-                ],
-                ..looks(at(11, 0))
-            },
-            10 => looks(at(12, 10)),
-            11 => looks(at(12, 21)),
+            5 => installed(LOOKS_CONF, 2, at(11, 0)),
+            6..=9 => {
+                let mut setup = if n == 6 {
+                    installed(EVENING_CONF, 3, at(11, 30))
+                } else {
+                    installed(WORK_CONF, 4, at(12, 0))
+                };
+                setup
+                    .frits
+                    .push(("dejavu-sans-mono".to_owned(), DEJAVU.to_owned()));
+                setup
+            }
+            10 => installed(LOOKS_CONF, 0, at(12, 10)),
+            11 => installed(LOOKS_CONF, 0, at(12, 21)),
             _ => return None,
         })
     }

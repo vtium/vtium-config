@@ -1,6 +1,6 @@
-//! The sample region's cards: a font that covers Latin, the person's own
-//! script, shows the sample characters card alone, whatever other scripts
-//! it covers. A font that covers only other scripts, such as Ethiopic,
+//! For fonts that cover Latin, the terminal sample stands alone.
+//! Selecting a writing system in either grouping order changes the
+//! sample to that script. A font that covers only other scripts
 //! shows a card for each of them after the sample characters. At 80×25
 //! the region holds the sample characters card and the count of the
 //! scripts left out, and at 100×30 as many cards as fit. Each card's
@@ -15,7 +15,7 @@
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards.
-//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, so a font of the person's own script shows that script alone.
+//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide.
 
 mod common;
 
@@ -106,28 +106,18 @@ fn a_font_of_ethiopic_alone_shows_the_ethiopic_card() {
     assert_eq!(place, Some(Place::new(1, 19, 35, 8)));
 }
 
-// a font of the person's own script shows that script alone, though it
-// covers a few letters of Hebrew and Ethiopic too, as many a Latin font
-// does
 #[test]
 fn a_font_that_covers_latin_shows_the_sample_characters_alone_whatever_else_it_covers() {
-    let shared = covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]);
-    for (w, h) in [(80, 25), (100, 30), (160, 40)] {
-        let (tab, rows) = on_dejavu(&shared, w, h);
-        assert_eq!(titles(&rows), [words::SAMPLE], "{w}×{h}: {rows:#?}");
-        assert!(tab.cards(&shared).is_empty(), "{w}×{h}");
-        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
-    }
-}
-
-#[test]
-fn a_font_of_latin_greek_and_cyrillic_shows_the_sample_characters_alone() {
-    let shared = fixture::padnoir::shared();
-    for (w, h) in common::SIZES {
-        let (tab, rows) = on_dejavu(&shared, w, h);
-        assert_eq!(titles(&rows), [words::SAMPLE], "{rows:#?}");
-        assert!(tab.cards(&shared).is_empty());
-        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+    for shared in [
+        fixture::padnoir::shared(),
+        covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]),
+    ] {
+        for (w, h) in [(80, 25), (100, 30), (160, 40)] {
+            let (tab, rows) = on_dejavu(&shared, w, h);
+            assert_eq!(titles(&rows), [words::SAMPLE], "{w}×{h}: {rows:#?}");
+            assert!(tab.cards(&shared).is_empty(), "{w}×{h}");
+            assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+        }
     }
 }
 
@@ -278,4 +268,118 @@ fn where_no_picture_shows_the_braille_card_shows_its_sentence_and_patterns() {
     want.extend(vtium_script_samples::patterns::patterns(22, 6));
     let got: Vec<&str> = inside.iter().map(|r| r.trim_end()).collect();
     assert_eq!(got, want, "{rows:#?}");
+}
+
+#[test]
+fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text() {
+    use common::{act, repeat};
+    use vtium_config_core::preview::{Facts, Pictures};
+    use vtium_config_core::ui::Effect;
+    use vtium_config_tab_fonts::list::Sel;
+    let mut shared = covering(&["Latin", "Greek", "Cyrillic"]);
+    shared.console.live = Live::On;
+    shared.console.graphics = true;
+    let facts = Facts {
+        grid: (100, 30),
+        cell_px: Some((10, 20)),
+        display: Some((1920, 1080)),
+        dpi: 96,
+        locale: String::new(),
+        color: true,
+        text_area: None,
+        head: None,
+    };
+    let sample = |tab: &Fonts| {
+        let shown = tab.preview(&shared).expect("a preview");
+        let answer =
+            Pictures::default().ask(&shown.on(&shared, &facts), shown.place.expect("room"));
+        let [Effect::Specimen { extra, .. }] = answer.effects.as_slice() else {
+            panic!("expected a font sample")
+        };
+        extra.clone()
+    };
+    let mut samples = Vec::new();
+    for (mode, path) in [
+        (2, ["Outline", "Europe", "Greek"]),
+        (3, ["Europe", "Greek", "Outline"]),
+    ] {
+        let mut tab = Fonts::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        repeat(&mut tab, &shared, "enter.view.fonts", mode);
+        for heading in path {
+            for _ in 0..40 {
+                act(&mut tab, &shared, "down.view");
+                if matches!(tab.sel(), Sel::Group(g) if g.heading() == heading) {
+                    break;
+                }
+            }
+            assert!(
+                matches!(tab.sel(), Sel::Group(g) if g.heading() == heading),
+                "{heading}"
+            );
+            if heading == "Europe" {
+                let rows = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+                assert!(
+                    rows.contains(if mode == 2 {
+                        "Europe (2)"
+                    } else {
+                        "Europe (3)"
+                    }) && rows.contains("Cyrillic, Greek"),
+                    "{rows}"
+                );
+            }
+            act(&mut tab, &shared, "right.view.fonts");
+        }
+        act(&mut tab, &shared, "down.view");
+        let matched = sample(&tab);
+        assert!(matched.contains('Ω') && matched.contains('ς'), "{matched}");
+        act(&mut tab, &shared, "s.view.fonts.sample");
+        assert!(!sample(&tab).contains('Ω'));
+        act(&mut tab, &shared, "enter.view.fonts");
+        act(&mut tab, &shared, "s.layer.font-card");
+        assert_eq!(sample(&tab), matched);
+        samples.push(matched);
+        act(&mut tab, &shared, "esc.view.fonts");
+        for heading in path.into_iter().rev() {
+            act(&mut tab, &shared, "left.view.fonts");
+            assert!(
+                matches!(tab.sel(), Sel::Group(g) if g.heading() == heading),
+                "{heading}"
+            );
+        }
+    }
+    assert_eq!(samples.first(), samples.last());
+}
+
+#[test]
+fn hiding_the_last_family_skips_headings_that_disappear_with_it() {
+    use common::act;
+    use vtium_config_core::ui::{Change, Command};
+    use vtium_config_tab_fonts::list::Sel;
+    let mut shared = covering(&["Han"]);
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, false);
+    act(&mut tab, &shared, "enter.view.fonts");
+    for heading in ["East Asia", "CJK"] {
+        for _ in 0..12 {
+            act(&mut tab, &shared, "down.view");
+            if matches!(tab.sel(), Sel::Group(g) if g.heading() == heading) {
+                break;
+            }
+        }
+        assert!(matches!(tab.sel(), Sel::Group(g) if g.heading() == heading));
+        act(&mut tab, &shared, "enter.view.fonts");
+    }
+    act(&mut tab, &shared, "down.view");
+    let commands = act(&mut tab, &shared, "h.view.fonts");
+    let [Command::Change(Change::FontHidden { name, hidden: true })] = commands.as_slice() else {
+        panic!("expected Hide")
+    };
+    shared.documents.set_font_hidden(name, true).unwrap();
+    screen(&tab, &shared, 100, 30, false);
+    assert!(
+        matches!(tab.sel(), Sel::Group(g) if g.heading() == "Europe"),
+        "{:?}",
+        tab.sel()
+    );
 }

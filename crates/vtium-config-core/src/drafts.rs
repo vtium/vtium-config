@@ -4,7 +4,6 @@
 //! hands the draft and its changes to the active resources to `apply DIR`
 //! and keeps the file it replaced in the installed history.
 
-use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -477,15 +476,18 @@ impl Session<'_> {
     /// draft changes nothing there, so the install leaves the batch file
     /// alone.
     pub fn batch_edit(&self, name: &str) -> Result<Option<FileEdit>, Fail> {
+        self.batch_edit_for(&self.store.batch_changes(name)?)
+    }
+
+    fn batch_edit_for(&self, changes: &crate::batch::Changes) -> Result<Option<FileEdit>, Fail> {
         use crate::batch::Installed;
-        let changes = self.store.batch_changes(name)?;
         if changes.is_empty() {
             return Ok(None);
         }
         let path = self.batch_file();
         let installed = self.installed_batch();
         let text = installed.text(&path).map_err(Fail::Check)?;
-        let Some(new) = crate::batch::applied(text, &crate::batch::start(self.paths), &changes)
+        let Some(new) = crate::batch::applied(text, &crate::batch::start(self.paths), changes)
         else {
             return Ok(None);
         };
@@ -500,7 +502,7 @@ impl Session<'_> {
         Ok(Some(FileEdit { path, old, new }))
     }
 
-    /// The fonts of the person's own that the draft `name` installs as
+    /// The fonts of the person's own that the draft installs as
     /// system fonts, each read again now, so the install copies the font
     /// as it is at Save. A font already installed with the same bytes needs
     /// no copy and is left out. A font that can no longer be read, or that
@@ -509,9 +511,11 @@ impl Session<'_> {
     ///
     /// References:
     /// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
-    pub fn system_fonts(&self, name: &str) -> Result<Vec<crate::apply::SystemFont>, Fail> {
+    fn system_fonts(
+        &self,
+        changes: &crate::batch::Changes,
+    ) -> Result<Vec<crate::apply::SystemFont>, Fail> {
         use crate::apply::{Placement, SystemFont};
-        let changes = self.store.batch_changes(name)?;
         let targets = self.paths.targets();
         let mut fonts = Vec::new();
         for (source, target) in changes.installs() {
@@ -531,20 +535,23 @@ impl Session<'_> {
         Ok(fonts)
     }
 
-    /// Takes out of the draft `name` each change to the active resources
-    /// that the system now matches, as after an install: what is left is
-    /// what an install still has to do.
-    pub fn settle_batch(&self, name: &str) -> Result<(), Fail> {
+    /// Takes the installed changes out of the draft. Leaves the file alone when it holds only changes that came in during Save.
+    fn settle_batch(&self, name: &str, applied: &crate::batch::Changes) -> Result<(), Fail> {
         let mut changes = self.store.batch_changes(name)?;
         if changes.is_empty() {
             return Ok(());
         }
+        let before = changes.len();
         changes.settle(
+            applied,
             &self
                 .installed_batch()
                 .base(&crate::batch::start(self.paths)),
         );
-        self.store.set_batch_changes(name, &changes)
+        if changes.len() < before {
+            self.store.set_batch_changes(name, &changes)?;
+        }
+        Ok(())
     }
 
     /// The draft `name`'s font set changes against the frits installed in
@@ -813,7 +820,9 @@ impl Session<'_> {
         } else {
             return Err(Fail::Check(crate::words::problems_force(name)));
         };
-        let batch = self.batch_edit(name)?;
+        // A command can change the draft during Save. The batch file, font copies, and cleanup all use the same list.
+        let changes = self.store.batch_changes(name)?;
+        let batch = self.batch_edit_for(&changes)?;
         if batch.is_some()
             && let crate::batch::Installed::Refused(why) = self.installed_batch()
         {
@@ -835,7 +844,7 @@ impl Session<'_> {
                 crate::apply::words::FRITS_MOVE_FIRST,
             )));
         }
-        let system_fonts = self.system_fonts(name)?;
+        let system_fonts = self.system_fonts(&changes)?;
         let same = installed.as_deref() == Some(text);
         let nothing = same
             && batch.is_none()
@@ -845,7 +854,7 @@ impl Session<'_> {
         if nothing && unchanged == Unchanged::Skip {
             let _ = writeln!(out, "{}", crate::words::nothing_to_install(name));
             self.store.set_base(name, Some(text.as_bytes()))?;
-            self.settle_batch(name)?;
+            self.settle_batch(name, &changes)?;
             self.settle_frits(name)?;
             self.settle_schemes(name)?;
             return Ok(None);
@@ -888,6 +897,7 @@ impl Session<'_> {
             new: text.to_owned(),
         });
         Ok(Some(Ready {
+            changes,
             plan: Plan {
                 files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
@@ -968,17 +978,14 @@ impl Session<'_> {
             .map_err(|f| Fail::File(crate::words::not_kept(target.display(), f.text())))
     }
 
-    /// After the privileged step installed the draft `name`, `text`:
-    /// names `kept`, the file the install replaced, which History already
-    /// keeps, and removes the oldest files past the number History keeps;
-    /// makes the draft's base the new installed file, and takes out of
-    /// the draft the changes to the active resources that are now
-    /// installed. The files are installed whatever this does, so `Err`
-    /// says that they are, and which of these records could not be kept.
+    /// Records the install of `text` from draft `name`. History already holds the replaced file at `kept`. This prints its path and removes old files past the limit.
+    ///
+    /// The installed file becomes the base. Only the resource changes that [`Ready::changes`] names can leave the draft. An error says which records failed after the files were installed.
     pub fn finish(
         &self,
         name: &str,
         text: &str,
+        changes: &crate::batch::Changes,
         kept: Option<&Path>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
@@ -989,7 +996,7 @@ impl Session<'_> {
                 self.store.prune_history(&self.installed_path(), keep)?;
             }
             self.store.set_base(name, Some(text.as_bytes()))?;
-            self.settle_batch(name)?;
+            self.settle_batch(name, changes)?;
             self.settle_frits(name)?;
             self.settle_schemes(name)
         })();
@@ -1022,7 +1029,7 @@ impl Session<'_> {
     }
 
     /// After an install wrote `text` as vtium.conf and each running vtium
-    /// answered the reload as `reloaded` says: for the system's
+    /// answered the reload as `outcome` says: for the system's
     /// vtium.conf, says what each reload did, enables vtium on the VTs its
     /// heads name, and offers the start and the restart that apply it,
     /// through `run` and `ask` ([`crate::vts::reach`]); `None` for other
@@ -1030,7 +1037,7 @@ impl Session<'_> {
     pub fn after(
         &self,
         text: &str,
-        reloaded: BTreeMap<u16, crate::vts::Reload>,
+        outcome: crate::vts::Outcome,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -1040,7 +1047,7 @@ impl Session<'_> {
             text,
             &self.paths.vtium,
             &crate::vts::Route::same(&via),
-            reloaded,
+            outcome,
             run,
             ask,
             out,
@@ -1163,15 +1170,15 @@ impl Session<'_> {
             }
             return Err(f);
         }
-        let unrecorded = self.finish(name, text, kept.as_deref(), out).err();
+        let unrecorded = self
+            .finish(name, text, &ready.changes, kept.as_deref(), out)
+            .err();
         // the bundle that records Save's answer had the privileged step
         // take the step on the VTs
         if ready.reloads() && after == After::Caller {
             let said = String::from_utf8_lossy(&put);
-            let reloaded = crate::vts::Outcome::read(&said, text)
-                .map(|o| o.reloaded)
-                .unwrap_or_default();
-            self.after(text, reloaded, run, ask, out);
+            let outcome = crate::vts::Outcome::read(&said, text).unwrap_or_default();
+            self.after(text, outcome, run, ask, out);
         }
         Ok(unrecorded)
     }
@@ -1360,6 +1367,8 @@ pub enum Unrouted {
 /// installs and the installed file it replaces.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
+    /// The draft's changes the plan applies, including copies that already match.
+    pub changes: crate::batch::Changes,
     pub plan: Plan,
     pub replaced: Option<String>,
     /// Whether the plan writes vtium.conf. An install that writes only
@@ -1534,6 +1543,7 @@ mod tests {
             new: String::new(),
         };
         let ready = |files: Vec<FileEdit>, conf: bool| Ready {
+            changes: Default::default(),
             plan: Plan {
                 files,
                 removals: Vec::new(),

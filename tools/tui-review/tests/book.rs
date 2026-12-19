@@ -41,6 +41,12 @@ const CHAPTERS: &[Chapter] = &[
     },
     Chapter {
         file: "02-font-and-size.md",
+        macro_file: "02-fonts.vtmacro",
+        number: 2,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "02-font-and-size.md",
         macro_file: "02-font-and-size.vtmacro",
         number: 2,
         size: (100, 30),
@@ -65,8 +71,44 @@ const CHAPTERS: &[Chapter] = &[
     },
     Chapter {
         file: "05-looks-and-effects.md",
+        macro_file: "05-schemes.vtmacro",
+        number: 5,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "05-looks-and-effects.md",
         macro_file: "05-effects.vtmacro",
         number: 5,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "06-flow.md",
+        macro_file: "06-flow.vtmacro",
+        number: 6,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "07-settings.md",
+        macro_file: "07-settings.vtmacro",
+        number: 7,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "08-finding-things.md",
+        macro_file: "08-search.vtmacro",
+        number: 8,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "09-history-and-configurations.md",
+        macro_file: "09-history.vtmacro",
+        number: 9,
+        size: (100, 30),
+    },
+    Chapter {
+        file: "10-problems-and-fonts.md",
+        macro_file: "10-locate.vtmacro",
+        number: 10,
         size: (100, 30),
     },
     Chapter {

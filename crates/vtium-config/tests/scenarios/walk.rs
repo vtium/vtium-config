@@ -54,12 +54,9 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         // the editor of the copy of nord, whose Enter opens a color's list
         // box and whose # types a color
         looks(36, &["c", "Enter", "e"]),
-        // the question of a system font, from the detail of a font in the
-        // person's own folder, found by the search among the file types:
-        // the screen map's walk now reaches the question from the fonts
-        // for text, so no line of its map leads there from a detail
+        // The install question for Mine. Esc returns to the file detail.
         vec![
-            "1", "Enter", "Down", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter", "Enter",
+            "1", "End", "Up", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter", "Enter",
         ],
         // Add to a font set's question on an active font, found by the
         // search, whose Enter lists the roles

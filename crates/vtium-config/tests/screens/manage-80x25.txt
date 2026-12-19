@@ -7,19 +7,19 @@
   │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf  │
   │                                                                          │
   └──────────────────────────────────────────────────────────────────────────┘
+ ▸ Powerline (1)                                  │
+ ▸ Color emoji (1)                                │
+ ▸ Box drawing (3)                                │
+ ▸ File types                                     │
+ ▸ All families (5)                               │
                                                   │
                                                   │
                                                   │
                                                   │
                                                   │
                                                   │
-┌ sample characters ────────────────────────────┐ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-│                                               │ │
-└───────────────────────────────────────────────┘ │
+                                                  │
+                                                  │
+                                                  │
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [F2] Rename…  [Del] Delete…  [.] More              [Ctrl+C] Quit

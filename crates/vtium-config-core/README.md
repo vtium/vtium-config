@@ -56,7 +56,7 @@ Configuration files, fonts and the terminal's replies are untrusted input, and e
 | `FILES_MAX` in `src/discover.rs` | 20,000 font files in one scan | The scan lists no more |
 | `ENTRIES_MAX` in `src/discover.rs` | 65,536 entries read in one folder | The scan reads no more of that folder |
 | `DEPTH_MAX` in `src/discover.rs` | the font helper's `FONT_DEPTH_MAX` of folders under a font folder | The scan looks no deeper |
-| `PICTURE_MAX` in `src/specimen.rs` | 1024×768 pixels of a picture | The picture is cut to this size |
+| `PICTURE_MAX` in `src/specimen.rs` | 1024×768 pixels per picture | A preview uses the largest even zoom that fits this limit and its frame, or stays at actual size. A smaller frame shrinks the sample. |
 | `POLL` in `src/using/mod.rs` | half a second between the questions that Use asks vtium about a trial that runs | Use asks again |
 | `FILE_MAX` in `src/report/read.rs` | 256 KiB of a file that the report quotes | The report quotes the first 256 KiB |
 | `OUTPUT_MAX` in `src/report/read.rs` | 1 MiB of a program's output that the report quotes | The report quotes the newest 1 MiB and says how much it left out |

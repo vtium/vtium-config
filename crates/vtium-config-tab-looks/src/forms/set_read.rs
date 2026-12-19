@@ -184,7 +184,7 @@ pub fn pick_for(shared: &Shared, field: Field, path: &Path) -> Option<Pick> {
         .install_of(path)
         .unwrap_or(path);
     let (_, faces, spelling) = fonts.iter().find(|(p, _, _)| *p == target)?;
-    new_frit::file_pick(field, faces, spelling)
+    new_frit::file_pick(field, faces.first()?, spelling)
 }
 
 /// The form on the font set `name`: in place for a set of the person's

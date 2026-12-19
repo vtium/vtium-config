@@ -125,7 +125,7 @@ fn the_looks_list_reads_the_card_beside_it() {
 fn a_font_s_state_reads_without_the_mark_before_it() {
     for size in SIZES {
         let screen = played(
-            "Alt+N\nChoose 'File types' For \"Show\"\nChoose \"JetBrains Mono\"\n",
+            "Alt+N\nChoose \"File types\"\nChoose \"JetBrains Mono\"\n",
             size,
         );
         reads(&screen, "State", "missing");
@@ -189,7 +189,7 @@ fn a_list_s_lines_are_no_fields() {
             no_field(&screen, name);
         }
         reads(&screen, looks::LINE_FONT, "JetBrains Mono");
-        // the Fonts list and its line of filters
+        // the Fonts list and its organization row
         let screen = played("Alt+N\n", size);
         assert_eq!(label::fields(&screen), Vec::new(), "{:?}", screen.rows());
         // the Effects list and its line of filters
@@ -275,7 +275,7 @@ fn a_title_and_a_list_on_the_screens_beside_the_cards_are_no_fields() {
         ("Alt+E\nChoose \"sepia.cube\"\n", &[effects::COLOR_MAP]),
         // a font file's detail
         (
-            "Alt+N\nChoose 'File types' For \"Show\"\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\nEnter\n",
+            "Alt+N\nChoose \"File types\"\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\nEnter\n",
             &["NotoColorEmoji.ttf"],
         ),
         // the pointers' box and the colors' box under the facts beside
@@ -309,7 +309,7 @@ fn each_label_of_the_facts_beside_a_list_stands_two_spaces_from_its_value() {
         // a font file's facts beside the Fonts list, whose longest
         // labels are "used by" and "repeats"
         let screen = played(
-            "Alt+N\nChoose 'File types' For \"Show\"\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\n",
+            "Alt+N\nChoose \"File types\"\nChoose \"Symbols and glyphs\"\nRight\nClick \"Noto Color Emoji\"\nRight\nDown\n",
             size,
         );
         reads(&screen, fonts::USED_BY, &fonts::users(&[], usize::MAX));

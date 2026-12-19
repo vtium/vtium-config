@@ -542,14 +542,11 @@ type Script = (&'static str, Start, &'static str, &'static str);
 /// for, and the minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
-/// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
-/// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
-/// Sans Mono, opened, and Right to its first style.
-/// The keys that set the Fonts tab's Show to File types, the tree by
-/// file type, from the filter line where the tab opens.
-const FILE_TYPES: &str = "Enter Down Enter";
+/// With no hidden families, File types sits above All families.
+const FILE_TYPES: &str = "End Up Enter";
 
-const FONTS_DEJAVU: &str = "Enter Down Enter Down*6 Right Down*2 Right Right";
+/// Open File types, then Monospace and DejaVu Sans Mono, and select Regular.
+const FONTS_DEJAVU: &str = "End Up Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
@@ -557,17 +554,18 @@ const SCREENS: [Script; 54] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
-    ("fonts-filter", Start::Map, "Enter", "fonts.filter"),
+    // The old capture name now identifies the writing system view.
+    ("fonts-filter", Start::Map, "Enter", "fonts"),
     (
         "fonts-detail",
         Start::Map,
-        "Enter Down Enter Down*8 Right Down Right Right Enter",
+        "End Up Enter Down*8 Right Down Right Right Enter",
         "fonts.font",
     ),
     (
         "fonts-system-font",
         Start::Map,
-        "Enter Down Enter Down*7 Right Down Right Right Enter Enter",
+        "End Up Enter Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
     // the Effects tab
@@ -958,12 +956,30 @@ fn the_baselines_on_disk_are_the_tables_baselines() {
     );
 }
 
-/// F1 on the Fonts tab's filter line, whose pane cuts none of its lines,
+/// The Fonts tab previews a file locally. Only Looks can try a font
+/// on the console.
+///
+/// References:
+/// - ADR-1201 D4, its note of 2026-11-29.
+#[test]
+fn previewing_a_style_leaves_the_console_alone() {
+    let fonts = vtium_config_widgets::contract::node("fonts").expect("the fonts node");
+    assert!(fonts.rows().all(|row| row.key != "t"));
+    let mut bench = Bench::start(Start::Map, 100, 30);
+    bench.keys(FONTS_DEJAVU);
+    assert!(bench.screen().contains("DejaVuSansMono.ttf"));
+    bench.keys("p t");
+    assert_eq!(bench.app.node(), "fonts");
+    assert_eq!(bench.font, START_FONT);
+    assert_eq!(bench.trial, None);
+}
+
+/// F1 on the Fonts tab's Organize by row, whose pane cuts none of its lines,
 /// opens the keys of Fonts at both sizes. The tab works out what its pane
 /// cut from the viewer it was last drawn in, so this holds only where a
 /// frame is drawn before the first key, as the binary's loop draws one.
 #[test]
-fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
+fn f1_on_the_organize_by_row_lists_the_keys_of_fonts() {
     for (cols, rows) in SIZES {
         let mut bench = Bench::start(Start::Map, cols, rows);
         bench.keys("F1");
@@ -1016,7 +1032,7 @@ fn the_system_font_question_covers_no_line_of_the_font_s_detail() {
 
 /// `[a] Add to set` shows on the Fonts tab's bar, or behind `[.] More`,
 /// only where `a` adds a font to a set: on an active style, and not on
-/// the filter line, where `a` could only say what it acts on.
+/// the Organize by row, where `a` could only say what it acts on.
 #[test]
 fn add_to_set_is_offered_only_where_it_adds_a_font() {
     let label = vtium_config_widgets::contract::row(vtium_config_tab_fonts::add::ROW)
@@ -1030,7 +1046,7 @@ fn add_to_set_is_offered_only_where_it_adds_a_font() {
             let more = bench.screen();
             assert!(
                 !bar.contains(label) && !more.contains(label),
-                "{start:?} {cols}×{rows}: on the filter line:\n{bar}\n{more}"
+                "{start:?} {cols}×{rows}: on the Organize by row:\n{bar}\n{more}"
             );
         }
     }

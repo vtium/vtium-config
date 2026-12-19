@@ -224,6 +224,19 @@ impl Known {
         self.tree.node(&self.layout, e)
     }
 
+    /// A family shows its first face. The built-in heading stands for
+    /// its single face, which has neither a family node nor a file.
+    pub(super) fn node_sample(&self, e: usize) -> Option<Item> {
+        if !matches!(
+            self.node(e)?.level,
+            tree::Level::Family | tree::Level::Class(families::Class::BuiltIn)
+        ) {
+            return None;
+        }
+        let first = self.tree.under(&self.layout, e).into_iter().next()?;
+        self.items.get(first).copied()
+    }
+
     /// The entry of the node named `id`.
     pub fn node_entry(&self, id: NodeId) -> Option<usize> {
         self.tree.nodes.get(&id).copied()

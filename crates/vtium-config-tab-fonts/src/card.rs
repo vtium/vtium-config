@@ -109,11 +109,10 @@ pub fn lines(
         vec![(format!(" {}", row.family.name), Role::Heading)],
         Vec::new(),
     ];
-    let styles = known
-        .node(row.entry)
-        .map(|n| n.styles.join(", "))
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| words::files(row.items.len()));
+    let mut styles = row.styles(known);
+    if styles.is_empty() {
+        styles = words::files(row.items.len());
+    }
     let mut users: Vec<String> = Vec::new();
     for &at in &row.items {
         if let Some(&item) = known.items.get(at) {
@@ -131,9 +130,24 @@ pub fn lines(
     } else {
         users.join(", ")
     };
-    let state = row
-        .pending_copy(shared)
-        .map_or_else(|| words::state_sentence(row.state), |(_, hint)| hint);
+    let state = row.pending_copy(shared).map_or_else(
+        || {
+            if !row.regular
+                && matches!(
+                    row.state,
+                    FontState::NotActive | FontState::InHome | FontState::Ready
+                )
+            {
+                row.state.word()
+            } else {
+                words::state_sentence(row.state)
+            }
+        },
+        |(_, hint)| hint,
+    );
+    if !row.regular {
+        out.push(vec![(words::ROLE_HINT.to_owned(), Role::Dim)]);
+    }
     let value = width.saturating_sub(words::CARD_LABEL + 2).max(8);
     for (label, text, role) in [
         (words::CARD_STYLES, styles, Role::Row),

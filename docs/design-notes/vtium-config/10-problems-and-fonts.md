@@ -21,7 +21,7 @@ Back in Problems, `[f] Go to the font` highlights Noto Color Emoji in the Fonts 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        5 files · 2 active │ Noto Color Emoji Regular
+ ▾ File types                              5 files · 2 active │ Noto Color Emoji Regular
  ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         1 file · 0 active           │ file     NotoColorEmoji.ttf
    ▸ OpenType bitmaps             1 file · 0 active           │ folder   /usr/local/share/fonts
@@ -36,7 +36,7 @@ Back in Problems, `[f] Go to the font` highlights Noto Color Emoji in the Fonts 
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ state    ○ not active · fails trust
   ─────────────────────────────────────────────────────────── │ trust    fails:
  ▸ Active fonts                   2 files                     │          /usr/local/share/fonts/Not
-┌ sample characters ────────────────────────────────────────┐ │          oColorEmoji.ttf: the file
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │          oColorEmoji.ttf: the file
 │                                                           │ │          belongs to user 1000, and
 │                                                           │ │          only root may own it.
 │                                                           │ │ repeats  a package installed the
@@ -48,7 +48,7 @@ Back in Problems, `[f] Go to the font` highlights Noto Color Emoji in the Fonts 
 └───────────────────────────────────────────────────────────┘ │ This terminal shows no pictures.
  No automatic fix. Change the font file's owner or permissions. [F1] Help
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
+ [Space] Why  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab and row 13, `Regular  NotoColorEmoji.t…`.*
@@ -68,7 +68,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐
  │user@desk:~/notes$ ls -l                                                                        │
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
@@ -131,7 +131,7 @@ The person opens More details and presses Enter on a font under Fonts by role. T
 
 A font draws on the console only while the batch, the file that lists the active resources, holds it. So a look whose font set names a font that is installed but not active draws without that font, and Terminus has been missing from My-Look. vtium-config lists, for the open configuration, every font that its font sets would draw and that is installed and trusted but not active. A font that a `-PATH` line or a masked list turns off on purpose does not count. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) D4 says which fonts count.
 
-Fonts for text lists families. File types shows the files behind them. Here the Fonts tab already shows File types, so the person follows Bitmap › OpenType bitmaps › Terminus. The file `ter-u16n.otb` supplies the Regular style at 8×16.
+The Family and Writing system groups list families. File types shows the files behind them. Here the person follows File types › Bitmap › OpenType bitmaps › Terminus. The file `ter-u16n.otb` supplies the Regular style at 8×16.
 
 The person returns to Problems and presses `[f] Activate the font` on the first warning. The fix activates Terminus in the draft and leaves the person on the same tab. The same key on My-Look's card activates the fonts that look needs. Save applies the change to the machine.
 

@@ -295,37 +295,6 @@ fn every_key_in_every_state_keeps_the_rules() {
 /// names is a row of the table, every key row applies in at least one
 /// node, and every key a supported row names is a key of the explorer's
 /// alphabet.
-// Try live is gone: in the explored map of every kind of terminal, `t`
-// moves no screen of a tab and causes nothing there. It acts only where
-// any key does, on Use's countdown, which it ends, and where a value is
-// typed, which takes it as a letter. A node takes typed letters when the
-// interface tree gives it the row `char.typing`, whatever its name says,
-// as `looks.font-set-name` and the `?` search do.
-//
-// References:
-// - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live.
-#[test]
-fn no_tab_answers_t_in_the_explored_map() {
-    let t = tables::tables();
-    let typed = |node: &str| {
-        t.node(node)
-            .is_some_and(|n| n.keys.iter().any(|k| k == "char.typing"))
-    };
-    for term in Term::ALL {
-        let text = std::fs::read_to_string(map_path(term)).expect("the committed map");
-        let acting: Vec<&str> = text
-            .lines()
-            .filter(|l| l.split('\t').nth(1) == Some("t"))
-            .filter(|l| {
-                let from = l.split('\t').next().unwrap_or_default();
-                let node = walk::node_of(from);
-                !(node == "any.use" || typed(node))
-            })
-            .collect();
-        assert!(acting.is_empty(), "{}: t acts: {acting:#?}", term.name());
-    }
-}
-
 #[test]
 fn the_interface_tree_and_the_key_table_name_each_other() {
     let t = tables::tables();
@@ -463,7 +432,7 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
     let mut failures = Vec::new();
     for machine in sim::Machine::BOTH {
         for keys in [
-            &["Alt-N", "Down", "Down"][..],
+            &["Alt-N", "End", "Right", "Down"][..],
             &["Alt-E", "Down", "Down"][..],
             &["Alt-L", "Down", "Down"][..],
             &["Alt-S", "Enter", "Down", "Down"][..],
@@ -493,7 +462,9 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
 fn hidden_fonts_only_offer_show() {
     let mut sim = Sim::reach(
         (Term::Vtium, sim::Machine::Map, 100, 30),
-        &["Alt-N", "Down", "Down"],
+        &[
+            "Alt-N", "End", "Right", "Down", "Down", "Enter", "u", "Enter", "Esc",
+        ],
     );
     let press = |sim: &mut Sim, keys: &[&str]| {
         for key in keys {
@@ -502,18 +473,53 @@ fn hidden_fonts_only_offer_show() {
         }
         sim.screen().join("\n")
     };
-    assert_eq!(sim::group(&sim.draw()), "=Cullet");
+    assert_eq!(sim::group(&sim.draw()), "=DejaVu");
     let before = sim.app.shared().document().content().clone();
     let rows = press(&mut sim, &["h"]);
     assert!(
-        rows.contains("▸ Hidden fonts (1)") && !rows.contains("Cullet Mono"),
+        rows.contains("▸ Hidden fonts (1)") && !rows.contains("DejaVu Sans Mono"),
         "{rows}"
     );
     assert_eq!(sim.app.shared().document().content(), &before);
+    let shared = sim.app.shared();
+    let used = shared
+        .fonts
+        .reads()
+        .unwrap()
+        .walk(shared.document(), &shared.found.fonts);
+    assert!(
+        used.fonts.iter().any(
+            |font| font.state == vtium_config_core::fontuse::State::Active
+                && font
+                    .users
+                    .iter()
+                    .any(|user| user.look.as_deref() == Some("big"))
+                && font
+                    .path
+                    .as_ref()
+                    .is_some_and(|path| path.ends_with("DejaVuSansMono.ttf"))
+        ),
+        "{used:?}"
+    );
+
+    let rows = press(&mut sim, &["Alt-L", "Enter", "Down", "Down", "Enter"]);
+    assert_eq!(sim.app.node(), "any.search.list", "{rows}");
+    assert!(
+        rows.contains("Cullet Mono") && !rows.contains("DejaVu Sans Mono"),
+        "{rows}"
+    );
+    let rows = press(&mut sim, &["Ctrl-A"]);
+    assert!(
+        rows.contains("DejaVu Sans Mono") && !rows.contains("Terminus"),
+        "{rows}"
+    );
+    let rows = press(&mut sim, &["Esc", "Enter"]);
+    assert!(!rows.contains("DejaVu Sans Mono"), "{rows}");
+    press(&mut sim, &["Esc", "Esc", "Alt-N"]);
     let rows = press(&mut sim, &["End", "Enter", "Down", "Space", "a"]);
     assert!(
         rows.contains("▾ Hidden fonts (1)")
-            && rows.contains("     Cullet Mono")
+            && rows.contains("     DejaVu Sans Mono")
             && rows.contains("[Enter] Show"),
         "{rows}"
     );
@@ -522,9 +528,12 @@ fn hidden_fonts_only_offer_show() {
         "{rows}"
     );
     let rows = press(&mut sim, &["Enter"]);
-    assert!(!rows.contains("Hidden fonts"), "{rows}");
     assert!(
-        rows.contains("   Cullet Mono") && rows.contains("[Space] Deactivate"),
+        !rows.contains(vtium_config_tab_fonts::words::HIDDEN),
+        "{rows}"
+    );
+    assert!(
+        rows.contains("   DejaVu Sans Mono") && rows.contains("[Space] Deactivate"),
         "{rows}"
     );
     assert_eq!(sim.app.shared().document().content(), &before);

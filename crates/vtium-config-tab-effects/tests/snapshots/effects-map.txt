@@ -18,14 +18,14 @@
  Shaders                        │ │                                                               │ 
   curvature.v… ● active         │ │                                                               │ 
   glow.vtshad… ● active         │ │                                                               │ 
-  mask.vtshad… ● active         │ └───────────────────────────────────────────────────────────────┘ 
-  scanlines.v… ● active         │                                                                   
-  sharpen.vts… ● active         │                                                                   
- Filters                        │                                                                   
-  gamma       color: CPU+GPU    │                                                                   
-  contrast    color: CPU+GPU    │                                                                   
-  tint        color: CPU+GPU    │                                                                   
-  color-blind color: CPU+GPU    │                                                                   
+  mask.vtshad… ● active         │ │                                                               │ 
+  scanlines.v… ● active         │ │                                                               │ 
+  sharpen.vts… ● active         │ │                                                               │ 
+ Filters                        │ │                                                               │ 
+  gamma       color: CPU+GPU    │ │                                                               │ 
+  contrast    color: CPU+GPU    │ │                                                               │ 
+  tint        color: CPU+GPU    │ │                                                               │ 
+  color-blind color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘ 
   cube        color: CPU+GPU    │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
@@ -80,9 +80,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Shaders                        │ │                                           │ 
   curvature.v… ● active         │ │                                           │ 
   glow.vtshad… ● active         │ │                                           │ 
-  mask.vtshad… ● active         │ └───────────────────────────────────────────┘ 
-  scanlines.v… ● active         │                                               
-  sharpen.vts… ● active         │                                               
+  mask.vtshad… ● active         │ │                                           │ 
+  scanlines.v… ● active         │ │                                           │ 
+  sharpen.vts… ● active         │ └───────────────────────────────────────────┘ 
  Filters                        │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
@@ -132,14 +132,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   look-090   admin's            │ │                                                               │ 
   admin-091  admin's            │ │                                                               │ 
   admin-092  admin's            │ │                                                               │ 
-  admin-093  admin's            │ └───────────────────────────────────────────────────────────────┘ 
-  admin-094  admin's, no shade… │                                                                   
-  admin-095  admin's            │                                                                   
-  admin-096  admin's            │                                                                   
-  admin-097  admin's            │                                                                   
-  admin-098  admin's            │                                                                   
-  admin-099  admin's, no shade… │                                                                   
- Color maps                     │                                                                   
+  admin-093  admin's            │ │                                                               │ 
+  admin-094  admin's, no shade… │ │                                                               │ 
+  admin-095  admin's            │ │                                                               │ 
+  admin-096  admin's            │ │                                                               │ 
+  admin-097  admin's            │ │                                                               │ 
+  admin-098  admin's            │ │                                                               │ 
+  admin-099  admin's, no shade… │ │                                                               │ 
+ Color maps                     │ └───────────────────────────────────────────────────────────────┘ 
   map-00.cube ● active          │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
@@ -194,9 +194,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   admin-095  admin's            │ │                                           │ 
   admin-096  admin's            │ │                                           │ 
   admin-097  admin's            │ │                                           │ 
-  admin-098  admin's            │ └───────────────────────────────────────────┘ 
-  admin-099  admin's, no shade… │                                               
- Color maps                     │                                               
+  admin-098  admin's            │ │                                           │ 
+  admin-099  admin's, no shade… │ │                                           │ 
+ Color maps                     │ └───────────────────────────────────────────┘ 
   map-00.cube ● active          │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 

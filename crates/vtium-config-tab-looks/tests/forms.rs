@@ -246,6 +246,17 @@ fn each_role_offers_only_active_fonts() {
     }
     let shared = vtium_config_core::fixture::padnoir::shared();
     let frit = new_frit::NewFrit::default();
+    let choices = new_frit::choices(&shared, Field::Text, &frit);
+    let note = &choices
+        .choices
+        .iter()
+        .find(|c| c.name == "DejaVu Sans Mono")
+        .unwrap()
+        .note;
+    assert!(
+        note.contains("outline, monospaced") && !note.contains('/'),
+        "{note}"
+    );
     let names = |field| -> Vec<String> {
         new_frit::choices(&shared, field, &frit)
             .choices
@@ -261,7 +272,7 @@ fn each_role_offers_only_active_fonts() {
         names(Field::Emoji),
         [
             "Other…",
-            forms::words::OTHER_FONTS,
+            forms::words::NO_EXTRA_FONT,
             "DejaVu Sans Mono",
             "Cullet Mono"
         ]
@@ -270,7 +281,7 @@ fn each_role_offers_only_active_fonts() {
         names(Field::Symbols),
         [
             "Other…",
-            forms::words::OTHER_FONTS,
+            forms::words::NO_EXTRA_FONT,
             "DejaVu Sans Mono",
             "Cullet Mono"
         ]
@@ -398,6 +409,30 @@ fn adding_a_script_keeps_the_other_scripts_in_place_with_their_comments() {
         saved,
         format!("{text}source=outline:/usr/share/vtium/fonts/cullet-mono.otf # role=scripts\n")
     );
+}
+
+#[test]
+fn a_role_search_can_include_a_hidden_family_without_unhiding_it() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let family = "DejaVu Sans Mono";
+    shared
+        .documents
+        .set_font_hidden("dejavu-sans_mono", true)
+        .unwrap();
+    let mut tab = form_open(&shared);
+    act(&mut tab, &shared, "list.system-fonts");
+    let rows = common::rows_of(&screen(&tab, &shared, 80, 25, true)).join("\n");
+    assert!(
+        !rows.contains(family) && rows.contains("[Ctrl+A]"),
+        "{rows}"
+    );
+    act(&mut tab, &shared, "ctrl-f.layer.list");
+    type_in(&mut tab, &shared, "char.typing", "DejaVu");
+    act(&mut tab, &shared, "ctrl-a.layer.list");
+    assert_eq!(tab.search().map(|s| s.entry()), Some("DejaVu"));
+    act(&mut tab, &shared, "enter.typing.search.list");
+    assert_eq!(tab.form().unwrap().frit.shown(Field::Text), family);
+    assert!(shared.font_hidden(family));
 }
 
 #[test]
@@ -902,7 +937,8 @@ fn f1_on_the_form_says_what_a_font_set_is_and_each_role_holds() {
     act(&mut tab, &shared, "down.layer.list");
     let text = tab.full_text(&shared).unwrap_or_default();
     assert!(
-        text.contains("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
+        text.starts_with(forms::words::THIS_CHOICE)
+            && text.contains("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
         "{text}"
     );
     act(&mut tab, &shared, "esc.layer.list");
@@ -1020,7 +1056,7 @@ fn the_same_active_font_can_fill_each_secondary_role_and_reopens_in_that_role() 
         names,
         [
             "Other…",
-            forms::words::OTHER_FONTS,
+            forms::words::NO_EXTRA_FONT,
             "DejaVu Sans Mono",
             "Cullet Mono",
             "Terminus"
@@ -1127,13 +1163,14 @@ fn every_drawing_range_can_follow_the_default_or_choose_its_own_source_at_80_by_
         act(&mut tab, &shared, "list.system-fonts");
         screen(&tab, &shared, 80, 25, false);
         let list = tab.places(&shared).list.expect("range list");
-        assert_eq!(list.rows.len(), 4);
+        assert_eq!(list.rows.len(), 5);
         assert!(list.rect.bottom() <= 25 && list.rect.right() <= 80);
         act(&mut tab, &shared, "esc.layer.list");
         keep_choice(&mut tab, &shared, field, forms::words::BOX_AUTO);
+        keep_choice(&mut tab, &shared, field, forms::words::LEAVE_EMPTY);
         let text = tab.form().expect("form").frit.text();
         assert!(
-            text.contains(&format!("glyph-source-{key}=auto\n")),
+            text.contains(&format!("glyph-source-{key}=none\n")),
             "{text}"
         );
     }
@@ -1142,7 +1179,7 @@ fn every_drawing_range_can_follow_the_default_or_choose_its_own_source_at_80_by_
     apply(&mut shared, &made);
     let frit = forms::set_read::read(&shared, "new-font-set").expect("the saved set");
     for field in ranges {
-        assert_eq!(frit.shown(field), forms::words::BOX_AUTO);
+        assert_eq!(frit.shown(field), forms::words::LEAVE_EMPTY);
     }
 }
 

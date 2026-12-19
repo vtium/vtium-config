@@ -1,27 +1,22 @@
-//! The fonts for text, the list the Fonts tab opens on: one row for each
-//! family that can fill a look's text role, as the font picker lists the
-//! families, with the monospaced families first. Each row stands on the
-//! family's node of the tree, so Space, the facts and the preview act on
-//! the family as they do in the tree by file type, and names the family's
-//! state in the one word the picker gives it.
-//!
-//! The rows are worked out with the rest of what the tab knows, once for
-//! each change of the document or of the fonts found, from the states the
-//! tab already holds for each file, so a key reads no folder.
+//! One row per family in Fonts. Each group refers to the same row, so
+//! activating a family under one writing system updates all its entries.
+//! The file tree supplies the family's node for the preview and details.
+//! Group membership comes from the font helper's descriptions and stays
+//! with the row while the person moves around the list.
 //!
 //! References:
-//! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts that can draw text, the monospaced fonts first, and the tree by file type stays as a filter.
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", the Fonts tab: one line for each family, with its state in one word.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vtium_config_core::fontpick::{Family, FontState, names};
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::Shared;
 
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
 
-/// One family among the fonts for text.
+/// A family in the Fonts tab.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRow {
     /// The family's node in the tree, which the row stands on.
@@ -32,15 +27,55 @@ pub struct TextRow {
     pub state: FontState,
     /// Whether a face of the family is monospaced.
     pub monospaced: bool,
+    /// Whether the family can serve as Regular in a look.
+    pub regular: bool,
+    /// The kinds and writing systems this family's files cover.
+    pub groups: Vec<Filter>,
+    /// Memberships per file. An intersection must hold for the same
+    /// file, even in a family with bitmap and outline variants.
+    by_file: Vec<Vec<Filter>>,
     /// The positions among the list's fonts of the family's files, which
     /// the search matches.
     pub items: Vec<usize>,
 }
 
 impl TextRow {
+    /// The styles that have both properties of the chosen branch.
+    pub(super) fn matching(
+        &self,
+        root: Filter,
+        child: Option<Filter>,
+    ) -> impl Iterator<Item = usize> + '_ {
+        self.items
+            .iter()
+            .copied()
+            .zip(&self.by_file)
+            .filter_map(move |(at, groups)| {
+                (groups.contains(&root) && child.is_none_or(|g| groups.contains(&g))).then_some(at)
+            })
+    }
+
+    /// A family can span several branches of the file tree.
+    pub(super) fn styles(&self, known: &Known) -> String {
+        let mut styles: Vec<_> = self
+            .items
+            .iter()
+            .filter_map(|&at| known.layout.fonts.get(at))
+            .map(|(_, spot)| spot.style.as_str())
+            .filter(|s| !s.is_empty())
+            .collect();
+        styles.sort_by_key(|&s| (vtium_config_core::found::families::style_order(s), s));
+        styles.dedup();
+        styles.join(", ")
+    }
+
     /// Hiding a family changes the list only. Its files keep their states.
     pub(super) fn hidden(&self, shared: &Shared) -> bool {
-        shared.documents.hidden_fonts().contains(&self.family.name)
+        shared.font_hidden(&self.family.name)
+    }
+
+    pub(super) fn reserved(&self, shared: &Shared) -> bool {
+        shared.font_reserved(&self.family.name)
     }
 
     /// The short label and explanation share the same pending copy.
@@ -70,9 +105,8 @@ impl TextRow {
     }
 }
 
-/// The fonts for text that `known` holds for `shared`: each family's text face
-/// covers printable ASCII. Monospaced families come first, then the rest
-/// in order by name. A family the tree does not place stays out.
+/// The described families in the tree, monospaced first, then the rest
+/// in order by name.
 pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
     let fonts = &shared.found.fonts;
     let named = names::named_files(fonts, &|_| Vec::new());
@@ -92,20 +126,30 @@ pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
             .and_then(|i| at_of.get(&i).copied().map(|at| (i, at)))
     };
     let mut out: Vec<TextRow> = Vec::new();
-    for (family, state) in names::text_families(shared, &named) {
+    for (family, state, regular) in names::catalog(shared, &named) {
         let placed: Vec<(usize, usize)> = family.files.iter().filter_map(|p| place(p)).collect();
-        let monospaced = placed
+        let by_file: Vec<_> = placed
             .iter()
             .filter_map(|(i, _)| fonts.files().get(*i))
-            .flat_map(|f| f.faces())
-            .any(|f| f.monospaced);
+            .map(Filter::groups)
+            .collect();
+        let groups: Vec<_> = by_file
+            .iter()
+            .flatten()
+            .copied()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
         let Some(entry) = placed.first().and_then(|(_, at)| family_node(known, *at)) else {
             continue;
         };
         out.push(TextRow {
             entry,
             state,
-            monospaced,
+            monospaced: groups.contains(&Filter::Monospaced),
+            regular,
+            groups,
+            by_file,
             items: placed.iter().map(|(_, at)| *at).collect(),
             family,
         });

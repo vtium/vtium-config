@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I activate a font file and install only that change?
-intro vtium draws only the font files that batch.conf lists as active. The Fonts tab opens on the fonts that can draw text, one line for each family, and its Show filter lists each font file by its type. When you activate a font file in vtium-config, the draft keeps the change until you save it. Save then writes batch.conf and leaves vtium.conf as it is, and its review says what it changes.
+intro vtium draws only the font files that batch.conf lists as active. Choose File types on the Fonts tab to see the files for each family. When you activate a font file in vtium-config, the draft keeps the change until you save it. Save then writes batch.conf and leaves vtium.conf as it is, and its review says what it changes.
 see fonts/use-a-font-file-that-is-not-active
 
 Given
@@ -23,7 +23,7 @@ frit wide
 
 When
 1. Go to the Fonts tab.
-2. Set Show to "File types".
+2. Choose File types.
 3. Highlight wide.
 4. Press Space to activate.
 note The draft keeps the activation until you save it.

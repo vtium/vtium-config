@@ -95,7 +95,6 @@ pub fn detail_caption(
     font: &str,
     points: u32,
     summary: Option<&Summary>,
-    scale: u32,
     display: (u32, u32),
     assumed: bool,
 ) -> Message {
@@ -114,10 +113,10 @@ pub fn detail_caption(
     let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "Sample {scale}× · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
+            "Sample fitted · Console at {points} pt · {w}×{h} px{grid} · {covered}/{of} glyphs"
         ),
         format!(
-            "The sample shows this font at {scale}×. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
+            "The sample fits the frame. With {font} at {points} pt on {display}, each character cell is {w}×{h} pixels{grid}. The font can show {covered} of the {of} characters tested.{script} {DETAIL_MARKS}"
         ),
     )
 }
@@ -460,13 +459,12 @@ fn listed(words: &[&str]) -> String {
     }
 }
 
-/// The line beside a pointer theme's picture: the shapes it shows at
-/// `size` pixels, and once the picture has come, `shapes`, what came of
+/// The line beside a pointer theme's picture names the shapes and,
+/// once the picture has come, what came of
 /// each. A shape the theme has no picture of is the one the console draws
 /// its own picture for, and the full text says why the font helper
 /// refused any.
 pub fn pointers_caption(
-    size: u32,
     shapes: Option<&[(vtium_term::PointerShape, crate::specimen::pointers::Got)]>,
 ) -> Message {
     use crate::specimen::pointers::{Got, SHAPES};
@@ -487,10 +485,10 @@ pub fn pointers_caption(
         })
         .collect();
     let mut text = if drawn.is_empty() {
-        format!("At {size} px the theme has none of the five pointers")
+        "The theme has none of the five pointers".to_owned()
     } else {
         let drawn = words(drawn);
-        format!("At {size} px: {drawn}")
+        format!("Sample: {drawn}")
     };
     if !own.is_empty() {
         let own = words(own);
@@ -518,6 +516,105 @@ pub const SAMPLE_PLAIN: &str = " beside plain text.";
 
 /// The sample screen's line of accented letters.
 pub const SAMPLE_ACCENTS: &str = "Accents: café, naïve, Ångström, Straße, žluťoučký";
+
+/// A small file transfer in a text interface. The first two lines stand
+/// alone in a short scheme preview. Keep each line within 40 cells.
+pub fn interface_rows() -> Vec<vtium_config_widgets::canvas::Row> {
+    use vtium_config_widgets::canvas::span;
+    use vtium_config_widgets::color::{Color::*, Style};
+    let plain = Style::PLAIN;
+    let c = Style::text;
+    let link = Style {
+        underline: true,
+        ..c(BrightCyan)
+    };
+    let strong = Style {
+        bold: true,
+        ..plain
+    };
+    let hint = Style {
+        italic: true,
+        ..c(Yellow)
+    };
+    let mut rows = vec![
+        vec![
+            span(" ~/notes ", c(BrightGreen)),
+            span(" todo.txt ", plain.reversed()),
+            span("  ", plain),
+            span("Open folder", link),
+        ],
+        vec![
+            span(" Copying   ", strong),
+            span("████████████", c(Green)),
+            span("░░░░", c(Grey)),
+            span("  75% ", c(BrightWhite)),
+        ],
+        vec![
+            span("  ✓ ", c(BrightGreen)),
+            span("plan.txt       ", plain),
+            span("complete", c(Green)),
+        ],
+        vec![
+            span("  ! ", c(BrightYellow)),
+            span("draft.md       ", plain),
+            span("newer copy", hint),
+        ],
+        vec![
+            span("  × ", c(BrightRed)),
+            span("budget.csv     ", plain),
+            span("access denied", c(Red)),
+        ],
+        vec![
+            span("    ", plain),
+            span("Retry", link),
+            span("   ", plain),
+            span("Skip", link),
+            span("   ", plain),
+            span(" View log ", c(Magenta).reversed()),
+        ],
+        vec![span("────────────────────────────────────", c(Grey))],
+        vec![
+            span(" ~/notes $ ", c(Cyan)),
+            span("ls -l ", strong),
+            span("drafts/ ", c(BrightMagenta)),
+            span("build.sh", c(BrightGreen)),
+        ],
+    ];
+    // A scheme with a light background needs one continuous panel.
+    for row in &mut rows {
+        let used: usize = row
+            .iter()
+            .map(|s| vtium_config_widgets::canvas::cells(&s.text))
+            .sum();
+        row.push(span(" ".repeat(36usize.saturating_sub(used)), plain));
+    }
+    rows
+}
+
+/// The rows of the test card in Looks. Labels line up at column 13.
+pub const REGULAR: &str = "Regular     ";
+/// The bold row on the test card.
+pub const BOLD: &str = "Bold        ";
+/// The italic row on the test card.
+pub const ITALIC: &str = "Italic      ";
+/// The bold italic row on the test card.
+pub const BOLD_ITALIC: &str = "Bold italic ";
+/// The letters to compare in each style.
+pub const TEST_TEXT: &str = "Aa Gg 0O 1Il  café  Σσς  Жж";
+/// The shell command on the test card.
+pub const TERMINAL: &str = "Terminal    ";
+/// The icons from Nerd Fonts.
+pub const ICONS: &str = "Icons       ";
+/// The separators in a shell prompt.
+pub const SEPARATORS: &str = "Powerline   ";
+/// The emoji sample on the test card.
+pub const EMOJI: &str = "Emoji       ";
+/// The block characters for legacy computing.
+pub const LEGACY: &str = "Legacy      ";
+/// The sample alphabets on the test card in Looks.
+pub const TEST_SCRIPTS: [&str; 9] = [
+    "Latin", "Greek", "Cyrillic", "CJK", "Braille", "Armenian", "Georgian", "Arabic", "Hebrew",
+];
 
 #[cfg(test)]
 mod tests {
@@ -617,7 +714,7 @@ mod tests {
             multiple: 1,
         });
         let says = says.as_str();
-        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {
             let more = m.more.as_deref().unwrap_or_default();
@@ -626,7 +723,7 @@ mod tests {
             assert!(covers < more.find(says).unwrap_or(0), "{more}");
         }
         summary.script = None;
-        let detail = detail_caption("ega", 12, Some(&summary), 1, (1920, 1080), false);
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary)));
         for m in [&detail, &text] {
             assert!(!m.line.contains("Superscripts"), "{}", m.line);

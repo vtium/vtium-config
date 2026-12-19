@@ -1,7 +1,7 @@
 //! The Fonts tab's screens, each drawn at 100×30 and 80×25 on the screen
 //! map's machine and on the large machine: the list with a font's facts
 //! beside it, every one of the five states, the configuration's own row,
-//! the list of filters, the list through a filter, the search and a
+//! the family groups, an open group, the search and a
 //! search that matches nothing, a font's detail, a font of your own, and
 //! a font no file is installed for. Every screen is checked for rows of
 //! the terminal's width, for what it must still show at 80×25, and for
@@ -31,6 +31,7 @@ use common::{
 use vtium_config_core::fontuse::State;
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::{Action, Shared};
+use vtium_config_tab_fonts::list::{Branch, Sel};
 use vtium_config_tab_fonts::{Fonts, words};
 use vtium_config_widgets::tab::Tab;
 
@@ -107,7 +108,7 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
     check_screen(
         "fonts-list",
         &[
-            "Show: File types ▾",
+            "▾ File types",
             "▾ Monospace",
             "▾ DejaVu Sans Mono",
             "DejaVuSansMono.ttf",
@@ -172,42 +173,39 @@ fn the_configuration_s_row_lists_what_activate_missing_activates() {
     );
 }
 
+// Keep the snapshot names from the old filter menu.
 #[test]
-fn enter_on_the_filter_line_lists_the_filters_in_the_list_box() {
+fn leaving_file_types_returns_to_its_row_in_the_family_list() {
     check_screen(
         "fonts-filter",
         &[
-            words::filter_name(Filter::All).as_str(),
-            words::filter_name(Filter::Monospaced).as_str(),
-            "Fonts for Latin",
+            words::filter_name(Filter::All),
+            words::filter_name(Filter::Monospaced),
         ],
         true,
-        |tab, shared, w, h| {
-            screen(tab, shared, w, h, true);
+        |tab, shared, _, _| {
             act(tab, shared, "enter.view.fonts");
+            assert_eq!(tab.sel(), Sel::Files);
         },
     );
 }
 
 #[test]
-fn a_filter_keeps_the_fonts_that_pass_it_and_counts_them() {
+fn opening_monospaced_shows_matching_families() {
     check_screen(
         "fonts-filtered",
-        &["Show: Monospaced fonts ▾", "Terminus"],
+        &["▾ Monospaced", "DejaVu Sans Mono"],
         true,
-        |tab, shared, w, h| {
-            screen(tab, shared, w, h, true);
+        |tab, shared, _, _| {
             act(tab, shared, "enter.view.fonts");
-            screen(tab, shared, w, h, true);
-            for _ in 0..3 {
-                act(tab, shared, "down.layer.list");
+            act(tab, shared, "home.view");
+            let mono = Sel::Group(Branch::root(Filter::Monospaced));
+            while tab.sel() != mono {
+                let before = tab.sel();
+                act(tab, shared, "down.view");
+                assert_ne!(tab.sel(), before, "Monospaced is missing");
             }
-            act(tab, shared, "enter.layer.list");
-            screen(tab, shared, w, h, true);
-            act(tab, shared, "down.view");
-            act(tab, shared, "down.view");
-            act(tab, shared, "down.view");
-            act(tab, shared, "right.view.fonts");
+            act(tab, shared, "enter.view.fonts");
         },
     );
 }

@@ -110,6 +110,18 @@ pub const READING_FONTS: &str = "Reading fonts…";
 /// Where to find fonts the look cannot use yet.
 pub const NO_READY_FONT: &str = "No match. Activate a font in Fonts.";
 
+/// The visibility switch in the font picker and the role lists.
+pub fn visibility(show_all: bool) -> &'static str {
+    if show_all {
+        "[Ctrl+A] Exclude hidden"
+    } else {
+        "[Ctrl+A] Show all"
+    }
+}
+
+/// No visible family matches while some active fonts are hidden.
+pub const NO_VISIBLE_FONT: &str = "No visible match.";
+
 /// The keys of the font picker, beside its list.
 pub const PICKER_KEYS: &str = "Type a name to search. [Enter] selects a matching set. To change one role, press [Esc] then [e].";
 
@@ -419,15 +431,27 @@ pub fn user(look: Option<&str>) -> String {
 /// The preview's title under the card where this terminal shows no
 /// pictures: in a vtium console, over the console's own text in its
 /// current font.
-pub const SAMPLE_TITLE: &str = "drawn in the console's current font";
+pub const SAMPLE_TITLE: &str = "Current VT font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.
-pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+pub const LOOK_PICTURE_TITLE: &str = "Look preview";
+
+/// The page and the key that turns it on a look or font set.
+pub fn page_title(article: vtium_config_core::preview::Article, drawn: &str) -> String {
+    use vtium_config_core::preview::Article;
+    let page = match article {
+        Article::Standard | Article::Matched { .. } => "1/4 Shell",
+        Article::Styles => "2/4 Styles",
+        Article::Symbols => "3/4 Symbols",
+        Article::Scripts => "4/4 Scripts",
+    };
+    format!("{page} · {drawn} [s] Next")
+}
 
 /// The preview's title under a font set's facts while it holds the
 /// picture of the sample drawn with the font set.
-pub const SET_PICTURE_TITLE: &str = "drawn with this font set";
+pub const SET_PICTURE_TITLE: &str = "Font set preview";
 
 /// The preview's title under the card while it holds a picture of the
 /// console, which the shell draws there.
@@ -436,7 +460,7 @@ pub const PICTURE_TITLE: &str = "picture of the console";
 /// The title of a pointer theme's box of its pointers, drawn at `size`
 /// pixels.
 pub fn pointers_title(size: u32) -> String {
-    format!("pointers at {size} px")
+    format!("pointer sample · {size} px on the console")
 }
 
 /// Each shape a pointer theme's box names where this terminal shows no
@@ -453,15 +477,6 @@ pub const POINTER_SHAPES: [&str; 5] = [
 pub fn colors_title(title: &str) -> String {
     let name = title.trim_start_matches("Color scheme ");
     format!("{name}'s colors")
-}
-
-/// A line of text in a scheme's foreground on its background.
-pub const SAMPLE_LINE: &str = " ~/notes $ ls -l todo.txt error done ";
-
-/// The sample line's words without color.
-pub fn sample_words(fg: &str, bg: &str) -> String {
-    let line = SAMPLE_LINE.trim();
-    format!("{line} in {fg} on {bg}")
 }
 
 /// A scheme's foreground and background.

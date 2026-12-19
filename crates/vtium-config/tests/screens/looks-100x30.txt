@@ -10,7 +10,7 @@
    builtin               built in │ Fonts          ○ 1 font missing
      12 pt vtium-builtin, built … │                [Enter] says which and why
  ▾ Font sets and pointer themes   │
- Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+ Font sets                        │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
    broken                         │ │user@desk:~/notes$ ls -l                                     │
    latin1                         │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    minspec-16                     │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │

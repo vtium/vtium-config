@@ -330,10 +330,13 @@ impl Bench {
 /// its files Active fonts lists below the divider.
 fn family_rows(bench: &mut Bench) -> (Vec<String>, usize) {
     bench.keys("1 Home");
-    // the tab opens on the fonts for text; File types lists each file
-    let text = vtium_config_tab_fonts::words::filter_name(Filter::Text);
-    if bench.screen().contains(&format!("Show: {text}")) {
-        bench.keys("Enter Down Enter");
+    // Close All families if a previous search opened it. File types
+    // sits one row above it.
+    if !bench
+        .screen()
+        .contains(vtium_config_tab_fonts::words::show(Filter::All))
+    {
+        bench.keys("End Left Up Enter");
     }
     bench.keys("?");
     bench.typing("TestCove");
@@ -648,7 +651,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
     screens.push(("the message in full".to_owned(), full));
     bench.keys("Esc");
     // each file of the family in the tree by file type, and its detail
-    bench.keys("Home Enter Down Enter ?");
+    bench.keys("End Up Enter ?");
     bench.typing("TestCove");
     bench.keys("Enter Home");
     for n in 0..8 {

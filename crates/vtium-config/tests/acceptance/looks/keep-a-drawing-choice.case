@@ -1,0 +1,51 @@
+kind how-do-i
+title How do I turn off one group of shapes in a font set?
+intro Choose None to show the missing character marker for that group. The other groups keep their drawing choices.
+see looks/change-the-fonts-of-a-font-set
+
+Given
+terminal 120x40
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    [look desk]
+    font-name = mine
+    [display-group console]
+    vt = 5
+    look = desk
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mine
+    source=bdf:ROOT/fonts/mono.bdf
+    glyph-source-braille=font
+
+When
+1. Go to the Looks tab.
+2. Highlight mine.
+3. Press e.
+4. Set Box drawing to None.
+Then
+at the drawing choices
+check field "Box drawing" shows "None"
+check field "Braille" shows "Font set"
+
+When
+5. Choose Keep the changes.
+6. Press Ctrl-S to save.
+7. Press Ctrl-S to save.
+Then
+at the installed set
+check no change waits to be saved
+
+When
+8. Go to the Looks tab.
+9. Highlight mine.
+10. Press e.
+Then
+at the reopened set
+check field "Box drawing" shows "None"
+check field "Braille" shows "Font set"
+check field "Regular" shows "mono"

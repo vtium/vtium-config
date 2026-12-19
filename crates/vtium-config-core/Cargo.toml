@@ -12,6 +12,8 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
+# Unicode 18 script names for characters outside the font helper's list.
+unicode-script = "=0.5.9"
 # The font helper: the frits, the sources and `serve`, which the commands
 # check, install and ask for glyphs, and whose modules this crate's
 # lib.rs names at its root for its own code.

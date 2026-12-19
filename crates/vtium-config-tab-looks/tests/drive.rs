@@ -862,6 +862,26 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
         p.shows
     );
     assert!(p.place.is_some());
+    let sample = p.article;
+    let mut pages = vec![sample];
+    for _ in 0..3 {
+        assert!(act(&mut tab, &shared, "s.view.looks").is_empty());
+        let changed = tab.preview(&shared).expect("a test card");
+        assert_eq!(changed.font, p.font);
+        assert!(!pages.contains(&changed.article), "a different page");
+        pages.push(changed.article);
+    }
+    go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
+    assert!(tab.bar(&shared).iter().any(|r| r.id == "s.view.looks"));
+    assert_eq!(
+        tab.preview(&shared).expect("the same page").article,
+        pages[3]
+    );
+    for page in pages {
+        act(&mut tab, &shared, "s.view.looks");
+        assert_eq!(tab.preview(&shared).expect("a set page").article, page);
+    }
+    go_to(&mut tab, &shared, a_look);
     act(&mut tab, &shared, "p.view.looks");
     assert!(
         tab.preview(&shared)

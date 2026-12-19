@@ -27,6 +27,7 @@
 //! - ADR-1205 D8: the Effects tab's picture drawn through the effect, as the console's CPU path draws a frame.
 //! - ADR-1206 D2: update hands a picture to the pictures, and the loop alone asks the font helper.
 
+use super::kitty::Placement;
 use vtium_font::Cell;
 
 use super::{
@@ -51,9 +52,8 @@ pub struct Asked {
     /// A font file's description may arrive after the first picture.
     /// Ask again when it adds characters to the sample.
     pub extra: String,
-    /// Where the open document has the console take Braille from, which
-    /// the Braille card draws by, so a change to it asks again.
-    pub braille: Option<vtium_font::Source>,
+    /// A change to the drawing choices needs a fresh picture.
+    pub drawing: vtium_settings::glyph::Drawing,
     /// The Looks list and a look's card show the same sample in different
     /// boxes. A move or a resize needs a new picture.
     pub place: Place,
@@ -106,9 +106,58 @@ pub enum Unpictured {
 pub struct Show {
     pub at: (usize, usize),
     pub picture: Picture,
+    pub placement: Placement,
 }
 
 impl Show {
+    /// Reserve the frame and centre the sample in it. Move by whole cells
+    /// first and leave the last few pixels to the graphics command.
+    pub(super) fn fitted(
+        place: Place,
+        picture: Picture,
+        cell_px: Option<(u32, u32)>,
+    ) -> (Self, Covered) {
+        let (cols, rows) = place.area();
+        let covered = Covered {
+            row: usize::from(place.y),
+            col: usize::from(place.x),
+            cols,
+            rows,
+        };
+        let (mut row, mut col) = place.at();
+        let (picture, placement) = if let Some((cw, ch)) = cell_px {
+            let picture = picture.fit_sample(place.max(cell_px));
+            let x = (u32::from(place.width) * cw - picture.width) / 2;
+            let y = (u32::from(place.height) * ch - picture.height) / 2;
+            col += (x / cw) as usize;
+            row += (y / ch) as usize;
+            (picture, Placement::Pixels(x % cw, y % ch))
+        } else {
+            (picture, Placement::Frame(place.width, place.height))
+        };
+        (
+            Self {
+                at: (row, col),
+                picture,
+                placement,
+            },
+            covered,
+        )
+    }
+
+    /// The console picture keeps one display pixel per source pixel.
+    fn actual(place: Place, picture: Picture, cell_px: Option<(u32, u32)>) -> (Self, Covered) {
+        let covered = place.covered((picture.width, picture.height), cell_px);
+        (
+            Self {
+                at: place.at(),
+                picture,
+                placement: Placement::Pixels(0, 0),
+            },
+            covered,
+        )
+    }
+
     /// The bytes that show the picture as the preview's image: the
     /// cursor's move to its cell, then its kitty graphics, which leave the
     /// cursor there.
@@ -122,7 +171,13 @@ impl Show {
         let (row, col) = self.at;
         let p = &self.picture;
         let mut out = format!("\x1b[{row};{col}H").into_bytes();
-        out.extend(super::kitty::show(id, p.width, p.height, &p.rgba));
+        out.extend(super::kitty::show(
+            id,
+            p.width,
+            p.height,
+            &p.rgba,
+            self.placement,
+        ));
         out
     }
 }
@@ -183,7 +238,7 @@ pub struct Pictures {
     pub summary: Option<(String, u32, Result<Summary, String>)>,
     /// The pointer theme's card asked for last, in place of a picture of
     /// the console.
-    pub pointers: Option<super::Pointers>,
+    pub pointers: Option<(super::Pointers, Place)>,
     /// What came of each shape of the pointer theme's card last drawn,
     /// with the card it answers.
     pub pointer_shapes: Option<(super::Pointers, Vec<(vtium_term::PointerShape, Got)>)>,
@@ -265,13 +320,12 @@ impl Pictures {
                 Vec::new()
             },
             extra: if wanted.detail && console.graphics {
-                shared
+                let face = shared
                     .found
                     .fonts
                     .file(std::path::Path::new(&wanted.font))
-                    .and_then(|file| file.faces().first())
-                    .map(crate::specimen::extra_letters)
-                    .unwrap_or_default()
+                    .and_then(|file| file.faces().first());
+                crate::specimen::sample_text(wanted.article, face)
             } else {
                 String::new()
             },
@@ -279,7 +333,7 @@ impl Pictures {
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
             graphics: console.graphics,
-            braille: crate::specimen::braille_source(shared.document().text()),
+            drawing: vtium_settings::glyph::Drawing::from_conf(shared.document().text()),
             place,
         });
         let moved = self
@@ -321,7 +375,11 @@ impl Pictures {
             if matches!(preview.source, super::Source::Size { .. }) {
                 self.drawing = true;
                 return Answer {
-                    effects: vec![Effect::Cell { font, height }],
+                    effects: vec![Effect::Cell {
+                        font,
+                        draft: asked.wanted.draft,
+                        height,
+                    }],
                     ..self.drop_picture()
                 };
             }
@@ -339,7 +397,7 @@ impl Pictures {
                     after: c.after,
                     max: c.place.max(preview.facts.cell_px),
                     cluster_width: shared.cluster_width(),
-                    braille: asked.braille,
+                    braille: asked.drawing.source(vtium_font::sprite::Range::Braille),
                 })
                 .collect();
             Effect::Specimen {
@@ -351,7 +409,11 @@ impl Pictures {
                 cards,
             }
         } else {
-            Effect::Cell { font, height }
+            Effect::Cell {
+                font,
+                draft: asked.wanted.draft,
+                height,
+            }
         };
         // Clear the old box before the tab draws controls in its place.
         let mut out = if moved {
@@ -389,7 +451,7 @@ impl Pictures {
             return Answer::default();
         }
         match cell {
-            Ok(cell) => self.picture_of(preview, place, wanted, height, cell),
+            Ok(cell) => self.picture_of(preview, place, wanted, asked.drawing, height, cell),
             Err(why) => {
                 self.drawing = false;
                 self.caption = None;
@@ -410,6 +472,7 @@ impl Pictures {
         preview: &Preview<'_>,
         place: Place,
         wanted: Wanted,
+        drawing: vtium_settings::glyph::Drawing,
         height: u32,
         (strike, face_height): (Cell, u32),
     ) -> Answer {
@@ -449,12 +512,18 @@ impl Pictures {
                 across(PREVIEW_SCREEN.0, cell.width).min(GRID_MAX.0),
                 across(PREVIEW_SCREEN.1, cell.height).min(GRID_MAX.1),
             );
-            (PREVIEW_SCREEN, shown, console::sample_screen(shown))
+            (
+                PREVIEW_SCREEN,
+                shown,
+                console::sample_screen(shown, wanted.article),
+            )
         } else {
             (shown_on, grid, Vec::new())
         };
         let shot = Shot {
+            drawing,
             font: wanted.font,
+            draft: wanted.draft,
             height,
             cell: strike,
             face_height,
@@ -468,9 +537,9 @@ impl Pictures {
                 SchemeColors::of(&named.unwrap_or_default())
             }),
             color: preview.facts.color,
-            max: place.max(preview.facts.cell_px),
-            // a look's picture fills its place in the look's background
-            fill: wanted.colors.is_some(),
+            // Keep the whole sample until it is ready for display. Only a
+            // picture at actual size needs cropping to the visible cells.
+            max: if sample { PREVIEW_SCREEN } else { max },
             filter: wanted.filter,
         };
         Answer::effect(if sample {
@@ -480,8 +549,7 @@ impl Pictures {
         })
     }
 
-    /// The picture has come: it replaces the one on the screen, at the top
-    /// left of `place`, where it is still the one wanted.
+    /// A picture still wanted replaces the one on the screen in `place`.
     pub fn pictured(
         &mut self,
         preview: &Preview<'_>,
@@ -500,12 +568,14 @@ impl Pictures {
         }
         match result {
             Ok(picture) => {
-                self.shown =
-                    Some(place.covered((picture.width, picture.height), preview.facts.cell_px));
-                out.show = Some(Show {
-                    at: place.at(),
-                    picture,
-                });
+                let (show, covered) =
+                    if matches!(preview.source, super::Source::Font { detail: false, .. }) {
+                        Show::actual(place, picture, preview.facts.cell_px)
+                    } else {
+                        Show::fitted(place, picture, preview.facts.cell_px)
+                    };
+                self.shown = Some(covered);
+                out.show = Some(show);
             }
             Err(why) => {
                 self.caption = None;
@@ -539,12 +609,8 @@ impl Pictures {
         self.pictured(preview, place, Ok(picture))
     }
 
-    /// The detailed specimen of `font` at `height` has come, with the
-    /// pictures of the script cards it was asked with: its summary is kept
-    /// for the line beside it, and it is shown as a picture is. Each
-    /// card's picture is shown in its card, from the card's top left, where
-    /// the specimen shows and the cards are still the ones asked for; a
-    /// card whose picture failed stays empty.
+    /// Keep the summary beside the specimen. Fit each script picture to
+    /// its own card if the same specimen and cards are still open.
     pub fn detailed(
         &mut self,
         preview: &Preview<'_>,
@@ -566,14 +632,9 @@ impl Pictures {
         }
         for (card, picture) in preview.cards.iter().zip(cards) {
             let Ok(picture) = picture else { continue };
-            self.cards_shown.push(
-                card.place
-                    .covered((picture.width, picture.height), preview.facts.cell_px),
-            );
-            out.cards.push(Show {
-                at: card.place.at(),
-                picture,
-            });
+            let (show, covered) = Show::fitted(card.place, picture, preview.facts.cell_px);
+            self.cards_shown.push(covered);
+            out.cards.push(show);
         }
         out
     }

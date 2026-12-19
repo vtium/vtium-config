@@ -51,7 +51,7 @@ use crate::ui::{Console, Live, Message, Shared};
 /// The colors a look's picture is drawn in, which the Looks tab hands its
 /// preview.
 pub use crate::specimen::SchemeColors;
-pub use cards::Card;
+pub use cards::{Article, Card};
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
 pub use pointers::Pointers;
@@ -67,12 +67,8 @@ pub const POINTS: u32 = 12;
 /// the VGA console's 640 by 480.
 pub const ASSUMED_DISPLAY: (u32, u32) = (640, 480);
 
-/// The screen the Looks and Effects tabs' pictures draw, in pixels,
-/// whatever the real display's size: a nominal screen of sample content
-/// from its top left. The picture shows it as the detailed specimen is
-/// shown: one pixel of the console to one pixel of the picture, as many
-/// whole character cells as the preview's place holds. The glyphs keep
-/// the character cell the change gets on the real display.
+/// Looks and Effects lay out the sample at the console's cell size on
+/// this nominal screen. The preview fits the occupied cells to the frame.
 pub const PREVIEW_SCREEN: (u32, u32) = (1024, 768);
 
 /// The most columns and rows a picture's screen is laid out at, whatever
@@ -228,6 +224,8 @@ pub const DPI: u32 = 96;
 /// shared state for `'a`.
 #[derive(Clone, Debug)]
 pub struct Previewed<'a> {
+    /// The content to compare as the highlighted font or look changes.
+    pub article: Article,
     /// The font, by a font set's or a built-in font's name or a font
     /// file's path; `None` for the font the console shows.
     pub font: Option<String>,
@@ -291,6 +289,7 @@ impl Previewed<'_> {
     pub fn on<'s>(&'s self, shared: &'s Shared, facts: &'s Facts) -> Preview<'s> {
         let empty = self.place.is_some_and(|p| p.width == 0 || p.height == 0);
         Preview {
+            article: self.article,
             line_only: empty && matches!(self.shows, Shows::Size { .. }),
             ..Preview::of(shared, facts, self.source()).in_document(self.in_document.as_deref())
         }
@@ -314,7 +313,10 @@ impl Previewed<'_> {
 /// References:
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the Looks tab's preview is a picture drawn with the look.
 fn look_pictured(shared: &Shared, font: Option<&str>) -> bool {
-    shared.console.graphics && font.is_some_and(|f| readable(shared, f))
+    shared.console.graphics
+        && font.is_some_and(|f| {
+            shared.document().content().font_sets.kept.contains_key(f) || readable(shared, f)
+        })
 }
 
 /// What a tab previews, and in which font: a font set's or a built-in
@@ -330,8 +332,7 @@ pub enum Source<'a> {
     /// `font` at `points` on the sample screen of [`PREVIEW_SCREEN`]
     /// pixels, in `colors` and drawn through `effect`, as a look draws it.
     /// A size of 0 is automatic. Where this terminal
-    /// shows pictures, the picture fills the preview's place in the
-    /// colors' background, in a vtium console too.
+    /// shows pictures, the sample fits inside the preview's frame.
     Size {
         font: Option<&'a str>,
         points: u32,
@@ -472,6 +473,9 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 /// the look it is drawn in, where it shows a look, which fill its place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Wanted {
+    pub article: Article,
+    /// The complete set to measure and draw before Save, including changes to its roles.
+    pub draft: Option<std::sync::Arc<str>>,
     pub font: String,
     pub points: u32,
     pub dpi: u32,
@@ -574,6 +578,17 @@ fn routed<'a>(
 /// - ADR-1403 D5: a display group's settings override its look's.
 /// - ADR-1200 D17: the configured density overrides the measured one.
 pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
+    resolve_dpi(shared, head, Some(look), shared.machine.dpi)
+}
+
+/// The density of the console's assigned look when the preview does not
+/// name a different look. Use the measured density if no group applies.
+pub fn console_dpi(shared: &Shared, measured: u32) -> u32 {
+    let head = crate::using::console_head(shared);
+    resolve_dpi(shared, head.as_deref(), None, measured)
+}
+
+fn resolve_dpi(shared: &Shared, head: Option<&str>, look: Option<&str>, measured: u32) -> u32 {
     let text = shared.document().text();
     let key = &vtium_settings::keys::DISPLAY_DPI;
     let config = vtium_settings::sections(text.as_bytes()).map(|r| r.parsed.config);
@@ -588,7 +603,10 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
     };
     if let Some(c) = &config {
         let group = head.and_then(|h| c.head(h));
-        let selected = c.looks.iter().find(|l| l.name == look);
+        let selected = match look {
+            Some(name) => c.looks.iter().find(|l| l.name == name),
+            None => group.and_then(|h| c.look(h)),
+        };
         if let Some(value) = group
             .and_then(|h| density(&h.settings))
             .or_else(|| selected.and_then(|l| density(&l.settings)))
@@ -605,7 +623,7 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
                 .map(|d| d.measured.unwrap_or(DPI))
                 .min()
         })
-        .unwrap_or(shared.machine.dpi)
+        .unwrap_or(measured)
 }
 
 /// The open document's `font-size`, else [`POINTS`] for an automatic size
@@ -680,6 +698,9 @@ pub fn console_vtlook(shared: &Shared, facts: &Facts) -> Option<String> {
 /// through this, and neither changes it.
 #[derive(Clone, Copy, Debug)]
 pub struct Preview<'a> {
+    /// The display group's density for this sample, in dots per inch.
+    pub dpi: u32,
+    pub article: Article,
     pub shared: &'a Shared,
     pub facts: &'a Facts,
     pub source: Source<'a>,
@@ -699,12 +720,19 @@ pub struct Preview<'a> {
 impl<'a> Preview<'a> {
     /// The preview of `source`, on the shared state and the facts.
     pub fn of(shared: &'a Shared, facts: &'a Facts, source: Source<'a>) -> Preview<'a> {
+        let dpi = match source {
+            Source::Size { dpi, .. } => dpi,
+            Source::Nothing => facts.dpi,
+            _ => console_dpi(shared, facts.dpi),
+        };
         Preview {
+            dpi,
             shared,
             facts,
             source,
             in_document: None,
             cards: &[],
+            article: Article::default(),
             line_only: false,
         }
     }
@@ -742,14 +770,16 @@ impl<'a> Preview<'a> {
     /// Whether the tab previews as a picture in a vtium console as well,
     /// where the other tabs preview as the console's own text: the
     /// Effects tab does, since the console's text cannot show an effect,
-    /// and so do a font file, which the console cannot draw its own text
-    /// in, and a pointer theme's card. So does the Looks tab's picture of
+    /// as do a font file, the built-in face where graphics are available,
+    /// and a pointer theme's card. So does the Looks tab's picture of
     /// a look, drawn in the look's font set, size and colors, where this
     /// terminal shows pictures. Where it shows none,
     /// the console's own text stands in.
     pub fn pictured_in_console(&self) -> bool {
         matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
             || self.font().is_some_and(is_file)
+            || matches!(self.source, Source::Font { font: Some(name), .. }
+                if self.shared.console.graphics && crate::frit::RESERVED.contains(&name))
             || matches!(self.source, Source::Size { font, .. }
                 if look_pictured(self.shared, font))
     }
@@ -773,15 +803,26 @@ impl<'a> Preview<'a> {
             return None;
         }
         let font = self.font()?;
-        if !readable(self.shared, font) {
+        let content = self.shared.document().content();
+        let draft = content.font_sets.kept.get(font);
+        if draft.is_some() {
+            if !self.shared.console.graphics
+                || matches!(self.source, Source::Font { detail: true, .. })
+            {
+                return None;
+            }
+        } else if !readable(self.shared, font) {
             return None;
         }
+        let draft = draft.map(|text| crate::fontset::preview_text(text, &content.active));
         let font = font.to_owned();
         match self.source {
             Source::Font { detail, .. } => Some(Wanted {
+                article: self.article,
+                draft,
                 font,
                 points: document_points(self.shared),
-                dpi: self.facts.dpi,
+                dpi: self.dpi,
                 detail,
                 filter: None,
                 colors: None,
@@ -793,6 +834,8 @@ impl<'a> Preview<'a> {
                 effect,
                 ..
             } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
+                article: self.article,
+                draft,
                 font,
                 points,
                 dpi,
@@ -803,9 +846,11 @@ impl<'a> Preview<'a> {
                 colors: Some(colors),
             }),
             Source::Effect { effect, .. } => Some(Wanted {
+                article: self.article,
+                draft,
                 font,
                 points: document_points(self.shared),
-                dpi: self.facts.dpi,
+                dpi: self.dpi,
                 detail: false,
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),
@@ -862,17 +907,10 @@ impl<'a> Preview<'a> {
                 .as_ref()
                 .filter(|(f, h, _)| *f == wanted.font && *h == height)
                 .map(|(_, _, s)| s);
-            let scale = summary
-                .zip(pictures.asked.as_ref())
-                .map_or(1, |(s, request)| {
-                    let (w, h) = request.place.max(request.cell_px);
-                    crate::specimen::sample_scale(s.cell, (w.min(display.0), h.min(display.1)))
-                });
             return Some(words::detail_caption(
                 &wanted.font,
                 wanted.points,
                 summary,
-                scale,
                 display,
                 assumed,
             ));

@@ -237,7 +237,7 @@ fn a_font_the_draft_activates_joins_at_once_and_space_there_deactivates_it_as_on
     );
     apply(&mut shared, made);
     assert!(!has(&tab, &shared));
-    // the highlight stays at its place in the list, not on the filter line
+    // the highlight stays at its place in the list, not on the File types heading
     act(&mut tab, &shared, "n.view.fonts");
     assert_ne!(tab.sel(), Sel::Filter);
     // Undo brings the row back

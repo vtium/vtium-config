@@ -87,7 +87,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                         let mut kind = format!(
                             "{}, {}",
                             words::format(d.format),
-                            words::drawn(face.outline, face.monospaced)
+                            vtium_config_core::found::words::drawn(face.outline, face.monospaced)
                         );
                         if !face.groups.is_empty() {
                             let groups: Vec<&str> = face.groups.iter().map(|g| g.name()).collect();

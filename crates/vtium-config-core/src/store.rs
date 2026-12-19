@@ -9,7 +9,7 @@
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.undo` | each draft's undo steps, when it keeps any ([`crate::document::steps`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
-//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N` and one `hidden-font = FAMILY` per hidden font |
+//! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, `history = N`, `hidden-font`, and `always-show-font` for font visibility |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.base` | each draft's base: the SHA-256 of the installed file it was made from or installed as, or `none` |
 //! | `$XDG_STATE_HOME/vtium/bases/NAME.conf` | the base's text beside its hash, which Update merges from; absent when no file was installed |
@@ -22,6 +22,7 @@
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use vtium_font_helper::outline::family_key;
 
 use vtium_font::{Sha256, sha256_hex};
 
@@ -129,12 +130,23 @@ pub fn hostname() -> String {
 }
 
 /// The current draft, how many installed files the history keeps and the
-/// families the person hid on the Fonts tab.
+/// user's choices of which families to show.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub draft: Option<String>,
     pub history: usize,
-    pub hidden_fonts: BTreeSet<String>,
+    pub fonts: FontVisibility,
+}
+
+/// The user's choices across all drafts. A reservation takes precedence
+/// without erasing the user's earlier choice to hide a family.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FontVisibility {
+    /// Family keys match all the spellings grouped into one row.
+    pub hidden: BTreeSet<String>,
+    /// With no always-show-font key, reserve the shipped families.
+    /// A single empty value reserves none.
+    pub always_show: Option<BTreeSet<String>>,
 }
 
 /// A file of the installed history.
@@ -604,7 +616,7 @@ impl Store {
         let mut settings = Settings {
             draft: None,
             history: HISTORY_DEFAULT,
-            hidden_fonts: BTreeSet::new(),
+            fonts: FontVisibility::default(),
         };
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else {
@@ -614,7 +626,13 @@ impl Store {
             match key.trim() {
                 "draft" if valid_name(value) => settings.draft = Some(value.to_owned()),
                 "hidden-font" if !value.is_empty() => {
-                    settings.hidden_fonts.insert(value.to_owned());
+                    settings.fonts.hidden.insert(family_key(value));
+                }
+                "always-show-font" => {
+                    let families = settings.fonts.always_show.get_or_insert_default();
+                    if !value.is_empty() {
+                        families.insert(family_key(value));
+                    }
                 }
                 "history" => {
                     if let Ok(n) = value.parse::<usize>() {
@@ -639,8 +657,9 @@ impl Store {
 
     /// Changes one family, keeping any others another run has hidden.
     pub(crate) fn set_font_hidden(&self, name: &str, hidden: bool) -> Result<(), Fail> {
+        let wanted = family_key(name);
         self.update_settings(
-            |key, value| key == "hidden-font" && value == name,
+            |key, value| key == "hidden-font" && family_key(value) == wanted,
             hidden.then(|| format!("hidden-font = {name}")), // not on screen: a vtium-config.conf line
         )
     }
@@ -651,7 +670,8 @@ impl Store {
         matches: impl Fn(&str, &str) -> bool,
         replacement: Option<String>,
     ) -> Result<(), Fail> {
-        let text = read(&self.settings_path())?.unwrap_or_default();
+        let text = read(&self.settings_path())?
+            .unwrap_or_else(|| "always-show-font = @shipped\n".to_owned()); // not on screen: a vtium-config.conf line
         let mut lines: Vec<&str> = text
             .lines()
             .filter(|l| {

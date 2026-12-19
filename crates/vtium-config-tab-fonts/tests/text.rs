@@ -1,9 +1,6 @@
-//! The fonts for text, the list the Fonts tab opens on, and a font's
-//! card: one row for each family that can fill a look's text role, the
-//! monospaced families first, each with its state in one word; Enter on a
-//! family opens its card, `u` gives the font to a look through the pick,
-//! a font in the home folder asks its one question first, and `f` shows
-//! the family's files in the tree by file type.
+//! The Fonts tab groups families by their properties, their writing
+//! systems or both. These tests open the groups, check where hidden
+//! families go and use a family's card to choose a font for a look.
 //!
 //! References:
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the Fonts tab and a font's card.
@@ -18,26 +15,26 @@ use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::{Change, Command, Request, Shared};
 use vtium_config_tab_fonts::Fonts;
 use vtium_config_tab_fonts::card;
-use vtium_config_tab_fonts::list::Sel;
+use vtium_config_tab_fonts::list::{Branch, Sel};
 use vtium_config_widgets::tab::Tab;
 
-/// Moves the highlight down to the family `name` among the fonts for text.
+/// Open All families and highlight the named family.
 fn highlight(tab: &mut Fonts, shared: &Shared, name: &str) {
+    act(tab, shared, "end.view");
+    assert_eq!(tab.sel(), Sel::Group(Branch::root(Filter::Text)));
+    act(tab, shared, "right.view.fonts");
     let known = tab.known(shared);
-    let Some(row) = known.text.iter().find(|r| r.family.name == name) else {
-        panic!("no family {name} among the fonts for text");
+    let Some((index, row)) = known
+        .text
+        .iter()
+        .enumerate()
+        .find(|(_, r)| r.family.name == name)
+    else {
+        panic!("no {name} in All families");
     };
-    let Some(node) = known.node(row.entry) else {
-        panic!("{name} stands on no node");
-    };
-    let want = Sel::Node(node.id);
-    for _ in 0..64 {
-        if tab.sel() == want {
-            return;
-        }
-        act(tab, shared, "down.view");
-    }
-    panic!("the highlight never reached {name}: {:?}", tab.sel());
+    let want = Sel::Node(known.node(row.entry).expect("family node").id);
+    repeat(tab, shared, "down.view", index + 1);
+    assert_eq!(tab.sel(), want);
 }
 
 /// The document changes among `commands`.
@@ -51,14 +48,104 @@ fn changes(commands: &[Command]) -> Vec<&vtium_config_core::document::Change> {
         .collect()
 }
 
-// The tab opens on the fonts for text: one row for each family, the
-// monospaced families first, each with its state in one word, and the
-// fonts built into vtium only among the file types.
+// Switching the organization keeps the list in place. Enter opens a
+// group, and Left closes it without leaving the group.
 #[test]
-fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
+fn organize_by_cycles_through_family_writing_system_and_both_orders() {
     let shared = families();
-    let tab = Fonts::new(true);
-    assert_eq!(tab.filter(), Filter::Text);
+    let mut tab = Fonts::new(true);
+    let draw = |tab: &Fonts| rows_of(&screen(tab, &shared, 100, 30, false)).join("\n");
+    let rows = draw(&tab);
+    assert!(
+        rows.contains("▸ All families") && rows.contains("▸ Monospaced"),
+        "{rows}"
+    );
+    assert!(!rows.contains("Liberation Mono"));
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(tab.node(), "fonts");
+    let compact = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
+    assert!(
+        compact.contains("writing system")
+            && !compact.contains(vtium_config_tab_fonts::words::SAMPLE),
+        "{compact}"
+    );
+    let rows = draw(&tab);
+    assert!(
+        rows.contains("Writing system") && rows.contains("▸ Latin"),
+        "{rows}"
+    );
+    act(&mut tab, &shared, "enter.view.fonts");
+    let compact = |tab: &Fonts| rows_of(&screen(tab, &shared, 80, 25, false)).join("\n");
+    assert!(
+        compact(&tab).contains("Family → Writing system"),
+        "{}",
+        compact(&tab)
+    );
+    let down = "down.view";
+    let enter = "enter.view.fonts";
+    act(&mut tab, &shared, down);
+    if tab.sel() == Sel::Activate {
+        act(&mut tab, &shared, down);
+    }
+    act(&mut tab, &shared, enter);
+    let bitmap = draw(&tab);
+    assert!(
+        bitmap.contains("▾ Bitmap") && bitmap.contains("   ▸ Latin"),
+        "{bitmap}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let latin = draw(&tab);
+    assert!(
+        !latin.contains(vtium_config_tab_fonts::words::SAMPLE),
+        "{latin}"
+    );
+    assert!(
+        latin.contains("       Terminus") && !latin.contains("Liberation Mono"),
+        "{latin}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, "left.view.fonts");
+    assert!(draw(&tab).contains("   ▸ Latin"));
+    act(&mut tab, &shared, "left.view.fonts");
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let outline = draw(&tab);
+    assert!(
+        outline.contains("▾ Outline") && outline.contains("   ▸ Latin"),
+        "{outline}"
+    );
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, enter);
+    assert!(
+        compact(&tab).contains("Writing system → Family"),
+        "{}",
+        compact(&tab)
+    );
+    act(&mut tab, &shared, down);
+    if tab.sel() == Sel::Activate {
+        act(&mut tab, &shared, down);
+    }
+    act(&mut tab, &shared, enter);
+    let scripts = draw(&tab);
+    assert!(
+        scripts.contains("▾ Latin")
+            && scripts.contains("   ▸ Bitmap")
+            && scripts.contains("   ▸ Outline"),
+        "{scripts}"
+    );
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, down);
+    act(&mut tab, &shared, enter);
+    let outline = draw(&tab);
+    assert!(
+        outline.contains("       Liberation Mono") && !outline.contains("Terminus"),
+        "{outline}"
+    );
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, enter);
+    act(&mut tab, &shared, "end.view");
+    act(&mut tab, &shared, enter);
     let known = tab.known(&shared);
     let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
     let at = |name: &str| names.iter().position(|n| *n == name);
@@ -78,12 +165,48 @@ fn the_tab_opens_on_the_fonts_for_text_monospaced_first() {
         Some(FontState::NotActive)
     );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
-    assert!(rows.contains("Show: Fonts for text ▾"), "{rows}");
+    assert!(rows.contains("▾ All families"), "{rows}");
     assert!(rows.contains("Liberation Mono"), "{rows}");
     assert!(rows.contains(FontState::NotActive.word()), "{rows}");
     assert!(!rows.contains("vtium-builtin"), "{rows}");
-    let tree = rows_of(&screen(&Fonts::by_file_type(true), &shared, 100, 30, false)).join("\n");
-    assert!(tree.contains("Show: File types ▾"), "{tree}");
+    act(&mut tab, &shared, "left.view.fonts");
+    assert!(!draw(&tab).contains("Liberation Mono"));
+}
+
+#[test]
+fn hidden_families_stay_in_one_flat_list_in_every_order() {
+    let mut shared = families();
+    shared
+        .documents
+        .set_font_hidden("Liberation Mono", true)
+        .unwrap();
+    let mut tab = Fonts::new(true);
+    for family_first in [true, false, true, false] {
+        act(&mut tab, &shared, "end.view");
+        assert_eq!(tab.sel(), Sel::Hidden);
+        act(&mut tab, &shared, "enter.view.fonts");
+        let rows = rows_of(&screen(&tab, &shared, 100, 36, false)).join("\n");
+        let (visible, hidden) = rows
+            .split_once("▾ Hidden fonts (1)")
+            .unwrap_or_else(|| panic!("{rows}"));
+        assert_eq!(visible.contains("▸ All families"), family_first, "{rows}");
+        assert!(
+            hidden
+                .lines()
+                .nth(1)
+                .is_some_and(|line| line.contains("     Liberation Mono")),
+            "{rows}"
+        );
+        act(&mut tab, &shared, "down.view");
+        assert!(
+            tab.bar_labels(&shared)
+                .iter()
+                .any(|(id, label)| *id == "enter.view.fonts" && label == "Show")
+        );
+        act(&mut tab, &shared, "left.view.fonts");
+        act(&mut tab, &shared, "home.view");
+        act(&mut tab, &shared, "enter.view.fonts");
+    }
 }
 
 // Enter on a family opens its card, and u then Enter gives the font to
@@ -137,7 +260,7 @@ fn a_font_in_the_home_folder_asks_one_question_first() {
     let name = {
         let known = tab.known(&shared);
         let Some(row) = known.text.iter().find(|r| r.state == FontState::InHome) else {
-            panic!("no font in the home folder among the fonts for text");
+            panic!("no font in the home folder in All families");
         };
         row.family.name.clone()
     };
@@ -240,6 +363,7 @@ fn space_activates_a_mixed_family_in_one_change() {
         }
         let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
         assert!(rows.contains("Save copies"), "{rows}");
+        assert!(rows.contains("Regular, Bold"), "{rows}");
         assert!(!rows.contains("Ready: installed"), "{rows}");
     }
     act(&mut tab, &shared, "esc.view.fonts");
@@ -278,15 +402,18 @@ fn the_question_names_the_installed_file_it_replaces() {
     );
 }
 
-// Noto Color Emoji holds emoji alone, so it is not among the fonts for
-// text, though the tree by file type lists it.
+// Families that lack printable ASCII can still fill a role in a font set.
 #[test]
-fn an_emoji_font_is_not_among_the_fonts_for_text() {
+fn an_emoji_family_can_be_managed_without_offering_it_as_regular() {
     let shared = families();
-    let known = Fonts::new(true).known(&shared);
-    let names: Vec<&str> = known.text.iter().map(|r| r.family.name.as_str()).collect();
-    assert!(names.contains(&"DejaVu Sans Mono"), "{names:?}");
-    assert!(!names.contains(&"Noto Color Emoji"), "{names:?}");
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Noto Color Emoji");
+    assert!(tab.bar(&shared).iter().any(|r| r.id == "space.view.fonts"));
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(tab.node(), card::NODE);
+    assert!(!tab.bar(&shared).iter().any(|r| r.id == card::ROW_USE));
+    act(&mut tab, &shared, card::ROW_USE);
+    assert_eq!(tab.node(), card::NODE);
 }
 
 /// A fresh, empty folder that stands for the system fonts folder in the
@@ -309,4 +436,26 @@ fn fixture_with_system_fonts(folder: &std::path::Path) -> Shared {
     reads.system_fonts = Some(folder.to_path_buf());
     shared.read_fonts(reads);
     shared
+}
+
+#[test]
+fn reserved_fonts_stay_visible_and_can_still_be_deactivated() {
+    let mut shared = vtium_config_core::fixture::fresh::shared();
+    shared
+        .documents
+        .set_font_hidden("Cullet Mono", true)
+        .unwrap();
+    let mut tab = Fonts::new(true);
+    highlight(&mut tab, &shared, "Cullet Mono");
+    assert!(act(&mut tab, &shared, "h.view.fonts").is_empty());
+    assert!(tab.bar(&shared).iter().all(|row| row.id != "h.view.fonts"));
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    assert!(
+        rows.contains("Reserved font") && rows.contains("vtium-config.conf"),
+        "{rows}"
+    );
+    assert!(tab.bar_labels(&shared).iter().any(|(id, label)| {
+        *id == "space.view.fonts" && label == vtium_config_tab_fonts::words::DEACTIVATE
+    }));
+    assert!(!act(&mut tab, &shared, "space.view.fonts").is_empty());
 }

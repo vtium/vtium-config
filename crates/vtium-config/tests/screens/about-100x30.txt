@@ -1,10 +1,13 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐
- │ The Fonts tab lists text fonts by family, with monospaced fonts first. The Hidden fonts        │
- │ section starts closed at the bottom of the list. The File types filter groups fonts by format, │
- │ class, family, and style, with activation and trust marks. Active fonts lists the fonts vtium  │
- │ can use and what activates them. A preview of the highlighted font appears below the list.     │
+ │ Group fonts by family features, by writing system, or by both in either order. For example,    │
+ │ open Bitmap and then Latin, or Latin and then Bitmap. A family appears in every group it       │
+ │ matches. When Family comes first, open All families below File types to see each visible       │
+ │ family once. File types lists individual files by format, class, family, and style. Active     │
+ │ fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list.    │
+ │ The sample below the list shows the selected writing system or feature. Press [s] to switch    │
+ │ samples.                                                                                       │
  │                                                                                                │
  │   [Space]  Activates the eligible files of a family together, or one style at a time. If all   │
  │            are active, deactivates them instead. A deactivation asks first when a look uses    │
@@ -22,9 +25,6 @@
  │            real. Says what it activated.                                                       │
  │            Activate a font, color scheme, color map, shader, or pointer theme.                 │
  │            On the command line: vtium-config activate                                          │
- │   [Enter]  On the filter line, lists the filters. In Fonts for text, opens the font card. On   │
- │            Hidden fonts, opens or closes the group. On a hidden family, returns it to the      │
- │            list. In File types, opens or closes a group or opens a font's details. On Activate │
  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find  [Ctrl+S] Save                                                 [q] Quit

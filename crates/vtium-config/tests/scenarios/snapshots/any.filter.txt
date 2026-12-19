@@ -1,12 +1,13 @@
 == map machine, 100×30: any.filter (keys: 1 ? Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching               4 of 4 fonts │ [Enter] lists the filters           
- ○ not all active · workstation's fonts: 1 missing            │                                     
+ Organize by: Family · matching               5 of 5 families │ [Enter] By writing system           
+ ○ not all active · workstation's fonts: 1 missing            │ [Ctrl+F] Search all families        
    Cullet Mono                                active          │                                     
    DejaVu Sans Mono                           active          │                                     
    Terminus                                   system          │                                     
    Mine                                       user            │                                     
+   Noto Color Emoji                           not trusted     │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -16,16 +17,15 @@
                                                               │                                     
                                                               │                                     
                                                               │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
  ?                                            ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Esc] Clear  [F1] Help  [Ctrl+S] Save                                             
@@ -38,7 +38,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
-....................................................................................................
+...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,26 +63,26 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map machine, 80×25: any.filter (keys: 1 ? Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching   4 of 4 fonts │ [Enter] lists the filters   
- ○ not all active · workstation's fonts: 1 missing│                             
-   Cullet Mono                    active          │                             
+ Organize by: Family · matching   5 of 5 families │ [Enter] By writing system   
+ ○ not all active · workstation's fonts: 1 missing│ [Ctrl+F] Search all         
+   Cullet Mono                    active          │ families                    
    DejaVu Sans Mono               active          │                             
    Terminus                       system          │                             
    Mine                           user            │                             
+   Noto Color Emoji               not trusted     │                             
                                                   │                             
                                                   │                             
                                                   │                             
                                                   │                             
                                                   │                             
                                                   │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
  ?                        ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Esc] Clear  [F1] Help  [Ctrl+S] Save                         
@@ -95,7 +95,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
-................................................................................
+...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,8 +115,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large machine, 100×30: any.filter (keys: 1 ? Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · matching         3000 of 3000 fonts │ [Enter] lists the filters           
- ○ not all active · lab's fonts: 1 missing                    │                                     
+ Organize by: Family · matching         3000 of 3000 families │ [Enter] By writing system           
+ ○ not all active · lab's fonts: 1 missing                    │ [Ctrl+F] Search all families        
    Family 0000                                active          │                                     
    Family 0002                                user            │                                     
    Family 0004                                active          │                                     
@@ -130,16 +130,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
    Family 0020                                active          │                                     
    Family 0022                                user            │                                     
    Family 0024                                active          │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
+                                                              │                                     
  ?                                            ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Esc] Clear  [F1] Help  [Ctrl+S] Save                                             
@@ -177,9 +177,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large machine, 80×25: any.filter (keys: 1 ? Enter)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾ · mat… 3000 of 3000 fonts │ [Enter] lists the filters   
- ○ not all active · lab's fonts: 1 missing        │                             
-   Family 0000                    active          │                             
+ Organize by: Family · mat… 3000 of 3000 families │ [Enter] By writing system   
+ ○ not all active · lab's fonts: 1 missing        │ [Ctrl+F] Search all         
+   Family 0000                    active          │ families                    
    Family 0002                    user            │                             
    Family 0004                    active          │                             
    Family 0006                    system          │                             
@@ -189,14 +189,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
    Family 0014                    system          │                             
    Family 0016                    active          │                             
    Family 0018                    system          │                             
-┌ sample characters ────────────────────────────┐ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-│                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
+                                                  │                             
  ?                        ^start  $end  *anywhere · case ignored · family, file 
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Esc] Clear  [F1] Help  [Ctrl+S] Save                         

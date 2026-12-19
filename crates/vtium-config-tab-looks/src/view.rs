@@ -236,16 +236,17 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
-    } else if pictured && preview.in_document.is_some() {
-        words::FONT_PICTURE_TITLE
     } else if pictured {
         drawn
     } else {
         words::SAMPLE_TITLE
     };
+    let page = (!tab.picture && matches!(tab.open, Open::Nothing) && (pictured || in_console))
+        .then(|| words::page_title(preview.article, title));
+    let title = page.as_deref().unwrap_or(title);
     let lines = match (in_console, tab.picture) {
         (false, _) => Vec::new(),
-        (true, false) => console::sample_rows(),
+        (true, false) => console::article_rows(preview.article),
         // the tab names no locale, so the detailed specimen shows no
         // locale's own lines
         (true, true) => vtium_config_core::specimen::detail_lines("")
@@ -293,7 +294,11 @@ fn pointers_box(
     rect: Rect,
     color: bool,
 ) {
-    let size = preview::pointers::size(shared, shared.machine.dpi, theme);
+    let size = preview::pointers::size(
+        shared,
+        preview::console_dpi(shared, shared.machine.dpi),
+        theme,
+    );
     let lines = if shared.console.graphics {
         Vec::new()
     } else {
@@ -313,7 +318,7 @@ fn pointers_box(
 }
 
 /// A color scheme's box: its 16 colors, as many to a row as the box
-/// holds, and a line in its foreground on its background.
+/// holds, then the sample interface in the scheme's colors.
 pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) {
     draw::preview(buf, rect, &words::colors_title(&d.title), Vec::new(), color);
     let inside = Rect::new(
@@ -344,17 +349,17 @@ pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) 
         );
         y = y.saturating_add(1);
     }
-    if let Some(sample) = d
-        .rows
-        .iter()
-        .find(|r| matches!(r, DetailRow::Sample { .. }))
-    {
-        detail_row(sample, buf, inside.x, y.saturating_add(1), inside, color);
+    let samples = d.rows.iter().filter(|r| matches!(r, DetailRow::Sample(_)));
+    if inside.bottom().saturating_sub(y) > 2 {
+        y = y.saturating_add(1);
+    }
+    for (row, sample) in (y..inside.bottom()).zip(samples) {
+        detail_row(sample, buf, inside.x, row, inside, color);
     }
 }
 
 /// The cells one swatch takes: its number, its block and its value.
-const SWATCH_CELLS: usize = 15;
+const SWATCH_CELLS: usize = 14;
 
 /// The lines of the highlighted look's card beside the list: those that
 /// decide what the look draws.
@@ -419,24 +424,20 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
 fn side_facts(d: &Detail, buf: &mut Buffer, r: Rect, color: bool) {
     title(buf, r, &d.title, "", color);
     let mut y = r.y.saturating_add(LINES_AT);
-    let facts: Vec<DetailRow> = d
+    let facts = d
         .rows
         .iter()
-        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample { .. }))
-        .cloned()
-        .collect();
-    let wrapped = wrapped_rows(&facts, usize::from(r.width));
-    let mut rows: Vec<&DetailRow> = wrapped.iter().collect();
-    // a heading whose rows the box below shows, and a blank row before
-    // it, leave the facts
+        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample(_)));
+    let mut rows = wrapped_rows(facts, usize::from(r.width));
+    rows.truncate(usize::from(r.height.saturating_sub(LINES_AT)));
+    // No heading without a row beneath it, even when the frame cuts it short.
     while rows
         .last()
         .is_some_and(|row| is_heading(row) || row.words().is_empty())
     {
         rows.pop();
     }
-    let room = usize::from(r.height.saturating_sub(LINES_AT));
-    for row in rows.into_iter().take(room) {
+    for row in &rows {
         detail_row(row, buf, r.x, y, r, color);
         y = y.saturating_add(1);
     }
@@ -502,21 +503,22 @@ pub(crate) fn detail_row(row: &DetailRow, buf: &mut Buffer, x: u16, y: u16, r: R
                     buf,
                     at,
                     y,
-                    &format!(" {}  ", resources::hex(*rgb)),
+                    &format!(" {} ", resources::hex(*rgb)),
                     Role::Row.style(color).cell(),
                     r,
                 );
             }
         }
-        DetailRow::Sample { fg, bg } => {
-            let style = if color {
-                ratatui_core::style::Style::default()
-                    .fg(Cell::Rgb(fg.r, fg.g, fg.b))
-                    .bg(Cell::Rgb(bg.r, bg.g, bg.b))
-            } else {
-                Role::Row.style(false).cell()
-            };
-            put(buf, x, y, words::SAMPLE_LINE, style, r);
+        DetailRow::Sample(line) => {
+            let mut at = x;
+            for (text, style) in line {
+                let style = if color {
+                    *style
+                } else {
+                    ratatui_core::style::Style::default().add_modifier(style.add_modifier)
+                };
+                at = put(buf, at, y, text, style, r);
+            }
         }
     }
 }
@@ -563,7 +565,7 @@ fn detail_rows(d: &Detail, area: Rect) -> Vec<DetailRow> {
 /// References:
 /// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
 ///   its column, and a message never ends in an ellipsis.
-fn wrapped_rows(rows: &[DetailRow], width: usize) -> Vec<DetailRow> {
+fn wrapped_rows<'a>(rows: impl IntoIterator<Item = &'a DetailRow>, width: usize) -> Vec<DetailRow> {
     let mut out = Vec::new();
     for row in rows {
         match row {

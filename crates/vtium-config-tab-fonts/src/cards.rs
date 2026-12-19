@@ -1,6 +1,6 @@
-//! The sample region's cards: the sample characters card first, then a
-//! card for each script the highlighted font covers beyond Latin, Greek
-//! and Cyrillic, side by side as the region's width allows.
+//! The first card compares terminal characters or shows the selected
+//! font property. A writing system can add a sentence beside it. The
+//! terminal sample can show several sentence cards when Latin is absent.
 //!
 //! Which scripts get a card comes from the font helper's description of
 //! the font's first face, which the fonts found already hold, so moving
@@ -27,6 +27,7 @@ use ratatui_core::layout::Rect;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::preview::{Card, Place, cards};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -50,6 +51,25 @@ pub struct Cards {
     pub everyday: Rect,
     pub cards: Vec<(Rect, &'static Sample)>,
     pub more: usize,
+}
+
+/// Where no branch names a property, prefer a distinctive symbol
+/// group or an additional script. The built-in face is a bitmap.
+pub(super) fn specialty(shared: &Shared, font: &str) -> (Option<Filter>, Option<Filter>) {
+    let Some(file) = shared.found.fonts.file(Path::new(font)) else {
+        return (None, Some(Filter::Bitmap));
+    };
+    let groups = Filter::groups(file);
+    let writing = groups
+        .iter()
+        .copied()
+        .find(|g| matches!(g,Filter::Script(name) if *name != "Latin") || *g == Filter::Other);
+    let feature = groups
+        .iter()
+        .copied()
+        .find(|g| matches!(g, Filter::Group(_) | Filter::Legacy))
+        .or_else(|| groups.first().copied());
+    (writing, feature.or(Some(Filter::Other)))
 }
 
 /// The sentences of the scripts the font at `font`, a file's path, covers

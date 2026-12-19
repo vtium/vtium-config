@@ -151,13 +151,8 @@ pub fn misses(used: &Used, look: &str) -> Vec<String> {
     misses_of(&roles(used, look))
 }
 
-/// What the font set `set` still misses, as [`misses`] says it for a look.
-pub fn set_misses(used: &Used, set: &str) -> Vec<String> {
-    misses_of(&set_roles(used, set))
-}
-
 /// The lines of what the fonts of `rows` miss.
-fn misses_of(rows: &[RoleRow]) -> Vec<String> {
+pub fn misses_of(rows: &[RoleRow]) -> Vec<String> {
     let mut out = Vec::new();
     for row in rows {
         for font in &row.files {

@@ -449,7 +449,11 @@ pub fn drive_with(
                     // a thread of their own where they take long, so the
                     // loop goes on reading keys; each step's question
                     // stays open until the step lets go of its way back
-                    Effect::Cell { font, height } => machine.cell(font, height, &back.ask()),
+                    Effect::Cell {
+                        font,
+                        draft,
+                        height,
+                    } => machine.cell(font, draft, height, &back.ask()),
                     Effect::Picture(shot) => machine.picture(shot, &back.ask()),
                     // update never draws, so the loop draws the TUI's own
                     // screen at the shot's grid into the shot

@@ -158,6 +158,17 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
             return Acted::on_line(resources::space(shared, i));
         }
         (_, "u.view.looks", Some(i)) => return Acted::on_line(use_look(i)),
+        (_, "s.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
+            use vtium_config_core::preview::Article;
+            tab.article = match tab.article {
+                _ if tab.picture => Article::Styles,
+                Article::Standard | Article::Matched { .. } => Article::Styles,
+                Article::Styles => Article::Symbols,
+                Article::Symbols => Article::Scripts,
+                Article::Scripts => Article::Standard,
+            };
+            tab.picture = false;
+        }
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
@@ -621,11 +632,15 @@ fn picking(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action)
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
+    let picker = tab.picker.get_mut();
+    picker.refresh(shared, rows);
+    if action.is(crate::picker::VISIBILITY) {
+        picker.toggle_visibility();
+        return Vec::new();
+    }
     let Some(key) = pressed(action) else {
         return Vec::new();
     };
-    let picker = tab.picker.get_mut();
-    picker.refresh(shared, rows);
     match picker.key(&key, rows) {
         crate::picker::Outcome::Moved => Vec::new(),
         crate::picker::Outcome::Closed => {

@@ -5,13 +5,13 @@
  Used by 1 look: big.                                                                               
  Text font                                                                                          
    Regular            JetBrains Mono                                                                
-                     ┌─────────────────────────────────────────────────────────────┐                
-                     │ ○ Other…                                                    │                
-                     │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │                
-                     │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │                
-                     │ ○ vtium-builtin     built in                                │                
-                     └─────────────────────────────────────────────────────────────┘                
-   Emoji              Other fonts in this set                                                       
+                     ┌─────────────────────────────────────────┐                                    
+                     │ ○ Other…                                │                                    
+                     │ ○ DejaVu Sans Mono  outline, monospaced │                                    
+                     │ ○ Cullet Mono       outline, monospaced │                                    
+                     │ ○ vtium-builtin     built in            │                                    
+                     └─────────────────────────────────────────┘                                    
+   Emoji              No extra font                                                                 
    Fallback           None                                                                          
  Drawing                                                                                            
    Box drawing        vtium sprites (inherited)                                                     
@@ -37,7 +37,7 @@
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
-......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.................
+......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -66,13 +66,13 @@
  Edit the font set proof  Used by 1 look: big.                                  
  Text font                                                                      
    Regular            JetBrains Mono                                            
-                 ┌─────────────────────────────────────────────────────────────┐
-                 │ ○ Other…                                                    │
-                 │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-                 │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-                 │ ○ vtium-builtin     built in                                │
-                 └─────────────────────────────────────────────────────────────┘
-   Emoji              Other fonts in this set                                   
+                     ┌─────────────────────────────────────────┐                
+                     │ ○ Other…                                │                
+                     │ ○ DejaVu Sans Mono  outline, monospaced │                
+                     │ ○ Cullet Mono       outline, monospaced │                
+                     │ ○ vtium-builtin     built in            │                
+                     └─────────────────────────────────────────┘                
+   Emoji              No extra font                                             
    Fallback           None                                                      
  Drawing                                                                        
    Box drawing        vtium sprites (inherited)                                 
@@ -93,7 +93,7 @@
 .bbbbbbbbb......................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,9 +115,9 @@
 == large machine, 100×30: any.search.list (keys: 1 ? F a m i l y 0 0 0 8 Enter Esc a ?)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾               3000 fonts · 900 active │ Add Family 0008 to a font set       
+ Organize by: Family               3000 families · 900 active │ Add Family 0008 to a font set       
  ○ not all active · lab's fonts: 1 missing                    │                                     
-   Family 0008                                active          │ Which font set? [Enter] picks the   
+     Family 0008                              active          │ Which font set? [Enter] picks the   
  ┌────────────────────────────┐                                                                     
  │ ○ New font set             │                                                                     
  │ ○ set-00                   │                                                                     
@@ -177,9 +177,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large machine, 80×25: any.search.list (keys: 1 ? F a m i l y 0 0 0 8 Enter Esc a ?)
  File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾   3000 fonts · 900 active │ Add Family 0008 to a font   
+ Organize by: Family   3000 families · 900 active │ Add Family 0008 to a font   
  ○ not all active · lab's fonts: 1 missing        │ set                         
-   Family 0008                    active          │                             
+     Family 0008                  active          │                             
  ┌────────────────────────────┐                                                 
  │ ○ New font set             │                                                 
  │ ○ set-00                   │                                                 

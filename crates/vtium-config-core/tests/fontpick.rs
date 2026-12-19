@@ -511,8 +511,15 @@ fn a_pick_reuses_only_a_set_that_draws_what_a_made_set_draws() {
             edits(&made)
         );
     }
+    let bold = set("bold", "layer=unifont\n").replace(
+        "font:Cascadia Code NF",
+        &format!(
+            "outline:{}",
+            t.root.join("fonts/CascadiaCodeNF-Bold.ttf").display()
+        ),
+    );
     let fits = set("fits", "url=https://example.org/\nlayer=unifont\n");
-    let document = t.document_with(&[("fits", &fits)]);
+    let document = t.document_with(&[("bold", &bold), ("fits", &fits)]);
     let made = t.with(&document, |p| {
         p.pick("My-Look", &family(p, "Cascadia Code NF"), None)
             .unwrap_or_else(|e| panic!("{e}"))
@@ -522,13 +529,7 @@ fn a_pick_reuses_only_a_set_that_draws_what_a_made_set_draws() {
         fontpick::words::font_of_look("My-Look", "Cascadia Code NF")
     );
     assert!(
-        !edits(&made).iter().any(|e| matches!(
-            e,
-            Edit::FontSet {
-                edit: FontSetEdit::Keep(_),
-                ..
-            }
-        )),
+        after(&document, &made).text().contains("font-name = fits"),
         "{:?}",
         edits(&made)
     );

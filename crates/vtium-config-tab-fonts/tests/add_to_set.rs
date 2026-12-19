@@ -171,7 +171,7 @@ fn a_whole_group_and_a_font_that_is_not_active_are_refused() {
     assert_eq!(tab.sel(), Sel::Filter);
     let made = act(&mut tab, &shared, add::ROW);
     assert_eq!(said(&made).as_deref(), Some(words::ADD_ON_GROUP));
-    // the first node under the filter line: bitmap or outline
+    // the first node under the File types heading: bitmap or outline
     act(&mut tab, &shared, "down.view");
     if matches!(tab.sel(), Sel::Activate) {
         act(&mut tab, &shared, "down.view");
@@ -256,7 +256,10 @@ fn a_staged_home_font_goes_to_the_form_by_its_system_path() {
             },
         ))
         .expect("install the font in the draft");
-    let rows = rows_of(&screen(&Fonts::new(true), &shared, 100, 30, false)).join("\n");
+    let mut families = Fonts::new(true);
+    act(&mut families, &shared, "end.view");
+    act(&mut families, &shared, "right.view.fonts");
+    let rows = rows_of(&screen(&families, &shared, 100, 30, false)).join("\n");
     assert!(rows.contains(words::COPY_ON_SAVE), "{rows}");
     let mut tab = on_file(&shared, own);
     assert!(!contract_rows(&tab, &shared).contains(&add::ROW));

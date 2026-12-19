@@ -1,12 +1,10 @@
 //! The Fonts tab driven through its `Tab` methods on the screen map's
 //! machine and on the large one: every row of the tab's nodes, Space and
 //! Activate needed fonts and the changes they return, the More menu
-//! item and its count, that `t` sends nothing, the picture's switch and
-//! the preview, the filters, the shell's search handed to the tab, the
-//! detail and the install of a font of your own, the clicks on the places
-//! the tab returns, F1's text and Find's items, and that a key that
-//! filters or searches reads no folder and builds nothing again on 3,000
-//! fonts.
+//! item and its count, the picture's switch and
+//! the preview, the shell's search, a font's details, and the install
+//! of a font of your own. Clicks use the places the tab returns.
+//! The tests also check F1's text and Find's items.
 //!
 //! References:
 //! - ADR-1206 D9: the tab implements `Tab` and `Searchable` over the
@@ -29,7 +27,6 @@ use common::{
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
 use vtium_config_core::fontuse::{State, activate};
-use vtium_config_core::found;
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::preview::Shows;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request, Shared};
@@ -85,7 +82,7 @@ fn said(commands: &[Command]) -> Option<String> {
 #[test]
 fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change_the_document() {
     for (machine, build) in machines() {
-        for node in ["fonts", "fonts.filter", "fonts.font"] {
+        for node in ["fonts", "fonts.font"] {
             let Some(n) = contract::node(node) else {
                 panic!("no node {node}");
             };
@@ -96,9 +93,6 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
                 screen(&tab, &shared, 100, 30, true);
                 // open the level the node is
                 match node {
-                    "fonts.filter" => {
-                        act(&mut tab, &shared, "enter.view.fonts");
-                    }
                     "fonts.font" => {
                         // the last row above the divider before Active
                         // fonts is a font
@@ -213,12 +207,6 @@ fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed(
         let line = said(&made).unwrap_or_default();
         assert!(line.contains(word), "{name}: {line}");
     }
-    let mut shared = map();
-    let mut tab = Fonts::by_file_type(true);
-    screen(&tab, &shared, 100, 30, true);
-    let made = act(&mut tab, &shared, "space.view.fonts");
-    assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
-    shared.message = None;
 }
 
 /// The font of your own in the screen map's fixture.
@@ -428,7 +416,7 @@ fn more_offers_activate_needed_fonts_only_while_a_font_waits() {
 }
 
 #[test]
-fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_font() {
+fn the_space_button_names_the_change_for_an_active_or_inactive_file() {
     let shared = map();
     let mut tab = Fonts::by_file_type(true);
     let space = |tab: &Fonts, shared: &Shared| {
@@ -441,12 +429,6 @@ fn space_s_button_says_deactivate_on_an_active_font_file_and_why_on_a_built_in_f
     assert_eq!(space(&tab, &shared).as_deref(), Some(words::DEACTIVATE));
     go_to(&mut tab, &shared, "ter-u16n.otb");
     assert_eq!(space(&tab, &shared), None, "ter-u16n.otb is not active");
-    go_to(&mut tab, &shared, "vtium-builtin");
-    assert_eq!(
-        space(&tab, &shared).as_deref(),
-        Some(words::WHY),
-        "Space explains on a built-in font"
-    );
 }
 
 // Space on the built-in font changes nothing, and says what the screen
@@ -564,20 +546,20 @@ fn the_line_of_a_font_the_console_draws_says_so() {
     assert!(row.contains(words::CONSOLE_DRAWS.0), "{set}: {row}");
 }
 
-// The Fonts tab previews a font and sends none to the console: its list
-// has no row for `t`, and the action of a `t` typed there makes nothing.
-//
-// References:
-// - ADR-1201 D4, its note of 2026-11-29: a font reaches the console only through a look that is used.
 #[test]
-fn t_sends_no_font_to_the_console() {
-    let mut shared = map();
-    every_state(&mut shared);
+fn the_built_in_font_and_its_heading_preview_the_same_face() {
+    let shared = map();
     let mut tab = Fonts::by_file_type(true);
-    go_to(&mut tab, &shared, "cullet-mono.otf");
-    let fonts = vtium_config_widgets::contract::node("fonts").expect("the fonts node");
-    assert!(fonts.rows().all(|r| r.key != "t"), "no row takes t");
-    assert_eq!(act(&mut tab, &shared, "t.view.fonts"), []);
+    go_to(&mut tab, &shared, "vtium-builtin");
+    let font = |tab: &Fonts| tab.preview(&shared).and_then(|p| p.font);
+    assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
+    act(&mut tab, &shared, "left.view.fonts");
+    assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    assert!(
+        !rows.contains("0 families") && rows.contains(words::ALWAYS.0),
+        "{rows}"
+    );
 }
 
 #[test]
@@ -620,7 +602,7 @@ fn p_switches_the_picture_or_says_this_terminal_shows_none() {
         tab.preview(&shared).map(|p| p.shows),
         Some(Shows::Font { detail: true })
     ));
-    // the filter line previews nothing
+    // The File types heading has no preview.
     act(&mut tab, &shared, "home.view");
     assert!(tab.preview(&shared).is_none());
     shared.console.live = vtium_config_core::ui::Live::NotVtium;
@@ -630,29 +612,34 @@ fn p_switches_the_picture_or_says_this_terminal_shows_none() {
 }
 
 #[test]
-fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
-    let shared = map();
-    let mut tab = Fonts::by_file_type(true);
-    screen(&tab, &shared, 100, 30, true);
+fn writing_systems_list_latin_then_regions_with_other_last() {
+    let shared = vtium_config_core::fixture::large::shared();
+    let mut tab = Fonts::new(true);
     act(&mut tab, &shared, "enter.view.fonts");
-    assert_eq!(tab.node(), "fonts.filter");
-    screen(&tab, &shared, 100, 30, true);
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "enter.layer.list");
-    assert_eq!(tab.filter(), Filter::Bitmap);
-    assert_eq!(tab.node(), "fonts");
-    // only bitmap fonts' nodes show
-    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    screen(&tab, &shared, 110, 50, true);
+    let groups: Vec<_> = tab
+        .places(&shared)
+        .rows
+        .into_iter()
+        .filter_map(|(_, sel)| {
+            if let Sel::Group(g) = sel {
+                Some(g.heading())
+            } else {
+                None
+            }
+        })
+        .collect();
+    let Some((first, rest)) = groups.split_first() else {
+        panic!("no scripts");
+    };
+    assert_eq!(first, "Latin");
+    let regions = rest.strip_suffix(&["Other".to_owned()]).unwrap_or(rest);
     assert!(
-        rows.contains(vtium_config_core::found::words::OPENTYPE_BITMAP),
-        "{rows}"
+        regions.iter().any(|g| g == "West Asia")
+            && regions.iter().any(|g| g == "East Asia")
+            && regions.is_sorted(),
+        "{groups:?}"
     );
-    assert!(!rows.contains("Outline"), "{rows}");
-    // Esc closes the box and leaves the filter
-    act(&mut tab, &shared, "enter.view.fonts");
-    act(&mut tab, &shared, "esc.layer.list");
-    assert_eq!(tab.filter(), Filter::Bitmap);
-    assert_eq!(tab.node(), "fonts");
 }
 
 #[test]
@@ -798,36 +785,28 @@ fn clicks_land_on_the_places_the_tab_returns() {
     click(&mut tab, &shared, "click-row.view", rect.x + 4, rect.y);
     assert_eq!(tab.node(), "fonts.font");
     act(&mut tab, &shared, "esc.layer");
-    // the filters' list box takes a click on a choice
+    // The same row remains in place when the group opens.
     act(&mut tab, &shared, "home.view");
     act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
-    let Some(boxed) = tab.places(&shared).filters else {
-        panic!("no list box");
-    };
-    // the fifth choice, after Fonts for text, File types,
-    // Bitmap and Outline
-    let Some(&(row, _)) = boxed.rows.get(4) else {
-        panic!("{boxed:?}");
-    };
-    // the first click highlights the choice, and a click on the
-    // highlighted choice keeps it
-    click(
-        &mut tab,
-        &shared,
-        "click-choice.layer.list",
-        row.x + 2,
-        row.y,
+    let sel = Sel::Group(vtium_config_tab_fonts::list::Branch::root(
+        Filter::Monospaced,
+    ));
+    let (row, _) = tab
+        .places(&shared)
+        .rows
+        .into_iter()
+        .find(|(_, s)| *s == sel)
+        .unwrap();
+    for _ in 0..2 {
+        click(&mut tab, &shared, "click-row.view", row.x + 2, row.y);
+        assert_eq!(tab.sel(), sel);
+    }
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(
+        rows.contains("▾ Monospaced") && rows.contains("DejaVu Sans Mono"),
+        "{rows}"
     );
-    assert_eq!(tab.filter(), Filter::All);
-    click(
-        &mut tab,
-        &shared,
-        "click-choice.layer.list",
-        row.x + 2,
-        row.y,
-    );
-    assert_eq!(tab.filter(), Filter::Monospaced);
     assert_eq!(tab.node(), "fonts");
 }
 
@@ -888,46 +867,6 @@ fn the_tab_draws_only_into_the_viewer_it_is_given() {
         }
         let _ = viewer(&shared, &tab, 100, 30);
     }
-}
-
-#[test]
-fn a_filter_or_a_search_on_3000_fonts_reads_no_folder_and_builds_nothing_again() {
-    let shared = vtium_config_core::fixture::large::shared();
-    assert_eq!(
-        shared.found.fonts.files().len(),
-        vtium_config_core::fixture::found::LARGE_FONTS
-    );
-    let mut tab = Fonts::by_file_type(true);
-    screen(&tab, &shared, 100, 30, true);
-    let scans = found::scans();
-    let builds = states::builds();
-    act(&mut tab, &shared, "enter.view.fonts");
-    screen(&tab, &shared, 100, 30, true);
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "down.layer.list");
-    act(&mut tab, &shared, "enter.layer.list");
-    screen(&tab, &shared, 100, 30, true);
-    let mut search = open_search(&mut tab, &shared);
-    for c in "family 00".chars() {
-        search_key(&mut tab, &shared, &mut search, Key::char(c));
-        screen(&tab, &shared, 100, 30, true);
-    }
-    for _ in 0..5 {
-        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Backspace));
-        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Down));
-        screen(&tab, &shared, 100, 30, true);
-    }
-    search_key(&mut tab, &shared, &mut search, Key::plain(Code::Enter));
-    for _ in 0..50 {
-        act(&mut tab, &shared, "down.view");
-    }
-    screen(&tab, &shared, 80, 25, true);
-    assert_eq!(found::scans(), scans, "a key read a folder");
-    assert_eq!(
-        states::builds(),
-        builds,
-        "a key built the fonts' states again"
-    );
 }
 
 #[test]

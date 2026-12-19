@@ -38,8 +38,8 @@ pub enum Row {
     Text(Vec<(String, Role)>),
     /// Four of a color scheme's colors, each with its number.
     Swatches(Vec<(u8, Rgb)>),
-    /// A line of text in a scheme's foreground on its background.
-    Sample { fg: Rgb, bg: Rgb },
+    /// A line of the shared interface sample in the scheme's colors.
+    Sample(Vec<(String, ratatui_core::style::Style)>),
 }
 
 impl Row {
@@ -74,7 +74,7 @@ impl Row {
                 .map(|(n, c)| format!("{n:>2} {}", hex(*c)))
                 .collect::<Vec<_>>()
                 .join("  "),
-            Row::Sample { fg, bg } => words::sample_words(&hex(*fg), &hex(*bg)),
+            Row::Sample(parts) => parts.iter().map(|(text, _)| text.as_str()).collect(),
         }
     }
 }
@@ -228,7 +228,7 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let roles = missing::set_roles(used, name);
     if roles.is_empty() {
         if let Some(Ok(frit)) = &reads {
-            // An unused set has no expanded layers. Use the same default
+            // A set without file checks has no expanded layers. Use the same default
             // as the font walk for a layer whose role is unknown.
             let blocks = fontset::parts(&frit.text).blocks;
             let direct = fontuse::direct_roles(
@@ -245,7 +245,9 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
                 )));
             }
         }
-        rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        if users.is_empty() {
+            rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        }
     } else {
         for r in &roles {
             // a long path is cut at its start, so its file name shows, and
@@ -259,7 +261,7 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
         }
         rows.push(Row::blank());
         rows.push(Row::in_role(words::STILL_MISSES, Role::Heading));
-        for line in missing::set_misses(used, name) {
+        for line in missing::misses_of(&roles) {
             rows.push(Row::plain(format!("  {line}")));
         }
     }
@@ -328,10 +330,22 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
             rows.push(Row::in_role(words::COLORS_HEADING, Role::Heading));
             rows.extend(swatch_rows(&p, 4));
             rows.push(Row::plain(words::fg_bg(&hex(p.fg()), &hex(p.bg()))));
-            rows.push(Row::Sample {
-                fg: p.fg(),
-                bg: p.bg(),
-            });
+            let scheme = vtium_config_core::preview::SchemeColors::of(&p);
+            let rgb = |c: Rgb| ratatui_core::style::Color::Rgb(c.r, c.g, c.b);
+            for line in vtium_config_core::preview::words::interface_rows() {
+                rows.push(Row::Sample(
+                    line.into_iter()
+                        .map(|part| {
+                            let mut style = part.style;
+                            let (fg, bg) = scheme.pair(style, true);
+                            // The pair already carries the reversal. Only the
+                            // list cursor should mark a row as selected.
+                            style.reverse = false;
+                            (part.text, style.cell().fg(rgb(fg)).bg(rgb(bg)))
+                        })
+                        .collect(),
+                ));
+            }
         }
         Err(why) => rows.push(Row::in_role(words::does_not_read_why(&why), Role::Warning)),
     }

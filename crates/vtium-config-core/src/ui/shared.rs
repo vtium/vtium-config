@@ -23,6 +23,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
+use vtium_font_helper::outline::family_key;
 
 use vtium_config_widgets::tab::{Fixes, Previews};
 
@@ -95,6 +96,28 @@ pub struct Shared {
 }
 
 impl Shared {
+    /// A reserved family stays visible even if the user hid it earlier.
+    pub fn font_reserved(&self, name: &str) -> bool {
+        self.reserved_key(&family_key(name))
+    }
+
+    fn reserved_key(&self, name: &str) -> bool {
+        let families = self.documents.font_visibility.always_show.as_ref();
+        families.is_some_and(|f| f.contains(name))
+            || (families.is_none_or(|f| f.contains("@shipped"))
+                && self.found.fonts.shipped_family(name))
+    }
+
+    /// Whether to hide a family in Fonts and in the font picker.
+    pub fn font_hidden(&self, name: &str) -> bool {
+        let hidden = self.documents.hidden_font_keys();
+        if hidden.is_empty() {
+            return false;
+        }
+        let key = family_key(name);
+        hidden.contains(&key) && !self.reserved_key(&key)
+    }
+
     /// The shared state at start: `documents`, with the devices `present`,
     /// and the terminal not yet asked what it is.
     pub fn new(documents: Documents, present: crate::flowmodel::Present) -> Shared {
@@ -232,7 +255,9 @@ impl Shared {
             return false;
         }
         let worked = self.fonts.refresh(&self.documents, &self.found);
-        if worked {
+        // A file name alone cannot tell which faces belong together.
+        // Wait for the helper before turning a draft name into a set.
+        if worked && self.found.fonts.waiting().next().is_none() {
             self.pick_named_fonts();
         }
         worked

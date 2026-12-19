@@ -98,17 +98,23 @@ All three are about the fonts that My-Look's font set names. Terminus, in `ter-u
 
 The letters drawn bold and underlined in the top row open the menus and tabs with Alt. Alt+F opens File, Alt+A Actions, Alt+N Fonts, Alt+E Effects, Alt+L Looks, Alt+O Flow, Alt+S Settings and Alt+H Help. The digits 1 to 6 go to the tabs as well, and Tab steps through them. The person looks at each tab once.
 
-Alt+N opens Fonts. The list shows one row for each family that can draw a look's text, with monospaced families first. Looks offers the families marked `active`. Space activates a family marked `system` or `user`. A `user` font also needs a system copy, which Save installs. Noto Color Emoji contains only emoji, so it appears under File types.
+Alt+N opens Fonts. Enter on Organize by cycles through Family, Writing system, Family → Writing system and Writing system → Family. Each group opens in the list. A family can belong to several groups. For example, Cullet Mono appears under both Outline and Monospaced. All families lists each family once.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Fonts for text ▾                    4 fonts · 2 active │ [Enter] lists the filters
- ○ not all active · Activate needed fonts (1)                 │
-   Cullet Mono                                active          │
-   DejaVu Sans Mono                           active          │
-   Terminus                                   system          │
-   Mine                                       user            │
+ Organize by: Family                    5 families · 2 active │ [Enter] By writing system
+ ○ not all active · Activate needed fonts (1)                 │ [Ctrl+F] Search all families
+ ▸ Bitmap (1)                                                 │
+ ▸ Outline (4)                                                │
+ ▸ Monospaced (3)                                             │
+ ▸ Proportional (2)                                           │
+ ▸ Nerd Fonts (1)                                             │
+ ▸ Powerline (1)                                              │
+ ▸ Color emoji (1)                                            │
+ ▸ Box drawing (3)                                            │
+ ▸ File types                                                 │
+ ▸ All families (5)                                           │
                                                               │
                                                               │
                                                               │
@@ -119,23 +125,17 @@ Alt+N opens Fonts. The list shows one row for each family that can draw a look's
                                                               │
                                                               │
                                                               │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                        [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] By writing system  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: Fonts for text ▾`.*
+*Marks: The Fonts tab and Organize by on row 3 are highlighted. The top row underlines the letters F, A, n, E, L, o, S and H in bold.*
 
-The pane at the right describes the highlighted row. The second row offers `[A]` to activate the one inactive font that padnoir uses. Enter on a family opens the font card with a sample, its styles, its state, and the looks that use it.
+The pane at the right describes the highlighted row. Activate needed fonts would activate the one installed font that padnoir needs and can use. Enter on a family opens its card with a sample, its styles, its state and the looks that use it.
 
 On a family, `[h]` moves the row to Hidden fonts at the bottom of the list. Hiding a family leaves its activation unchanged. End reaches the group and Enter opens it. Enter on a hidden family returns it to its usual place. [Chapter 2](02-font-and-size.md) opens the tree by file type.
 
@@ -155,21 +155,21 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be
-  mine.cube  your own           │ previewed here.
- Shaders                        │
-  curvature.v… ● active         │
-  glow.vtshad… ● active         │
-  mask.vtshad… ● active         │
-  scanlines.v… ● active         │
-  sharpen.vts… ● active         │
- Filters                        │
-  gamma       color: CPU+GPU    │
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
+  warm.cube  ○ not active       │ │                                                               │
+  loose.cube not active · trust │ │                                                               │
+  mine.cube  your own           │ │                                                               │
+ Shaders                        │ │                                                               │
+  curvature.v… ● active         │ │                                                               │
+  glow.vtshad… ● active         │ │                                                               │
+  mask.vtshad… ● active         │ │                                                               │
+  scanlines.v… ● active         │ │                                                               │
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
+  color-blind color: CPU+GPU    │ This terminal cannot display images, so effects cannot be
+  cube        color: CPU+GPU    │ previewed here.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit
 ```
@@ -191,7 +191,7 @@ Alt+L opens Looks. Its list holds the looks first, each with a line under its na
    builtin               built in │ Fonts          ○ 1 font missing, 2 not active
      automatic size, vtium-built… │                [Enter] says which and why
  ▾ Font sets and pointer themes   │
- Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+ Font sets                        │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
    broken                         │ │user@desk:~/notes$ ls -l                                     │
    cullet-mono     1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    latin1                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -299,9 +299,15 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
         │ Read devices again                                    │
         │ Install as a system font… · on a font of your own     │
         └───────────────────────────────────────────────────────┘
-   DejaVu Sans Mono                           active          │
-   Terminus                                   system          │
-   Mine                                       user            │
+ ▸ Outline (4)                                                │
+ ▸ Monospaced (3)                                             │
+ ▸ Proportional (2)                                           │
+ ▸ Nerd Fonts (1)                                             │
+ ▸ Powerline (1)                                              │
+ ▸ Color emoji (1)                                            │
+ ▸ Box drawing (3)                                            │
+ ▸ File types                                                 │
+ ▸ All families (5)                                           │
                                                               │
                                                               │
                                                               │
@@ -312,16 +318,10 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
                                                               │
                                                               │
                                                               │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -347,8 +347,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
    builtin             built in │ Fonts          ○ 1 font missing, 2 not active
      automatic size, vtium-bui… │                [Enter] says which and why
  ▾ Font sets and pointer themes │
- Font sets                      │ ┌ drawn in the console's current font ──────┐
-   broken                       │ │user@desk:~/notes$ ls -l                   │
+ Font sets                      │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐
                                     ┌──────────────────────────────────────────┐
                                     │ Remove                               r   │
                                     │ Copy                                 c   │
@@ -356,6 +355,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
                                     │ Search                          Ctrl+F   │
                                     │ Use                                  u   │
                                     │ Picture | sample                     p   │
+                                    │ Test card                            s   │
                                     │ Text area size set by programs       w   │
                                     │ Help                                F1   │
 ────────────────────────────────────└──────────────────────────────────────────┘

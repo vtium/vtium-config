@@ -73,7 +73,7 @@ use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
 use vtium_config_core::names::Typed;
-use vtium_config_core::preview::{Previewed, Shows};
+use vtium_config_core::preview::{Article, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
@@ -191,6 +191,7 @@ pub struct Looks {
     /// The first row of the list shown.
     offset: usize,
     picture: bool,
+    article: Article,
     open: Open,
     /// The shell's `?` search over the list, which keeps only its matches
     /// in the list while it is open or its filter is kept.
@@ -249,6 +250,7 @@ impl Looks {
             started: Cell::new(false),
             offset: 0,
             picture: false,
+            article: Article::Standard,
             open: Open::Nothing,
             filter: None,
             seen: Cell::new(Rect::default()),
@@ -429,6 +431,9 @@ impl Tab<Shared, Action, Command> for Looks {
             rows.retain(|r| r.id != "e.layer.look");
         }
         let highlighted = self.highlighted(shared);
+        if !matches!(highlighted, Some(Item::Look(_) | Item::FontSet(_))) {
+            rows.retain(|r| r.id != "s.view.looks");
+        }
         if matches!(highlighted, Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
         }
@@ -736,6 +741,7 @@ impl Tab<Shared, Action, Command> for Looks {
         if let Some(Item::Pointer(at)) = self.highlighted(shared) {
             let theme = &shared.found.pointers.get(at)?.path;
             return Some(Previewed {
+                article: Default::default(),
                 font: None,
                 shows: Shows::Pointers { theme },
                 in_document: None,
@@ -766,14 +772,20 @@ impl Tab<Shared, Action, Command> for Looks {
         } else {
             Shows::Size {
                 points,
-                dpi: look
-                    .as_ref()
-                    .map_or(shared.machine.dpi, |l| sizes::dpi(shared, &l.name)),
+                dpi: look.as_ref().map_or_else(
+                    || vtium_config_core::preview::console_dpi(shared, shared.machine.dpi),
+                    |l| sizes::dpi(shared, &l.name),
+                ),
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }
         };
         Some(Previewed {
+            article: if self.picture {
+                Article::Standard
+            } else {
+                self.article
+            },
             font,
             shows,
             in_document,
@@ -782,21 +794,21 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 }
 
-/// A draft font set has no installed name the helper can read yet.
-/// Keep the name for the caption when the console can only show text.
+/// The console can only use a saved set. The picture helper can also
+/// draw the draft by name with the text from the document.
 fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option<String>) {
-    if let Some(name) = font.as_deref()
-        && shared
-            .document()
-            .content()
-            .font_sets
-            .kept
-            .contains_key(name)
-    {
-        let file = sizes::draft_file(shared, name);
-        return (file, font);
-    }
-    (font, None)
+    let draft = font
+        .as_ref()
+        .filter(|name| {
+            shared
+                .document()
+                .content()
+                .font_sets
+                .kept
+                .contains_key(*name)
+        })
+        .cloned();
+    (font, draft)
 }
 
 /// The open card previews the look, or the highlighted font in the
@@ -835,6 +847,7 @@ fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Preview
         _ => sample_font(shared, card::font_set(shared, &look)),
     };
     Some(Previewed {
+        article: Default::default(),
         in_document,
         font,
         shows: Shows::Size {

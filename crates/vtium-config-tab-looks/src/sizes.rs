@@ -124,12 +124,6 @@ fn text_file<'a>(shared: &'a Shared, name: &str) -> Option<(&'a FontFile, &'a [F
     Some((file, file.faces()))
 }
 
-/// The helper reads a draft's text file before it can read the set by name.
-pub(crate) fn draft_file(shared: &Shared, name: &str) -> Option<String> {
-    let (file, _) = text_file(shared, name)?;
-    Some(file.path().to_string_lossy().into_owned())
-}
-
 /// The sizes the text font of the font set `name` supplies at `dpi`.
 pub fn supplied(shared: &Shared, name: Option<&str>, dpi: u32) -> Supplied {
     let Some((_, faces)) = name.and_then(|n| text_file(shared, n)) else {

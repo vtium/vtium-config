@@ -35,6 +35,9 @@ use vtium_font_helper::outline::family_key;
 use crate::draw::{Panes, put};
 use crate::words;
 
+/// The key shared by the look and role pickers.
+pub(super) const VISIBILITY: &str = "ctrl-a.layer.list";
+
 /// The search, the font names and the list of matches on a look's card.
 #[derive(Debug, Default)]
 pub struct Picker {
@@ -43,7 +46,9 @@ pub struct Picker {
     top: usize,
     /// The names for this scan and the draft's last choice of active fonts.
     stamp: vtium_config_core::stamp::Stamp,
-    revision: u64,
+    revision: Option<u64>,
+    show_all: bool,
+    has_hidden: bool,
     scanning: bool,
     pub(super) files: Vec<NamedFile>,
     /// The families ready to draw a look in this draft.
@@ -195,7 +200,19 @@ impl Picker {
     /// Start a new search with the fonts already read.
     pub(super) fn open(&mut self) {
         self.typed.clear();
-        self.retyped();
+        self.show_all = false;
+        // Hide and Show change preferences without revising the active fonts.
+        self.revision = None;
+        self.order.clear();
+    }
+
+    /// Include hidden families for this search only.
+    pub(super) fn toggle_visibility(&mut self) {
+        if self.has_hidden {
+            self.show_all = !self.show_all;
+            self.order.clear();
+            self.revision = None;
+        }
     }
 
     /// Each batch of descriptions can add matches or move a family in the list. Keep the highlight on the same family if it still matches.
@@ -209,14 +226,22 @@ impl Picker {
             } else {
                 fontpick::names::named_files(fonts, &fontpick::names::name_table_families)
             };
-        } else if self.revision == shared.fonts.revision() {
+        } else if self.revision == Some(shared.fonts.revision()) {
             return;
         }
-        self.revision = shared.fonts.revision();
+        self.revision = Some(shared.fonts.revision());
         let selected = self.highlighted().map(|f| f.name.clone());
         let top = self.top;
+        self.has_hidden = false;
         self.ready = fontpick::names::text_families(shared, &self.files)
-            .filter_map(|(family, state)| (state == fontpick::FontState::Ready).then_some(family))
+            .filter_map(|(family, state)| {
+                if state != fontpick::FontState::Ready {
+                    return None;
+                }
+                let hidden = shared.font_hidden(&family.name);
+                self.has_hidden |= hidden;
+                (self.show_all || !hidden).then_some(family)
+            })
             .collect();
         self.retyped();
         if let Some(name) = selected
@@ -365,6 +390,8 @@ pub fn draw(
     if scanning || !picker.held || picker.ready.is_empty() {
         let (message, role) = if scanning {
             (words::READING_FONTS, Role::Dim)
+        } else if picker.has_hidden && !picker.show_all {
+            (words::NO_VISIBLE_FONT, Role::Dim)
         } else {
             (words::NO_READY_FONT, Role::Warning)
         };
@@ -397,8 +424,18 @@ pub fn draw(
         );
     }
     crate::draw::rule(buf, panes.rule, color);
+    let card = panes.card;
+    if picker.has_hidden {
+        put(
+            buf,
+            card.x,
+            card.y.saturating_add(1),
+            words::visibility(picker.show_all),
+            Role::Heading.style(color).cell(),
+            card,
+        );
+    }
     if let Some(family) = picker.highlighted() {
-        let card = panes.card;
         put(
             buf,
             card.x,

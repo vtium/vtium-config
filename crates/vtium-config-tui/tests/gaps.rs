@@ -71,6 +71,7 @@ impl Tab<Shared, Action, Command> for Looks {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some((*self.font.borrow()).to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
@@ -316,7 +317,7 @@ fn pixel() -> Picture {
 /// Answers the step the preview asked for with the picture of one pixel:
 /// the cell, then the picture; returns what the picture's arrival writes.
 fn pictured(app: &mut App, asked: &[Effect]) -> Vec<Effect> {
-    let [Effect::Cell { font, height }] = asked else {
+    let [Effect::Cell { font, height, .. }] = asked else {
         panic!("the preview asks for the cell first: {asked:?}");
     };
     let shot = app.event(Event::Helped(Helped::Celled {

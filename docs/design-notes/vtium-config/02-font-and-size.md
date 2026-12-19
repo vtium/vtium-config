@@ -6,29 +6,67 @@ The person finds 10 pt small on padnoir's display and wants Cullet Mono one size
 
 ## Looking through the fonts
 
-Fonts opens on Fonts for text. The person switches Show to File types to see the files and styles in each family. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
+On Fonts, the person starts with Family. The list groups fonts by the properties that vtium-config finds in each file. For example, Monospaced groups fonts whose letters have the same width. To find a family by the scripts it covers, press Enter on Organize by.
 
-Space activates fonts or deactivates them, but only a family or a single style. The person highlights the Monospace class and presses Space, and the message line says why nothing happens. A class can hold hundreds of fonts, and a font set never needs every one of them.
+The person moves to Monospaced and presses Space. The message explains why the group stays as it is. Space activates or deactivates a family or a single style.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ Monospace
+ Organize by: Family                    5 families · 2 active │ Monospaced
+ ○ not all active · Activate needed fonts (1)                 │ [Enter] Expand or collapse this
+ ▸ Bitmap (1)                                                 │ group
+ ▸ Outline (4)                                                │
+ ▸ Monospaced (3)                                             │
+ ▸ Proportional (2)                                           │
+ ▸ Nerd Fonts (1)                                             │
+ ▸ Powerline (1)                                              │
+ ▸ Color emoji (1)                                            │
+ ▸ Box drawing (3)                                            │
+ ▸ File types                                                 │
+ ▸ All families (5)                                           │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+ [Space] activates a family or a style. Move down to one first.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                        [F10] Menu  [q] Quit
+```
+
+*Marks: The Fonts tab and Monospaced on row 7 are highlighted.*
+
+Enter expands Monospaced. Down highlights Cullet Mono. The pane shows its style, its state and the look that uses it. Space would deactivate this family's file. The person leaves it active.
+
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Organize by: Family                    5 families · 2 active │ Cullet Mono
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         2 fonts · 1 active          │ kind    Outline
-   ▸ OpenType bitmaps             1 font · 0 active           │ fonts   2 fonts · 2 active
-   ▸ Built into vtium             1 font · 1 active           │ has     2 families
- ▾ Outline                        4 fonts · 2 active          │
-   ▸ Monospace                    2 fonts · 2 active          │ [Space] activates a family or one
-   ▸ Sans serif                   1 font · 0 active           │ style, not a whole group, so a font
-   ▸ Symbols and glyphs           1 font · 0 active           │ set never takes in every font of a
- ▾ Not installed                  named by a font set         │ kind. [Enter] opens the group.
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
+ ▸ Bitmap (1)                                                 │ styles   Regular
+ ▸ Outline (4)                                                │ state    active
+ ▾ Monospaced (3)                                             │ used by  My-Look
+     Cullet Mono                              active          │
+     DejaVu Sans Mono                         active          │ Available in Looks
+     Terminus                                 system          │ [Enter] Open font card
+ ▸ Proportional (2)                                           │ [h] Hide from list
+ ▸ Nerd Fonts (1)                                             │
+ ▸ Powerline (1)                                              │ This terminal shows no pictures.
+ ▸ Color emoji (1)                                            │
+ ▸ Box drawing (3)                                            │
+ ▸ File types                                                 │
+ ▸ All families (5)                                           │
                                                               │
-                                                              │
-┌ sample characters ────────────────────────────────────────┐ │
+┌ Monospaced  [s] Terminal ─────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
 │                                                           │ │
@@ -38,61 +76,25 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 │                                                           │ │
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
- [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More                       [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
+*Marks: The Fonts tab and Cullet Mono on row 8 are highlighted.*
 
-Right opens Monospace, and Right again moves to its first family, Cullet Mono. The family's row shows its mark, the look that uses it and its styles. Cullet Mono is vtium's own font, active and used by My-Look. The pane says what Space would do here: deactivate the family's one file. Space on a family acts on every file of it that passes the trust rule. So a font set draws the family's real Bold and Italic instead of making them up. The person wants to keep Cullet Mono, so they leave it as it is.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         6 fonts · 3 active │ Cullet Mono
- ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         2 fonts · 1 active          │ kind    Outline
-   ▸ OpenType bitmaps             1 font · 0 active           │ class   Monospace
-   ▸ Built into vtium             1 font · 1 active           │ styles  Regular
- ▾ Outline                        4 fonts · 2 active          │ files   1 file
-   ▾ Monospace                    2 fonts · 2 active          │ state   ● active
-     ▸ Cullet Mono                ● active · My-Look · Regula…│ trust   trusted
-     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ used by My-Look
-   ▸ Sans serif                   1 font · 0 active           │
-   ▸ Symbols and glyphs           1 font · 0 active           │ [Space] deactivates its 1 font
- ▾ Not installed                  named by a font set         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
-  ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   3 fonts                     │
-                                                              │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*
-
-Enter on a style opens its full detail. Under Symbols and glyphs, the person opens Noto Color Emoji's one style, which My-Look's font set names but which never draws. Its detail says why: the file belongs to user 1000, and the trust rule takes only a file that root owns in a folder nobody else can write. So the font is not active, and no key on this screen activates it. The detail also notes that a package installed the same file under `/usr/share/fonts/noto`.
+File types opens a tree of the files behind the families. Under Outline › Symbols and glyphs, the person expands Noto Color Emoji and presses Enter on Regular. My-Look's font set names this font. The file belongs to user 1000, so the console cannot trust it. The detail also names a copy that a package installed under /usr/share/fonts/noto.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- NotoColorEmoji.ttf  Noto Color Emoji Regular, version 2.37
+ NotoColorEmoji.ttf · Noto Color Emoji Regular, version 2.37
 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder
    Kind        OpenType, outline, proportional · belongs to color emoji
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.
    Covers      3000 characters, and no script in full
-   Sizes       any size, because the font has outlines
+   Sizes       any size because the font has outlines
    State       ○ not active · fails trust
    Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and
                only root may own it.
@@ -111,28 +113,28 @@ Enter on a style opens its full detail. Under Symbols and glyphs, the person ope
 
 
 
-
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit
+ [Esc] Back  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save                                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person keeps Mine in `~/.local/share/fonts`. Pressing Space on Mine adds it to the draft. Save will copy it to the system font folder and activate that copy. Another Space before Save cancels both steps. To see what the copy involves, the person opens the style under Sans serif and presses Enter on its detail.
+The person keeps Mine in their home folder. Under Outline › Sans serif they open Mine, highlight Regular and press Enter. The detail explains how to use that file on the console.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine-Regular.ttf  Mine Regular, version 2.37
+ Mine-Regular.ttf · Mine Regular, version 2.37
 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.
    Covers      3000 characters: Latin
-   Sizes       any size, because the font has outlines
+   Sizes       any size because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses the font only after you install it as a
-               system font.
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.
    Used by     no look
 
 
@@ -148,28 +150,30 @@ The person keeps Mine in `~/.local/share/fonts`. Pressing Space on Mine adds it 
 
 
 
-
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find                        [q] Quit
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find  [Ctrl+S] Save         [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The question lists what the install copies where, and the install waits for Save. `[y]` installs Mine and activates the copy, `[i]` only installs it, and either answer is one change to the document, which Ctrl+Z takes back before Save. Save then copies the font through sudo with the rest of the configuration. The book's fixture machine installs nothing, so this screen is the screen baseline `fonts-system-font-100x30` instead. It is drawn on the screen baselines' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and the document does not change.
+Space on a file in the home folder adds the system copy and activation to the draft together. Save copies the file with administrator permission. To choose whether to activate the copy, press Enter in the detail. The person can press [y] to install and activate, [i] to install only or [n] to cancel. Here they cancel.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Mine-Regular.ttf  Mine Regular, version 2.37
+ Mine-Regular.ttf · Mine Regular, version 2.37
 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
+               Proportional: text in this font looks uneven because the console draws each character
+               in its own grid cell.
    Covers      3000 characters: Latin
-   Sizes       any size, because the font has outlines
+   Sizes       any size because the font has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses the font only after you install it as a
-               system font.
+               vtium draws only fonts installed for everyone. [Enter] installs this one for everyone
+               when you save.
+   Used by     no look
+
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
@@ -182,16 +186,12 @@ The question lists what the install copies where, and the install waits for Save
 
 
 
-
-
-
-
  Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Install and activate  [n] Install only  [Esc] Cancel
+ [y] Install and activate  [i] Install only  [n] No  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab. The screen baseline `crates/vtium-config/tests/screens/fonts-system-font-100x30.txt`.*
+*Marks: The Fonts tab is highlighted. The screen comes from the `fonts-system-font-100x30` reference on the workstation fixture.*
 
 ## Changing My-Look's size
 
@@ -212,7 +212,7 @@ Alt+L opens Looks. My-Look, the look this console uses, heads the list. Enter op
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐
  │user@desk:~/notes$ ls -l                                                                        │
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
@@ -323,7 +323,7 @@ Enter keeps 11 pt and closes the list box. The top row marks padnoir with ● an
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐
  │user@desk:~/notes$ ls -l                                                                        │
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
@@ -360,7 +360,7 @@ Esc goes back to the list and keeps the change, and My-Look's line in the list r
    builtin             built in │ Fonts          ○ 1 font missing, 2 not active
      automatic size, vtium-bui… │                [Enter] says which and why
  ▾ Font sets and pointer themes │
- Font sets                      │ ┌ drawn in the console's current font ──────┐
+ Font sets                      │ ┌ 1/4 Shell · Current VT font [s] Next ─────┐
    broken                       │ │user@desk:~/notes$ ls -l                   │
    cullet-mono   1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 d│
    latin1                       │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 p│
@@ -431,7 +431,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
    builtin               built in │ Fonts          ○ 1 font missing, 2 not active
      automatic size, vtium-built… │                [Enter] says which and why
  ▾ Font sets and pointer themes   │
- Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐
+ Font sets                        │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
    broken                         │ │user@desk:~/notes$ ls -l                                     │
    cullet-mono     1 font missing │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    latin1                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │

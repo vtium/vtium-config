@@ -139,7 +139,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
     let out = play_at(
         &root,
         "passes",
-        "# the Fonts tab, all fonts by file type\nAlt+N\nExpect At fonts\nChoose 'File types' For \"Show\"\nExpect At fonts\n",
+        "# the Fonts tab, all fonts by file type\nAlt+N\nExpect At fonts\nChoose 'File types'\nExpect At fonts\n",
         &["--macro-debug", &dir_arg],
     );
     let stdout = text(&out.stdout);
@@ -149,7 +149,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
-            "passes.vtmacro:4: Choose \"File types\" For \"Show\": ok",
+            "passes.vtmacro:4: Choose \"File types\": ok",
             "passes.vtmacro:5: Expect At fonts: ok",
         ],
         "{}",
@@ -159,7 +159,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
     // the filter line counts the two font files once, and the facts beside
     // it say that the font helper still reads them
     for shown in [
-        "File types ▾ 2 files · 0 active",
+        "▾ File types 2 files · 0 active",
         "│ vtium-config is still reading 2",
     ] {
         assert!(screen.contains(shown), "{shown:?} in {screen}");

@@ -20,6 +20,7 @@
 
 use std::fmt::Display;
 
+use crate::list::Organization;
 use vtium_config_core::discover::Place;
 use vtium_config_core::fontpick::FontState;
 use vtium_config_core::fontuse::{State, User};
@@ -39,42 +40,202 @@ pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 /// the list in place of its other mark.
 pub const CONSOLE_DRAWS: (&str, Role) = ("● the console draws it", Role::Active);
 
-/// The name of the filter that keeps every font, as a tree by file type,
-/// which [`filter_name`] gives.
-const ALL_FONTS: &str = "File types";
-
-/// The name of the filter the tab opens on, the fonts that can fill a
-/// look's text role, one line for each family, which [`filter_name`]
-/// gives.
-const TEXT_FONTS: &str = "Fonts for text";
-
-/// The filter's name, as the filter line and the list of filters show it.
-pub fn filter_name(filter: Filter) -> String {
-    match filter {
-        Filter::Text => TEXT_FONTS.to_owned(),
-        Filter::All => ALL_FONTS.to_owned(),
-        Filter::Bitmap => "Bitmap fonts".to_owned(),
-        Filter::Outline => "Outline fonts".to_owned(),
-        Filter::Monospaced => "Monospaced fonts".to_owned(),
-        Filter::Proportional => "Proportional fonts".to_owned(),
+/// Each section has one short name, shared with the facts pane.
+pub fn filter_name(group: Filter) -> &'static str {
+    match group {
+        Filter::Text => "All families",
+        Filter::All => "File types",
+        Filter::Bitmap => "Bitmap",
+        Filter::Outline => "Outline",
+        Filter::Monospaced => "Monospaced",
+        Filter::Proportional => "Proportional",
         Filter::Group(g) => match g {
             FontGroup::NerdFonts => "Nerd Fonts",
-            FontGroup::Powerline => "Powerline fonts",
-            FontGroup::ColorEmoji => "Color emoji fonts",
-            FontGroup::BoxDrawing => "Box-drawing fonts",
-        }
-        .to_owned(),
-        Filter::Script(s) => {
-            let script = s.replace('_', " ");
-            format!("Fonts for {script}")
-        }
+            FontGroup::Powerline => "Powerline",
+            FontGroup::ColorEmoji => "Color emoji",
+            FontGroup::BoxDrawing => "Box drawing",
+        },
+        Filter::Legacy => "Legacy computing",
+        Filter::Cjk => "CJK",
+        Filter::Other => "Other",
+        Filter::Script(s) => s,
     }
 }
 
-/// The filter line's left part: which filter the list shows.
-pub fn show(filter: Filter) -> String {
-    let filter = filter_name(filter);
-    format!(" Show: {filter} ▾")
+/// Browse by the headings of the Unicode script charts. Latin stays
+/// first. A new script without a region still appears under its own name.
+///
+/// References:
+/// - ADR-1201 D4, browsing by region.
+/// - <https://www.unicode.org/charts/> (Scripts and Notational Systems).
+pub(super) fn region(group: Filter) -> Option<&'static str> {
+    let script = match group {
+        Filter::Script(name) => name,
+        Filter::Cjk => "Han",
+        _ => return None,
+    };
+    Some(match script {
+        "Adlam"
+        | "Bamum"
+        | "Bassa_Vah"
+        | "Beria_Erfe"
+        | "Coptic"
+        | "Egyptian_Hieroglyphs"
+        | "Ethiopic"
+        | "Garay"
+        | "Medefaidrin"
+        | "Mende_Kikakui"
+        | "Meroitic_Cursive"
+        | "Meroitic_Hieroglyphs"
+        | "Nko"
+        | "Osmanya"
+        | "Tifinagh"
+        | "Vai" => "Africa",
+        "Canadian_Aboriginal" | "Cherokee" | "Deseret" | "Osage" => "Americas",
+        "Manichaean" | "Marchen" | "Mongolian" | "Old_Sogdian" | "Old_Turkic" | "Old_Uyghur"
+        | "Phags_Pa" | "Sogdian" | "Soyombo" | "Tibetan" | "Zanabazar_Square" => "Central Asia",
+        "Bopomofo"
+        | "Han"
+        | "Hangul"
+        | "Hiragana"
+        | "Jurchen"
+        | "Katakana"
+        | "Khitan_Small_Script"
+        | "Lisu"
+        | "Miao"
+        | "Nushu"
+        | "Seal"
+        | "Tangut"
+        | "Yi" => "East Asia",
+        "Armenian" | "Caucasian_Albanian" | "Cypriot" | "Cypro_Minoan" | "Cyrillic" | "Elbasan"
+        | "Georgian" | "Glagolitic" | "Gothic" | "Greek" | "Linear_A" | "Linear_B" | "Ogham"
+        | "Old_Hungarian" | "Old_Italic" | "Old_Permic" | "Runic" | "Shavian" | "Todhri"
+        | "Vithkuqi" => "Europe",
+        "Balinese" | "Batak" | "Buginese" | "Buhid" | "Hanunoo" | "Javanese" | "Kawi"
+        | "Makasar" | "Rejang" | "Sundanese" | "Tagalog" | "Tagbanwa" => {
+            "Indonesia and Philippines"
+        }
+        "Ahom" | "Bengali" | "Bhaiksuki" | "Brahmi" | "Chakma" | "Devanagari" | "Dives_Akuru"
+        | "Dogra" | "Grantha" | "Gujarati" | "Gunjala_Gondi" | "Gurmukhi" | "Gurung_Khema"
+        | "Kaithi" | "Kannada" | "Kharoshthi" | "Khojki" | "Khudawadi" | "Kirat_Rai" | "Lepcha"
+        | "Limbu" | "Mahajani" | "Malayalam" | "Masaram_Gondi" | "Meetei_Mayek" | "Modi"
+        | "Mro" | "Multani" | "Nag_Mundari" | "Nandinagari" | "Newa" | "Ol_Chiki" | "Ol_Onal"
+        | "Oriya" | "Saurashtra" | "Sharada" | "Siddham" | "Sinhala" | "Sora_Sompeng"
+        | "Sunuwar" | "Syloti_Nagri" | "Takri" | "Tamil" | "Telugu" | "Thaana" | "Tirhuta"
+        | "Tolong_Siki" | "Toto" | "Tulu_Tigalari" | "Wancho" | "Warang_Citi" => "South Asia",
+        "Cham"
+        | "Hanifi_Rohingya"
+        | "Kayah_Li"
+        | "Khmer"
+        | "Lao"
+        | "Myanmar"
+        | "New_Tai_Lue"
+        | "Nyiakeng_Puachue_Hmong"
+        | "Pahawh_Hmong"
+        | "Pau_Cin_Hau"
+        | "Tai_Le"
+        | "Tai_Tham"
+        | "Tai_Viet"
+        | "Tai_Yo"
+        | "Tangsa"
+        | "Thai" => "Southeast Asia",
+        "Braille" | "Duployan" | "Emoji" | "Mathematics" | "Music" | "SignWriting" => {
+            "Symbols and notation"
+        }
+        "Anatolian_Hieroglyphs"
+        | "Arabic"
+        | "Avestan"
+        | "Carian"
+        | "Chorasmian"
+        | "Cuneiform"
+        | "Elymaic"
+        | "Hatran"
+        | "Hebrew"
+        | "Imperial_Aramaic"
+        | "Inscriptional_Pahlavi"
+        | "Inscriptional_Parthian"
+        | "Lycian"
+        | "Lydian"
+        | "Mandaic"
+        | "Nabataean"
+        | "Old_North_Arabian"
+        | "Old_Persian"
+        | "Old_South_Arabian"
+        | "Palmyrene"
+        | "Phoenician"
+        | "Proto_Cuneiform"
+        | "Psalter_Pahlavi"
+        | "Samaritan"
+        | "Sidetic"
+        | "Syriac"
+        | "Ugaritic"
+        | "Yezidi" => "West Asia",
+        _ => return None,
+    })
+}
+
+/// Unicode script names join words with underscores.
+pub fn group_name(group: Filter) -> String {
+    filter_name(group).replace('_', " ")
+}
+
+/// The sample title also tells the person what s will show.
+pub fn matched_title(writing: Option<Filter>, feature: Option<Filter>) -> String {
+    let name = writing
+        .into_iter()
+        .chain(feature)
+        .map(group_name)
+        .collect::<Vec<_>>()
+        .join(" · ");
+    format!("{name}  [s] Terminal")
+}
+
+/// The header of the file tree or the default family list.
+pub fn show(filter: Filter) -> &'static str {
+    if filter == Filter::All {
+        " ▾ File types"
+    } else {
+        heading(Organization::Family, false)
+    }
+}
+
+/// The header names the outer group first. Keep both levels on narrow screens.
+pub fn heading(mode: Organization, compact: bool) -> &'static str {
+    use Organization::*;
+    match (mode, compact) {
+        (Family, false) => " Organize by: Family",
+        (Script, false) => " Organize by: Writing system",
+        (FamilyScript, false) => " Organize by: Family → Writing system",
+        (ScriptFamily, false) => " Organize by: Writing system → Family",
+        (Family, true) => " By family",
+        (Script, true) => " By writing system",
+        (FamilyScript, true) => " Family → Writing system",
+        (ScriptFamily, true) => " Writing system → Family",
+    }
+}
+
+/// The Enter action on an open group.
+pub const COLLAPSE: &str = "Collapse";
+/// Beside the entry for individual files.
+pub const FILE_HINT: &str = "[Enter] Browse files and styles";
+/// Beside each group of families.
+pub const SECTION_HINT: &str = "[Enter] Expand or collapse this group";
+/// Which scripts the CJK group includes.
+pub const CJK_HINT: &str = "Chinese, Japanese, and Korean scripts";
+/// On the card for a family that can fill a role other than Regular.
+pub const ROLE_HINT: &str = "Use this family in a font set for the characters it covers.";
+/// The Enter action shown on the header.
+pub fn switch(filter: Filter, mode: Organization) -> &'static str {
+    if filter == Filter::All {
+        "Back to families"
+    } else {
+        heading(mode.next(), true).trim_start()
+    }
+}
+
+/// A group heading and its count of visible families.
+pub fn group_label(name: &str, count: usize) -> String {
+    format!("{name} ({count})")
 }
 
 /// "1 font" or "N fonts".
@@ -96,7 +257,7 @@ pub fn count(shown: usize, active: usize) -> String {
 /// The filter line's count of the fonts for text while the search filters
 /// the list.
 pub fn count_of(shown: usize, of: usize) -> String {
-    let of = fonts(of);
+    let of = families(of);
     format!("{shown} of {of}")
 }
 
@@ -226,17 +387,6 @@ pub fn format(format: Format) -> &'static str {
         Format::Bdf => "BDF",
         Format::Hex => "GNU Unifont .hex",
     }
-}
-
-/// A face's kind: drawn with outlines or bitmaps, and its spacing.
-pub fn drawn(outline: bool, monospaced: bool) -> String {
-    let drawn = if outline { "outline" } else { "bitmap" };
-    let spacing = if monospaced {
-        "monospaced"
-    } else {
-        "proportional"
-    };
-    format!("{drawn}, {spacing}")
 }
 
 /// The scripts a face covers, or that it covers none in full.
@@ -560,7 +710,7 @@ pub const ACTIVATE_FOOT: &str = "[A] or [Enter] Activate all as one change";
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
-pub fn filter_facts(waiting: usize) -> Vec<String> {
+pub fn filter_facts(waiting: usize, filter: Filter, mode: Organization) -> Vec<String> {
     let mut out = Vec::new();
     if waiting > 0 {
         let waiting = files(waiting);
@@ -569,7 +719,11 @@ pub fn filter_facts(waiting: usize) -> Vec<String> {
         ));
         out.push(String::new());
     }
-    out.push("[Enter] lists the filters".to_owned());
+    let action = switch(filter, mode);
+    out.push(format!("[Enter] {action}"));
+    if filter != Filter::All {
+        out.push("[Ctrl+F] Search all families".to_owned());
+    }
     out
 }
 
@@ -591,7 +745,7 @@ pub const NONE_MATCH_HINT: &str = "[Backspace] edits the pattern. [Esc] clears i
 pub const PICTURE: &str = "picture of the console";
 
 /// The picture's title while it shows the font's sample characters.
-pub const SAMPLE: &str = "sample characters";
+pub const SAMPLE: &str = "Terminal  [s] Specialty";
 
 /// The last sample card's bottom border, where the font covers more
 /// scripts than the cards beside the sample characters show: how many
@@ -842,13 +996,16 @@ pub const SHIPS_COPIED: &str =
 /// The filter line's count among the fonts for text: how many families
 /// the list shows and how many of them are active.
 pub fn text_count(shown: usize, active: usize) -> String {
-    let shown = fonts(shown);
+    let shown = families(shown);
     format!("{shown} · {active} active")
 }
 
 /// The heading of the group below the visible text families.
+pub const HIDDEN: &str = "Hidden fonts";
+
+/// The heading and count at the bottom of the family list.
 pub fn hidden_fonts(count: usize) -> String {
-    format!("Hidden fonts ({count})")
+    format!("{HIDDEN} ({count})")
 }
 
 /// The hint on the group at the end of the list.
@@ -859,6 +1016,9 @@ pub const SHOW_FONT: &str = "Show";
 
 /// The hint on a hidden family.
 pub const SHOW_HINT: &str = "[h] Show in the list";
+
+/// Why this family has no Hide action.
+pub const RESERVED_FONT: &str = "Reserved font. Edit always-show-font in vtium-config.conf.";
 
 /// How to move the highlighted family out of the list.
 pub const HIDE_HINT: &str = "[h] Hide from list";

@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 use common::{
     FAMILY_FILES, SIZES, act, apply, check_rows, check_without_color, families, open_search,
-    rows_of, screen, search_type, snapshot, snapshot_text,
+    rows_of, screen, search_key, search_type, snapshot, snapshot_text,
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
@@ -29,6 +29,7 @@ use vtium_config_core::found;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_tab_fonts::list::Sel;
 use vtium_config_tab_fonts::{Fonts, states, tree, words};
+use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::tab::Tab;
 
 /// Highlights the font whose file name is `name`, through Find, after a
@@ -142,24 +143,32 @@ fn closed_over_names_the_nodes_over_a_font_outermost_first() {
     assert!(tab.closed_over(&shared, "vtium-builtin").is_empty());
 }
 
-/// The fonts for text are one level, so no node stands over a family
-/// there, and a step that reaches a family out of sight scrolls the list
-/// to it.
-///
-/// References:
-/// - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7: the Fonts tab opens on the fonts for text, and the tree by file type stays as a filter.
+/// The player reaches a family through the same group as Find.
 #[test]
-fn closed_over_names_no_node_among_the_fonts_for_text() {
+fn closed_over_names_the_group_that_reveals_a_family() {
+    use vtium_config_widgets::tab::Group;
     let shared = families();
-    let tab = Fonts::new(true);
-    screen(&tab, &shared, 100, 30, true);
-    for name in ["Liberation Mono", "LiberationMono-Bold.ttf"] {
-        assert!(
-            tab.closed_over(&shared, name).is_empty(),
-            "{name}: {:?}",
-            tab.closed_over(&shared, name)
-        );
-    }
+    let mut tab = Fonts::new(true);
+    let name = "Liberation Mono";
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "All families".to_owned(),
+            closed: true
+        }]]
+    );
+    act(&mut tab, &shared, "enter.view.fonts");
+    assert_eq!(
+        tab.closed_over(&shared, name),
+        [vec![Group {
+            name: "Latin".to_owned(),
+            closed: true
+        }]]
+    );
+    assert!(
+        tab.closed_over(&shared, "LiberationMono-Bold.ttf")
+            .is_empty()
+    );
 }
 
 #[test]
@@ -426,16 +435,14 @@ fn space_does_nothing_on_bitmap_outline_or_a_class_and_the_bar_does_not_offer_it
         let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(rows.contains("not a whole group"), "{rows}");
     }
-    // nor on the filter line or the configuration's row
+    // Space on the File types heading explains what to select.
     act(&mut tab, &shared, "home.view");
     assert!(!offers_space(&tab, &shared));
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
 }
 
-/// The File types filter counts font files, as its tree lists them, and
-/// counts them once: the filter line says how many files it shows and how
-/// many of them are active, each group counts the files under it in the
-/// same words, and the facts beside the filter line repeat no count. The
-/// built-in font has no file, so no count takes it in.
+/// The File types heading counts files once and excludes the built-in font.
 ///
 /// References:
 /// - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): one count, in words a person reads.
@@ -445,12 +452,12 @@ fn file_types_counts_the_font_files_once() {
     let tab = Fonts::by_file_type(true);
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     let files = shared.found.fonts.files().len();
-    let Some(filter) = rows.iter().find(|r| r.contains("Show: File types")) else {
-        panic!("no filter line\n{}", rows.join("\n"));
+    let Some(heading) = rows.iter().find(|r| r.contains("▾ File types")) else {
+        panic!("no File types heading\n{}", rows.join("\n"));
     };
     assert!(
-        filter.contains(&format!("{files} files · ")),
-        "{filter}\n{}",
+        heading.contains(&format!("{files} files · ")),
+        "{heading}\n{}",
         rows.join("\n")
     );
     for gone in ["found", " fonts · "] {
@@ -550,14 +557,17 @@ fn the_families_screen_at_both_sizes() {
 }
 
 #[test]
-fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_again() {
+fn navigation_and_search_reuse_the_tree_and_states_on_the_large_machine() {
     let mut shared = vtium_config_core::fixture::large::shared();
     let mut tab = Fonts::by_file_type(true);
     screen(&tab, &shared, 100, 30, true);
     let scans = found::scans();
     let layouts = tree::layouts();
     let builds = states::builds();
-    // open and close nodes, move, and filter
+    assert_eq!(
+        shared.found.fonts.files().len(),
+        vtium_config_core::fixture::found::LARGE_FONTS
+    );
     for row in [
         "down.view",
         "down.view",
@@ -601,6 +611,27 @@ fn the_large_machine_opens_filters_and_changes_its_tree_without_laying_it_out_ag
     apply(&mut shared, made);
     screen(&tab, &shared, 100, 30, true);
     screen(&tab, &shared, 100, 30, true);
+    assert_eq!(states::builds(), builds + 1);
+
+    // Return from File types and search by writing system.
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, "enter.view.fonts");
+    act(&mut tab, &shared, "home.view");
+    act(&mut tab, &shared, "enter.view.fonts");
+    let mut search = open_search(&mut tab, &shared);
+    for c in "family 01".chars() {
+        search_key(&mut tab, &shared, &mut search, Key::char(c));
+        screen(&tab, &shared, 100, 30, true);
+    }
+    for _ in 0..5 {
+        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Backspace));
+        search_key(&mut tab, &shared, &mut search, Key::plain(Code::Down));
+        screen(&tab, &shared, 100, 30, true);
+    }
+    search_key(&mut tab, &shared, &mut search, Key::plain(Code::Enter));
+    common::repeat(&mut tab, &shared, "down.view", 50);
+    screen(&tab, &shared, 80, 25, true);
+    assert_eq!(found::scans(), scans);
     assert_eq!(states::builds(), builds + 1);
     assert_eq!(tree::layouts(), layouts);
 }

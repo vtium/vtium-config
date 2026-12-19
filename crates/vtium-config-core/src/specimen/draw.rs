@@ -164,9 +164,7 @@ pub(super) fn lay_out(
             line.iter()
                 .map(|&(c, script)| {
                     let glyph = glyph_in(faces, own, scripts, (c, script));
-                    let wide = u32::try_from(vtium_config_widgets::canvas::width(&c.to_string()))
-                        .unwrap_or(1)
-                        .clamp(1, 2);
+                    let wide = u32::from(super::columns(c));
                     let cells = glyph
                         .as_ref()
                         .map_or(wide, |g| g.width().div_ceil(cell.width.max(1)).clamp(1, 2));
