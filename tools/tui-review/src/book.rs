@@ -502,6 +502,8 @@ pub fn book(setup: Setup) -> (Shared, Book) {
     // the book's person works at padnoir's console, so Save tries the
     // configuration there, wherever the book's test runs
     shared.installs.away = false;
+    shared.installs.euid = fixture::USER;
+    fixture::HOSTNAME.clone_into(&mut shared.hostname);
     shared.found = fixture::found::padnoir();
     install_schemes(&mut shared);
     let reads = reads(&shared.found);

@@ -1985,14 +1985,10 @@ fn edited(
 fn run_editor(copy: &Path, text: &str) -> Result<String, Fail> {
     let editor = editor(|k| std::env::var(k).ok());
     let failed = |e: std::io::Error| Fail::File(format!("{editor}: {e}"));
-    let sh = crate::host::program("sh".as_ref()).map_err(failed)?;
+    let [shell, args @ ..] = editor_argv(&editor, copy);
+    let sh = crate::host::program(&shell).map_err(failed)?;
     crate::store::write(copy, text)?;
-    let child = std::process::Command::new(sh)
-        .arg("-c")
-        .arg(format!("{editor} \"$1\""))
-        .arg("sh")
-        .arg(copy)
-        .spawn();
+    let child = std::process::Command::new(sh).args(args).spawn();
     // the editor starts with neither held, so it hears them itself
     let deferred = live::Deferred::new(live::COPY_SIGNALS);
     let read = child.map_err(failed).and_then(|mut child| {
@@ -2050,6 +2046,24 @@ pub fn editor(var: impl Fn(&str) -> Option<String>) -> String {
         .into_iter()
         .find_map(|k| var(k).filter(|v| !v.trim().is_empty()))
         .unwrap_or_else(|| "vi".to_owned())
+}
+
+/// Run the editor with its arguments and pass the path separately as $1.
+/// Some shells wait for the editor in the same process group. Catch the
+/// keyboard signals there so that the shell reports the editor's exit
+/// status. An external editor starts with caught signals reset to their
+/// defaults, while it would inherit ignored signals.
+///
+/// References:
+/// - docs/design-notes/vtium-config/ui-spec/every-screen.md, rule 19: both interfaces recheck the file when the editor exits.
+pub fn editor_argv(editor: &str, copy: &Path) -> [std::ffi::OsString; 5] {
+    [
+        "sh".into(),
+        "-c".into(),
+        format!("trap : INT QUIT; {editor} \"$1\"").into(), // not on screen: the shell command
+        "sh".into(),
+        copy.into(),
+    ]
 }
 
 /// The option of `look add` and `look set` that sets a look's `vtlook`,

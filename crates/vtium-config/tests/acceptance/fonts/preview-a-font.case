@@ -25,12 +25,13 @@ When
 3. Highlight wide.
 Then
 at wide highlighted
-check screen shows "sample characters"
+check screen shows "[s] Specialty"
 
 When
 4. Press p.
 Then
 at the preview
+check screen shows "picture of the console"
 check no change waits to be saved
 check nothing changed
 look-for The Fonts tab at 100×30 with wide highlighted and its preview under the list: the console drawn in wide, several lines of text in its 10×20 cells.

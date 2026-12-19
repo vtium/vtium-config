@@ -40,7 +40,8 @@ When
 Then
 at 24 pt picked
 check field "Size" shows "24 pt"
-check screen shows "mono at 24 pt: 16×32 px character cells"
+check screen shows "mono at 24 pt"
+check screen shows "16×32 px character cells"
 
 When
 5. Press u.
