@@ -1,6 +1,6 @@
-//! The sample region's cards: a font that covers Latin, the person's own
-//! script, shows the sample characters card alone, whatever other scripts
-//! it covers. A font that covers only other scripts, such as Ethiopic,
+//! For fonts that cover Latin, the terminal sample stands alone.
+//! Selecting a writing system in either grouping order changes the
+//! sample to that script. A font that covers only other scripts
 //! shows a card for each of them after the sample characters. At 80×25
 //! the region holds the sample characters card and the count of the
 //! scripts left out, and at 100×30 as many cards as fit. Each card's
@@ -15,7 +15,7 @@
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards.
-//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide, so a font of the person's own script shows that script alone.
+//! - The UI spec's rules on every screen, rule 20 (docs/design-notes/vtium-config/ui-spec/every-screen.md): a screen shows what the person needs to decide.
 
 mod common;
 
@@ -106,9 +106,6 @@ fn a_font_of_ethiopic_alone_shows_the_ethiopic_card() {
     assert_eq!(place, Some(Place::new(1, 19, 35, 8)));
 }
 
-// a font of the person's own script shows that script alone, though it
-// covers a few letters of Hebrew and Ethiopic too, as many a Latin font
-// does
 #[test]
 fn a_font_that_covers_latin_shows_the_sample_characters_alone_whatever_else_it_covers() {
     let shared = covering(&["Latin", "Greek", "Hebrew", "Ethiopic"]);

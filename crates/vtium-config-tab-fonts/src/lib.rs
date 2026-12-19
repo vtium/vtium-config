@@ -40,8 +40,7 @@
 //! question of Add to a font set, which
 //! hands an active family or style to the Looks tab's form for a font
 //! set, [`layout`] where each part goes, and [`cards`] the sample
-//! region's cards: the sample characters, then a card for each script the
-//! font covers beyond Latin, Greek and Cyrillic.
+//! region's cards with terminal text, font properties and sentences.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait

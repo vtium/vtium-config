@@ -25,7 +25,7 @@ The tab lays out the tree once for each change of the fonts found. It works out 
 | `src/facts.rs` | The highlighted row's facts beside the list, which F1 opens uncut. |
 | `src/detail.rs` | A font's full detail, each fact wrapped under its label. |
 | `src/layout.rs` | Where the list, the picture, the rule and the facts go in the viewer. |
-| `src/cards.rs` | The sample region's cards: the sample characters card, then a card for each script the highlighted font covers beyond Latin, Greek and Cyrillic, side by side as the width allows, and the count of the scripts left out. |
+| `src/cards.rs` | The terminal and specialty samples, sentence cards, and count of scripts that do not fit. |
 | `src/words.rs` | What the tab says on screen: every string of more than one word the tab shows, each with a comment that says what it is for and where it shows. `make strings-check` holds the file to the rules of docs/contributing/strings.md. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
 | `tests/drive.rs` | The tab driven through its `Tab` methods: every row of its nodes, Space, Activate needed fonts, the bar's labels, that `t` sends nothing, `p` and the preview, and the mark of the font the console draws. The filters, the shell's search, the detail, the clicks, F1, Find, and no folder read on a key. |

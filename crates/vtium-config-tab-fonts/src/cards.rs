@@ -1,6 +1,6 @@
-//! The sample region's cards: the sample characters card first, then a
-//! card for each script the highlighted font covers beyond Latin, Greek
-//! and Cyrillic, side by side as the region's width allows.
+//! The first card compares terminal characters or shows the selected
+//! font property. A writing system can add a sentence beside it. The
+//! terminal sample can show several sentence cards when Latin is absent.
 //!
 //! Which scripts get a card comes from the font helper's description of
 //! the font's first face, which the fonts found already hold, so moving
