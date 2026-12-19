@@ -113,11 +113,13 @@ impl Before {
             (None, Some(names)) if !names.is_empty() => names.join(", "),
             _ => super::words::command_change(&words.join(" ")),
         };
+        history.recount(|c| installed.matches(&name, c));
         history.record(Step {
             name: step,
             before,
             after,
         });
+        history.recount(|c| installed.matches(&name, c));
         let _ = desk.keep_steps(&name, Some(&history));
     }
 }

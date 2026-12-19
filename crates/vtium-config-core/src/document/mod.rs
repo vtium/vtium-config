@@ -91,6 +91,43 @@ pub struct Installed {
     pub schemes: BTreeMap<String, Vec<u8>>,
 }
 
+impl Installed {
+    /// Would Save leave every file and activation as it is? Comparing
+    /// the lines directly avoids building a diff for each undo step.
+    fn matches(&self, name: &str, content: &Content) -> bool {
+        let text = self.text.as_deref().unwrap_or_default();
+        if !content.active.is_empty()
+            || !(content.text.lines().eq(text.lines())
+                || (self.text.is_none() && content.text == crate::drafts::HEADER))
+        {
+            return false;
+        }
+        let (font_sets, schemes) = self.file_changes(name, content);
+        font_sets.is_empty() && schemes.is_empty()
+    }
+
+    fn file_changes(
+        &self,
+        name: &str,
+        content: &Content,
+    ) -> (
+        Vec<crate::drafts::FritChange>,
+        Vec<crate::schemes::SchemeChange>,
+    ) {
+        let (font_sets, _) =
+            crate::drafts::frit_changes(name, &content.font_sets, Path::new(""), |path: &Path| {
+                let name = path.file_stem()?.to_str()?;
+                self.frits.get(name).cloned()
+            });
+        let schemes = crate::schemes::changes(&content.schemes, Path::new(""), |path: &Path| {
+            let name = path.file_name()?.to_str()?;
+            let name = name.strip_suffix(vtium_settings::palette::SUFFIX)?;
+            self.schemes.get(name).cloned()
+        });
+        (font_sets, schemes)
+    }
+}
+
 /// What a document holds at one moment, which each step of the undo
 /// history keeps before and after its change.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -398,11 +435,12 @@ impl Document {
     /// installed, changes nothing the person made, so it counts as no
     /// change.
     fn differs(&self) -> bool {
-        let review = self.review();
-        let header_only = self.installed.text.is_none()
-            && self.content.text == crate::drafts::HEADER
-            && review.count() == review.lines.len();
-        review.count() > 0 && !header_only
+        !self.installed.matches(&self.name, &self.content)
+    }
+
+    fn recount(&mut self, history: &mut History) {
+        history.recount(|content| self.installed.matches(&self.name, content));
+        self.away = history.away();
     }
 
     /// What saving the document changes against the installed file.
@@ -411,21 +449,7 @@ impl Document {
     /// - ADR-1403 D8, "A draft's font set changes": a font set with the installed text is no change, and a removal of a font set that is not installed removes nothing. A color scheme counts the same way.
     pub fn review(&self) -> Review {
         let installed = self.installed.text.as_deref().unwrap_or_default();
-        let (font_sets, _) = crate::drafts::frit_changes(
-            &self.name,
-            &self.content.font_sets,
-            Path::new(""),
-            |path: &Path| {
-                let name = path.file_stem()?.to_str()?;
-                self.installed.frits.get(name).cloned()
-            },
-        );
-        let schemes =
-            crate::schemes::changes(&self.content.schemes, Path::new(""), |path: &Path| {
-                let name = path.file_name()?.to_str()?;
-                let name = name.strip_suffix(vtium_settings::palette::SUFFIX)?;
-                self.installed.schemes.get(name).cloned()
-            });
+        let (font_sets, schemes) = self.installed.file_changes(&self.name, &self.content);
         Review {
             lines: crate::draft::changes(installed, &self.content.text),
             font_sets: font_sets
@@ -483,12 +507,11 @@ impl Document {
         told::told(installed, &self.content.text, &self.review(), &font_of)
     }
 
-    /// Puts `content` in place, `away` Undo steps from the saved
-    /// document, and counts it again.
-    fn set(&mut self, content: Content, away: usize) {
+    /// Puts `content` in place and counts its unsaved steps.
+    fn set(&mut self, content: Content, history: &mut History) {
         self.content = content;
         self.differs = self.differs();
-        self.away = away;
+        self.recount(history);
     }
 }
 
@@ -793,8 +816,8 @@ impl Documents {
     /// `open`, written through `desk`, with the history the desk keeps
     /// beside its draft.
     pub fn new(mut open: Document, desk: Box<dyn Desk>) -> Documents {
-        let (history, stale) = kept_history(desk.as_ref(), &open);
-        open.away = history.away();
+        let (mut history, stale) = kept_history(desk.as_ref(), &open);
+        open.recount(&mut history);
         Documents {
             history,
             stale,
@@ -843,7 +866,7 @@ impl Documents {
             Ok(Some(history)) if !history.steps().is_empty() && history.matches(&now) => {
                 self.history = history;
                 self.stale = None;
-                self.open.set(now.clone(), self.history.away());
+                self.open.set(now.clone(), &mut self.history);
                 self.seen = Some(now);
                 self.stamp = crate::stamp::next();
                 None
@@ -961,8 +984,8 @@ impl Documents {
             before,
             after: after.clone(),
         });
+        self.open.set(after, &mut self.history);
         self.keep_history();
-        self.open.set(after, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Done::Made)
     }
@@ -982,8 +1005,8 @@ impl Documents {
         self.desk.write(&self.open.name, &content)?;
         self.seen = Some(content.clone());
         self.history.back();
+        self.open.set(content, &mut self.history);
         self.keep_history();
-        self.open.set(content, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Some(name))
     }
@@ -1002,8 +1025,8 @@ impl Documents {
         self.desk.write(&self.open.name, &content)?;
         self.seen = Some(content.clone());
         self.history.forward();
+        self.open.set(content, &mut self.history);
         self.keep_history();
-        self.open.set(content, self.history.away());
         self.stamp = crate::stamp::next();
         Ok(Some(name))
     }
@@ -1061,7 +1084,7 @@ impl Documents {
             }
         }
         self.open.installed = installed;
-        self.open.set(content, self.history.away());
+        self.open.set(content, &mut self.history);
         // Leave an unrecognized draft and its steps for read_again. The next edit must still check them.
         if keep {
             self.keep_history();
@@ -1083,6 +1106,7 @@ impl Documents {
     pub fn refresh(&mut self, installed: Installed) {
         self.open.installed = installed;
         self.open.differs = self.open.differs();
+        self.open.recount(&mut self.history);
         self.stamp = crate::stamp::next();
     }
 
@@ -1113,7 +1137,7 @@ impl Documents {
     pub fn switch(&mut self, document: Document) -> Result<(), String> {
         self.desk.set_current(document.name())?;
         let old = std::mem::replace(&mut self.open, document);
-        let (history, stale, seen) = match self.kept.remove(&self.open.name) {
+        let (mut history, stale, seen) = match self.kept.remove(&self.open.name) {
             Some((history, seen)) => (history, None, seen),
             None => {
                 let (history, stale) = kept_history(self.desk.as_ref(), &self.open);
@@ -1121,7 +1145,7 @@ impl Documents {
                 (history, stale, seen)
             }
         };
-        self.open.away = history.away();
+        self.open.recount(&mut history);
         self.stale = stale;
         let old_history = std::mem::replace(&mut self.history, history);
         let old_seen = std::mem::replace(&mut self.seen, seen);
