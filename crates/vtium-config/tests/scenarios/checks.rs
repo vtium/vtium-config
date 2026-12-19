@@ -252,14 +252,20 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
             .filter(|r| r.on_bar() && !r.keys.contains(&"."))
         {
             // only a screen whose node names search fields shows Search
-            let search = matches!(row.id.as_str(), "ctrl-f.view.search" | "ctrl-f.layer.search");
+            let search = matches!(
+                row.id.as_str(),
+                "ctrl-f.view.search" | "ctrl-f.layer.search"
+            );
             let step = if search {
                 !n.search.is_empty()
             } else if row.id == "ctrl-f.layer.list" {
                 // a list box offers its search only where its line has
                 // more choices than it shows, and its foot then says so,
                 // above the bar's own row
-                rows.iter().rev().skip(1).any(|r| r.contains("[Ctrl+F] Search"))
+                rows.iter()
+                    .rev()
+                    .skip(1)
+                    .any(|r| r.contains("[Ctrl+F] Search"))
             } else if matches!(row.id.as_str(), "s.view.fonts.sample" | "s.layer.font-card") {
                 app.tabs()
                     .get(app.nav().tab())
