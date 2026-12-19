@@ -52,6 +52,10 @@ pub struct History {
     /// between the saved document and [`History::fork`] that a change
     /// after an undo dropped, taken back.
     lost: Vec<String>,
+    /// How many steps have passed since the draft last returned to
+    /// the installed state. Undo can cross this point, so keep
+    /// the original save point and the names of earlier changes.
+    restored: Option<usize>,
 }
 
 impl History {
@@ -71,35 +75,60 @@ impl History {
         // the saved document was past this step: the steps that led to it
         // go, and it stays that many steps away
         if self.made < self.fork {
-            let dropped = self.steps.get(self.made..self.fork).unwrap_or_default();
-            self.lost.extend(
-                dropped
-                    .iter()
-                    .rev()
-                    .map(|s| super::words::taken_back(&s.name)),
-            );
+            self.lost = self.unsaved();
+            self.restored = None;
             self.fork = self.made;
         }
+        self.restored = self.restored.map(|count| count.saturating_add(1));
         self.steps.truncate(self.made);
         self.steps.push(step);
         self.made = self.steps.len();
     }
 
+    /// Find the last return to the installed state, in either direction
+    /// from Save. Undoing a removal can then bring back the changes that
+    /// made the removed item.
+    pub(super) fn recount(&mut self, saved: impl Fn(&Content) -> bool) {
+        self.restored = self.since_saved(saved);
+    }
+
+    fn since_saved(&self, saved: impl Fn(&Content) -> bool) -> Option<usize> {
+        let steps = self.steps_since_save();
+        if self.made >= self.fork {
+            steps.iter().rev().position(|step| saved(&step.after))
+        } else {
+            steps.iter().position(|step| saved(&step.before))
+        }
+    }
+
+    fn steps_since_save(&self) -> &[Step] {
+        let at = self.fork;
+        self.steps
+            .get(at.min(self.made)..at.max(self.made))
+            .unwrap_or_default()
+    }
+
     /// How many steps of Undo or Redo the open document is from the saved
     /// one, counting each change it opened with as one step.
     pub fn away(&self) -> usize {
-        self.made
-            .abs_diff(self.fork)
-            .saturating_add(self.lost.len())
+        self.restored.unwrap_or_else(|| {
+            self.made
+                .abs_diff(self.fork)
+                .saturating_add(self.lost.len())
+        })
     }
 
     /// The name of each change between the saved document and the open
-    /// one, oldest first, as many as [`History::away`] counts: the changes
-    /// that no step holds, then the steps made since the saved document,
-    /// or each step an undo took back past it.
+    /// one, oldest first, as many as [`History::away`] counts.
     pub fn unsaved(&self) -> Vec<String> {
-        let (from, to) = (self.fork.min(self.made), self.fork.max(self.made));
-        let steps = self.steps.get(from..to).unwrap_or_default();
+        let mut names = self.names_for_file();
+        names.drain(..names.len().saturating_sub(self.away()));
+        names
+    }
+
+    /// A cancelled edit still needs its name if Undo can bring it back.
+    pub(super) fn names_for_file(&self) -> Vec<String> {
+        let steps = self.steps_since_save();
         let named: Vec<String> = if self.made >= self.fork {
             steps.iter().map(|s| s.name.clone()).collect()
         } else {
@@ -116,6 +145,7 @@ impl History {
     pub(super) fn saved_here(&mut self) {
         self.fork = self.made;
         self.lost.clear();
+        self.restored = None;
     }
 
     /// Marks the step Save installed when a command has since changed the draft or undone the saved step.
@@ -135,6 +165,7 @@ impl History {
         };
         self.fork = fork;
         self.lost.clear();
+        self.restored = None;
         true
     }
 
@@ -197,12 +228,25 @@ impl History {
         fork: usize,
         lost: Vec<String>,
     ) -> Option<History> {
-        (made <= steps.len() && fork <= steps.len()).then_some(History {
+        let mut history = (made <= steps.len() && fork <= steps.len()).then_some(History {
             steps,
             made,
             fork,
             lost,
-        })
+            restored: None,
+        })?;
+        // The file alone can recognize exact copies of the saved draft.
+        // Opening it also checks the files installed on this machine.
+        if history.lost.is_empty()
+            && let Some(saved) = history
+                .steps
+                .get(fork)
+                .map(|s| &s.before)
+                .or_else(|| history.steps.last().map(|s| &s.after))
+        {
+            history.restored = history.since_saved(|c| c.holds_same(saved));
+        }
+        Some(history)
     }
 
     /// Changes what every step keeps before and after it with `f`.

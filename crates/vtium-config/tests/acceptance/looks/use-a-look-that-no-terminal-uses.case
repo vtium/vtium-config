@@ -7,7 +7,6 @@ Given
 # vtium.conf already sets the font set mono for everything.
 file etc/vtium.conf
     version = 1
-    display-dpi = 96
     font-name = mono
     [display-group console]
     vt = 5
@@ -15,7 +14,7 @@ file etc/vtium.conf
     display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+# The same 32-pixel strike is 24 pt at 96 DPI and 23 pt on the VM display.
 font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
@@ -26,36 +25,53 @@ When
 3. Type big.
 4. Press Enter.
 5. Set Text font to mono.
-6. Set Size to 24 pt.
-7. Set Color scheme to vga.
+6. Choose Size.
+7. Press End.
+note The last size is the bitmap font's only size, a 16×32 character cell. The point size depends on the display's pixel density.
+8. Press Enter.
+9. Set Color scheme to vga.
 Then
 at the look is made
 check field "Used by" shows "no display group"
 check draft lacks "look = big"
 
 When
-8. Press u.
-9. Press k on the console to keep the look.
+10. Press u.
+11. Press k on the console to keep the look.
 note The console draws the look until you log out of the VT. vtium-config asks nothing of its own, and names the change it made.
 Then
 at the look is kept
 check console draws mono
+check console cell 16x32
 check console palette vga
 check draft head console look big
 check screen shows "The look of display group console changed to big."
 check changes wait to be saved
 
 When
-10. Press Ctrl-S to save.
+12. Press Ctrl-S to save.
 Then
 at Save's review
 check screen shows "Display group console uses big."
 
 When
-11. Press Ctrl-S to save.
+13. Press Ctrl-S to save.
 note The console already runs the look, so Save installs it with no second banner.
 Then
 at the install
 check installed head console look big
-check installed look big font-size 24
+check installed has "font-size ="
+check installed lacks "display-dpi"
 check installed head console font-name mono
+check console draws mono
+check console cell 16x32
+
+When
+14. Press q to quit.
+15. Restart vtium.
+Then
+at the restart
+check exited 0
+check console draws mono
+check console cell 16x32
+check console palette vga

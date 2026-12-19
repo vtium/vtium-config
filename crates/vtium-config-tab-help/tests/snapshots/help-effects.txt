@@ -1,21 +1,18 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Effects  lines 1 to 24 of 35  [PgUp] [PgDn]                                  
+ Help                │ Effects  lines 1 to 24 of 32  [PgUp] [PgDn]                                  
                      │                                                                              
-  Fonts              │ The Effects tab: a line of filters, then one list in four groups, with a     
-  Effects            │ preview of the console with the highlighted item applied. The vtlooks come   
-  Looks              │ first: No filter, then the presets, then the administrator's vtlooks, where  
-  Flow               │ one that takes a preset's name marks the preset as hidden. Then come the     
-  Settings           │ color maps and the shaders, each with its active mark and trust mark, and    
-  Help               │ last the filters a vtlook can name, each with its layer and whether vtium    
-  Menus and Save     │ draws it or plans it                                                         
-  Mouse              │                                                                              
-  Commands           │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
-  About              │            activates the item, or deactivates the item when it is active.    
-                     │            vtium-config activates a pointer theme by its folder, with every  
-                     │            file in it. A deactivation asks first when a look uses the item.  
-                     │            On the built-in font or a built-in color scheme, does nothing. On 
+  Fonts              │ Preview an effect by selecting it. The list groups effects, color maps,      
+  Effects            │ shaders, and filters. If a custom effect replaces a preset, the preset       
+  Looks              │ appears as hidden. Check which color maps and shaders are active and         
+  Flow               │ trusted. Each filter lists its layer and whether vtium supports it.          
+  Settings           │                                                                              
+  Help               │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
+  Menus and Save     │            activates the item, or deactivates the item when it is active.    
+  Mouse              │            vtium-config activates a pointer theme by its folder, with every  
+  Commands           │            file in it. A deactivation asks first when a look uses the item.  
+  About              │            On the built-in font or a built-in color scheme, does nothing. On 
                      │            a vtlook or a filter line, says why [Space] does nothing there.   
                      │            Shows on the bar only where [Space] acts.                         
                      │            Activate a font, color scheme, color map, shader, or pointer      
@@ -27,6 +24,9 @@
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
                      │   [Down]   Moves to the item below.                                          
+                     │   [Home]   Goes to the first item.                                           
+                     │   [End]    Goes to the last item.                                            
+                     │   [PgUp]   Moves up by a page.                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -36,9 +36,6 @@
 ....................................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -58,32 +55,35 @@
 ....................................................................................................
 .........................bbbb.......................................................................
 .........................bbbbbb.....................................................................
+.........................bbbbbb.....................................................................
+.........................bbbbb......................................................................
+.........................bbbbbb.....................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help works… ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 42  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 39  [PgUp] [PgDn]                 
                   │                                                             
-  Fonts           │ The Effects tab: a line of filters, then one list in four   
-  Effects         │ groups, with a preview of the console with the highlighted  
-  Looks           │ item applied. The vtlooks come first: No filter, then the   
-  Flow            │ presets, then the administrator's vtlooks, where one that   
-  Settings        │ takes a preset's name marks the preset as hidden. Then come 
-  Help            │ the color maps and the shaders, each with its active mark   
-  Menus and Save  │ and trust mark, and last the filters a vtlook can name,     
-  Mouse           │ each with its layer and whether vtium draws it or plans it  
-  Commands        │                                                             
-  About           │   [Space]  On a color map, a shader, a color scheme file or 
-                  │            a pointer theme, activates the item, or          
-                  │            deactivates the item when it is active.          
-                  │            vtium-config activates a pointer theme by its    
+  Fonts           │ Preview an effect by selecting it. The list groups effects, 
+  Effects         │ color maps, shaders, and filters. If a custom effect        
+  Looks           │ replaces a preset, the preset appears as hidden. Check      
+  Flow            │ which color maps and shaders are active and trusted. Each   
+  Settings        │ filter lists its layer and whether vtium supports it.       
+  Help            │                                                             
+  Menus and Save  │   [Space]  On a color map, a shader, a color scheme file or 
+  Mouse           │            a pointer theme, activates the item, or          
+  Commands        │            deactivates the item when it is active.          
+  About           │            vtium-config activates a pointer theme by its    
                   │            folder, with every file in it. A deactivation    
                   │            asks first when a look uses the item. On the     
                   │            built-in font or a built-in color scheme, does   
                   │            nothing. On a vtlook or a filter line, says why  
                   │            [Space] does nothing there. Shows on the bar     
                   │            only where [Space] acts.                         
+                  │            Activate a font, color scheme, color map,        
+                  │            shader, or pointer theme.                        
+                  │            On the command line: vtium-config activate       
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -97,10 +97,10 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-................................................................................
 ......................bbbbbbb...................................................
+................................................................................
+................................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,21 +115,18 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Effects  lines 1 to 24 of 35  [PgUp] [PgDn]                                  
+ Help                │ Effects  lines 1 to 24 of 32  [PgUp] [PgDn]                                  
                      │                                                                              
-  Fonts              │ The Effects tab: a line of filters, then one list in four groups, with a     
-  Effects            │ preview of the console with the highlighted item applied. The vtlooks come   
-  Looks              │ first: No filter, then the presets, then the administrator's vtlooks, where  
-  Flow               │ one that takes a preset's name marks the preset as hidden. Then come the     
-  Settings           │ color maps and the shaders, each with its active mark and trust mark, and    
-  Help               │ last the filters a vtlook can name, each with its layer and whether vtium    
-  Menus and Save     │ draws it or plans it                                                         
-  Mouse              │                                                                              
-  Commands           │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
-  About              │            activates the item, or deactivates the item when it is active.    
-                     │            vtium-config activates a pointer theme by its folder, with every  
-                     │            file in it. A deactivation asks first when a look uses the item.  
-                     │            On the built-in font or a built-in color scheme, does nothing. On 
+  Fonts              │ Preview an effect by selecting it. The list groups effects, color maps,      
+  Effects            │ shaders, and filters. If a custom effect replaces a preset, the preset       
+  Looks              │ appears as hidden. Check which color maps and shaders are active and         
+  Flow               │ trusted. Each filter lists its layer and whether vtium supports it.          
+  Settings           │                                                                              
+  Help               │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
+  Menus and Save     │            activates the item, or deactivates the item when it is active.    
+  Mouse              │            vtium-config activates a pointer theme by its folder, with every  
+  Commands           │            file in it. A deactivation asks first when a look uses the item.  
+  About              │            On the built-in font or a built-in color scheme, does nothing. On 
                      │            a vtlook or a filter line, says why [Space] does nothing there.   
                      │            Shows on the bar only where [Space] acts.                         
                      │            Activate a font, color scheme, color map, shader, or pointer      
@@ -141,6 +138,9 @@
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
                      │   [Down]   Moves to the item below.                                          
+                     │   [Home]   Goes to the first item.                                           
+                     │   [End]    Goes to the last item.                                            
+                     │   [PgUp]   Moves up by a page.                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -150,9 +150,6 @@
 ....................................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrr...............................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -172,32 +169,35 @@
 ....................................................................................................
 .........................bbbb.......................................................................
 .........................bbbbbb.....................................................................
+.........................bbbbbb.....................................................................
+.........................bbbbb......................................................................
+.........................bbbbbb.....................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 42  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 39  [PgUp] [PgDn]                 
                   │                                                             
-  Fonts           │ The Effects tab: a line of filters, then one list in four   
-  Effects         │ groups, with a preview of the console with the highlighted  
-  Looks           │ item applied. The vtlooks come first: No filter, then the   
-  Flow            │ presets, then the administrator's vtlooks, where one that   
-  Settings        │ takes a preset's name marks the preset as hidden. Then come 
-  Help            │ the color maps and the shaders, each with its active mark   
-  Menus and Save  │ and trust mark, and last the filters a vtlook can name,     
-  Mouse           │ each with its layer and whether vtium draws it or plans it  
-  Commands        │                                                             
-  About           │   [Space]  On a color map, a shader, a color scheme file or 
-                  │            a pointer theme, activates the item, or          
-                  │            deactivates the item when it is active.          
-                  │            vtium-config activates a pointer theme by its    
+  Fonts           │ Preview an effect by selecting it. The list groups effects, 
+  Effects         │ color maps, shaders, and filters. If a custom effect        
+  Looks           │ replaces a preset, the preset appears as hidden. Check      
+  Flow            │ which color maps and shaders are active and trusted. Each   
+  Settings        │ filter lists its layer and whether vtium supports it.       
+  Help            │                                                             
+  Menus and Save  │   [Space]  On a color map, a shader, a color scheme file or 
+  Mouse           │            a pointer theme, activates the item, or          
+  Commands        │            deactivates the item when it is active.          
+  About           │            vtium-config activates a pointer theme by its    
                   │            folder, with every file in it. A deactivation    
                   │            asks first when a look uses the item. On the     
                   │            built-in font or a built-in color scheme, does   
                   │            nothing. On a vtlook or a filter line, says why  
                   │            [Space] does nothing there. Shows on the bar     
                   │            only where [Space] acts.                         
+                  │            Activate a font, color scheme, color map,        
+                  │            shader, or pointer theme.                        
+                  │            On the command line: vtium-config activate       
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -211,10 +211,10 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-................................................................................
 ......................bbbbbbb...................................................
+................................................................................
+................................................................................
+................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

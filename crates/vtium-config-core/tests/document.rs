@@ -197,6 +197,61 @@ fn the_count_not_saved_is_the_count_saves_review_shows() {
 }
 
 #[test]
+fn removing_a_copied_scheme_leaves_only_the_next_change_to_save() {
+    use vtium_config_core::schemes::change::Schemes;
+
+    let mut docs = open();
+    let palettes = Default::default();
+    let copy = Schemes::new(docs.document(), &palettes)
+        .copy("nord", "nord-dark")
+        .expect("copy nord");
+    docs.change(copy.change).expect("copied");
+    let rename = Schemes::new(docs.document(), &palettes)
+        .rename("nord-dark", "nord-night")
+        .expect("rename the copy")
+        .expect("the name changes");
+    docs.change(rename.change).expect("renamed");
+    let remove = Schemes::new(docs.document(), &palettes)
+        .remove("nord-night")
+        .expect("remove the copy");
+    docs.change(remove.change).expect("removed");
+    assert_eq!(docs.document().count(), 0);
+
+    docs.change(Change::new(
+        "remove mono",
+        Edit::FontSet {
+            frit: "mono".to_owned(),
+            edit: FontSetEdit::Remove,
+        },
+    ))
+    .expect("remove the installed font set");
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.history().unsaved(), ["remove mono"]);
+    assert_eq!(docs.document().review().count(), 1);
+
+    docs.undo().expect("restore mono");
+    assert_eq!(docs.document().count(), 0);
+    docs.undo().expect("restore the copy");
+    assert_eq!(docs.document().count(), 2, "copy and rename");
+    assert!(
+        docs.document()
+            .content()
+            .schemes
+            .kept
+            .contains_key("nord-night")
+    );
+    docs.undo().expect("undo the rename");
+    docs.undo().expect("undo the copy");
+    assert_eq!(docs.document().count(), 0);
+    docs.redo().expect("copy again");
+    assert_eq!(docs.document().count(), 1);
+    docs.redo().expect("rename again");
+    docs.redo().expect("remove the copy again");
+    docs.redo().expect("remove mono again");
+    assert_eq!(docs.document().count(), 1);
+}
+
+#[test]
 fn a_font_set_with_the_installed_text_is_no_change() {
     let mut docs = open();
     docs.change(Change::new(
@@ -208,6 +263,51 @@ fn a_font_set_with_the_installed_text_is_no_change() {
     ))
     .expect("the font set is kept");
     assert_eq!(docs.document().count(), 0, "the review lists no font set");
+    docs.change(eleven()).expect("change the size");
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.history().unsaved().len(), 1);
+}
+
+#[test]
+fn undo_to_a_previous_copy_of_the_saved_text_then_edit() {
+    let mut docs = open();
+    for key in ["mouse", "debug", "mouse"] {
+        docs.change(Change::new(key, Edit::Text(format!("{INSTALLED}{key}\n"))))
+            .expect("change the setting");
+    }
+    docs.saved(Installed {
+        text: Some(docs.document().text().to_owned()),
+        ..docs.document().installed().clone()
+    });
+    docs.undo().expect("return to debug");
+    docs.undo().expect("return to mouse");
+    assert_eq!(docs.document().count(), 0);
+    docs.change(eleven()).expect("change the size");
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.history().unsaved().len(), 1);
+}
+
+#[test]
+fn trimming_undo_keeps_the_count_after_a_cancelled_change() {
+    use vtium_config_core::document::steps;
+
+    let mut docs = open();
+    let big = " ".repeat(steps::STEPS_MAX / 3);
+    for key in ["mouse", "debug"] {
+        docs.change(Change::new(
+            key,
+            Edit::Text(format!("{INSTALLED}{key}{big}\n")),
+        ))
+        .expect("change the setting");
+    }
+    docs.change(Change::new("restore", Edit::Text(INSTALLED.to_owned())))
+        .expect("restore the installed text");
+    docs.change(eleven()).expect("change the size");
+    let history = docs.history();
+    let kept = steps::parse(&steps::text(history, "padnoir")).expect("read the steps");
+    assert!(kept.steps().len() < history.steps().len());
+    assert_eq!(history.away(), 1);
+    assert_eq!(kept.unsaved(), history.unsaved());
 }
 
 /// A document that opens with changes not saved, which a command or a

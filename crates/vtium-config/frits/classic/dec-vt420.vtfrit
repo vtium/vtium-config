@@ -23,8 +23,8 @@
 # vtium ships this font set, never the font. The VT420 font is a package
 # of its own, ttf-vt420, apart from every vtium package, because DEC's
 # glyph designs have no published license. Until the font is installed and
-# active, vtium draws the set without it, and vtium-config names ttf-vt420
-# as the package that installs it.
+# active, vtium tries Terminus and then the built-in font for text.
+# vtium-config names ttf-vt420 as the package that installs the font.
 #
 # Licenses: the VT420 font's conversion, its tooling, outlines and file
 # structure, is under the MIT license. The glyph designs are DEC's, and no
