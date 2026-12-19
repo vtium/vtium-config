@@ -1987,12 +1987,14 @@ fn run_editor(copy: &Path, text: &str) -> Result<String, Fail> {
     let failed = |e: std::io::Error| Fail::File(format!("{editor}: {e}"));
     let [shell, args @ ..] = editor_argv(&editor, copy);
     let sh = crate::host::program(&shell).map_err(failed)?;
-    crate::store::write(copy, text)?;
-    let child = std::process::Command::new(sh).args(args).spawn();
-    // the editor starts with neither held, so it hears them itself
+    let mut command = std::process::Command::new(sh);
+    command.args(args);
+    vtium_platform::pty::inherit_signal_mask(&mut command).map_err(failed)?;
     let deferred = live::Deferred::new(live::COPY_SIGNALS);
+    let held = live::Held::new(live::EDITOR_SIGNALS);
+    crate::store::write(copy, text)?;
+    let child = command.spawn();
     let read = child.map_err(failed).and_then(|mut child| {
-        let held = live::Held::new(live::EDITOR_SIGNALS);
         let status = child.wait();
         drop(held);
         if !status.map_err(failed)?.success() {

@@ -20,6 +20,7 @@
 use std::cell::RefCell;
 use std::ffi::OsString;
 use std::io::{self, BufRead, Write};
+use std::process::{Child, Command};
 use std::time::Duration;
 
 use nix::sys::signal::SigSet;
@@ -45,17 +46,13 @@ pub(super) fn run(
         ));
     };
     let (read, write) = io::pipe()?;
-    let mut command = std::process::Command::new(program);
+    let mut command = Command::new(program);
     command
         .args(args)
         .stdin(std::process::Stdio::inherit())
         .stdout(write.try_clone()?)
         .stderr(write);
-    let mut child = command.spawn()?;
-    let _held = Held::new(INSTALL_SIGNALS);
-    // the command holds the pipe's write ends, which must close for the
-    // read to end once the child has
-    drop(command);
+    let (mut child, _held) = spawn_install(command)?;
     let mut read = io::BufReader::new(read);
     let mut said = Vec::new();
     let mut line = Vec::new();
@@ -87,13 +84,13 @@ fn run_unseen(argv: &[OsString]) -> io::Result<(bool, String)> {
             crate::words::NO_INSTALL_COMMAND,
         ));
     };
-    let child = std::process::Command::new(program)
+    let mut command = Command::new(program);
+    command
         .args(args)
         .stdin(std::process::Stdio::inherit())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn()?;
-    let _held = Held::new(INSTALL_SIGNALS);
+        .stderr(std::process::Stdio::piped());
+    let (child, _held) = spawn_install(command)?;
     let ran = child.wait_with_output()?;
     let said = format!(
         "{}{}",
@@ -138,6 +135,15 @@ fn installing_to<T>(
     install(&mut run, &mut out)
 }
 
+/// Block before spawning. A child can signal the process group before
+/// the parent returns from spawn. Dropping the command here also closes
+/// the parent's copies of the output pipe writers.
+fn spawn_install(mut command: Command) -> io::Result<(Child, Option<Held>)> {
+    vtium_platform::pty::inherit_signal_mask(&mut command)?;
+    let held = Held::new(INSTALL_SIGNALS);
+    Ok((command.spawn()?, held))
+}
+
 /// The signals an install holds while a child of the install runs:
 /// SIGINT, SIGTERM and SIGHUP ([`Held`]).
 const INSTALL_SIGNALS: &[Signal] = &[Signal::SIGINT, Signal::SIGTERM, Signal::SIGHUP];
@@ -158,10 +164,7 @@ pub(super) const COPY_SIGNALS: &[nix::sys::signal::Signal] = &[
 /// Signals blocked in this thread until it is dropped, when one that came
 /// meanwhile acts as it would have: the command holds back
 /// [`COPY_SIGNALS`] while the edit copy exists, so a SIGTERM or a SIGHUP
-/// ends it only once the copy is removed. It blocks them once the editor
-/// has started, since a child inherits the signals its parent blocks, and
-/// the editor must hear them itself. Where they cannot be blocked, the
-/// command runs all the same, as it did before it blocked them.
+/// ends it only once the copy is removed. The editor starts with the original mask.
 pub(super) struct Deferred {
     /// The thread's signal mask before it blocked the signals.
     before: SigSet,
@@ -198,9 +201,7 @@ impl Drop for Deferred {
 /// [`EDITOR_SIGNALS`], and once the editor exits the command checks what
 /// it left. When it is dropped, it takes each of the held signals that
 /// came, which nothing then acts on, as `apply` takes those that come
-/// after `k`, and puts back the thread's mask as it was. It holds them
-/// once the child has started, since a child inherits the signals its
-/// parent holds, and the child must hear the Ctrl-C itself.
+/// after `k`, and puts back the thread's mask as it was. The child restores the original mask before exec.
 ///
 /// Where the signals cannot be held, the child runs all the same, as it
 /// did before the command held them.
