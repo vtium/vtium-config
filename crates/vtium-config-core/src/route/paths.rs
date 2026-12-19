@@ -550,17 +550,20 @@ pub fn port_of(path: &str) -> String {
     }
 }
 
-/// The match a connected device is picked by from PARTS: its serial when
-/// it has one, else its id when no other input shares it, else its path.
-/// A display goes by the first of its own keys, other than its card, that
-/// a rule or a label of the configuration names, so PARTS shows it once,
-/// by the match the configuration knows it by; else by its EDID, else its
-/// connector. The browser demo's rule names Virtual-1 by its connector,
-/// while the display offers an EDID too.
+/// The match PARTS uses to pick one connected device. A rule or label
+/// that names just this display takes precedence over the default choice.
+/// A shared EDID or USB serial still matches every device that reports it,
+/// so PARTS uses the connector or input path to tell those devices apart.
+///
+/// References:
+/// - ADR-1401 D4: how a rule matches monitors with the same EDID.
+/// - ADR-1403 D7: each connected device has a part of its own.
 pub fn own_key(flow: &Flow, kind: Kind, dev: &Device) -> String {
     let key = |prefix: &str| dev.keys.iter().find(|k| k.starts_with(prefix)).cloned();
+    let unique = |sel: &str| named(flow, kind, sel).take(2).count() == 1;
+    let unique_key = |prefix: &str| key(prefix).filter(|k| unique(k));
     let first = || dev.keys.first().cloned().unwrap_or_default();
-    let named = || {
+    let configured = || {
         let rules = flow.rules_of(Kind::Display).map(|(_, r)| &r.selector);
         let labels = flow
             .labels
@@ -569,24 +572,17 @@ pub fn own_key(flow: &Flow, kind: Kind, dev: &Device) -> String {
             .map(|(_, sel, _)| sel);
         rules
             .chain(labels)
-            .find(|sel| !sel.starts_with("card:") && dev.keys.contains(sel))
+            .find(|sel| !sel.starts_with("card:") && dev.keys.contains(sel) && unique(sel))
             .cloned()
     };
     match kind {
-        Kind::Display => named()
-            .or_else(|| key("edid:"))
+        Kind::Display => configured()
+            .or_else(|| unique_key("edid:"))
             .or_else(|| key("connector:"))
+            .or_else(|| key("connector-path:"))
             .unwrap_or_else(first),
-        Kind::Input => key("serial:")
-            .or_else(|| {
-                key("id:").filter(|id| {
-                    flow.inputs
-                        .iter()
-                        .filter(|d| d.found && d.keys.contains(id))
-                        .count()
-                        == 1
-                })
-            })
+        Kind::Input => unique_key("serial:")
+            .or_else(|| unique_key("id:"))
             .or_else(|| key("path:"))
             .unwrap_or_else(first),
     }
@@ -823,62 +819,76 @@ mod tests {
         assert_eq!(Path::default().shared_vt(&Path::default()), Some(None));
     }
 
-    // tier 3's guest's display has an EDID with no serial, which a rule
-    // cannot hold, so PARTS picks it by its connector and the path's rule
-    // names that
     #[test]
-    fn a_display_whose_edid_has_no_serial_is_picked_by_its_connector() {
-        let mut id = vtium_settings::Identity::display();
-        id.card = Some("pci-0000:00:01.0".to_owned());
-        id.connector = Some("Virtual-1".to_owned());
-        id.edid = Some(vtium_settings::Edid {
-            maker: "RHT".to_owned(),
-            product: 0x1234,
-            serial: String::new(),
-        });
-        let present = Present {
-            devices: vec![id],
-            udev: false,
+    fn displays_with_unusable_or_shared_serials_are_picked_by_connector() {
+        let display = |connector: &str, serial: &str| {
+            let mut id = vtium_settings::Identity::display();
+            id.card = Some("pci-0000:00:01.0".to_owned());
+            id.connector = Some(connector.to_owned());
+            id.edid = Some(vtium_settings::Edid {
+                maker: "RHT".to_owned(),
+                product: 0x1234,
+                serial: serial.to_owned(),
+            });
+            id
         };
-        let flow = build(
-            "version = 1\n[display-group console]\n[rules]\n",
-            &present,
-            None,
-        );
-        let dev = &flow.displays[0];
-        assert_eq!(
-            own_key(&flow, Kind::Display, dev),
-            "connector:pci-0000:00:01.0/Virtual-1"
-        );
+        let shared = "display edid:RHT:0x1234:0 -> console\n";
+        for (serial, rules) in [("", ""), ("LARGE 2", ""), ("0", ""), ("0", shared)] {
+            let mut devices = vec![display("Virtual-1", serial)];
+            if serial == "0" {
+                devices.push(display("Virtual-2", serial));
+            }
+            let present = Present {
+                devices,
+                udev: false,
+            };
+            let text = format!("version = 1\n[display-group console]\n[rules]\n{rules}");
+            let flow = build(&text, &present, None);
+            let own = Own::of(&flow);
+            assert_eq!(flow.displays.len(), present.devices.len());
+            for d in &flow.displays {
+                assert_eq!(d.rule, (rules == shared).then_some(0));
+                let key = format!("connector:pci-0000:00:01.0/{}", d.name);
+                assert_eq!(own_key(&flow, Kind::Display, d), key);
+                assert_eq!(own.device(&flow, Kind::Display, &key), Some(d));
+            }
+        }
     }
 
-    // an EDID serial with a space in it would split the rule's match into
-    // two tokens, which the rule reader refuses, so PARTS picks the
-    // display by its connector
     #[test]
-    fn a_display_whose_edid_serial_has_a_space_is_picked_by_its_connector() {
-        let mut id = vtium_settings::Identity::display();
-        id.card = Some("pci-0000:00:01.0".to_owned());
-        id.connector = Some("Virtual-1".to_owned());
-        id.edid = Some(vtium_settings::Edid {
-            maker: "RHT".to_owned(),
-            product: 0x1234,
-            serial: "LARGE 2".to_owned(),
-        });
+    fn keyboards_with_a_shared_serial_are_picked_by_path() {
+        let keyboard = |port: u8, serial: &str| {
+            let mut id =
+                vtium_settings::Identity::input().with_class(vtium_settings::Class::Keyboard);
+            id.path = Some(format!("pci-0000:00:14.0-usb-0:{port}:1.0"));
+            id.id = Some((0x046d, 0xc31c));
+            id.serial = Some(vtium_settings::UsbSerial {
+                vendor: 0x046d,
+                product: 0xc31c,
+                serial: serial.to_owned(),
+            });
+            id
+        };
         let present = Present {
-            devices: vec![id],
-            udev: false,
+            devices: vec![keyboard(1, "0"), keyboard(2, "0"), keyboard(3, "Y")],
+            udev: true,
         };
         let flow = build(
-            "version = 1\n[display-group console]\n[rules]\n",
+            "version = 1\n[display-group console]\n[rules]\ninput serial:046d:c31c:0 -> console\n",
             &present,
             None,
         );
-        let dev = &flow.displays[0];
-        assert_eq!(
-            own_key(&flow, Kind::Display, dev),
-            "connector:pci-0000:00:01.0/Virtual-1"
-        );
+        let own = Own::of(&flow);
+        assert_eq!(flow.inputs.len(), 3);
+        for (d, key) in flow.inputs.iter().zip([
+            "path:pci-0000:00:14.0-usb-0:1:1.0",
+            "path:pci-0000:00:14.0-usb-0:2:1.0",
+            "serial:046d:c31c:Y",
+        ]) {
+            assert_eq!(d.rule, key.starts_with("path:").then_some(0));
+            assert_eq!(own_key(&flow, Kind::Input, d), key);
+            assert_eq!(own.device(&flow, Kind::Input, key), Some(d));
+        }
     }
 
     #[test]
