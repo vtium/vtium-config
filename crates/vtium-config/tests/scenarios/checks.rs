@@ -265,7 +265,7 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
                 rows.iter()
                     .rev()
                     .skip(1)
-                    .any(|r| r.contains("[Ctrl+F] Search"))
+                    .any(|r| r.contains(vtium_config_widgets::words::FOOT_SEARCH))
             } else if matches!(row.id.as_str(), "s.view.fonts.sample" | "s.layer.font-card") {
                 app.tabs()
                     .get(app.nav().tab())
