@@ -45,7 +45,8 @@ pub fn text(history: &History, draft: &str) -> String {
     let mut lost = String::new();
     let mut starts = Vec::new();
     let names = history.names_for_file();
-    let away = names.len();
+    let all = names.len();
+    let away = history.away();
     for name in names {
         starts.push(lost.len());
         record(&mut lost, "lost", &name);
@@ -58,6 +59,13 @@ pub fn text(history: &History, draft: &str) -> String {
     let steps = history.steps().iter().enumerate();
     let redo = steps.clone().skip(history.made());
     let undo = steps.take(history.made()).rev();
+    // Without the original save point the forgotten edits that
+    // cancelled out can no longer be undone.
+    let cancelled = starts
+        .get(all.saturating_sub(away))
+        .copied()
+        .unwrap_or(lost.len());
+    let mut start = cancelled;
     let mut kept = VecDeque::new();
     let mut bytes = 0usize;
     let (mut made, mut fork) = (0usize, 0usize);
@@ -74,13 +82,29 @@ pub fn text(history: &History, draft: &str) -> String {
         if at < history.fork() {
             fork = fork.saturating_add(1);
         }
-        let remaining = away.saturating_sub(made.abs_diff(fork));
+        let remaining = all.saturating_sub(made.abs_diff(fork));
         let names = starts.get(remaining).copied().unwrap_or(lost.len());
         bytes = bytes.saturating_add(line.len());
-        let next = header(made, fork);
-        if next.len().saturating_add(names).saturating_add(bytes) > STEPS_MAX {
+        // Keep the original save point for Undo if it still fits.
+        // Otherwise start at the last return to the installed state.
+        let (skip, kept_fork) = if made.abs_diff(fork) < history.made().abs_diff(history.fork()) {
+            (
+                cancelled.min(names),
+                fork.clamp(made.saturating_sub(away), made.saturating_add(away)),
+            )
+        } else {
+            (0, fork)
+        };
+        let next = header(made, kept_fork);
+        if next
+            .len()
+            .saturating_add(names.saturating_sub(skip))
+            .saturating_add(bytes)
+            > STEPS_MAX
+        {
             break;
         }
+        start = skip;
         lost.truncate(names);
         out = next;
         if at >= history.made() {
@@ -89,7 +113,7 @@ pub fn text(history: &History, draft: &str) -> String {
             kept.push_front(line);
         }
     }
-    out.push_str(&lost);
+    out.push_str(lost.get(start..).unwrap_or_default());
     out.extend(kept);
     out
 }

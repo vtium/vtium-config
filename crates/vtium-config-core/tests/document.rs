@@ -263,6 +263,51 @@ fn a_font_set_with_the_installed_text_is_no_change() {
     ))
     .expect("the font set is kept");
     assert_eq!(docs.document().count(), 0, "the review lists no font set");
+    docs.change(eleven()).expect("change the size");
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.history().unsaved().len(), 1);
+}
+
+#[test]
+fn undo_to_a_previous_copy_of_the_saved_text_then_edit() {
+    let mut docs = open();
+    for key in ["mouse", "debug", "mouse"] {
+        docs.change(Change::new(key, Edit::Text(format!("{INSTALLED}{key}\n"))))
+            .expect("change the setting");
+    }
+    docs.saved(Installed {
+        text: Some(docs.document().text().to_owned()),
+        ..docs.document().installed().clone()
+    });
+    docs.undo().expect("return to debug");
+    docs.undo().expect("return to mouse");
+    assert_eq!(docs.document().count(), 0);
+    docs.change(eleven()).expect("change the size");
+    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.history().unsaved().len(), 1);
+}
+
+#[test]
+fn trimming_undo_keeps_the_count_after_a_cancelled_change() {
+    use vtium_config_core::document::steps;
+
+    let mut docs = open();
+    let big = " ".repeat(steps::STEPS_MAX / 3);
+    for key in ["mouse", "debug"] {
+        docs.change(Change::new(
+            key,
+            Edit::Text(format!("{INSTALLED}{key}{big}\n")),
+        ))
+        .expect("change the setting");
+    }
+    docs.change(Change::new("restore", Edit::Text(INSTALLED.to_owned())))
+        .expect("restore the installed text");
+    docs.change(eleven()).expect("change the size");
+    let history = docs.history();
+    let kept = steps::parse(&steps::text(history, "padnoir")).expect("read the steps");
+    assert!(kept.steps().len() < history.steps().len());
+    assert_eq!(history.away(), 1);
+    assert_eq!(kept.unsaved(), history.unsaved());
 }
 
 /// A document that opens with changes not saved, which a command or a
