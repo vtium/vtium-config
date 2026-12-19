@@ -408,10 +408,15 @@ impl Fonts {
     }
 
     /// Search and All families have no selected property.
-    fn branch(&self) -> Option<Branch> {
-        self.group.filter(|g| {
-            self.filter == Filter::Text && self.search.is_none() && g.root != Filter::Text
-        })
+    fn branch(&self) -> Option<(Filter, Option<Filter>)> {
+        match self.group {
+            Some(Branch::Group { root, child })
+                if self.filter == Filter::Text && self.search.is_none() && root != Filter::Text =>
+            {
+                Some((root, child))
+            }
+            _ => None,
+        }
     }
 
     fn article(&self, shared: &Shared, font: &str) -> Article {
@@ -419,8 +424,8 @@ impl Fonts {
             return Article::Standard;
         }
         let (writing, feature) = match (self.branch(), self.alternate) {
-            (Some(group), false) if self.mode.scripts_first() => (Some(group.root), group.child),
-            (Some(group), false) => (group.child, Some(group.root)),
+            (Some((root, child)), false) if self.mode.scripts_first() => (Some(root), child),
+            (Some((root, child)), false) => (child, Some(root)),
             (None, true) => cards::specialty(shared, font),
             _ => return Article::Standard,
         };
@@ -468,9 +473,9 @@ impl Fonts {
                 {
                     return None;
                 }
-                if let Some(group) = self.branch() {
+                if let Some((root, child)) = self.branch() {
                     let row = known.text_row(id)?;
-                    let at = row.matching(group.root, group.child).min_by_key(|&at| {
+                    let at = row.matching(root, child).min_by_key(|&at| {
                         let Some(Item::File(i)) = known.items.get(at) else {
                             return true;
                         };
@@ -966,7 +971,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// is reached on that row, and its family stays as it is. Fonts in the
     /// same nodes count once, such as a family's styles. A font listed
     /// under Active fonts counts at its place in the tree above the
-    /// divider alone. In the family browser the path can have two groups.
+    /// divider alone. The path can include a region, script and feature.
     fn closed_over(&self, shared: &Shared, name: &str) -> Vec<Vec<Group>> {
         let known = self.known(shared);
         if self.filter == Filter::Text {
@@ -985,11 +990,9 @@ impl Tab<Shared, Action, Command> for Fonts {
                 && self.group != Some(group)
             {
                 let path = group
-                    .parent()
-                    .into_iter()
-                    .chain([group])
+                    .path()
                     .map(|branch| Group {
-                        name: words::group_name(branch.heading()),
+                        name: branch.heading(),
                         closed: !branch.open(self.group),
                     })
                     .collect();

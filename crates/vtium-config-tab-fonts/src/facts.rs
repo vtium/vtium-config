@@ -105,12 +105,19 @@ pub fn lines(
             out
         }
         Sel::Group(branch) => {
-            let group = branch.heading();
-            let mut out = vec![vec![(words::group_name(group), Role::Heading)]];
-            if group == Filter::Cjk {
+            let mut out = vec![vec![(branch.heading(), Role::Heading)]];
+            out.push(vec![(words::SECTION_HINT.to_owned(), Role::Dim)]);
+            if matches!(branch, list::Branch::Group {root, child} if child.unwrap_or(root) == Filter::Cjk)
+            {
                 out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);
             }
-            out.push(vec![(words::SECTION_HINT.to_owned(), Role::Dim)]);
+            let scripts = branch.scripts(known, shared);
+            if !scripts.is_empty() {
+                out.push(Vec::new());
+                for part in canvas::wrap(&scripts, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Row)]);
+                }
+            }
             out
         }
         Sel::Files => vec![vec![(words::FILE_HINT.to_owned(), Role::Dim)]],

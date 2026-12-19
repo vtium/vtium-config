@@ -58,35 +58,87 @@ impl Organization {
     }
 }
 
-/// A repeated heading such as Latin belongs to its own parent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Branch {
-    pub(super) root: Filter,
-    pub(super) child: Option<Filter>,
+/// A region only organizes the list. The two filters of a group still
+/// pick the file and sample, in either order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Branch {
+    Group {
+        root: Filter,
+        child: Option<Filter>,
+    },
+    Region {
+        family: Option<Filter>,
+        name: &'static str,
+    },
 }
 
 impl Branch {
-    pub fn root(group: Filter) -> Self {
-        Self {
-            root: group,
-            child: None,
+    pub fn root(root: Filter) -> Self {
+        Self::Group { root, child: None }
+    }
+
+    fn under(parent: Option<Filter>, group: Filter) -> Self {
+        match parent {
+            Some(root) => Self::Group {
+                root,
+                child: Some(group),
+            },
+            None => Self::root(group),
         }
     }
 
-    pub fn heading(self) -> Filter {
-        self.child.unwrap_or(self.root)
+    pub fn heading(self) -> String {
+        match self {
+            Self::Region { name, .. } => name.to_owned(),
+            Self::Group { root, child } => words::group_name(child.unwrap_or(root)),
+        }
     }
 
     pub(super) fn parent(self) -> Option<Self> {
-        self.child.map(|_| Self::root(self.root))
+        match self {
+            Self::Region { family, .. } => family.map(Self::root),
+            Self::Group { root, child } => {
+                let family = child.map(|_| root);
+                words::region(child.unwrap_or(root))
+                    .map(|name| Self::Region { family, name })
+                    .or_else(|| family.map(Self::root))
+            }
+        }
+    }
+
+    /// A complete path has at most three headings: region, script and feature.
+    pub(super) fn path(self) -> impl Iterator<Item = Self> {
+        let parent = self.parent();
+        [parent.and_then(Self::parent), parent, Some(self)]
+            .into_iter()
+            .flatten()
     }
 
     pub(super) fn open(self, expanded: Option<Self>) -> bool {
-        expanded.is_some_and(|b| b == self || b.parent() == Some(self))
+        expanded.is_some_and(|b| b.path().any(|part| part == self))
     }
 
     pub(super) fn has_families(self, mode: Organization) -> bool {
-        self.child.is_some() || !mode.nested() || self.root == Filter::Text
+        matches!(self, Self::Group {root, child} if child.is_some() || !mode.nested() || root == Filter::Text)
+    }
+
+    /// List the scripts someone will find if they open a region.
+    pub(super) fn scripts(self, known: &Known, shared: &Shared) -> String {
+        let Self::Region { family, name } = self else {
+            return String::new();
+        };
+        known
+            .text
+            .iter()
+            .filter(|row| !row.hidden(shared))
+            .flat_map(|row| memberships(row, true, family))
+            .filter(|&g| words::region(g) == Some(name))
+            .map(words::filter_name)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect::<Vec<_>>()
+            .join(", ")
+            .replace('_', " ")
     }
 }
 
@@ -254,64 +306,82 @@ pub fn body(
     out
 }
 
-/// Both levels use the same memberships. The groups a family matches
-/// come from its files' descriptions.
-fn memberships(row: &crate::text::TextRow, scripts: bool) -> impl Iterator<Item = Filter> + '_ {
+/// The script and feature must belong to the same file.
+fn memberships(
+    row: &crate::text::TextRow,
+    scripts: bool,
+    parent: Option<Filter>,
+) -> impl Iterator<Item = Filter> + '_ {
     row.groups
         .iter()
         .copied()
         .filter(move |g| matches!(g, Filter::Cjk | Filter::Other | Filter::Script(_)) == scripts)
+        .filter(move |&g| parent.is_none_or(|p| row.matching(p, Some(g)).next().is_some()))
 }
 
-/// Latin comes first, followed by the other writing systems by name.
-fn script_order(group: Filter) -> (bool, &'static str) {
-    (group != Filter::Script("Latin"), words::filter_name(group))
+/// Latin has a direct entry for terminal text. Keep Other at the end.
+fn script_order(branch: Branch) -> (u8, &'static str, &'static str) {
+    match branch {
+        Branch::Region { name, .. } => (1, name, ""),
+        Branch::Group { root, child } => match child.unwrap_or(root) {
+            Filter::Script("Latin") => (0, "", ""),
+            Filter::Other => (2, "", ""),
+            g => (
+                1,
+                words::region(g).unwrap_or_default(),
+                words::filter_name(g),
+            ),
+        },
+    }
 }
 
 impl Organization {
-    /// Follow a search or recorded step back into the current branch
-    /// where possible. Otherwise choose the first matching group.
+    /// When leaving search or showing a hidden family, prefer the same
+    /// script, then its region, then the first eligible heading.
     pub(super) fn branch(
         self,
         row: &crate::text::TextRow,
         current: Option<Branch>,
     ) -> Option<Branch> {
-        let choose = |scripts, preferred: Option<Filter>| {
-            if let Some(group) = preferred
-                && (group == Filter::Text || row.groups.contains(&group))
-            {
-                return Some(group);
-            }
-            if scripts {
-                memberships(row, true).min_by_key(|&g| script_order(g))
-            } else {
-                memberships(row, false).next()
-            }
-        };
-        let root = if self == Self::Family && current.is_none_or(|b| !row.groups.contains(&b.root))
-        {
-            Filter::Text
-        } else {
-            choose(self.scripts_first(), current.map(|b| b.root))?
-        };
-        let mut branch = Branch::root(root);
-        if !branch.has_families(self) {
-            let eligible = |&g: &Filter| row.matching(root, Some(g)).next().is_some();
-            branch.child = Some(current.and_then(|b| b.child).filter(eligible).or_else(|| {
-                let mut choices = memberships(row, !self.scripts_first()).filter(eligible);
-                if self.scripts_first() {
-                    choices.next()
+        let (first, second, region) = match current {
+            Some(Branch::Group { root, child }) => (
+                Some(root),
+                child,
+                words::region(if self.scripts_first() {
+                    root
                 } else {
-                    choices.min_by_key(|&g| script_order(g))
-                }
-            })?);
+                    child.unwrap_or(root)
+                }),
+            ),
+            Some(Branch::Region { family, name }) => (family, None, Some(name)),
+            None => (None, None, None),
+        };
+        let choose = |scripts, parent, preferred| {
+            memberships(row, scripts, parent).min_by_key(|&g| {
+                (
+                    Some(g) != preferred,
+                    scripts && region.is_some() && words::region(g) != region,
+                    scripts.then(|| script_order(Branch::root(g))),
+                )
+            })
+        };
+        if first == Some(Filter::Text)
+            || (self == Self::Family && first.is_none_or(|g| !row.groups.contains(&g)))
+        {
+            return Some(Branch::root(Filter::Text));
         }
-        Some(branch)
+        let root = choose(self.scripts_first(), None, first)?;
+        if self.nested() {
+            let child = choose(!self.scripts_first(), Some(root), second)?;
+            Some(Branch::under(Some(root), child))
+        } else {
+            Some(Branch::root(root))
+        }
     }
 }
 
-/// Only expand the selected path. At the second level count the families
-/// under its parent, so a script can have a different count in each group.
+/// Only the open region needs individual script counts. A family with
+/// several scripts in one region contributes once to that region.
 fn grouped(
     rows: &mut Vec<Line>,
     visible: &[(usize, &crate::text::TextRow)],
@@ -320,36 +390,48 @@ fn grouped(
 ) {
     let scripts = opened.mode.scripts_first() != parent.is_some();
     let mut counts = BTreeMap::new();
+    let expanded = opened
+        .group
+        .into_iter()
+        .flat_map(Branch::path)
+        .find(|b| matches!(b, Branch::Region { .. }));
+    let mut seen = Vec::new();
     for (_, row) in visible {
-        for group in memberships(row, scripts) {
-            if parent.is_some_and(|p| row.matching(p, Some(group)).next().is_none()) {
-                continue;
+        seen.clear();
+        for group in memberships(row, scripts, parent) {
+            if scripts && let Some(name) = words::region(group) {
+                let region = Branch::Region {
+                    family: parent,
+                    name,
+                };
+                if !seen.contains(&name) {
+                    seen.push(name);
+                    *counts.entry(region).or_default() += 1;
+                }
+                if expanded != Some(region) {
+                    continue;
+                }
             }
-            *counts.entry(group).or_default() += 1;
+            *counts.entry(Branch::under(parent, group)).or_default() += 1;
         }
     }
     let mut groups: Vec<_> = counts.into_iter().collect();
     if scripts {
-        groups.sort_by_key(|&(g, _)| script_order(g));
+        groups.sort_by_key(|&(branch, _)| script_order(branch));
     }
-    for (group, count) in groups {
-        let branch = match parent {
-            Some(root) => Branch {
-                root,
-                child: Some(group),
-            },
-            None => Branch::root(group),
-        };
+    for (branch, count) in groups {
         rows.push(Line::Group(branch, count));
-        if branch.open(opened.group) {
+        if let Branch::Group { root, child } = branch
+            && branch.open(opened.group)
+        {
             let matches = visible
                 .iter()
                 .copied()
-                .filter(|(_, r)| r.matching(group, parent).next().is_some());
+                .filter(|(_, r)| r.matching(root, child).next().is_some());
             if branch.has_families(opened.mode) {
                 rows.extend(matches.map(|(r, _)| Line::Text(r)));
             } else {
-                grouped(rows, &matches.collect::<Vec<_>>(), opened, Some(group));
+                grouped(rows, &matches.collect::<Vec<_>>(), opened, Some(root));
             }
         }
     }
@@ -581,10 +663,10 @@ impl ListPane<'_> {
                 } else {
                     "▸ "
                 };
-                let indent = Self::indent(usize::from(group.child.is_some()));
+                let indent = Self::indent(group.path().count() - 1);
                 vec![
                     (format!("{indent}{marker}"), Role::Row),
-                    (words::group_label(group.heading(), *count), Role::Heading),
+                    (words::group_label(&group.heading(), *count), Role::Heading),
                 ]
             }
             Line::Files => vec![
@@ -679,10 +761,8 @@ impl ListPane<'_> {
             2
         } else if self.search.is_some() {
             1
-        } else if self.opened.group.is_some_and(|b| b.child.is_some()) {
-            3
         } else {
-            2
+            self.opened.group.map_or(2, |b| 1 + b.path().count())
         });
         let name = pad(
             &row.family.name,

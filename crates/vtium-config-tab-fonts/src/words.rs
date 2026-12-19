@@ -62,6 +62,118 @@ pub fn filter_name(group: Filter) -> &'static str {
     }
 }
 
+/// Browse by the headings of the Unicode script charts. Latin stays
+/// first. A new script without a region still appears under its own name.
+///
+/// References:
+/// - ADR-1201 D4, browsing by region.
+/// - <https://www.unicode.org/charts/> (Scripts and Notational Systems).
+pub(super) fn region(group: Filter) -> Option<&'static str> {
+    let script = match group {
+        Filter::Script(name) => name,
+        Filter::Cjk => "Han",
+        _ => return None,
+    };
+    Some(match script {
+        "Adlam"
+        | "Bamum"
+        | "Bassa_Vah"
+        | "Beria_Erfe"
+        | "Coptic"
+        | "Egyptian_Hieroglyphs"
+        | "Ethiopic"
+        | "Garay"
+        | "Medefaidrin"
+        | "Mende_Kikakui"
+        | "Meroitic_Cursive"
+        | "Meroitic_Hieroglyphs"
+        | "Nko"
+        | "Osmanya"
+        | "Tifinagh"
+        | "Vai" => "Africa",
+        "Canadian_Aboriginal" | "Cherokee" | "Deseret" | "Osage" => "Americas",
+        "Manichaean" | "Marchen" | "Mongolian" | "Old_Sogdian" | "Old_Turkic" | "Old_Uyghur"
+        | "Phags_Pa" | "Sogdian" | "Soyombo" | "Tibetan" | "Zanabazar_Square" => "Central Asia",
+        "Bopomofo"
+        | "Han"
+        | "Hangul"
+        | "Hiragana"
+        | "Jurchen"
+        | "Katakana"
+        | "Khitan_Small_Script"
+        | "Lisu"
+        | "Miao"
+        | "Nushu"
+        | "Seal"
+        | "Tangut"
+        | "Yi" => "East Asia",
+        "Armenian" | "Caucasian_Albanian" | "Cypriot" | "Cypro_Minoan" | "Cyrillic" | "Elbasan"
+        | "Georgian" | "Glagolitic" | "Gothic" | "Greek" | "Linear_A" | "Linear_B" | "Ogham"
+        | "Old_Hungarian" | "Old_Italic" | "Old_Permic" | "Runic" | "Shavian" | "Todhri"
+        | "Vithkuqi" => "Europe",
+        "Balinese" | "Batak" | "Buginese" | "Buhid" | "Hanunoo" | "Javanese" | "Kawi"
+        | "Makasar" | "Rejang" | "Sundanese" | "Tagalog" | "Tagbanwa" => {
+            "Indonesia and Philippines"
+        }
+        "Ahom" | "Bengali" | "Bhaiksuki" | "Brahmi" | "Chakma" | "Devanagari" | "Dives_Akuru"
+        | "Dogra" | "Grantha" | "Gujarati" | "Gunjala_Gondi" | "Gurmukhi" | "Gurung_Khema"
+        | "Kaithi" | "Kannada" | "Kharoshthi" | "Khojki" | "Khudawadi" | "Kirat_Rai" | "Lepcha"
+        | "Limbu" | "Mahajani" | "Malayalam" | "Masaram_Gondi" | "Meetei_Mayek" | "Modi"
+        | "Mro" | "Multani" | "Nag_Mundari" | "Nandinagari" | "Newa" | "Ol_Chiki" | "Ol_Onal"
+        | "Oriya" | "Saurashtra" | "Sharada" | "Siddham" | "Sinhala" | "Sora_Sompeng"
+        | "Sunuwar" | "Syloti_Nagri" | "Takri" | "Tamil" | "Telugu" | "Thaana" | "Tirhuta"
+        | "Tolong_Siki" | "Toto" | "Tulu_Tigalari" | "Wancho" | "Warang_Citi" => "South Asia",
+        "Cham"
+        | "Hanifi_Rohingya"
+        | "Kayah_Li"
+        | "Khmer"
+        | "Lao"
+        | "Myanmar"
+        | "New_Tai_Lue"
+        | "Nyiakeng_Puachue_Hmong"
+        | "Pahawh_Hmong"
+        | "Pau_Cin_Hau"
+        | "Tai_Le"
+        | "Tai_Tham"
+        | "Tai_Viet"
+        | "Tai_Yo"
+        | "Tangsa"
+        | "Thai" => "Southeast Asia",
+        "Braille" | "Duployan" | "Emoji" | "Mathematics" | "Music" | "SignWriting" => {
+            "Symbols and notation"
+        }
+        "Anatolian_Hieroglyphs"
+        | "Arabic"
+        | "Avestan"
+        | "Carian"
+        | "Chorasmian"
+        | "Cuneiform"
+        | "Elymaic"
+        | "Hatran"
+        | "Hebrew"
+        | "Imperial_Aramaic"
+        | "Inscriptional_Pahlavi"
+        | "Inscriptional_Parthian"
+        | "Lycian"
+        | "Lydian"
+        | "Mandaic"
+        | "Nabataean"
+        | "Old_North_Arabian"
+        | "Old_Persian"
+        | "Old_South_Arabian"
+        | "Palmyrene"
+        | "Phoenician"
+        | "Proto_Cuneiform"
+        | "Psalter_Pahlavi"
+        | "Samaritan"
+        | "Sidetic"
+        | "Syriac"
+        | "Ugaritic"
+        | "Yezidi" => "West Asia",
+        _ => return None,
+    })
+}
+
 /// Unicode script names join words with underscores.
 pub fn group_name(group: Filter) -> String {
     filter_name(group).replace('_', " ")
@@ -122,8 +234,7 @@ pub fn switch(filter: Filter, mode: Organization) -> &'static str {
 }
 
 /// A group heading and its count of visible families.
-pub fn group_label(group: Filter, count: usize) -> String {
-    let name = group_name(group);
+pub fn group_label(name: &str, count: usize) -> String {
     format!("{name} ({count})")
 }
 

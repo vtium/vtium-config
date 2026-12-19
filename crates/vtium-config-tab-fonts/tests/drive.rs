@@ -643,7 +643,7 @@ fn p_switches_the_picture_or_says_this_terminal_shows_none() {
 }
 
 #[test]
-fn writing_systems_list_latin_first_then_sort_the_other_groups_by_name() {
+fn writing_systems_list_latin_then_regions_with_other_last() {
     let shared = vtium_config_core::fixture::large::shared();
     let mut tab = Fonts::new(true);
     act(&mut tab, &shared, "enter.view.fonts");
@@ -654,7 +654,7 @@ fn writing_systems_list_latin_first_then_sort_the_other_groups_by_name() {
         .into_iter()
         .filter_map(|(_, sel)| {
             if let Sel::Group(g) = sel {
-                Some(words::filter_name(g.heading()))
+                Some(g.heading())
             } else {
                 None
             }
@@ -663,9 +663,12 @@ fn writing_systems_list_latin_first_then_sort_the_other_groups_by_name() {
     let Some((first, rest)) = groups.split_first() else {
         panic!("no scripts");
     };
-    assert_eq!(*first, "Latin");
+    assert_eq!(first, "Latin");
+    let regions = rest.strip_suffix(&["Other".to_owned()]).unwrap_or(rest);
     assert!(
-        rest.contains(&"Arabic") && rest.contains(&"CJK") && rest.is_sorted(),
+        regions.iter().any(|g| g == "West Asia")
+            && regions.iter().any(|g| g == "East Asia")
+            && regions.is_sorted(),
         "{groups:?}"
     );
 }

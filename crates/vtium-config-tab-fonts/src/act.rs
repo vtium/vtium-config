@@ -159,7 +159,9 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Acted<Command> {
         crate::add::ROW => return Acted::elsewhere(crate::add::start(tab, shared)),
         "right.view.fonts" if tab.filter == Filter::Text => match tab.sel {
             Sel::Hidden if !tab.hidden_open => tab.hidden_open = true,
-            Sel::Group(group) if !group.open(tab.group) => tab.group = Some(group),
+            Sel::Group(group) if !group.open(tab.group) => {
+                return Acted::elsewhere(enter(tab, shared));
+            }
             Sel::Files => return Acted::elsewhere(enter(tab, shared)),
             Sel::Group(_) | Sel::Hidden => step(tab, shared, 1),
             _ => {}

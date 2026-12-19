@@ -283,7 +283,7 @@ fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text
     use vtium_config_core::preview::{Facts, Pictures};
     use vtium_config_core::ui::Effect;
     use vtium_config_tab_fonts::list::Sel;
-    let mut shared = covering(&["Latin", "Greek"]);
+    let mut shared = covering(&["Latin", "Greek", "Cyrillic"]);
     shared.console.live = Live::On;
     shared.console.graphics = true;
     let facts = Facts {
@@ -306,23 +306,36 @@ fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text
         extra.clone()
     };
     let mut samples = Vec::new();
-    for (mode, path) in [(2, ["Outline", "Greek"]), (3, ["Greek", "Outline"])] {
+    for (mode, path) in [
+        (2, ["Outline", "Europe", "Greek"]),
+        (3, ["Europe", "Greek", "Outline"]),
+    ] {
         let mut tab = Fonts::new(true);
         screen(&tab, &shared, 100, 30, true);
         repeat(&mut tab, &shared, "enter.view.fonts", mode);
         for heading in path {
             for _ in 0..40 {
                 act(&mut tab, &shared, "down.view");
-                if matches!(tab.sel(), Sel::Group(g) if words::filter_name(g.heading()) == heading)
-                {
+                if matches!(tab.sel(), Sel::Group(g) if g.heading() == heading) {
                     break;
                 }
             }
             assert!(
-                matches!(tab.sel(), Sel::Group(g) if words::filter_name(g.heading()) == heading),
+                matches!(tab.sel(), Sel::Group(g) if g.heading() == heading),
                 "{heading}"
             );
-            act(&mut tab, &shared, "enter.view.fonts");
+            if heading == "Europe" {
+                let rows = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+                assert!(
+                    rows.contains(if mode == 2 {
+                        "Europe (2)"
+                    } else {
+                        "Europe (3)"
+                    }) && rows.contains("Cyrillic, Greek"),
+                    "{rows}"
+                );
+            }
+            act(&mut tab, &shared, "right.view.fonts");
         }
         act(&mut tab, &shared, "down.view");
         let matched = sample(&tab);
@@ -333,6 +346,14 @@ fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text
         act(&mut tab, &shared, "s.layer.font-card");
         assert_eq!(sample(&tab), matched);
         samples.push(matched);
+        act(&mut tab, &shared, "esc.view.fonts");
+        for heading in path.into_iter().rev() {
+            act(&mut tab, &shared, "left.view.fonts");
+            assert!(
+                matches!(tab.sel(), Sel::Group(g) if g.heading() == heading),
+                "{heading}"
+            );
+        }
     }
     assert_eq!(samples.first(), samples.last());
 }
