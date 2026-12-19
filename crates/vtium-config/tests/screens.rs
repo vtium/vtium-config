@@ -542,13 +542,13 @@ type Script = (&'static str, Start, &'static str, &'static str);
 /// for, and the minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
+/// With no hidden families, File types sits above All families.
+const FILE_TYPES: &str = "End Up Enter";
+
 /// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
 /// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
 /// Sans Mono, opened, and Right to its first style.
-/// With no hidden families, File types is the last row.
-const FILE_TYPES: &str = "End Enter";
-
-const FONTS_DEJAVU: &str = "End Enter Down*6 Right Down*2 Right Right";
+const FONTS_DEJAVU: &str = "End Up Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
@@ -560,13 +560,13 @@ const SCREENS: [Script; 54] = [
     (
         "fonts-detail",
         Start::Map,
-        "End Enter Down*8 Right Down Right Right Enter",
+        "End Up Enter Down*8 Right Down Right Right Enter",
         "fonts.font",
     ),
     (
         "fonts-system-font",
         Start::Map,
-        "End Enter Down*7 Right Down Right Right Enter Enter",
+        "End Up Enter Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
     // the Effects tab

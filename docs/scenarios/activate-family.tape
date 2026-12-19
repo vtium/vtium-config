@@ -1,12 +1,12 @@
 # Change the configuration: "Activate a font family". The Fonts tab opens
-# on the family groups. The last row, File types, lists the fonts as
-# a tree. There Outline › Monospace › JetBrains Mono is a family, and
+# on the family groups. Under File types, the tree lists
+# Outline › Monospace › JetBrains Mono as a family, and
 # Space on it activates each of its styles' files as one change. Save
 # writes them to /etc/vtium/batch.conf.
 Alt+N
 Expect At fonts
-Home
 End
+Up
 Enter
 Down 6
 Right

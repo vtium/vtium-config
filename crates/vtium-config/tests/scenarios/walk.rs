@@ -56,7 +56,7 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         looks(36, &["c", "Enter", "e"]),
         // The install question for Mine. Esc returns to the file detail.
         vec![
-            "1", "End", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter", "Enter",
+            "1", "End", "Up", "Enter", "?", "M", "i", "n", "e", "Enter", "Enter", "Enter",
         ],
         // Add to a font set's question on an active font, found by the
         // search, whose Enter lists the roles
