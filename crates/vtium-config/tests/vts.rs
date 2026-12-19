@@ -157,7 +157,10 @@ impl Machine {
                     &conf,
                     &VTIUM.into(),
                     &["sudo".into()],
-                    reloaded,
+                    Outcome {
+                        reloaded,
+                        ..Outcome::default()
+                    },
                     &mut as_root,
                     &mut out,
                 );
@@ -313,7 +316,10 @@ fn reach_after(
         conf,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
-        reloaded,
+        Outcome {
+            reloaded,
+            ..Outcome::default()
+        },
         &mut run,
         ask,
         &mut out,
@@ -552,7 +558,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         CONF,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
-        BTreeMap::new(),
+        Outcome::default(),
         &mut run,
         None,
         &mut out,
@@ -974,7 +980,7 @@ fn an_install_into_other_directories_leaves_the_vts_alone() {
     let mut out = Vec::new();
     let mut run = runner(&mut m, &paths.vtium);
     assert_eq!(
-        session.after(CONF, BTreeMap::new(), &mut run, None, &mut out),
+        session.after(CONF, Outcome::default(), &mut run, None, &mut out),
         None
     );
     drop(run);
@@ -1010,7 +1016,7 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
         CONF,
         &console.clone().into(),
         &[],
-        BTreeMap::new(),
+        Outcome::default(),
         &mut vts::run_as_root,
         &mut out,
     );
@@ -1042,7 +1048,7 @@ fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
         &conf,
         &VTIUM.into(),
         &["sudo".into()],
-        BTreeMap::new(),
+        Outcome::default(),
         &mut as_root,
         &mut out,
     );
@@ -1295,7 +1301,10 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
         &conf,
         &VTIUM.into(),
         &["sudo".into()],
-        reloaded,
+        Outcome {
+            reloaded,
+            ..Outcome::default()
+        },
         &mut as_root,
         &mut out,
     );
@@ -1317,13 +1326,8 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
 fn away_from_the_console_no_running_vtium_restarts() {
     let conf = CONF.replace("vt = 12", "vt = 3");
     let draft = format!("display-wait = 9\n{conf}");
-    let waits = BTreeMap::from([
-        (
-            2,
-            vts::Reload::Waits(Some(vtium_settings::control::Answer::UnknownRequest)),
-        ),
-        (3, vts::Reload::Waits(None)),
-    ]);
+    // VT 2 has no socket. Accepting a start on VT 12 must not restart it.
+    let waits = BTreeMap::from([(3, vts::Reload::Waits(None))]);
     let mut m = laptop();
     let mut out = Vec::new();
     let mut as_root = |argv: &[OsString]| {
@@ -1333,23 +1337,34 @@ fn away_from_the_console_no_running_vtium_restarts() {
     };
     let outcome = vts::after_apply(
         After::Restart,
-        &draft,
+        CONF,
         &VTIUM.into(),
         &["sudo".into()],
-        waits.clone(),
+        Outcome {
+            reloaded: waits.clone(),
+            ..Outcome::read("trial away", CONF).expect("remote save")
+        },
         &mut as_root,
         &mut out,
     );
     let out = String::from_utf8(out).expect("UTF-8");
-    assert!(m.changes().is_empty(), "{:?}\n{out}", m.changes());
-    assert_eq!(outcome.applied, Applied::Nothing, "{out}");
+    assert_eq!(
+        m.changes(),
+        [
+            "root /usr/bin/vtium console enable --direct 12",
+            "root /usr/bin/systemctl start vtium@tty12",
+        ],
+        "{:?}\n{out}",
+        m.changes()
+    );
+    assert_eq!(outcome.applied, Applied::Done(vec![12]), "{out}");
     for (vt, wait) in &waits {
         for line in cw::reload_said(*vt, wait) {
             assert!(out.contains(&line), "{line}\n{out}");
         }
     }
     // apply's lines read back as the waits they were
-    let read = Outcome::read(&out, &draft).expect("the outcome");
+    let read = Outcome::read(&out, CONF).expect("the outcome");
     assert_eq!(read.reloaded, waits);
     // the TUI's question before sudo
     let run = run_dir("away");
