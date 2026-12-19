@@ -1,9 +1,6 @@
-//! The fonts for text, the list the Fonts tab opens on, and a font's
-//! card: one row for each family that can fill a look's text role, the
-//! monospaced families first, each with its state in one word; Enter on a
-//! family opens its card, `u` gives the font to a look through the pick,
-//! a font in the home folder asks its one question first, and `f` shows
-//! the family's files in the tree by file type.
+//! The Fonts tab groups families by their properties, their writing
+//! systems or both. These tests open the groups, check where hidden
+//! families go and use a family's card to choose a font for a look.
 //!
 //! References:
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, decision 7 and "The screens": the Fonts tab and a font's card.
@@ -18,29 +15,26 @@ use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::{Change, Command, Request, Shared};
 use vtium_config_tab_fonts::Fonts;
 use vtium_config_tab_fonts::card;
-use vtium_config_tab_fonts::list::Sel;
+use vtium_config_tab_fonts::list::{Branch, Sel};
 use vtium_config_widgets::tab::Tab;
 
-/// Moves the highlight down to the family `name` among the fonts for text.
+/// Open All families and highlight the named family.
 fn highlight(tab: &mut Fonts, shared: &Shared, name: &str) {
+    act(tab, shared, "end.view");
+    assert_eq!(tab.sel(), Sel::Group(Branch::root(Filter::Text)));
+    act(tab, shared, "right.view.fonts");
     let known = tab.known(shared);
-    let Some(row) = known.text.iter().find(|r| r.family.name == name) else {
-        panic!("no family {name} among the fonts for text");
+    let Some((index, row)) = known
+        .text
+        .iter()
+        .enumerate()
+        .find(|(_, r)| r.family.name == name)
+    else {
+        panic!("no {name} in All families");
     };
-    let Some(node) = known.node(row.entry) else {
-        panic!("{name} stands on no node");
-    };
-    let want = Sel::Node(node.id);
-    for _ in 0..64 {
-        if tab.sel() == Sel::Group(vtium_config_tab_fonts::list::Branch::root(Filter::Text)) {
-            act(tab, shared, "right.view.fonts");
-        }
-        if tab.sel() == want {
-            return;
-        }
-        act(tab, shared, "down.view");
-    }
-    panic!("the highlight never reached {name}: {:?}", tab.sel());
+    let want = Sel::Node(known.node(row.entry).expect("family node").id);
+    repeat(tab, shared, "down.view", index + 1);
+    assert_eq!(tab.sel(), want);
 }
 
 /// The document changes among `commands`.
@@ -57,7 +51,7 @@ fn changes(commands: &[Command]) -> Vec<&vtium_config_core::document::Change> {
 // Switching the organization keeps the list in place. Enter opens a
 // group, and Left closes it without leaving the group.
 #[test]
-fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
+fn organize_by_cycles_through_family_writing_system_and_both_orders() {
     let shared = families();
     let mut tab = Fonts::new(true);
     let draw = |tab: &Fonts| rows_of(&screen(tab, &shared, 100, 30, false)).join("\n");
@@ -175,8 +169,6 @@ fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
     assert!(rows.contains("Liberation Mono"), "{rows}");
     assert!(rows.contains(FontState::NotActive.word()), "{rows}");
     assert!(!rows.contains("vtium-builtin"), "{rows}");
-    let tree = rows_of(&screen(&Fonts::by_file_type(true), &shared, 100, 30, false)).join("\n");
-    assert!(tree.contains("File types"), "{tree}");
     act(&mut tab, &shared, "left.view.fonts");
     assert!(!draw(&tab).contains("Liberation Mono"));
 }
@@ -268,7 +260,7 @@ fn a_font_in_the_home_folder_asks_one_question_first() {
     let name = {
         let known = tab.known(&shared);
         let Some(row) = known.text.iter().find(|r| r.state == FontState::InHome) else {
-            panic!("no font in the home folder among the fonts for text");
+            panic!("no font in the home folder in All families");
         };
         row.family.name.clone()
     };

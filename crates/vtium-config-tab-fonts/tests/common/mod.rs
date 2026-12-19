@@ -217,7 +217,7 @@ pub fn repeat(tab: &mut Fonts, shared: &Shared, row: &'static str, n: usize) {
 }
 
 /// Every screen of `w`×`h` cells, without color, that a walk down the
-/// whole list draws: from the filter line to the last row, each node
+/// whole list draws: from the File types heading to the last row, each node
 /// opened on the way, so every font's row is drawn once.
 pub fn walk_all(tab: &mut Fonts, shared: &Shared, w: u16, h: u16) -> String {
     use vtium_config_tab_fonts::list::Sel;
