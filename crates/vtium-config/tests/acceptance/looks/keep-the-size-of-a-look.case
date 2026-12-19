@@ -1,0 +1,54 @@
+kind how-do-i
+title How do I keep the size I tried on a display with its own density?
+intro A display group can have its own density. At 144 dots per inch a 16 point font is 32 pixels high. Check that the console keeps the same cell after a restart.
+see looks/use-a-bigger-font-on-the-console
+
+Given
+terminal 160x50
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    font-size = 16
+    [display-group console]
+    display-dpi = 144
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+When
+1. Go to the Looks tab.
+2. Choose big.
+3. Press u.
+4. Press k on the console to keep the look.
+Then
+at the trial on this display
+check console draws mono
+check console cell 16x32
+check draft head console look big
+check installed lacks "look = big"
+
+When
+5. Press Ctrl-S to save.
+6. Press Ctrl-S to save.
+Then
+at the saved look
+check installed head console look big
+check installed head console font-size 16
+
+When
+7. Press q to quit.
+8. Restart vtium.
+Then
+at the first frame after the restart
+check exited 0
+check console draws mono
+check console cell 16x32
+check console fell-back no

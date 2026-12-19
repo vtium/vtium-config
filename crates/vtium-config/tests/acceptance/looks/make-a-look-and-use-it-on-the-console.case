@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I make a new look and use it on the console?
-intro A look is a font, a size and a color scheme that a terminal draws in. You make a look in the Looks tab, and give it to a terminal in the Flow tab.
+intro A look is a font set, a size and a color scheme that a terminal draws in. You make a look in the Looks tab, and give it to a terminal in the Flow tab.
 see looks/use-a-whole-look-on-the-console
 see install-and-restore/save-on-quit-and-install-from-the-command-line
 
@@ -29,13 +29,13 @@ When
 2. Choose New look.
 3. Type big.
 4. Press Enter.
-note The look's card opens. Its lines are the look's name, font, size, color scheme and effects.
-5. Set Text font to mono.
+note The look's card opens. Its lines are the look's name, font set, size, color scheme and effects.
+5. Set Font set to mono.
 6. Set Size to 24 pt.
 7. Set Color scheme to vga.
 Then
 at the look is made
-check field "Text font" shows "mono"
+check field "Font set" shows "mono"
 
 When
 8. Go to the Flow tab.

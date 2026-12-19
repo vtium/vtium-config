@@ -41,7 +41,14 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("69 plans"), "{}", text(&out));
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cases =
+        vtium_use_cases::read_all(&repo.join("crates/vtium-config/tests/acceptance"), &repo)
+            .expect("the case files");
+    for case in cases {
+        let plan = out_dir.join(&case.name).join("plan.tsv");
+        assert!(plan.is_file(), "no plan for {}", case.name);
+    }
     // a played macro reaches tier 3's guest as the plan's macro lines, so
     // the guest reads no macro file of its own
     let played = std::fs::read_to_string(
@@ -57,7 +64,7 @@ fn plan_writes_a_plan_for_every_case() {
         [
             "macro\t1\tAlt+N",
             "macro\t1\tExpect At fonts",
-            "macro\t1\tChoose \"File types\" For \"Show\"",
+            "macro\t1\tChoose \"File types\"",
             "macro\t1\tClick \"vtium-builtin\"",
             "macro\t1\tSpace",
             "macro\t1\tExpect At fonts",
