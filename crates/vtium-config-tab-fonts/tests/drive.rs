@@ -578,6 +578,17 @@ fn t_sends_no_font_to_the_console() {
 }
 
 #[test]
+fn the_built_in_font_and_its_heading_preview_the_same_face() {
+    let shared = map();
+    let mut tab = Fonts::by_file_type(true);
+    go_to(&mut tab, &shared, "vtium-builtin");
+    let font = |tab: &Fonts| tab.preview(&shared).and_then(|p| p.font);
+    assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
+    act(&mut tab, &shared, "left.view.fonts");
+    assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
+}
+
+#[test]
 fn p_switches_the_picture_or_says_this_terminal_shows_none() {
     let mut shared = map();
     let mut tab = Fonts::by_file_type(true);

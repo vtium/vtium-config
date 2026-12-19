@@ -374,6 +374,10 @@ pub fn scan(
     let mut out = Vec::new();
     for folder in &folders.folders {
         for path in files_under(&folder.path, &mut budget) {
+            // kbd's notes on PSF fonts have the same suffix as the fonts.
+            if folder.place == Place::Console && path.ends_with("README.psfu") {
+                continue;
+            }
             let Ok(meta) = std::fs::metadata(&path) else {
                 continue;
             };
@@ -807,6 +811,7 @@ mod tests {
         let s = Scratch::new("discover-once");
         let a = put(&s, "usr/share/fonts/TTF/A.ttf", b"a");
         put(&s, "usr/share/fonts/README", b"not a font");
+        put(&s, "kbd/README.psfu", b"console font documentation");
         let b = put(&s, "kbd/ter-v16n.psf.gz", b"b");
         // the same file again, by a second name in a later folder
         std::fs::create_dir_all(s.join("home/.local/share/fonts")).unwrap();

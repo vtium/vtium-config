@@ -742,14 +742,16 @@ impl<'a> Preview<'a> {
     /// Whether the tab previews as a picture in a vtium console as well,
     /// where the other tabs preview as the console's own text: the
     /// Effects tab does, since the console's text cannot show an effect,
-    /// and so do a font file, which the console cannot draw its own text
-    /// in, and a pointer theme's card. So does the Looks tab's picture of
+    /// as do a font file, the built-in face where graphics are available,
+    /// and a pointer theme's card. So does the Looks tab's picture of
     /// a look, drawn in the look's font set, size and colors, where this
     /// terminal shows pictures. Where it shows none,
     /// the console's own text stands in.
     pub fn pictured_in_console(&self) -> bool {
         matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
             || self.font().is_some_and(is_file)
+            || matches!(self.source, Source::Font { font: Some(name), .. }
+                if self.shared.console.graphics && crate::frit::RESERVED.contains(&name))
             || matches!(self.source, Source::Size { font, .. }
                 if look_pictured(self.shared, font))
     }

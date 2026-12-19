@@ -87,6 +87,7 @@ use ratatui_core::terminal::Frame;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
+use vtium_config_core::found::families::Class;
 use vtium_config_core::found::fonts::{Filter, FontFile};
 use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Live, Shared};
@@ -418,34 +419,16 @@ impl Fonts {
         cards::lay_out(region, &samples)
     }
 
-    /// The font the picture under the list shows while the list
-    /// highlights a font or a family: the font's file's path or its name,
-    /// or the family's first file. `None` on the header, the
-    /// configuration's row, a group, a font no file is installed for, and
-    /// while a level is open over the list.
+    /// A file, a family's first file or the built-in face. Its heading
+    /// also previews it because there is just one built-in face.
     fn previewed_font(&self, shared: &Shared) -> Option<String> {
         let sel = match &self.open {
             Open::Nothing => self.sel,
             Open::Card(c) => Sel::Node(c.id),
             _ => return None,
         };
-        let path = |i: usize| {
-            Some(
-                shared
-                    .found
-                    .fonts
-                    .files()
-                    .get(i)?
-                    .path()
-                    .to_str()?
-                    .to_owned(),
-            )
-        };
-        match sel {
-            Sel::Item(Item::File(i)) | Sel::Active(Item::File(i)) => path(i),
-            Sel::Item(Item::BuiltIn(name)) | Sel::Active(Item::BuiltIn(name)) => {
-                Some(name.to_owned())
-            }
+        let item = match sel {
+            Sel::Item(item) | Sel::Active(item) => item,
             Sel::Node(id) => {
                 let known = self.known(shared);
                 if self
@@ -455,16 +438,30 @@ impl Fonts {
                     return None;
                 }
                 let e = known.node_entry(id)?;
-                if known.node(e)?.level != Level::Family {
+                if !matches!(
+                    known.node(e)?.level,
+                    Level::Family | Level::Class(Class::BuiltIn)
+                ) {
                     return None;
                 }
                 let first = known.tree.under(&known.layout, e).into_iter().next()?;
-                match known.items.get(first)? {
-                    Item::File(i) => path(*i),
-                    _ => None,
-                }
+                *known.items.get(first)?
             }
-            _ => None,
+            _ => return None,
+        };
+        match item {
+            Item::File(i) => Some(
+                shared
+                    .found
+                    .fonts
+                    .files()
+                    .get(i)?
+                    .path()
+                    .to_str()?
+                    .to_owned(),
+            ),
+            Item::BuiltIn(name) => Some(name.to_owned()),
+            Item::Named(_) => None,
         }
     }
 

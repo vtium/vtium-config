@@ -712,6 +712,29 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
     }
 }
 
+#[test]
+fn the_console_previews_the_built_in_font_in_its_own_face() {
+    let mut shared = showing(padnoir::shared());
+    shared.console.live = Live::On;
+    let facts = facts((100, 30));
+    for detail in [true, false] {
+        let preview = Preview::of(
+            &shared,
+            &facts,
+            Source::Font {
+                font: Some("vtium-builtin"),
+                detail,
+            },
+        );
+        assert!(console::lines(&preview, Shown::Detail).is_empty());
+        let asked = Pictures::default().ask(&preview, place(facts.grid));
+        assert!(matches!(
+            (detail, only(asked.effects)),
+            (true, Effect::Specimen { .. }) | (false, Effect::Cell { .. })
+        ));
+    }
+}
+
 /// The detailed specimen's lines, which the console draws in place of the
 /// sample screen with `p`, come one to a row.
 #[test]
