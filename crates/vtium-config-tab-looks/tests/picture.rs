@@ -1,8 +1,8 @@
 //! The Looks tab's preview as a picture drawn with the look: where this
 //! terminal shows pictures, in a vtium console too, the preview's box
 //! holds the sample screen drawn in the highlighted look's font set, at
-//! its size, in its color scheme's colors and through its vtlook, filling
-//! the box on the scheme's own background. The picture follows the
+//! its size, in its color scheme's colors and through its vtlook, centred
+//! in its frame. The picture follows the
 //! draft. Where this terminal shows no pictures, the preview keeps its
 //! text, and its line says that pictures need kitty graphics.
 //!
@@ -20,7 +20,7 @@
 mod common;
 
 use common::{act, apply, go_to, rows_of, screen};
-use vtium_config_core::preview::{Facts, SchemeColors, words as preview_words};
+use vtium_config_core::preview::{Facts, SchemeColors, kitty::Placement, words as preview_words};
 use vtium_config_core::specimen::{Filter, Picture, Shot, Summary};
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_config_tab_looks::card::{self, Line};
@@ -111,8 +111,20 @@ fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
             rgba: vec![0; (width * height * 4) as usize],
         }),
     );
-    let at = shown.show.expect("the picture shows").at;
-    assert_eq!(at, place.at(), "from the box's top left");
+    let show = shown.show.expect("the picture shows");
+    let Placement::Pixels(x, y) = show.placement else {
+        panic!("known 8×16 cells")
+    };
+    let (row, col) = place.at();
+    let (w, h) = place.max(facts.cell_px);
+    assert_eq!(
+        u32::try_from(show.at.1 - col).unwrap() * 8 + x,
+        (w - show.picture.width) / 2
+    );
+    assert_eq!(
+        u32::try_from(show.at.0 - row).unwrap() * 16 + y,
+        (h - show.picture.height) / 2
+    );
     shared.pictures = pictures;
     shot.clone()
 }

@@ -27,6 +27,7 @@ use crate::ui::{Effect, Message, Shared};
 pub struct Pointers {
     pub theme: PathBuf,
     pub size: u32,
+    cell_px: Option<(u32, u32)>,
 }
 
 /// The console's pointer size for the theme at `theme`, in pixels, at
@@ -54,6 +55,7 @@ impl Preview<'_> {
         (!self.too_small()).then(|| Pointers {
             theme: theme.to_owned(),
             size: size(self.shared, self.facts.dpi, theme),
+            cell_px: self.facts.cell_px,
         })
     }
 
@@ -148,7 +150,11 @@ impl Pictures {
     ) -> Answer {
         self.drawing = false;
         let mut out = self.drop_picture();
-        let came = Pointers { theme, size };
+        let came = Pointers {
+            theme,
+            size,
+            cell_px: preview.facts.cell_px,
+        };
         // a card of a theme no longer highlighted is not shown: the next
         // is asked for
         if self
@@ -161,7 +167,7 @@ impl Pictures {
         }
         match result {
             Ok(card) => {
-                let (show, covered) = Show::fitted(place, card.picture);
+                let (show, covered) = Show::fitted(place, card.picture, preview.facts.cell_px);
                 self.shown = Some(covered);
                 self.pointer_shapes = Some((came, card.shapes));
                 out.show = Some(show);

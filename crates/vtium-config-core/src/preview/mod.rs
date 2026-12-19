@@ -68,7 +68,7 @@ pub const POINTS: u32 = 12;
 pub const ASSUMED_DISPLAY: (u32, u32) = (640, 480);
 
 /// Looks and Effects lay out the sample at the console's cell size on
-/// this nominal screen. The terminal fits the occupied cells to the frame.
+/// this nominal screen. The preview fits the occupied cells to the frame.
 pub const PREVIEW_SCREEN: (u32, u32) = (1024, 768);
 
 /// The most columns and rows a picture's screen is laid out at, whatever

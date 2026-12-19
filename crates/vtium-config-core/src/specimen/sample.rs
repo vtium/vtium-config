@@ -466,7 +466,7 @@ impl Sample {
     /// The picture `shot` asks for: its screen laid out cell by cell in its
     /// cell on its display, each cell in its colors from the shot's
     /// palette, the rest of the display in the palette's background.
-    /// Draw whole cells at console resolution. The terminal fits the
+    /// Draw whole cells at console resolution. The preview fits the
     /// sample to the frame and shows a console picture at actual size.
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;

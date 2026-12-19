@@ -268,7 +268,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         let shown = pictures.pictured(&preview, card, Ok(picture(760, 120)));
         let shown = shown.show.expect("card preview");
         assert_eq!(shown.at, card.at());
-        assert!(String::from_utf8_lossy(&shown.bytes()).contains(",c=76,r=6,"));
+        assert!(!String::from_utf8_lossy(&shown.bytes()).contains(",c="));
         let back = pictures.ask(&preview, place);
         assert!(back.delete, "closing the card clears its preview");
         assert_eq!(back.effects, request);
@@ -462,10 +462,15 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
         Ok((picture(80, 32), summary)),
         vec![Ok(picture(40, 16))],
     );
-    assert!(String::from_utf8_lossy(&shown.show.unwrap().bytes()).contains(",c=35,r=8,"));
+    let sample = shown.show.expect("the specimen");
+    assert_eq!((sample.picture.width, sample.picture.height), (320, 128));
+    assert_eq!(sample.at, (20, 3));
+    assert!(String::from_utf8_lossy(&sample.bytes()).contains(",X=5,Y=16,"));
     assert_eq!(shown.cards.len(), 1);
-    assert!(String::from_utf8_lossy(&shown.cards[0].bytes()).contains(",c=22,r=8,"));
-    assert_eq!(shown.cards[0].at, (20, 39));
+    let card = &shown.cards[0];
+    // Five copies would fit across. Four keep the enlargement even.
+    assert_eq!((card.picture.width, card.picture.height), (160, 64));
+    assert_eq!(card.at, (22, 42));
     assert!(
         String::from_utf8_lossy(&shown.cards[0].bytes_as(kitty::card_id(0)))
             .contains(&format!("i={}", kitty::IMAGE_ID + 1))

@@ -11,7 +11,7 @@
 mod common;
 
 use common::{SIZES, go_to, machines, rows_of, screen};
-use vtium_config_core::preview::{Facts, Previewed, Show, pointers};
+use vtium_config_core::preview::{Facts, Previewed, Show, kitty::Placement, pointers};
 use vtium_config_core::specimen::Picture;
 use vtium_config_core::specimen::pointers::{Card, Got, SHAPES};
 use vtium_config_core::ui::{Effect, Live, Shared};
@@ -119,7 +119,7 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
                 came.show,
                 Some(Show {
                     at: place.at(),
-                    fit: Some((place.width, place.height)),
+                    placement: Placement::Frame(place.width, place.height),
                     picture
                 }),
                 "{machine} at {w}×{h}"

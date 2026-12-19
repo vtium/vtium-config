@@ -388,7 +388,7 @@ fn level(x: f32) -> u8 {
 /// The size of the picture of `shot`, as the detailed specimen is sized:
 /// whole character cells of the screen's content, from its top left, as
 /// many columns and rows as the shot's `max` holds and at most
-/// [`super::PICTURE_MAX`]. The terminal fits the content to the frame.
+/// [`super::PICTURE_MAX`]. The preview fits the content to the frame.
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
     let (cell, (dw, dh)) = (super::drawn_cell(shot.cell, shot.face_height), shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {

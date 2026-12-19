@@ -275,8 +275,8 @@ impl Console {
                             Winsize {
                                 ws_row: rows,
                                 ws_col: cols,
-                                ws_xpixel: 0,
-                                ws_ypixel: 0,
+                                ws_xpixel: cols * 8,
+                                ws_ypixel: rows * 16,
                             },
                         )
                         .expect("the grid");
@@ -1063,27 +1063,34 @@ mod look_picture {
                 .expect("a picture")
         };
         let p = picture();
-        // The shallow box limits height. A taller one limits width.
+        // With no cell size, let the terminal fit the sample. After
+        // resize it reports 8×16 cells, enough for an exact 2× copy.
         assert_eq!(p.cols, 61);
         assert_eq!(p.height, p.rows * p.cell_height);
         assert!(p.width < p.cols * p.cell_width);
-        c.resize(&slave, 100, 44);
+        c.resize(&slave, 160, 50);
         c.until("refitted the picture", |s| {
             s.picture.as_ref().is_some_and(|next| next.rows > p.rows)
         });
         let tall = picture();
-        assert_eq!(tall.width, 61 * tall.cell_width);
-        assert!(tall.height < tall.rows * tall.cell_height);
-        for sample in [&p, &tall] {
-            let (w, h) = (sample.image_width, sample.image_height);
-            assert!((sample.width * h).abs_diff(sample.height * w) <= w.max(h) / 2);
-            assert_eq!(
-                sample.x,
-                (sample.cols * sample.cell_width - sample.width) / 2
-            );
-            assert_eq!(
-                sample.y,
-                (sample.rows * sample.cell_height - sample.height) / 2
+        assert_eq!(
+            (tall.width, tall.height),
+            (p.image_width * 2, p.image_height * 2)
+        );
+        assert_eq!(
+            (tall.image_width, tall.image_height),
+            (tall.width, tall.height)
+        );
+        let original = p.pixels.as_slice().chunks_exact(p.image_width as usize);
+        let width = tall.width as usize;
+        let doubled = tall.pixels.as_slice().chunks_exact(2 * width);
+        for (row, pair) in original.zip(doubled) {
+            let (first, second) = pair.split_at(width);
+            assert_eq!(first, second);
+            assert!(
+                row.iter()
+                    .zip(first.as_chunks::<2>().0)
+                    .all(|(&pixel, &block)| block == [pixel, pixel])
             );
         }
         let solarized = vtium_term::Palette::named("solarized").expect("solarized");

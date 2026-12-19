@@ -74,6 +74,39 @@ pub struct Picture {
 }
 
 impl Picture {
+    /// Fit a preview to its pixel budget before sending it to the terminal.
+    /// Repeating whole pixels keeps the edges of bitmap letters sharp.
+    pub(crate) fn fit_sample(self, (w, h): (u32, u32)) -> Self {
+        use vtium_font_helper::resample::{Image, Method, resize};
+
+        let (sw, sh) = (self.width, self.height);
+        let (width, height) = if sw > w || sh > h {
+            // Both rectangles are bounded by PICTURE_MAX.
+            if w * sh <= h * sw {
+                (w, (w * sh + sw / 2) / sw)
+            } else {
+                ((h * sw + sh / 2) / sh, h)
+            }
+        } else {
+            let scale = even_scale((w / sw).min(h / sh));
+            if scale == 1 {
+                return self;
+            }
+            (sw * scale, sh * scale)
+        };
+        let source = Image {
+            width: sw,
+            height: sh,
+            pixels: self.rgba,
+        };
+        let image = resize(&source, width, height, Method::Nearest);
+        Self {
+            width: image.width,
+            height: image.height,
+            rgba: image.pixels,
+        }
+    }
+
     /// Sets pixel (`x`, `y`) to `color`, where the picture has it.
     fn put(&mut self, x: u32, y: u32, color: [u8; 3]) {
         if x >= self.width || y >= self.height {
@@ -108,7 +141,12 @@ impl Picture {
     }
 }
 
-/// The largest whole multiple that leaves 32 columns and five rows for
+/// Enlarge by an even factor, or keep the original when two copies do not fit.
+fn even_scale(fits: u32) -> u32 {
+    (fits / 2 * 2).max(1)
+}
+
+/// The largest even multiple that leaves 32 columns and five rows for
 /// the sample. In a shallow pane, four rows still show a command and
 /// its output, the digit comparisons, and common symbols at twice the size.
 pub(crate) fn sample_scale(cell: vtium_font::Cell, max: (u32, u32)) -> u32 {
@@ -123,7 +161,7 @@ pub(crate) fn sample_scale(cell: vtium_font::Cell, max: (u32, u32)) -> u32 {
         .checked_div(cell.height)
         .unwrap_or(0);
     let down = (rows / 5).max((rows / 4).min(2));
-    (cols / 32).min(down).clamp(1, 4)
+    even_scale((cols / 32).min(down).min(4))
 }
 
 /// The column count for a single character in a specimen. The preview

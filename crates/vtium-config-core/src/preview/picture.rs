@@ -27,6 +27,7 @@
 //! - ADR-1205 D8: the Effects tab's picture drawn through the effect, as the console's CPU path draws a frame.
 //! - ADR-1206 D2: update hands a picture to the pictures, and the loop alone asks the font helper.
 
+use super::kitty::Placement;
 use vtium_font::Cell;
 
 use super::{
@@ -106,14 +107,17 @@ pub enum Unpictured {
 pub struct Show {
     pub at: (usize, usize),
     pub picture: Picture,
-    /// The inside of the frame in cells. Omit it for actual pixels.
-    pub fit: Option<(u16, u16)>,
+    pub placement: Placement,
 }
 
 impl Show {
-    /// The console fits the picture to the first edge it reaches and centres
-    /// it in the box. Reserve the same cells when redrawing the text.
-    pub(super) fn fitted(place: Place, picture: Picture) -> (Self, Covered) {
+    /// Reserve the frame and centre the sample in it. Move by whole cells
+    /// first and leave the last few pixels to the graphics command.
+    pub(super) fn fitted(
+        place: Place,
+        picture: Picture,
+        cell_px: Option<(u32, u32)>,
+    ) -> (Self, Covered) {
         let (cols, rows) = place.area();
         let covered = Covered {
             row: usize::from(place.y),
@@ -121,11 +125,22 @@ impl Show {
             cols,
             rows,
         };
+        let (mut row, mut col) = place.at();
+        let (picture, placement) = if let Some((cw, ch)) = cell_px {
+            let picture = picture.fit_sample(place.max(cell_px));
+            let x = (u32::from(place.width) * cw - picture.width) / 2;
+            let y = (u32::from(place.height) * ch - picture.height) / 2;
+            col += (x / cw) as usize;
+            row += (y / ch) as usize;
+            (picture, Placement::Pixels(x % cw, y % ch))
+        } else {
+            (picture, Placement::Frame(place.width, place.height))
+        };
         (
             Self {
-                at: place.at(),
+                at: (row, col),
                 picture,
-                fit: Some((place.width, place.height)),
+                placement,
             },
             covered,
         )
@@ -138,7 +153,7 @@ impl Show {
             Self {
                 at: place.at(),
                 picture,
-                fit: None,
+                placement: Placement::Pixels(0, 0),
             },
             covered,
         )
@@ -157,7 +172,13 @@ impl Show {
         let (row, col) = self.at;
         let p = &self.picture;
         let mut out = format!("\x1b[{row};{col}H").into_bytes();
-        out.extend(super::kitty::show(id, p.width, p.height, &p.rgba, self.fit));
+        out.extend(super::kitty::show(
+            id,
+            p.width,
+            p.height,
+            &p.rgba,
+            self.placement,
+        ));
         out
     }
 }
@@ -506,7 +527,7 @@ impl Pictures {
                 SchemeColors::of(&named.unwrap_or_default())
             }),
             color: preview.facts.color,
-            // Keep the whole sample until the terminal fits it. Only a
+            // Keep the whole sample until it is ready for display. Only a
             // picture at actual size needs cropping to the visible cells.
             max: if sample { PREVIEW_SCREEN } else { max },
             filter: wanted.filter,
@@ -541,7 +562,7 @@ impl Pictures {
                     if matches!(preview.source, super::Source::Font { detail: false, .. }) {
                         Show::actual(place, picture, preview.facts.cell_px)
                     } else {
-                        Show::fitted(place, picture)
+                        Show::fitted(place, picture, preview.facts.cell_px)
                     };
                 self.shown = Some(covered);
                 out.show = Some(show);
@@ -601,7 +622,7 @@ impl Pictures {
         }
         for (card, picture) in preview.cards.iter().zip(cards) {
             let Ok(picture) = picture else { continue };
-            let (show, covered) = Show::fitted(card.place, picture);
+            let (show, covered) = Show::fitted(card.place, picture, preview.facts.cell_px);
             self.cards_shown.push(covered);
             out.cards.push(show);
         }
