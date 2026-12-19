@@ -692,7 +692,7 @@ The list box of the policies under CONFIGURATION's heading: open and closed, eac
 
 ## `looks`
 
-The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set, color scheme or pointer theme. This node is the list while a look or a font set is highlighted.
+The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set, color scheme or pointer theme. This node is the list while a look or a font set is highlighted. On a look, press [s] to show or hide its test card.
 
 **Open it:** Tab from effects, Shift-Tab from flow; 3 from any tab with nothing open.
 
@@ -709,6 +709,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | u | use | Asks vtium to try the selected look on this console. vtium draws the whole look at once, and its banner counts down. [k] in the banner keeps the look until you log out. The configuration then gives it to the console's display group, as one change that is not saved. Any other key, or the end of the countdown, puts the console back and takes the change back. A look that needs fonts that only Save installs waits for [Ctrl+S] Save. For a font set, color scheme, or pointer theme, a message explains that Use requires a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
+| s | Test card | On a look, switches between the usual sample and a test card of symbols and writing systems. The preview leaves your settings unchanged. |
 | w | text area size set by programs | While the draft leaves allow-window-ops off, asks whether to turn it on. The Settings tab calls allow-window-ops Text area size set by programs. The key lets programs resize the console's grid. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns allow-window-ops on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what Save changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-R | - | Opens History from any screen but History's own, in File's menu: the snapshots of /etc/vtium/vtium.conf that saves replaced, newest first. [Esc] closes the list and the menu. |
@@ -1249,7 +1250,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 ## `fonts`
 
-Group fonts by family features, by writing system, or by both in either order. For example, open Bitmap and then Latin, or Latin and then Bitmap. A family appears in every group it matches. When Family comes first, open All families below File types to see each visible family once. File types lists individual files by format, class, family, and style. Active fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list. A preview of the highlighted font appears below the list.
+Group fonts by family features, by writing system, or by both in either order. For example, open Bitmap and then Latin, or Latin and then Bitmap. A family appears in every group it matches. When Family comes first, open All families below File types to see each visible family once. File types lists individual files by format, class, family, and style. Active fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list. The sample below the list shows the selected writing system or feature. Press [s] to switch samples.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -1288,6 +1289,7 @@ Group fonts by family features, by writing system, or by both in either order. F
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
 | p | preview | Switches between sample characters and a picture of the console. If the terminal cannot display images, explains why the preview is unavailable. Show a hidden family before switching its preview. |
+| s | Sample | Switches between the terminal sample and a sample of the font's characters. In a group, the sample shows the selected writing system or feature. |
 | n | - | Unavailable here. Make new font sets in the Looks tab. |
 | r | - | Unavailable here. Remove font sets in the Looks tab. |
 | F5 | read fonts | Reads the font folders again, so a font installed or removed since vtium-config started shows in the list. The font helper describes only the new and changed font files. |
@@ -1376,7 +1378,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 
 ## `fonts.card`
 
-The font card shows the family's styles, state, and sample, along with the looks that use it.
+The font card shows the family's styles, state, and sample, along with the looks that use it. Press [s] to switch samples.
 
 **Open it:** Enter on a visible family in the grouped list.
 
@@ -1386,6 +1388,7 @@ The font card shows the family's styles, state, and sample, along with the looks
 |---|---|---|
 | u | Use in a look | Chooses a family for the Regular role in a look's font set. Only families that fit this role offer [u]. The list of looks opens with the console's look highlighted. Press [Enter] to select a look. vtium-config finds or creates a matching font set and activates the family's files in one change to the draft. For a font in your home folder, vtium-config asks whether to install it for everyone when you save. Press [Esc] to cancel. |
 | f | Files | Shows the family's files among the file types, with the family open and highlighted. There each file shows its path, its size and its trust check. [Space] activates or deactivates a single style, and [Enter] on a font from your own folders offers to install it for everyone. |
+| s | Sample | Switches between the terminal sample and a sample of the font's characters. In a group, the sample shows the selected writing system or feature. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] drops them and quits, and [Esc] goes back. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Unavailable here. Alt and a tab's underlined letter, or a click on a tab's name, goes to that tab. |

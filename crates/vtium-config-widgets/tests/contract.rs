@@ -677,10 +677,10 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
     // e, c and F2 act on a font set, after r (ADR-1403 D11, its note of
     // 2026-11-29), and the bar leaves them out on a look
     assert_eq!(
-        keys("looks").get(..12),
+        keys("looks").get(..13),
         Some(
             &[
-                "Enter", "n", "r", "e", "c", "F2", "Ctrl+F", "u", "p", "w", "Ctrl+S", "Ctrl+Z"
+                "Enter", "n", "r", "e", "c", "F2", "Ctrl+F", "u", "p", "s", "w", "Ctrl+S", "Ctrl+Z"
             ][..]
         )
     );

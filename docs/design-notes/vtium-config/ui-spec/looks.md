@@ -92,7 +92,7 @@ The person highlights a look on the Looks tab. The preview beside the list names
 
 ## How do I check a look's font?
 
-The person highlights a look on the Looks tab. The preview names both the font set and its text font. Highlighting changes nothing.
+The person highlights a look on the Looks tab. The preview names both the font set and its text font. Pressing `s` shows a test card of symbols and writing systems. Pressing `s` again restores the usual sample. The preview leaves the console and the draft unchanged.
 
 **Hero shot:** the Looks tab at 80×25, with each look's font and size under its name.
 
