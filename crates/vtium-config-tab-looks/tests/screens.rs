@@ -319,6 +319,27 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
     }
 }
 
+/// A built-in source has no file for the activation check to visit.
+#[test]
+fn a_set_in_use_with_no_external_files_is_not_an_unused_set() {
+    use vtium_config_core::document::{Change, Edit, FontSetEdit};
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let edit = Edit::FontSet {
+        frit: "proof".to_owned(),
+        edit: FontSetEdit::Keep("source=builtin:unscii-8\n".to_owned()),
+    };
+    shared.change(Change::new("builtin only", edit)).unwrap();
+    let item = Item::FontSet("proof".to_owned());
+    let detail = vtium_config_tab_looks::resources::detail(&shared, &item, shared.fonts.used())
+        .unwrap()
+        .text();
+    assert!(
+        detail.contains("big") && detail.contains(words::READS) && detail.contains("unscii-8"),
+        "{detail}"
+    );
+    assert!(!detail.contains(words::NOT_CHECKED), "{detail}");
+}
+
 #[test]
 fn an_unused_font_set_shows_styles_explicit_roles_and_roles_from_faces() {
     use vtium_config_core::document::{Change, Edit, FontSetEdit};
@@ -465,7 +486,7 @@ fn a_font_set_s_detail_wraps_what_it_still_misses() {
             .map(|r| r.trim())
             .collect::<Vec<_>>()
             .join(" ");
-        for line in missing::set_misses(shared.fonts.used(), "proof") {
+        for line in missing::misses_of(&missing::set_roles(shared.fonts.used(), "proof")) {
             let words = line.split_whitespace().collect::<Vec<_>>().join(" ");
             assert!(
                 shown.contains(&words),

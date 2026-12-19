@@ -424,24 +424,20 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
 fn side_facts(d: &Detail, buf: &mut Buffer, r: Rect, color: bool) {
     title(buf, r, &d.title, "", color);
     let mut y = r.y.saturating_add(LINES_AT);
-    let facts: Vec<DetailRow> = d
+    let facts = d
         .rows
         .iter()
-        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample(_)))
-        .cloned()
-        .collect();
-    let wrapped = wrapped_rows(&facts, usize::from(r.width));
-    let mut rows: Vec<&DetailRow> = wrapped.iter().collect();
-    // a heading whose rows the box below shows, and a blank row before
-    // it, leave the facts
+        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample(_)));
+    let mut rows = wrapped_rows(facts, usize::from(r.width));
+    rows.truncate(usize::from(r.height.saturating_sub(LINES_AT)));
+    // No heading without a row beneath it, even when the frame cuts it short.
     while rows
         .last()
         .is_some_and(|row| is_heading(row) || row.words().is_empty())
     {
         rows.pop();
     }
-    let room = usize::from(r.height.saturating_sub(LINES_AT));
-    for row in rows.into_iter().take(room) {
+    for row in &rows {
         detail_row(row, buf, r.x, y, r, color);
         y = y.saturating_add(1);
     }
@@ -569,7 +565,7 @@ fn detail_rows(d: &Detail, area: Rect) -> Vec<DetailRow> {
 /// References:
 /// - The UI spec's every-screen.md, rules 15 and 16: a text wraps inside
 ///   its column, and a message never ends in an ellipsis.
-fn wrapped_rows(rows: &[DetailRow], width: usize) -> Vec<DetailRow> {
+fn wrapped_rows<'a>(rows: impl IntoIterator<Item = &'a DetailRow>, width: usize) -> Vec<DetailRow> {
     let mut out = Vec::new();
     for row in rows {
         match row {

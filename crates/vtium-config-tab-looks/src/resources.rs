@@ -228,7 +228,7 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let roles = missing::set_roles(used, name);
     if roles.is_empty() {
         if let Some(Ok(frit)) = &reads {
-            // An unused set has no expanded layers. Use the same default
+            // A set without file checks has no expanded layers. Use the same default
             // as the font walk for a layer whose role is unknown.
             let blocks = fontset::parts(&frit.text).blocks;
             let direct = fontuse::direct_roles(
@@ -245,7 +245,9 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
                 )));
             }
         }
-        rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        if users.is_empty() {
+            rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
+        }
     } else {
         for r in &roles {
             // a long path is cut at its start, so its file name shows, and
@@ -259,7 +261,7 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
         }
         rows.push(Row::blank());
         rows.push(Row::in_role(words::STILL_MISSES, Role::Heading));
-        for line in missing::set_misses(used, name) {
+        for line in missing::misses_of(&roles) {
             rows.push(Row::plain(format!("  {line}")));
         }
     }
