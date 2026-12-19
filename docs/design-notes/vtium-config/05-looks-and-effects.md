@@ -41,18 +41,18 @@ The person highlights nord and presses `c`. The form shows the original colors a
      automatic size, vtium-built… │
  ▾ Font sets and pointer themes   │
  Font sets                        │ ┌ nord's colors ──────────────────────────────────────────────┐
-   broken                         │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
-   cullet-mono     1 font missing │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
-   latin1                         │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
-   minspec-16                     │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
+   broken                         │ │  0 ██ #3b4252  1 ██ #bf616a  2 ██ #a3be8c  3 ██ #ebcb8b     │
+   cullet-mono     1 font missing │ │  4 ██ #81a1c1  5 ██ #b48ead  6 ██ #88c0d0  7 ██ #e5e9f0     │
+   latin1                         │ │  8 ██ #4c566a  9 ██ #bf616a 10 ██ #a3be8c 11 ██ #ebcb8b     │
+   minspec-16                     │ │ 12 ██ #81a1c1 13 ██ #b48ead 14 ██ #8fbcbb 15 ██ #eceff4     │
    proof                          │ │                                                             │
-   tiny5                          │ │  ~/notes $ ls -l todo.txt error done                        │
- Color schemes                    │ │                                                             │
-   legacy                         │ │                                                             │
-   vga                            │ │                                                             │
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
+   tiny5                          │ │  ~/notes  todo.txt   Open folder                            │
+ Color schemes                    │ │  Copying   ████████████░░░░  75%                            │
+   legacy                         │ │   ✓ plan.txt       complete                                 │
+   vga                            │ │   ! draft.md       newer copy                               │
+   nord                           │ │   × budget.csv     access denied                            │
+   solarized                      │ │     Retry   Skip    View log                                │
+   solarized-black                │ │ ────────────────────────────────────                        │
    solarized-white                │ └─────────────────────────────────────────────────────────────┘
    soft-black                     │
  Type a name for the copy of nord, then press [Enter].
@@ -67,21 +67,21 @@ The person types `nord-dark` and presses Enter. The draft activates the new sche
 `e` opens the editor. A built-in or shipped scheme is copied before it is edited, so `e` on nord would have made the copy too. The editor lists the 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value. The arrows move between the colors. Enter opens the highlighted color's list box: Type a color first, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. `#` types the color as `#` and six hex digits. Each color kept is one change, which Ctrl+Z takes back.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme dusk › Edit
+ Color scheme nord-dark › Edit · new, not saved
 
   The 16 colors
-   0 black          ██ #182028      8 bright black   ██ #788088
-   1 red            ██ #dc5028      9 bright red     ██ #848c94
-   2 green          ██ #303840     10 bright green   ██ #9098a0
-   3 yellow         ██ #3c444c     11 bright yellow  ██ #9ca4ac
-   4 blue           ██ #485058     12 bright blue    ██ #a8b0b8
-   5 magenta        ██ #545c64     13 bright magenta ██ #b4bcc4
-   6 cyan           ██ #606870     14 bright cyan    ██ #c0c8d0
-   7 white          ██ #6c747c     15 bright white   ██ #ccd4dc
+   0 black          ██ #3b4252      8 bright black   ██ #4c566a
+   1 red            ██ #bf616a      9 bright red     ██ #bf616a
+   2 green          ██ #a3be8c     10 bright green   ██ #a3be8c
+   3 yellow         ██ #ebcb8b     11 bright yellow  ██ #ebcb8b
+   4 blue           ██ #81a1c1     12 bright blue    ██ #81a1c1
+   5 magenta        ██ #b48ead     13 bright magenta ██ #b48ead
+   6 cyan           ██ #88c0d0     14 bright cyan    ██ #8fbcbb
+   7 white          ██ #e5e9f0     15 bright white   ██ #eceff4
 
-  Foreground        ██ #d8d8d8     Background        ██ #181818
+  Foreground        ██ #d8dee9     Background        ██ #2e3440
   Cursor            not set        Selection         not set
 
 
@@ -96,10 +96,10 @@ The person types `nord-dark` and presses Enter. The draft activates the new sche
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More          [q] Quit
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+S] Save  [.] More          [q] Quit
 ```
 
-*This block is the Looks tab's screen baseline `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
+*Marks: The Looks tab and color 0, black, are highlighted.*
 
 The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The Used by line reads “no look”, so renaming the scheme changes no look. Then `r` asks "Remove the scheme nord-night? No look uses the scheme." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
 
@@ -130,7 +130,7 @@ The card for the font set broken points to line 2 of `broken.vtfrit`, where `ant
    Effects        No filter
    ▸ More details
  Save gives the consoles a new size at once.
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐
  │user@desk:~/notes$ ls -l                                                                        │
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │
@@ -241,7 +241,7 @@ The top row now counts five changes. Esc returns to the list, where Evening appe
    vt-console            built in │
      automatic size, terminus, b… │
    builtin               built in │
-     automatic size, vtium-built… │ ┌ drawn in the console's current font ────────────────────────┐
+     automatic size, vtium-built… │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
  ▾ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
  Font sets                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
    broken                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
@@ -256,7 +256,7 @@ The top row now counts five changes. Esc returns to the list, where Evening appe
    vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
    nord                           │ │└──────────┴──────────┘                                      │
    solarized                      │ └─────────────────────────────────────────────────────────────┘
-   solarized-black                │ Save gives the consoles a new size at once.
+   solarized-black                │ Font set dejavu-sans-mono is unsaved. Press [Ctrl+S] to save a…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New look  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
 ```
@@ -271,9 +271,9 @@ A style without its own font shows `Synthetic (from regular)`. To draw bold, vti
 
 Regular describes a style. Under Additional fonts, Scripts can hold several fonts for different writing systems. For example, a person who writes mostly in Arabic can choose an Arabic font for Regular. Someone who uses Cullet Mono for Regular can add an Arabic font under Scripts for letters Cullet Mono lacks.
 
-When a role says `Other fonts in this set`, vtium looks for each character in the other fonts, in order. Fallback is the last font it tries.
+`No extra font` leaves the characters of that role to the fonts already in the set. Fallback is the last font vtium tries.
 
-Under Drawing, each row covers a group of characters. An inherited row follows the font set's default. Unless the set says otherwise, vtium draws its own shapes, called sprites. Auto uses sprites only for characters the fonts lack. A setting in `vtium.conf` takes priority, and the row shows what the console uses.
+Under Drawing, each row covers a group of characters. An inherited row shows the set's choice. The default is vtium's own shapes, called sprites. Auto uses sprites where the font lacks a character. None shows the missing character marker for the whole group. A setting in `vtium.conf` takes priority.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 5 not saved · 3 problems
@@ -286,9 +286,9 @@ Under Drawing, each row covers a group of characters. An inherited row follows t
    Italic             Synthetic (from regular)
    Bold italic        Synthetic (from regular)
  Additional fonts     Each font adds characters the ones above lack.
-   Scripts            Other fonts in this set
-   Symbols and icons  Other fonts in this set
-   Emoji              Other fonts in this set
+   Scripts            No extra font
+   Symbols and icons  No extra font
+   Emoji              No extra font
    Fallback           None
  Drawing
    Box drawing        vtium sprites (inherited)
@@ -310,7 +310,7 @@ Under Drawing, each row covers a group of characters. An inherited row follows t
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Bold headings on rows 5, 10, and 15. Highlighted: the Looks tab, row 6, `Regular  Choose a font`.*
 
-Enter on a font role lists active fonts. Other… lets the person type a name. Enter on the last row adds the set to the draft. Here the person presses Esc to leave the form unchanged.
+Enter on a font role lists active fonts. The list shows the file type and spacing and marks fonts in use. Ctrl+A includes hidden families. F1 gives the file path. Other… lets the person type a name. Enter on the last row adds the set to the draft. Here the person presses Esc to leave the form unchanged.
 
 To edit a set for Evening alone, the person opens Evening's card and presses `e` for Edit set. When another look shares the set or a package supplies it, keeping the edit gives Evening its own copy. Undo takes back the copy and the assignment together.
 
@@ -336,21 +336,21 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
-  loose.cube not active · trust │ This terminal cannot display images, so effects cannot be
-  mine.cube  your own           │ previewed here.
- Shaders                        │
-  curvature.v… ● active         │
-  glow.vtshad… ● active         │
-  mask.vtshad… ● active         │
-  scanlines.v… ● active         │
-  sharpen.vts… ● active         │
- Filters                        │
-  gamma       color: CPU+GPU    │
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
+  warm.cube  ○ not active       │ │                                                               │
+  loose.cube not active · trust │ │                                                               │
+  mine.cube  your own           │ │                                                               │
+ Shaders                        │ │                                                               │
+  curvature.v… ● active         │ │                                                               │
+  glow.vtshad… ● active         │ │                                                               │
+  mask.vtshad… ● active         │ │                                                               │
+  scanlines.v… ● active         │ │                                                               │
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
+  color-blind color: CPU+GPU    │ This terminal cannot display images, so effects cannot be
+  cube        color: CPU+GPU    │ previewed here.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help        [F10] Menu  [q] Quit
 ```
@@ -455,13 +455,13 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
   glow.vtshad… ● active         │ │                                                               │
   mask.vtshad… ● active         │ │                                                               │
   scanlines.v… ● active         │ │                                                               │
-  sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
- Filters                        │ This terminal cannot display images, so effects cannot be
-  gamma       color: CPU+GPU    │ previewed here.
-  contrast    color: CPU+GPU    │
-  tint        color: CPU+GPU    │
-  color-blind color: CPU+GPU    │
-  cube        color: CPU+GPU    │
+  sharpen.vts… ● active         │ │                                                               │
+ Filters                        │ │                                                               │
+  gamma       color: CPU+GPU    │ │                                                               │
+  contrast    color: CPU+GPU    │ │                                                               │
+  tint        color: CPU+GPU    │ └───────────────────────────────────────────────────────────────┘
+  color-blind color: CPU+GPU    │ This terminal cannot display images, so effects cannot be
+  cube        color: CPU+GPU    │ previewed here.
  Deactivate the color map sepia.cube? Evening uses the color map through the vtlook sepia. After you
  save, these looks draw with no filter.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
