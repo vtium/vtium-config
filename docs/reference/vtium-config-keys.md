@@ -1148,7 +1148,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | End | last | Goes to the last row. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. A drawing range lets you choose the font set or vtium’s own shapes. |
+| Enter | choose | On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. For a drawing range, choose Font set, vtium sprites, Auto, or None. Auto fills gaps with sprites. None shows the missing character marker for the whole range. |
 | Ctrl-Z | Undo | Undoes the last change and identifies it without closing the current view. |
 | Ctrl-Y | Redo | Restores the last undone change and identifies it without closing the current view. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |

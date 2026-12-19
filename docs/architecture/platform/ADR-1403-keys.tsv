@@ -193,7 +193,7 @@ end.layer.new-frit	End	layer:new-frit	Goes to the last row.	supported		ADR-1201 
 pgup.layer.new-frit	PgUp	layer:new-frit	Moves up by a page.	supported		ADR-1201 D3		page up		-
 pgdn.layer.new-frit	PgDn	layer:new-frit	Moves down by a page.	supported		ADR-1201 D3		page down		-
 move.typing.new-frit	Up, Down, Home, End, PgUp, PgDn	typing:new-frit	Unavailable while typing. [Enter] accepts the value and moves to the next row. [Esc] discards the edit.	supported		ADR-1403 D7; ADR-1201 D3	#412	-		-
-list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. A drawing range lets you choose the font set or vtium’s own shapes.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose		-
+list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from. The list offers active fonts and the layers for that role. For a drawing range, choose Font set, vtium sprites, Auto, or None. Auto fills gaps with sprites. None shows the missing character marker for the whole range.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose		-
 up.layer.flow-choices	Up	layer:flow-choices	Moves to the choice above, and from the first choice back to the label line.	supported		ADR-1403 D7		move	1	-
 down.layer.flow-choices	Down	layer:flow-choices	Moves to the choice below.	supported		ADR-1403 D7		move	1	-
 home.layer.flow-choices	Home	layer:flow-choices	Goes to the label line at the top of the detail.	supported		ADR-1403 D7		top		-
