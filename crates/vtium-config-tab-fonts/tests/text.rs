@@ -103,6 +103,10 @@ fn the_tab_groups_families_inline_and_switches_to_writing_systems() {
     act(&mut tab, &shared, enter);
     let latin = draw(&tab);
     assert!(
+        !latin.contains(vtium_config_tab_fonts::words::SAMPLE),
+        "{latin}"
+    );
+    assert!(
         latin.contains("       Terminus") && !latin.contains("Liberation Mono"),
         "{latin}"
     );

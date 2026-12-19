@@ -87,7 +87,6 @@ use ratatui_core::terminal::Frame;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
-use vtium_config_core::found::families::Class;
 use vtium_config_core::found::fonts::{Filter, FontFile};
 use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Live, Shared};
@@ -411,12 +410,14 @@ impl Fonts {
     /// while it shows, a card for each script the previewed font covers
     /// beyond the everyday ones, as many as fit. The picture of the
     /// console takes the whole region.
-    fn laid_cards(&self, shared: &Shared, region: Rect) -> cards::Cards {
-        let samples = match self.previewed_font(shared) {
-            Some(font) if !self.picture => cards::samples(shared, &font),
-            _ => Vec::new(),
+    fn sample(&self, shared: &Shared, region: Rect) -> Option<(String, cards::Cards)> {
+        let font = self.previewed_font(shared)?;
+        let samples = if self.picture {
+            Vec::new()
+        } else {
+            cards::samples(shared, &font)
         };
-        cards::lay_out(region, &samples)
+        Some((font, cards::lay_out(region, &samples)))
     }
 
     /// A file, a family's first file or the built-in face. Its heading
@@ -437,15 +438,7 @@ impl Fonts {
                 {
                     return None;
                 }
-                let e = known.node_entry(id)?;
-                if !matches!(
-                    known.node(e)?.level,
-                    Level::Family | Level::Class(Class::BuiltIn)
-                ) {
-                    return None;
-                }
-                let first = known.tree.under(&known.layout, e).into_iter().next()?;
-                *known.items.get(first)?
+                known.node_sample(known.node_entry(id)?)?
             }
             _ => return None,
         };
@@ -534,14 +527,10 @@ impl Fonts {
             .unwrap_or_default();
         card::draw(&lines, buf, rect, color);
         let panes = self.panes(area);
-        if panes.picture.height > 2 {
-            cards::draw(
-                &self.laid_cards(shared, panes.picture),
-                words::SAMPLE,
-                no_images(shared),
-                buf,
-                color,
-            );
+        if panes.picture.height > 2
+            && let Some((_, sample)) = self.sample(shared, panes.picture)
+        {
+            cards::draw(&sample, words::SAMPLE, no_images(shared), buf, color);
         }
         if let Some(lb) = &c.looks {
             let choices = card::LookChoices::of(shared);
@@ -693,19 +682,15 @@ impl Tab<Shared, Action, Command> for Fonts {
             let marks = shared.pictures.marks();
             facts::draw_caption((&caption.line, marks), &lines, buf, panes.facts, color);
         }
-        if panes.picture.height > 2 {
+        if panes.picture.height > 2
+            && let Some((_, sample)) = self.sample(shared, panes.picture)
+        {
             let title = if self.picture {
                 words::PICTURE
             } else {
                 words::SAMPLE
             };
-            cards::draw(
-                &self.laid_cards(shared, panes.picture),
-                title,
-                no_images(shared),
-                buf,
-                color,
-            );
+            cards::draw(&sample, title, no_images(shared), buf, color);
         }
         if let Open::Adding(adding) = &self.open {
             add::draw(self, adding, shared, buf, color);
@@ -797,10 +782,8 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// or the console drawn in it where `p` switched the picture on, in
     /// the box under the list where the viewer leaves it room.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
-        let font = self.previewed_font(shared)?;
-        let place = self
-            .laid_cards(shared, self.panes(self.seen.get()).picture)
-            .everyday;
+        let (font, sample) = self.sample(shared, self.panes(self.seen.get()).picture)?;
+        let place = sample.everyday;
         Some(Previewed {
             font: Some(font),
             shows: Shows::Font {
@@ -823,7 +806,9 @@ impl Tab<Shared, Action, Command> for Fonts {
         if region.height <= 2 {
             return Vec::new();
         }
-        cards::placed(&self.laid_cards(shared, region))
+        self.sample(shared, region)
+            .map(|(_, sample)| cards::placed(&sample))
+            .unwrap_or_default()
     }
 
     /// The font of your own whose detail is open or that the list

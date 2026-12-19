@@ -206,6 +206,9 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
         .collect();
     let mut out: Vec<FactLine> = vec![vec![(n.name.clone(), Role::Heading)], Vec::new()];
     if n.level != Level::Family {
+        if let Some(item @ Item::BuiltIn(_)) = known.node_sample(e) {
+            return font(known, shared, item, width, false);
+        }
         if !over.is_empty() {
             out.push(fact(words::KIND, over.join(" › ")));
         }

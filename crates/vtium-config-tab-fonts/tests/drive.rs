@@ -586,6 +586,11 @@ fn the_built_in_font_and_its_heading_preview_the_same_face() {
     assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
     act(&mut tab, &shared, "left.view.fonts");
     assert_eq!(font(&tab).as_deref(), Some("vtium-builtin"));
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    assert!(
+        !rows.contains("0 families") && rows.contains(words::ALWAYS.0),
+        "{rows}"
+    );
 }
 
 #[test]
