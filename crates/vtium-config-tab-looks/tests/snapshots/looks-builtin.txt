@@ -11,7 +11,7 @@
    builtin               built in │                                                                 
      12 pt vtium-builtin, built … │                                                                 
  ▾ Font sets and pointer themes   │                                                                 
- Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐ 
+ Font sets                        │ ┌ Current VT font ────────────────────────────────────────────┐ 
    broken                         │ │                                                             │ 
    latin1                         │ │                                                             │ 
    minspec-16                     │ │                                                             │ 
@@ -73,7 +73,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................................
    builtin             built in │                                               
      12 pt vtium-builtin, buil… │                                               
  ▾ Font sets and pointer themes │                                               
- Font sets                      │ ┌ drawn in the console's current font ──────┐ 
+ Font sets                      │ ┌ Current VT font ──────────────────────────┐ 
    broken                       │ │                                           │ 
    latin1                       │ │                                           │ 
    minspec-16                   │ │                                           │ 
@@ -125,7 +125,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
    card3           1 font missing │                                                                 
      13 pt proof                  │                                                                 
    card4           1 font missing │                                                                 
-     14 pt proof                  │ ┌ drawn in the console's current font ────────────────────────┐ 
+     14 pt proof                  │ ┌ Current VT font ────────────────────────────────────────────┐ 
    card5           1 font missing │ │                                                             │ 
      10 pt proof                  │ │                                                             │ 
    card6           1 font missing │ │                                                             │ 
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card4         1 font missing │                                               
      14 pt proof                │                                               
    card5         1 font missing │                                               
-     10 pt proof                │ ┌ drawn in the console's current font ──────┐ 
+     10 pt proof                │ ┌ Current VT font ──────────────────────────┐ 
    card6         1 font missing │ │                                           │ 
      11 pt proof                │ │                                           │ 
    card7         1 font missing │ │                                           │ 

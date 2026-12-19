@@ -20,12 +20,12 @@
  Shaders                        │ │                                                               │ 
   curvature.v… ● active         │ │                                                               │ 
   glow.vtshad… ● active         │ │                                                               │ 
-  mask.vtshad… ● active         │ └───────────────────────────────────────────────────────────────┘ 
-  scanlines.v… ● active         │                                                                   
-  sharpen.vts… ● active         │                                                                   
-  roll.vtshad… ● active         │                                                                   
-  trail.vtsha… ● active         │                                                                   
- Filters                        │                                                                   
+  mask.vtshad… ● active         │ │                                                               │ 
+  scanlines.v… ● active         │ │                                                               │ 
+  sharpen.vts… ● active         │ │                                                               │ 
+  roll.vtshad… ● active         │ │                                                               │ 
+  trail.vtsha… ● active         │ │                                                               │ 
+ Filters                        │ └───────────────────────────────────────────────────────────────┘ 
   gamma       color: CPU+GPU    │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 
@@ -134,12 +134,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   admin-091  admin's            │ │                                                               │ 
   admin-092  admin's            │ │                                                               │ 
   admin-093  admin's            │ │                                                               │ 
-  admin-094  admin's, no shade… │ └───────────────────────────────────────────────────────────────┘ 
-  admin-095  admin's            │                                                                   
-  admin-096  admin's            │                                                                   
-  admin-097  admin's            │                                                                   
-  admin-098  admin's            │                                                                   
-  admin-099  admin's, no shade… │                                                                   
+  admin-094  admin's, no shade… │ │                                                               │ 
+  admin-095  admin's            │ │                                                               │ 
+  admin-096  admin's            │ │                                                               │ 
+  admin-097  admin's            │ │                                                               │ 
+  admin-098  admin's            │ │                                                               │ 
+  admin-099  admin's, no shade… │ └───────────────────────────────────────────────────────────────┘ 
   rolling    admin's, animated  │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More         [F10] Menu  [q] Quit 

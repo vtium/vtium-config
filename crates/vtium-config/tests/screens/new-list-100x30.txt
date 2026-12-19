@@ -4,13 +4,13 @@
 
  Text font
    Regular            Choose a font
-                     ┌─────────────────────────────────────────────────────────────┐
-                     │ ○ Other…                                                    │
-                     │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-                     │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-                     │ ○ vtium-builtin     built in                                │
-                     └─────────────────────────────────────────────────────────────┘
-   Emoji              Other fonts in this set
+                     ┌─────────────────────────────────────────┐
+                     │ ○ Other…                                │
+                     │ ○ DejaVu Sans Mono  outline, monospaced │
+                     │ ○ Cullet Mono       outline, monospaced │
+                     │ ○ vtium-builtin     built in            │
+                     └─────────────────────────────────────────┘
+   Emoji              No extra font
    Fallback           None
  Drawing
    Box drawing        vtium sprites (inherited)

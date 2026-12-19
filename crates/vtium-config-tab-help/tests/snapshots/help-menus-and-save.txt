@@ -6,8 +6,8 @@
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
-  Settings           │ greyed out with its reason where it cannot run                               
+  Flow               │ The Actions menu offers Read devices again and Install as a system font.     
+  Settings           │ Forget sudo authorization appears while sudo is active.                      
   Help               │                                                                              
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
@@ -68,9 +68,9 @@
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Read devices again and Install as a       
-  Settings        │ system font, each greyed out with its reason where it       
-  Help            │ cannot run                                                  
+  Flow            │ The Actions menu offers Read devices again and Install as a 
+  Settings        │ system font. Forget sudo authorization appears while sudo   
+  Help            │ is active.                                                  
   Menus and Save  │                                                             
   Mouse           │   [Ctrl+F] [?]  Opens the search row on this screen's list, 
   Commands        │                 which filters the list as you type.         
@@ -120,8 +120,8 @@
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
-  Settings           │ greyed out with its reason where it cannot run                               
+  Flow               │ The Actions menu offers Read devices again and Install as a system font.     
+  Settings           │ Forget sudo authorization appears while sudo is active.                      
   Help               │                                                                              
   Menus and Save     │   [Ctrl+F] [?]  Opens the search row on this screen's list, which filters    
   Mouse              │                 the list as you type. [Ctrl+F] again, in the search row,     
@@ -182,9 +182,9 @@
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Read devices again and Install as a       
-  Settings        │ system font, each greyed out with its reason where it       
-  Help            │ cannot run                                                  
+  Flow            │ The Actions menu offers Read devices again and Install as a 
+  Settings        │ system font. Forget sudo authorization appears while sudo   
+  Help            │ is active.                                                  
   Menus and Save  │                                                             
   Mouse           │   [Ctrl+F] [?]  Opens the search row on this screen's list, 
   Commands        │                 which filters the list as you type.         

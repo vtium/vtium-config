@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    workstation ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: File types ▾                        5 files · 2 active │ DejaVu Sans Mono Regular
+ ▾ File types                              5 files · 2 active │ DejaVu Sans Mono Regular
  ○ not all active · workstation's fonts: 1 missing            │
  ▾ Bitmap                         1 file · 0 active           │ file     DejaVuSansMono.ttf
    ▸ OpenType bitmaps             1 file · 0 active           │ folder   /usr/share/fonts/TTF
@@ -16,7 +16,7 @@
    JetBrains Mono                 ✗ missing · big             │
   ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
  ▸ Active fonts                   2 files                     │
-┌ sample characters ────────────────────────────────────────┐ │
+┌ Terminal  [s] Specialty ──────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
 │                                                           │ │

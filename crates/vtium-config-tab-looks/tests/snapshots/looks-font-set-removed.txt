@@ -11,7 +11,7 @@
    builtin               built in │   vtium-config does not check these fonts. No look uses this    
      12 pt vtium-builtin, built … │   font set.                                                     
  ▾ Font sets and pointer themes   │                                                                 
- Font sets                        │ ┌ drawn in the console's current font ────────────────────────┐ 
+ Font sets                        │ ┌ Current VT font ────────────────────────────────────────────┐ 
    broken  removed at the next s… │ │                                                             │ 
    latin1                         │ │                                                             │ 
    minspec-16                     │ │                                                             │ 
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    builtin             built in │ Fonts by role                                 
      12 pt vtium-builtin, buil… │   vtium-config does not check these fonts. No 
  ▾ Font sets and pointer themes │   look uses this font set.                    
- Font sets                      │ ┌ drawn in the console's current font ──────┐ 
+ Font sets                      │ ┌ Current VT font ──────────────────────────┐ 
    broken  removed at the next… │ │                                           │ 
    latin1                       │ │                                           │ 
    minspec-16                   │ │                                           │ 
@@ -125,7 +125,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
    card5           1 font missing │   vtium-config does not check these fonts. No look uses this    
      10 pt proof                  │   font set.                                                     
    card6           1 font missing │                                                                 
-     11 pt proof                  │ ┌ drawn in the console's current font ────────────────────────┐ 
+     11 pt proof                  │ ┌ Current VT font ────────────────────────────────────────────┐ 
    card7           1 font missing │ │                                                             │ 
      12 pt proof                  │ │                                                             │ 
    card8           1 font missing │ │                                                             │ 
@@ -187,7 +187,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
      12 pt proof                │ Fonts by role                                 
    card8         1 font missing │   vtium-config does not check these fonts. No 
      13 pt proof                │   look uses this font set.                    
-   card9         1 font missing │ ┌ drawn in the console's current font ──────┐ 
+   card9         1 font missing │ ┌ Current VT font ──────────────────────────┐ 
      14 pt proof                │ │                                           │ 
    default             built in │ │                                           │ 
      12 pt cullet-mono, then t… │ │                                           │ 

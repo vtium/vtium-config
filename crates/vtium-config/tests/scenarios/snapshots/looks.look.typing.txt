@@ -11,7 +11,7 @@
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐ 
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐ 
  │user@desk:~/notes$ ls -l                                                                        │ 
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
@@ -73,7 +73,7 @@
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    
- ┌ drawn in the console's current font ───────────────────────────────────────┐ 
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐ 
  │user@desk:~/notes$ ls -l                                                    │ 
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 
@@ -125,7 +125,7 @@
    Effects        No filter                                                                         
    ▸ More details                                                                                   
  Save gives the consoles a new size at once.                                                        
- ┌ drawn in the console's current font ───────────────────────────────────────────────────────────┐ 
+ ┌ Current VT font ───────────────────────────────────────────────────────────────────────────────┐ 
  │user@desk:~/notes$ ls -l                                                                        │ 
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                                                │ 
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                                              │ 
@@ -187,7 +187,7 @@
    Effects        No filter                                                     
    ▸ More details                                                               
  Save gives the consoles a new size at once.                                    
- ┌ drawn in the console's current font ───────────────────────────────────────┐ 
+ ┌ Current VT font ───────────────────────────────────────────────────────────┐ 
  │user@desk:~/notes$ ls -l                                                    │ 
  │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts                            │ 
  │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt                          │ 

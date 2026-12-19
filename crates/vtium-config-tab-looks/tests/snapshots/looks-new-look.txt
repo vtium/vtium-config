@@ -4,8 +4,8 @@
  new-look                                                                                           
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font set       same as every look: none                                                          
-   Text font      same as every look: none                                                          
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -66,8 +66,8 @@
  new-look                                                                       
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font set       same as every look: none                                      
-   Text font      same as every look: none                                      
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
@@ -118,8 +118,8 @@
  new-look                                                                                           
    Used by        no display group  [Enter] Make it the console's look                              
    Name           new-look                                                                          
-   Font set       same as every look: none                                                          
-   Text font      same as every look: none                                                          
+   Font set       built in                                                                          
+   Text font      cullet-mono, then terminus, built in                                              
    Size           same as every look: 12 pt                                                         
    Color scheme   same as every look: legacy                                                        
    Effects        No filter                                                                         
@@ -180,8 +180,8 @@
  new-look                                                                       
    Used by        no display group  [Enter] Make it the console's look          
    Name           new-look                                                      
-   Font set       same as every look: none                                      
-   Text font      same as every look: none                                      
+   Font set       built in                                                      
+   Text font      cullet-mono, then terminus, built in                          
    Size           same as every look: 12 pt                                     
    Color scheme   same as every look: legacy                                    
    Effects        No filter                                                     
