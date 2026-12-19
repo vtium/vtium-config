@@ -282,7 +282,7 @@ pub fn body(
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
     if filter == Filter::Text {
-        return families(known, shared, search, opened);
+        return families(known, shared, search, opened, None);
     }
     let keep = |at: usize| search.is_none_or(|s| s.is_match(at));
     let rows = known.tree.rows(&known.layout, &keep, &|n| opened.open(n));
@@ -438,14 +438,16 @@ fn grouped(
 }
 
 /// Search lists each matching family once, across all branches.
-fn families(
+/// Hide can ask which headings will remain before it moves the cursor.
+pub(super) fn families(
     known: &Known,
     shared: &Shared,
     search: Option<&Search>,
     opened: Opened<'_>,
+    hiding: Option<usize>,
 ) -> Vec<Line> {
-    let (hidden, visible): (Vec<_>, Vec<_>) =
-        text_shown(known, search).partition(|(_, row)| row.hidden(shared));
+    let (hidden, visible): (Vec<_>, Vec<_>) = text_shown(known, search)
+        .partition(|(_, row)| Some(row.entry) == hiding || row.hidden(shared));
     let mut rows = Vec::new();
     if let Some(s) = search {
         rows.extend(visible.into_iter().map(|(r, _)| Line::Text(r)));

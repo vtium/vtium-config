@@ -357,3 +357,36 @@ fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text
     }
     assert_eq!(samples.first(), samples.last());
 }
+
+#[test]
+fn hiding_the_last_family_skips_headings_that_disappear_with_it() {
+    use common::act;
+    use vtium_config_core::ui::{Change, Command};
+    use vtium_config_tab_fonts::list::Sel;
+    let mut shared = covering(&["Han"]);
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, false);
+    act(&mut tab, &shared, "enter.view.fonts");
+    for heading in ["East Asia", "CJK"] {
+        for _ in 0..12 {
+            act(&mut tab, &shared, "down.view");
+            if matches!(tab.sel(), Sel::Group(g) if g.heading() == heading) {
+                break;
+            }
+        }
+        assert!(matches!(tab.sel(), Sel::Group(g) if g.heading() == heading));
+        act(&mut tab, &shared, "enter.view.fonts");
+    }
+    act(&mut tab, &shared, "down.view");
+    let commands = act(&mut tab, &shared, "h.view.fonts");
+    let [Command::Change(Change::FontHidden { name, hidden: true })] = commands.as_slice() else {
+        panic!("expected Hide")
+    };
+    shared.documents.set_font_hidden(name, true).unwrap();
+    screen(&tab, &shared, 100, 30, false);
+    assert!(
+        matches!(tab.sel(), Sel::Group(g) if g.heading() == "Europe"),
+        "{:?}",
+        tab.sel()
+    );
+}

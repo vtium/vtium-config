@@ -301,10 +301,24 @@ fn visibility(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
         tab.group = tab.group_for(row);
     } else {
         tab.hidden_open = false;
-        let old = tab.sel;
-        step(tab, shared, 1);
-        if tab.sel == old {
-            step(tab, shared, -1);
+        let order = tab.order(&known, shared);
+        let mut next = order.iter().copied().skip_while(|s| *s != tab.sel).skip(1);
+        match next.next() {
+            Some(first @ (Sel::Group(_) | Sel::Files)) => {
+                // The last family in CJK can also be the last one in
+                // Han. Skip every heading that goes away with it.
+                let after = list::families(&known, shared, None, tab.opened(), Some(row.entry));
+                let remains = |sel: &Sel| after.iter().any(|l| l.sel(&known) == Some(*sel));
+                tab.sel = std::iter::once(first)
+                    .chain(next)
+                    .find(remains)
+                    .unwrap_or(Sel::Files);
+                tab.group = tab
+                    .group
+                    .and_then(|b| b.path().filter(|&p| remains(&Sel::Group(p))).last());
+            }
+            Some(sel) => tab.sel = sel,
+            None => step(tab, shared, -1),
         }
     }
     vec![Command::Change(Change::FontHidden {
