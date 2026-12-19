@@ -105,6 +105,7 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             assert_eq!(
                 asked.effects,
                 vec![Effect::Cell {
+                    draft: None,
                     font: font.to_owned(),
                     height: 16
                 }],
@@ -130,6 +131,7 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             assert_eq!(
                 shot,
                 Shot {
+                    draft: None,
                     font: font.to_owned(),
                     height: 16,
                     cell,
@@ -233,6 +235,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         assert_eq!(
             only(asked.effects),
             Effect::Cell {
+                draft: None,
                 font: "proof".into(),
                 height: 15
             }

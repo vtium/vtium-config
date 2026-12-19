@@ -165,6 +165,29 @@ pub(crate) fn original<'a>(changes: &'a Changes, path: &'a Path) -> &'a Path {
         .unwrap_or(path)
 }
 
+/// The draft for the font helper. A pending copy still lives at its
+/// original path until Save. Only change the source line, keeping each
+/// style, coverage rule and layer in its original order.
+pub(crate) fn preview_text(text: &str, changes: &Changes) -> std::sync::Arc<str> {
+    if changes.installs().next().is_none() {
+        return text.into();
+    }
+    let parts = parts(text);
+    let mut lines: Vec<_> = text.lines().map(str::to_owned).collect();
+    for (block, at) in parts.blocks.iter().zip(&parts.at) {
+        if let Block::Source { spelling, .. } = block
+            && let Some(("file" | "bdf" | "hex" | "outline", path)) = spelling.split_once(':')
+            && let from = original(changes, Path::new(path))
+            && from != Path::new(path)
+            && let Some(source) = crate::discover::source_of(from)
+            && let Some(line) = at.first().and_then(|&i| lines.get_mut(i))
+        {
+            *line = format!("source={source}");
+        }
+    }
+    lines.join("\n").into()
+}
+
 /// The face of a source in the draft, even when a home font still awaits Save.
 pub fn draft_face<'a>(fonts: &'a Fonts, changes: &Changes, spelling: &str) -> Option<&'a Face> {
     if let Some(("file" | "bdf" | "hex" | "outline", path)) = spelling.split_once(':')

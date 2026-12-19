@@ -431,26 +431,27 @@ pub fn user(look: Option<&str>) -> String {
 /// The preview's title under the card where this terminal shows no
 /// pictures: in a vtium console, over the console's own text in its
 /// current font.
-pub const SAMPLE_TITLE: &str = "drawn in the console's current font";
+pub const SAMPLE_TITLE: &str = "Current VT font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.
-pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+pub const LOOK_PICTURE_TITLE: &str = "Look preview";
 
-/// The current page and the next one on a look or font set.
+/// The page and the key that turns it on a look or font set.
 pub fn page_title(article: vtium_config_core::preview::Article, drawn: &str) -> String {
     use vtium_config_core::preview::Article;
-    match article {
-        Article::Standard | Article::Matched { .. } => format!("1/4  {drawn}  [s] Styles"),
-        Article::Styles => "2/4  Text styles and controls  [s] Symbols".to_owned(),
-        Article::Symbols => "3/4  Symbols  [s] Writing systems".to_owned(),
-        Article::Scripts => "4/4  Writing systems  [s] Shell".to_owned(),
-    }
+    let page = match article {
+        Article::Standard | Article::Matched { .. } => "1/4 Shell",
+        Article::Styles => "2/4 Styles",
+        Article::Symbols => "3/4 Symbols",
+        Article::Scripts => "4/4 Scripts",
+    };
+    format!("{page} · {drawn} [s] Next")
 }
 
 /// The preview's title under a font set's facts while it holds the
 /// picture of the sample drawn with the font set.
-pub const SET_PICTURE_TITLE: &str = "drawn with this font set";
+pub const SET_PICTURE_TITLE: &str = "Font set preview";
 
 /// The preview's title under the card while it holds a picture of the
 /// console, which the shell draws there.

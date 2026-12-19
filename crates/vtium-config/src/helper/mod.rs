@@ -191,8 +191,8 @@ impl Machine for Helper {
         Some(self.machine_facts(document.text()))
     }
 
-    fn cell(&mut self, font: String, height: u32, back: &Back) {
-        self.tools.cell(font, height, back);
+    fn cell(&mut self, font: String, draft: Option<std::sync::Arc<str>>, height: u32, back: &Back) {
+        self.tools.cell(font, draft, height, back);
     }
 
     fn picture(&mut self, shot: Shot, back: &Back) {

@@ -83,7 +83,7 @@ fn ask(tab: &Looks, shared: &mut Shared) -> Vec<Effect> {
 /// screen. Panics where the preview asks for no picture.
 fn shot(tab: &Looks, shared: &mut Shared) -> Shot {
     let effects = ask(tab, shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the preview asks for the font's cell: {effects:?}");
     };
     let facts = facts(shared);
@@ -257,7 +257,7 @@ fn an_automatic_size_draws_a_sample_without_setting_a_size() {
 /// The line above the sample, or beside the open size list.
 fn sizes_line(tab: &Looks, shared: &mut Shared, cell: Cell) -> String {
     let effects = ask(tab, shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the card asks for the font's cell: {effects:?}");
     };
     let facts = facts(shared);
@@ -358,7 +358,7 @@ fn a_look_s_card_names_the_cell_and_grid_of_its_size_and_of_the_size_its_list_hi
 fn a_picture_that_comes_after_the_card_opens_is_not_shown_over_it() {
     let (mut tab, mut shared) = on_the_look(Live::NotVtium, true);
     let effects = ask(&tab, &mut shared);
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the list asks for the font's cell: {effects:?}");
     };
     let facts = facts(&shared);
@@ -482,11 +482,25 @@ fn the_open_card_draws_the_font_just_picked() {
         let family = "Cullet Mono";
         common::type_in(&mut tab, &shared, "char.typing.search", family);
         let file = tab.preview(&shared).expect("picker").font.expect("file");
+        assert!(file.ends_with("cullet-mono.otf"));
         let made = act(&mut tab, &shared, "enter.typing.search.list");
         apply(&mut shared, &made);
         let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(!rows.contains(words::SAMPLE_TITLE), "{rows}");
-        assert_eq!(shot(&tab, &mut shared).font, file, "{family}");
+        let picked = shot(&tab, &mut shared);
+        let sets = &shared.document().content().font_sets.kept;
+        assert_eq!(
+            picked.draft.as_deref(),
+            sets.get(&picked.font).map(String::as_str)
+        );
+        assert!(
+            picked
+                .draft
+                .as_deref()
+                .is_some_and(|text| text.contains(&format!("source=font:{family}"))),
+            "{:?}",
+            picked.draft
+        );
     }
 }
 

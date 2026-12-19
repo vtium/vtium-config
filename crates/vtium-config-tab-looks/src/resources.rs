@@ -334,8 +334,11 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
                 rows.push(Row::Sample(
                     line.into_iter()
                         .map(|part| {
-                            let style = part.style;
-                            let (fg, bg) = scheme.pair(style);
+                            let mut style = part.style;
+                            let (fg, bg) = scheme.pair(style, true);
+                            // The pair already carries the reversal. Only the
+                            // list cursor should mark a row as selected.
+                            style.reverse = false;
                             (part.text, style.cell().fg(rgb(fg)).bg(rgb(bg)))
                         })
                         .collect(),

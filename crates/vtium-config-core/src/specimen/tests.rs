@@ -99,6 +99,7 @@ fn shot(
     max: (u32, u32),
 ) -> Shot {
     Shot {
+        draft: None,
         font: "unifont".to_owned(),
         height: 16,
         cell: Cell {

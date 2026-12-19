@@ -120,7 +120,7 @@ fn effect_line(shared: &Shared, pictures: &mut Pictures, name: &str, outcome: Ou
         },
     );
     let asked = pictures.ask(&preview, place);
-    let [Effect::Cell { font, height }] = asked.effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = asked.effects.as_slice() else {
         panic!("the cell first: {asked:?}");
     };
     let cell = Cell {

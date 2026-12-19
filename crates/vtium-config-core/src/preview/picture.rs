@@ -376,7 +376,11 @@ impl Pictures {
             if matches!(preview.source, super::Source::Size { .. }) {
                 self.drawing = true;
                 return Answer {
-                    effects: vec![Effect::Cell { font, height }],
+                    effects: vec![Effect::Cell {
+                        font,
+                        draft: asked.wanted.draft,
+                        height,
+                    }],
                     ..self.drop_picture()
                 };
             }
@@ -406,7 +410,11 @@ impl Pictures {
                 cards,
             }
         } else {
-            Effect::Cell { font, height }
+            Effect::Cell {
+                font,
+                draft: asked.wanted.draft,
+                height,
+            }
         };
         // Clear the old box before the tab draws controls in its place.
         let mut out = if moved {
@@ -514,6 +522,7 @@ impl Pictures {
         };
         let shot = Shot {
             font: wanted.font,
+            draft: wanted.draft,
             height,
             cell: strike,
             face_height,

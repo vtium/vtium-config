@@ -225,7 +225,13 @@ pub trait Machine {
     /// at `height` pixels, which comes back through `back` as
     /// [`Helped::Celled`]. A machine with no font helper answers
     /// [`Helped::Nothing`].
-    fn cell(&mut self, _font: String, _height: u32, back: &Back) {
+    fn cell(
+        &mut self,
+        _font: String,
+        _draft: Option<std::sync::Arc<str>>,
+        _height: u32,
+        back: &Back,
+    ) {
         back.send(Helped::Nothing);
     }
 

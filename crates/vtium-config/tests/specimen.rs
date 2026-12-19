@@ -153,7 +153,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
     for font in ["vtium-builtin", "unifont-icons"] {
-        let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), 16, back)) {
+        let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), None, 16, back)) {
             Helped::Celled { cell, .. } => cell.unwrap_or_else(|e| panic!("{font}: {e}")),
             other => panic!("{font}: a cell: {other:?}"),
         };
@@ -168,6 +168,41 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
         let lit = p.rgba.chunks(4).filter(|px| px[0] > 0x40).count();
         assert!(lit > 0, "{font}: the text has ink");
     }
+}
+
+/// A bold source with a different shape must replace the synthetic bold.
+#[test]
+fn the_style_card_draws_the_assigned_bold_face() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("vtium-bold-{}.ttf", std::process::id()));
+    std::fs::write(&path, vtium_testfont::ttf::test_mono().build()).expect("bold face");
+    let mut shot = screen_shot(
+        "t",
+        vtium_config_core::preview::Cell {
+            width: 8,
+            height: 16,
+        },
+        16,
+    );
+    shot.screen.truncate(2);
+    for row in &mut shot.screen {
+        row[0].text = "A".to_owned();
+    }
+    shot.screen[1][0].style.bold = true;
+    let regular = "source=builtin:unscii-8\n";
+    let styled = format!("{regular}source=outline:{}\nstyle=bold\n", path.display());
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    shot.draft = Some(regular.into());
+    let synthetic = painted(&tools, &shot).expect("synthetic bold");
+    shot.draft = Some(styled.into());
+    let assigned = painted(&tools, &shot).expect("assigned bold");
+    std::fs::remove_file(path).expect("remove the outline font");
+    let half = synthetic.rgba.len() / 2;
+    assert_eq!(&synthetic.rgba[..half], &assigned.rgba[..half]);
+    assert!(synthetic.rgba[half..] != assigned.rgba[half..]);
 }
 
 /// A shot of a 640×480 display in `font` at 16 pixels, whose cell is
@@ -188,6 +223,7 @@ fn screen_shot(
         raw: false,
     }];
     vtium_config::specimen::Shot {
+        draft: None,
         font: font.to_owned(),
         height: 16,
         cell,
@@ -474,7 +510,7 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
     let (cell, face_height) =
-        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), 16, back)) {
+        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), None, 16, back)) {
             Helped::Celled { cell, .. } => cell.expect("the built-in font's cell"),
             other => panic!("a cell: {other:?}"),
         };

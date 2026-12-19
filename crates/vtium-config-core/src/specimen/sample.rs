@@ -200,7 +200,7 @@ fn sample_of(
             } else {
                 (cell, cell, face_height)
             };
-            let sets = ask_glyphs(stdin, stdout, &frit, cell, codepoints)?;
+            let sets = ask_glyphs(stdin, stdout, &frit, cell, Style::default(), codepoints)?;
             // the console asks for a script glyph at the cell it draws, a
             // bitmap frit's own cell at the whole multiple the faces draw it
             // at, where a smaller multiple can give it (ADR-1202 D3)
@@ -275,21 +275,37 @@ pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
 /// The picture `shot` asks for, its glyphs drawn by the helper at
 /// `helper`.
 pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, String> {
-    let mut chars: Vec<char> = Vec::new();
-    for row in &shot.screen {
-        for span in row {
-            for c in shown_text(span).chars() {
-                if c != ' ' && !c.is_control() && !chars.contains(&c) {
-                    chars.push(c);
-                }
-            }
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut styles = BTreeMap::new();
+    for span in shot.screen.iter().flatten() {
+        let style = (span.style.bold, span.style.italic);
+        for c in shown_text(span)
+            .chars()
+            .filter(|c| *c != ' ' && !c.is_control())
+        {
+            styles
+                .entry(style)
+                .or_insert_with(BTreeSet::new)
+                .insert(u32::from(c));
         }
     }
-    let codepoints: Vec<u32> = chars.into_iter().map(u32::from).collect();
     let frit = frit.clone();
     let cell = shot.cell;
     let sets = with_helper(helper, move |stdin, stdout| {
-        ask_glyphs(stdin, stdout, &frit, cell, codepoints)
+        let mut sets = Vec::new();
+        // A regular strike can synthesize another style. Try the helper's
+        // own styled strikes first, then regular, then the built-in face.
+        for ((bold, italic), points) in styles.into_iter().rev() {
+            sets.extend(ask_glyphs(
+                stdin,
+                stdout,
+                &frit,
+                cell,
+                Style { bold, italic },
+                points.into_iter().collect(),
+            )?);
+        }
+        Ok(sets)
     })?;
     let sample = Sample {
         lines: Vec::new(),
@@ -515,15 +531,8 @@ impl Sample {
             let mut col = 0usize;
             'spans: for span in line {
                 let style = span.style;
-                let (fg, bg) = if shot.color {
-                    shot.palette.pair(style)
-                } else {
-                    (shot.palette.fg, shot.palette.bg)
-                };
-                let (mut ink, mut back) = (rgb(fg), rgb(bg));
-                if style.reverse {
-                    std::mem::swap(&mut ink, &mut back);
-                }
+                let (fg, bg) = shot.palette.pair(style, shot.color);
+                let (ink, back) = (rgb(fg), rgb(bg));
                 for c in shown_text(span).chars() {
                     let wide = super::columns(c);
                     let (bold, italic) = (style.bold, style.italic);
@@ -540,8 +549,7 @@ impl Sample {
                         }
                         faces
                             .iter()
-                            .find(|f| f.has_glyph(c))
-                            .and_then(|f| f.draw(&[c], Style { bold, italic }))
+                            .find_map(|f| f.draw(&[c], Style { bold, italic }))
                     });
                     for y in 0..cell.height {
                         for x in 0..span {

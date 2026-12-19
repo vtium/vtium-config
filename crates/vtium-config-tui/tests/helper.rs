@@ -146,7 +146,7 @@ fn pixel() -> Picture {
 /// the density gives the document's size.
 fn asked_cell(app: &mut App) -> (String, u32) {
     let effects = press(app, plain(Code::Down));
-    let [Effect::Cell { font, height }] = effects.as_slice() else {
+    let [Effect::Cell { font, height, .. }] = effects.as_slice() else {
         panic!("the preview asks for the cell first: {effects:?}");
     };
     assert!(app.shared().pictures.drawing);
@@ -479,7 +479,13 @@ impl Desk for Slow {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err("no".to_owned())
     }
-    fn cell(&mut self, font: String, height: u32, back: &Back) {
+    fn cell(
+        &mut self,
+        font: String,
+        _draft: Option<std::sync::Arc<str>>,
+        height: u32,
+        back: &Back,
+    ) {
         back.send(Helped::Celled {
             font,
             height,

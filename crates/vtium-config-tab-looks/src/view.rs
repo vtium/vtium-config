@@ -236,8 +236,6 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
-    } else if pictured && preview.in_document.is_some() {
-        words::FONT_PICTURE_TITLE
     } else if pictured {
         drawn
     } else {

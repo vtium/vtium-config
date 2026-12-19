@@ -29,6 +29,8 @@ use super::gpu::{self, GlAt, Gpu};
 pub struct Shot {
     /// The font, a frit's name or a built-in font's.
     pub font: String,
+    /// The set's text before Save, where the document changes it.
+    pub draft: Option<std::sync::Arc<str>>,
     /// The pixel height the font is asked for.
     pub height: u32,
     /// The helper's native cell and the height its faces draw at.
@@ -75,19 +77,25 @@ impl SchemeColors {
         }
     }
 
-    /// Resolve the ink and paper of a sample span before reverse video.
+    /// Resolve a sample span to its final ink and paper, including reverse video.
     /// The scheme list and the rendered test card use the same colors.
     pub fn pair(
         &self,
         style: vtium_config_widgets::color::Style,
+        color: bool,
     ) -> (vtium_term::Rgb, vtium_term::Rgb) {
         let pick = |c: vtium_config_widgets::color::Color| {
             self.sixteen.get(usize::from(c.index())).copied()
         };
-        (
-            style.fg.and_then(pick).unwrap_or(self.fg),
-            style.bg.and_then(pick).unwrap_or(self.bg),
-        )
+        let (fg, bg) = if color {
+            (
+                style.fg.and_then(pick).unwrap_or(self.fg),
+                style.bg.and_then(pick).unwrap_or(self.bg),
+            )
+        } else {
+            (self.fg, self.bg)
+        };
+        if style.reverse { (bg, fg) } else { (fg, bg) }
     }
 }
 

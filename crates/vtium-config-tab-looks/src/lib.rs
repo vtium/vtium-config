@@ -794,21 +794,21 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 }
 
-/// A draft font set has no installed name the helper can read yet.
-/// Keep the name for the caption when the console can only show text.
+/// The console can only use a saved set. The picture helper can also
+/// draw the draft by name with the text from the document.
 fn sample_font(shared: &Shared, font: Option<String>) -> (Option<String>, Option<String>) {
-    if let Some(name) = font.as_deref()
-        && shared
-            .document()
-            .content()
-            .font_sets
-            .kept
-            .contains_key(name)
-    {
-        let file = sizes::draft_file(shared, name);
-        return (file, font);
-    }
-    (font, None)
+    let draft = font
+        .as_ref()
+        .filter(|name| {
+            shared
+                .document()
+                .content()
+                .font_sets
+                .kept
+                .contains_key(*name)
+        })
+        .cloned();
+    (font, draft)
 }
 
 /// The open card previews the look, or the highlighted font in the

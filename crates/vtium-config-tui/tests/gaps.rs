@@ -317,7 +317,7 @@ fn pixel() -> Picture {
 /// Answers the step the preview asked for with the picture of one pixel:
 /// the cell, then the picture; returns what the picture's arrival writes.
 fn pictured(app: &mut App, asked: &[Effect]) -> Vec<Effect> {
-    let [Effect::Cell { font, height }] = asked else {
+    let [Effect::Cell { font, height, .. }] = asked else {
         panic!("the preview asks for the cell first: {asked:?}");
     };
     let shot = app.event(Event::Helped(Helped::Celled {

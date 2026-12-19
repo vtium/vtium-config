@@ -301,9 +301,11 @@ pub(super) fn ask_glyphs(
     stdout: &mut dyn Read,
     frit: &FritText,
     cell: Cell,
+    style: vtium_font::Style,
     codepoints: Vec<u32>,
 ) -> Result<Vec<Arc<Set>>, String> {
-    let ask = request(ASK, frit, cell, codepoints);
+    let mut ask = request(ASK, frit, cell, codepoints);
+    ask.style = style;
     ask_sets(stdin, stdout, &ask).map(|(sets, _)| sets)
 }
 

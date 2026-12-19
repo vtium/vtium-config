@@ -313,7 +313,10 @@ impl Previewed<'_> {
 /// References:
 /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the Looks tab's preview is a picture drawn with the look.
 fn look_pictured(shared: &Shared, font: Option<&str>) -> bool {
-    shared.console.graphics && font.is_some_and(|f| readable(shared, f))
+    shared.console.graphics
+        && font.is_some_and(|f| {
+            shared.document().content().font_sets.kept.contains_key(f) || readable(shared, f)
+        })
 }
 
 /// What a tab previews, and in which font: a font set's or a built-in
@@ -471,6 +474,8 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Wanted {
     pub article: Article,
+    /// The complete set to measure and draw before Save, including changes to its roles.
+    pub draft: Option<std::sync::Arc<str>>,
     pub font: String,
     pub points: u32,
     pub dpi: u32,
@@ -798,13 +803,23 @@ impl<'a> Preview<'a> {
             return None;
         }
         let font = self.font()?;
-        if !readable(self.shared, font) {
+        let content = self.shared.document().content();
+        let draft = content.font_sets.kept.get(font);
+        if draft.is_some() {
+            if !self.shared.console.graphics
+                || matches!(self.source, Source::Font { detail: true, .. })
+            {
+                return None;
+            }
+        } else if !readable(self.shared, font) {
             return None;
         }
+        let draft = draft.map(|text| crate::fontset::preview_text(text, &content.active));
         let font = font.to_owned();
         match self.source {
             Source::Font { detail, .. } => Some(Wanted {
                 article: self.article,
+                draft,
                 font,
                 points: document_points(self.shared),
                 dpi: self.dpi,
@@ -820,6 +835,7 @@ impl<'a> Preview<'a> {
                 ..
             } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
                 article: self.article,
+                draft,
                 font,
                 points,
                 dpi,
@@ -831,6 +847,7 @@ impl<'a> Preview<'a> {
             }),
             Source::Effect { effect, .. } => Some(Wanted {
                 article: self.article,
+                draft,
                 font,
                 points: document_points(self.shared),
                 dpi: self.dpi,
