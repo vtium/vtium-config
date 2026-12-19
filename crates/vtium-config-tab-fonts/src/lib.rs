@@ -88,7 +88,7 @@ use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
 use vtium_config_core::found::fonts::{Filter, FontFile};
-use vtium_config_core::preview::{Place, Previewed, Shows};
+use vtium_config_core::preview::{Article, Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Live, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box;
@@ -153,6 +153,7 @@ pub struct Fonts {
     /// Whether the picture shows the console drawn in the font, rather
     /// than its sample characters, which `p` switches.
     picture: bool,
+    alternate: bool,
     /// The nodes of the tree the person opened or closed: a first-level
     /// node is open and every other node closed until then.
     toggled: BTreeSet<NodeId>,
@@ -188,6 +189,7 @@ impl Fonts {
             open: Open::Nothing,
             search: None,
             picture: false,
+            alternate: false,
             toggled: BTreeSet::new(),
             hidden_open: false,
             layout: RefCell::new(Rc::new(Layout::default())),
@@ -406,18 +408,47 @@ impl Fonts {
         vtium_config_core::fontpick::own::target(self.file(shared))
     }
 
-    /// The sample region `region`'s cards: the sample characters card, and
-    /// while it shows, a card for each script the previewed font covers
-    /// beyond the everyday ones, as many as fit. The picture of the
-    /// console takes the whole region.
-    fn sample(&self, shared: &Shared, region: Rect) -> Option<(String, cards::Cards)> {
-        let font = self.previewed_font(shared)?;
-        let samples = if self.picture {
-            Vec::new()
-        } else {
-            cards::samples(shared, &font)
+    /// Search and All families have no selected property.
+    fn branch(&self) -> Option<Branch> {
+        self.group.filter(|g| {
+            self.filter == Filter::Text && self.search.is_none() && g.root != Filter::Text
+        })
+    }
+
+    fn article(&self, shared: &Shared, font: &str) -> Article {
+        if self.picture {
+            return Article::Standard;
+        }
+        let (writing, feature) = match (self.branch(), self.alternate) {
+            (Some(group), false) if self.mode.scripts_first() => (Some(group.root), group.child),
+            (Some(group), false) => (group.child, Some(group.root)),
+            (None, true) => cards::specialty(shared, font),
+            _ => return Article::Standard,
         };
-        Some((font, cards::lay_out(region, &samples)))
+        Article::Matched { writing, feature }
+    }
+
+    fn sample_title(&self, article: Article) -> String {
+        match article {
+            _ if self.picture => words::PICTURE.to_owned(),
+            Article::Matched { writing, feature } => words::matched_title(writing, feature),
+            _ => words::SAMPLE.to_owned(),
+        }
+    }
+
+    fn sample(&self, shared: &Shared, region: Rect) -> Option<(String, Article, cards::Cards)> {
+        let font = self.previewed_font(shared)?;
+        let article = self.article(shared, &font);
+        let samples = match article {
+            _ if self.picture => Vec::new(),
+            Article::Matched {
+                writing: Some(Filter::Script(name)),
+                ..
+            } => vtium_script_samples::of(name).into_iter().collect(),
+            Article::Matched { .. } => Vec::new(),
+            _ => cards::samples(shared, &font),
+        };
+        Some((font, article, cards::lay_out(region, &samples)))
     }
 
     /// A file, a family's first file or the built-in face. Its heading
@@ -438,7 +469,24 @@ impl Fonts {
                 {
                     return None;
                 }
-                known.node_sample(known.node_entry(id)?)?
+                if let Some(group) = self.branch() {
+                    let row = known.text_row(id)?;
+                    let at = row.matching(group.root, group.child).min_by_key(|&at| {
+                        let Some(Item::File(i)) = known.items.get(at) else {
+                            return true;
+                        };
+                        !shared
+                            .found
+                            .fonts
+                            .files()
+                            .get(*i)
+                            .and_then(|file| file.faces().first())
+                            .is_some_and(|f| f.style.eq_ignore_ascii_case("Regular"))
+                    })?;
+                    *known.items.get(at)?
+                } else {
+                    known.node_sample(known.node_entry(id)?)?
+                }
             }
             _ => return None,
         };
@@ -473,11 +521,13 @@ impl Fonts {
                 .filter(|r| r.state != "view:fonts" || r.id == "enter.view.fonts")
                 .collect();
         }
+        let sample = self.previewed_font(shared).is_some();
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let adds = add::adds(self, shared, &known);
         let own = matches!(self.open, Open::Detail { own: true, .. });
         contract::buttons(self.node())
             .into_iter()
+            .filter(|r| sample || !matches!(r.id, "s.view.fonts.sample" | "s.layer.font-card"))
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
             .filter(|r| r.id != ROW_HIDE || family.is_some_and(|row| !row.reserved(shared)))
             .filter(|r| r.id != ROW_SPACE || space)
@@ -528,9 +578,15 @@ impl Fonts {
         card::draw(&lines, buf, rect, color);
         let panes = self.panes(area);
         if panes.picture.height > 2
-            && let Some((_, sample)) = self.sample(shared, panes.picture)
+            && let Some((_, article, sample)) = self.sample(shared, panes.picture)
         {
-            cards::draw(&sample, words::SAMPLE, no_images(shared), buf, color);
+            cards::draw(
+                &sample,
+                &self.sample_title(article),
+                no_images(shared),
+                buf,
+                color,
+            );
         }
         if let Some(lb) = &c.looks {
             let choices = card::LookChoices::of(shared);
@@ -683,14 +739,10 @@ impl Tab<Shared, Action, Command> for Fonts {
             facts::draw_caption((&caption.line, marks), &lines, buf, panes.facts, color);
         }
         if panes.picture.height > 2
-            && let Some((_, sample)) = self.sample(shared, panes.picture)
+            && let Some((_, article, sample)) = self.sample(shared, panes.picture)
         {
-            let title = if self.picture {
-                words::PICTURE
-            } else {
-                words::SAMPLE
-            };
-            cards::draw(&sample, title, no_images(shared), buf, color);
+            let title = self.sample_title(article);
+            cards::draw(&sample, &title, no_images(shared), buf, color);
         }
         if let Open::Adding(adding) = &self.open {
             add::draw(self, adding, shared, buf, color);
@@ -782,9 +834,10 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// or the console drawn in it where `p` switched the picture on, in
     /// the box under the list where the viewer leaves it room.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
-        let (font, sample) = self.sample(shared, self.panes(self.seen.get()).picture)?;
+        let (font, article, sample) = self.sample(shared, self.panes(self.seen.get()).picture)?;
         let place = sample.everyday;
         Some(Previewed {
+            article,
             font: Some(font),
             shows: Shows::Font {
                 detail: !self.picture,
@@ -807,7 +860,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             return Vec::new();
         }
         self.sample(shared, region)
-            .map(|(_, sample)| cards::placed(&sample))
+            .map(|(_, _, sample)| cards::placed(&sample))
             .unwrap_or_default()
     }
 
@@ -937,7 +990,7 @@ impl Tab<Shared, Action, Command> for Fonts {
                     .into_iter()
                     .chain([group])
                     .map(|branch| Group {
-                        name: words::filter_name(branch.heading()).to_owned(),
+                        name: words::group_name(branch.heading()),
                         closed: !branch.open(self.group),
                     })
                     .collect();

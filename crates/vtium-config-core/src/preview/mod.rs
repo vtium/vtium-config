@@ -51,7 +51,7 @@ use crate::ui::{Console, Live, Message, Shared};
 /// The colors a look's picture is drawn in, which the Looks tab hands its
 /// preview.
 pub use crate::specimen::SchemeColors;
-pub use cards::Card;
+pub use cards::{Article, Card};
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
 pub use pointers::Pointers;
@@ -228,6 +228,8 @@ pub const DPI: u32 = 96;
 /// shared state for `'a`.
 #[derive(Clone, Debug)]
 pub struct Previewed<'a> {
+    /// The content to compare as the highlighted font or look changes.
+    pub article: Article,
     /// The font, by a font set's or a built-in font's name or a font
     /// file's path; `None` for the font the console shows.
     pub font: Option<String>,
@@ -291,6 +293,7 @@ impl Previewed<'_> {
     pub fn on<'s>(&'s self, shared: &'s Shared, facts: &'s Facts) -> Preview<'s> {
         let empty = self.place.is_some_and(|p| p.width == 0 || p.height == 0);
         Preview {
+            article: self.article,
             line_only: empty && matches!(self.shows, Shows::Size { .. }),
             ..Preview::of(shared, facts, self.source()).in_document(self.in_document.as_deref())
         }
@@ -472,6 +475,7 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 /// the look it is drawn in, where it shows a look, which fill its place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Wanted {
+    pub article: Article,
     pub font: String,
     pub points: u32,
     pub dpi: u32,
@@ -680,6 +684,7 @@ pub fn console_vtlook(shared: &Shared, facts: &Facts) -> Option<String> {
 /// through this, and neither changes it.
 #[derive(Clone, Copy, Debug)]
 pub struct Preview<'a> {
+    pub article: Article,
     pub shared: &'a Shared,
     pub facts: &'a Facts,
     pub source: Source<'a>,
@@ -705,6 +710,7 @@ impl<'a> Preview<'a> {
             source,
             in_document: None,
             cards: &[],
+            article: Article::default(),
             line_only: false,
         }
     }
@@ -781,6 +787,7 @@ impl<'a> Preview<'a> {
         let font = font.to_owned();
         match self.source {
             Source::Font { detail, .. } => Some(Wanted {
+                article: self.article,
                 font,
                 points: document_points(self.shared),
                 dpi: self.facts.dpi,
@@ -795,6 +802,7 @@ impl<'a> Preview<'a> {
                 effect,
                 ..
             } => (points > 0 || self.shared.console.graphics && !self.line_only).then(|| Wanted {
+                article: self.article,
                 font,
                 points,
                 dpi,
@@ -805,6 +813,7 @@ impl<'a> Preview<'a> {
                 colors: Some(colors),
             }),
             Source::Effect { effect, .. } => Some(Wanted {
+                article: self.article,
                 font,
                 points: document_points(self.shared),
                 dpi: self.facts.dpi,

@@ -761,6 +761,7 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
     let shared = padnoir::shared();
     let effect = shared.found.effects.vtlooks.first().expect("a vtlook");
     let looks = |shows| Previewed {
+        article: Default::default(),
         font: Some("proof".to_owned()),
         shows,
         in_document: Some("proof".to_owned()),

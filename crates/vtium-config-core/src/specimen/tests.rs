@@ -1120,3 +1120,25 @@ fn a_color_map_draws_only_when_the_draft_holds_it_active() {
     assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_look_renders_each_style_of_the_same_letter() {
+    let rows =
+        [(false, false), (true, false), (false, true), (true, true)].map(|(bold, italic)| {
+            let mut line = plain("A");
+            for span in &mut line {
+                span.style.bold = bold;
+                span.style.italic = italic;
+            }
+            line
+        });
+    let shot = shot((8, 64), (1, 4), rows.to_vec(), (8, 64));
+    let image = builtin_only(shot.cell).screen(&shot).expect("preview");
+    let styles = image
+        .rgba
+        .as_chunks::<{ 8 * 16 * 4 }>()
+        .0
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(styles.len(), 4);
+}

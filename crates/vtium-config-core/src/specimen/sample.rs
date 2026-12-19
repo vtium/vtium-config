@@ -169,11 +169,12 @@ fn sample_of(
     (lines, view): (Vec<&'static str>, View),
     (extra, cards): (String, Vec<CardAsk>),
 ) -> Result<Sample, String> {
-    let codepoints = characters(&lines)
-        .into_iter()
-        .chain(extra.chars())
-        .map(u32::from)
-        .collect();
+    let mut requested = lines.clone();
+    if matches!(view, View::Fonts(_)) {
+        requested.extend(vtium_script_samples::terminal());
+        requested.extend(extra.lines());
+    }
+    let codepoints = characters(&requested).into_iter().map(u32::from).collect();
     let card_braille = cards
         .first()
         .and_then(|c| c.braille)
@@ -499,7 +500,7 @@ impl Sample {
                 .saturating_mul(cell.height)
                 .min(height),
         );
-        let mut drawn: std::collections::BTreeMap<char, Option<vtium_font::Glyph>> =
+        let mut drawn: std::collections::BTreeMap<(char, bool, bool), Option<vtium_font::Glyph>> =
             std::collections::BTreeMap::new();
         for (row, line) in shot.screen.iter().take(shot.grid.1).enumerate() {
             let top = u32::try_from(row)
@@ -509,7 +510,7 @@ impl Sample {
                 break;
             }
             let mut col = 0usize;
-            let mut cells: Vec<(char, [u8; 3], [u8; 3], usize)> = Vec::new();
+            let mut cells = Vec::new();
             for span in line {
                 let style = span.style;
                 let pick = |c: Option<vtium_config_widgets::color::Color>,
@@ -524,10 +525,10 @@ impl Sample {
                 }
                 for c in shown_text(span).chars() {
                     let wide = vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2);
-                    cells.push((c, ink, back, wide));
+                    cells.push((c, style.bold, style.italic, ink, back, wide));
                 }
             }
-            for (c, ink, back, wide) in cells {
+            for (c, bold, italic, ink, back, wide) in cells {
                 let left = u32::try_from(col)
                     .unwrap_or(u32::MAX)
                     .saturating_mul(cell.width);
@@ -535,14 +536,14 @@ impl Sample {
                     break;
                 }
                 let span = cell.width.saturating_mul(u32::try_from(wide).unwrap_or(1));
-                let glyph = drawn.entry(c).or_insert_with(|| {
+                let glyph = drawn.entry((c, bold, italic)).or_insert_with(|| {
                     if c == ' ' || c.is_control() {
                         return None;
                     }
                     faces
                         .iter()
                         .find(|f| f.has_glyph(c))
-                        .and_then(|f| f.draw(&[c], Style::default()))
+                        .and_then(|f| f.draw(&[c], Style { bold, italic }))
                 });
                 for y in 0..cell.height {
                     for x in 0..span {

@@ -71,6 +71,7 @@ impl Tab<Shared, Action, Command> for Looks {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some((*self.font.borrow()).to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,

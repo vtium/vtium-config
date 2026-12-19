@@ -236,6 +236,8 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
+    } else if pictured && preview.article == preview::Article::Test {
+        words::TEST_TITLE
     } else if pictured && preview.in_document.is_some() {
         words::FONT_PICTURE_TITLE
     } else if pictured {
@@ -245,6 +247,7 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     };
     let lines = match (in_console, tab.picture) {
         (false, _) => Vec::new(),
+        (true, false) if preview.article == preview::Article::Test => console::test_rows(),
         (true, false) => console::sample_rows(),
         // the tab names no locale, so the detailed specimen shows no
         // locale's own lines

@@ -650,6 +650,7 @@ impl Tab<Shared, Action, Command> for Effects {
             )
         });
         Some(Previewed {
+            article: Default::default(),
             font: font(shared, shared.machine.head.as_deref()),
             shows: Shows::Effect(effect),
             in_document: None,

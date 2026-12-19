@@ -54,6 +54,13 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Acted<Command
         go_to(tab, shared, *at);
         return Acted::elsewhere(Vec::new());
     }
+    if matches!(action.row, "s.view.fonts.sample" | "s.layer.font-card") {
+        if tab.previewed_font(shared).is_some() {
+            tab.picture = false;
+            tab.alternate = !tab.alternate;
+        }
+        return Acted::elsewhere(Vec::new());
+    }
     let out = match &tab.open {
         Open::Detail { .. } => Acted::elsewhere(in_detail(tab, shared, &action)),
         Open::Adding(_) => Acted::elsewhere(crate::add::update(tab, shared, &action)),
@@ -331,6 +338,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
             Vec::new()
         }
         Sel::Filter => {
+            tab.alternate = false;
             if tab.filter == Filter::All {
                 tab.filter = Filter::Text;
                 tab.sel = Sel::Files;
@@ -343,12 +351,14 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
             Vec::new()
         }
         Sel::Files => {
+            tab.alternate = false;
             tab.filter = Filter::All;
             tab.sel = Sel::Filter;
             tab.top = 0;
             Vec::new()
         }
         Sel::Group(group) => {
+            tab.alternate = false;
             tab.group = if group.open(tab.group) {
                 group.parent()
             } else {

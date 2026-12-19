@@ -88,6 +88,7 @@ impl Tab<Shared, Action, Command> for Previewing {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some((*self.font.borrow()).to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
@@ -629,6 +630,7 @@ impl Tab<Shared, Action, Command> for Placing {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
+            article: Default::default(),
             font: Some("vtium-builtin".to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,

@@ -62,6 +62,22 @@ pub fn filter_name(group: Filter) -> &'static str {
     }
 }
 
+/// Unicode script names join words with underscores.
+pub fn group_name(group: Filter) -> String {
+    filter_name(group).replace('_', " ")
+}
+
+/// The sample title also tells the person what s will show.
+pub fn matched_title(writing: Option<Filter>, feature: Option<Filter>) -> String {
+    let name = writing
+        .into_iter()
+        .chain(feature)
+        .map(group_name)
+        .collect::<Vec<_>>()
+        .join(" · ");
+    format!("{name}  [s] Terminal")
+}
+
 /// The header of the file tree or the default family list.
 pub fn show(filter: Filter) -> &'static str {
     if filter == Filter::All {
@@ -107,7 +123,7 @@ pub fn switch(filter: Filter, mode: Organization) -> &'static str {
 
 /// A group heading and its count of visible families.
 pub fn group_label(group: Filter, count: usize) -> String {
-    let name = filter_name(group);
+    let name = group_name(group);
     format!("{name} ({count})")
 }
 
@@ -629,7 +645,7 @@ pub const NONE_MATCH_HINT: &str = "[Backspace] edits the pattern. [Esc] clears i
 pub const PICTURE: &str = "picture of the console";
 
 /// The picture's title while it shows the font's sample characters.
-pub const SAMPLE: &str = "sample characters";
+pub const SAMPLE: &str = "Terminal  [s] Specialty";
 
 /// The last sample card's bottom border, where the font covers more
 /// scripts than the cards beside the sample characters show: how many

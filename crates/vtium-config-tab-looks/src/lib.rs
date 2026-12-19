@@ -191,6 +191,7 @@ pub struct Looks {
     /// The first row of the list shown.
     offset: usize,
     picture: bool,
+    test_card: bool,
     open: Open,
     /// The shell's `?` search over the list, which keeps only its matches
     /// in the list while it is open or its filter is kept.
@@ -249,6 +250,7 @@ impl Looks {
             started: Cell::new(false),
             offset: 0,
             picture: false,
+            test_card: false,
             open: Open::Nothing,
             filter: None,
             seen: Cell::new(Rect::default()),
@@ -429,6 +431,9 @@ impl Tab<Shared, Action, Command> for Looks {
             rows.retain(|r| r.id != "e.layer.look");
         }
         let highlighted = self.highlighted(shared);
+        if !matches!(highlighted, Some(Item::Look(_))) {
+            rows.retain(|r| r.id != "s.view.looks");
+        }
         if matches!(highlighted, Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
         }
@@ -736,6 +741,7 @@ impl Tab<Shared, Action, Command> for Looks {
         if let Some(Item::Pointer(at)) = self.highlighted(shared) {
             let theme = &shared.found.pointers.get(at)?.path;
             return Some(Previewed {
+                article: Default::default(),
                 font: None,
                 shows: Shows::Pointers { theme },
                 in_document: None,
@@ -774,6 +780,11 @@ impl Tab<Shared, Action, Command> for Looks {
             }
         };
         Some(Previewed {
+            article: if self.test_card && !self.picture && look.is_some() {
+                vtium_config_core::preview::Article::Test
+            } else {
+                Default::default()
+            },
             font,
             shows,
             in_document,
@@ -835,6 +846,7 @@ fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Preview
         _ => sample_font(shared, card::font_set(shared, &look)),
     };
     Some(Previewed {
+        article: Default::default(),
         in_document,
         font,
         shows: Shows::Size {

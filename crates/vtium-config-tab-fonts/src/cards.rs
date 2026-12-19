@@ -27,6 +27,7 @@ use ratatui_core::layout::Rect;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::preview::{Card, Place, cards};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -50,6 +51,25 @@ pub struct Cards {
     pub everyday: Rect,
     pub cards: Vec<(Rect, &'static Sample)>,
     pub more: usize,
+}
+
+/// Where no branch names a property, prefer a distinctive symbol
+/// group or an additional script. The built-in face is a bitmap.
+pub(super) fn specialty(shared: &Shared, font: &str) -> (Option<Filter>, Option<Filter>) {
+    let Some(file) = shared.found.fonts.file(Path::new(font)) else {
+        return (None, Some(Filter::Bitmap));
+    };
+    let groups = Filter::groups(file);
+    let writing = groups
+        .iter()
+        .copied()
+        .find(|g| matches!(g,Filter::Script(name) if *name != "Latin") || *g == Filter::Other);
+    let feature = groups
+        .iter()
+        .copied()
+        .find(|g| matches!(g, Filter::Group(_) | Filter::Legacy))
+        .or_else(|| groups.first().copied());
+    (writing, feature.or(Some(Filter::Other)))
 }
 
 /// The sentences of the scripts the font at `font`, a file's path, covers

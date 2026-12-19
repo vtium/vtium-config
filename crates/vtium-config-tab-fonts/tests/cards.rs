@@ -279,3 +279,63 @@ fn where_no_picture_shows_the_braille_card_shows_its_sentence_and_patterns() {
     let got: Vec<&str> = inside.iter().map(|r| r.trim_end()).collect();
     assert_eq!(got, want, "{rows:#?}");
 }
+
+#[test]
+fn greek_in_either_order_previews_the_same_letters_and_switches_to_terminal_text() {
+    use common::{act, repeat};
+    use vtium_config_core::preview::{Facts, Pictures};
+    use vtium_config_core::ui::Effect;
+    use vtium_config_tab_fonts::list::Sel;
+    let mut shared = covering(&["Latin", "Greek"]);
+    shared.console.live = Live::On;
+    shared.console.graphics = true;
+    let facts = Facts {
+        grid: (100, 30),
+        cell_px: Some((10, 20)),
+        display: Some((1920, 1080)),
+        dpi: 96,
+        locale: String::new(),
+        color: true,
+        text_area: None,
+        head: None,
+    };
+    let sample = |tab: &Fonts| {
+        let shown = tab.preview(&shared).expect("a preview");
+        let answer =
+            Pictures::default().ask(&shown.on(&shared, &facts), shown.place.expect("room"));
+        let [Effect::Specimen { extra, .. }] = answer.effects.as_slice() else {
+            panic!("expected a font sample")
+        };
+        extra.clone()
+    };
+    let mut samples = Vec::new();
+    for (mode, path) in [(2, ["Outline", "Greek"]), (3, ["Greek", "Outline"])] {
+        let mut tab = Fonts::new(true);
+        screen(&tab, &shared, 100, 30, true);
+        repeat(&mut tab, &shared, "enter.view.fonts", mode);
+        for heading in path {
+            for _ in 0..40 {
+                act(&mut tab, &shared, "down.view");
+                if matches!(tab.sel(), Sel::Group(g) if words::filter_name(g.heading()) == heading)
+                {
+                    break;
+                }
+            }
+            assert!(
+                matches!(tab.sel(), Sel::Group(g) if words::filter_name(g.heading()) == heading),
+                "{heading}"
+            );
+            act(&mut tab, &shared, "enter.view.fonts");
+        }
+        act(&mut tab, &shared, "down.view");
+        let matched = sample(&tab);
+        assert!(matched.contains('Ω') && matched.contains('ς'), "{matched}");
+        act(&mut tab, &shared, "s.view.fonts.sample");
+        assert!(!sample(&tab).contains('Ω'));
+        act(&mut tab, &shared, "enter.view.fonts");
+        act(&mut tab, &shared, "s.layer.font-card");
+        assert_eq!(sample(&tab), matched);
+        samples.push(matched);
+    }
+    assert_eq!(samples.first(), samples.last());
+}

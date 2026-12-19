@@ -158,6 +158,10 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Acted<Command> {
             return Acted::on_line(resources::space(shared, i));
         }
         (_, "u.view.looks", Some(i)) => return Acted::on_line(use_look(i)),
+        (_, "s.view.looks", Some(Item::Look(_))) => {
+            tab.test_card = tab.picture || !tab.test_card;
+            tab.picture = false;
+        }
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }

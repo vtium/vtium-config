@@ -49,7 +49,7 @@ impl Organization {
         }
     }
 
-    fn scripts_first(self) -> bool {
+    pub(super) fn scripts_first(self) -> bool {
         matches!(self, Self::Script | Self::ScriptFamily)
     }
 
@@ -61,8 +61,8 @@ impl Organization {
 /// A repeated heading such as Latin belongs to its own parent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Branch {
-    root: Filter,
-    child: Option<Filter>,
+    pub(super) root: Filter,
+    pub(super) child: Option<Filter>,
 }
 
 impl Branch {
@@ -296,10 +296,15 @@ impl Organization {
         };
         let mut branch = Branch::root(root);
         if !branch.has_families(self) {
-            branch.child = Some(choose(
-                !self.scripts_first(),
-                current.and_then(|b| b.child),
-            )?);
+            let eligible = |&g: &Filter| row.matching(root, Some(g)).next().is_some();
+            branch.child = Some(current.and_then(|b| b.child).filter(eligible).or_else(|| {
+                let mut choices = memberships(row, !self.scripts_first()).filter(eligible);
+                if self.scripts_first() {
+                    choices.next()
+                } else {
+                    choices.min_by_key(|&g| script_order(g))
+                }
+            })?);
         }
         Some(branch)
     }
@@ -317,6 +322,9 @@ fn grouped(
     let mut counts = BTreeMap::new();
     for (_, row) in visible {
         for group in memberships(row, scripts) {
+            if parent.is_some_and(|p| row.matching(p, Some(group)).next().is_none()) {
+                continue;
+            }
             *counts.entry(group).or_default() += 1;
         }
     }
@@ -337,7 +345,7 @@ fn grouped(
             let matches = visible
                 .iter()
                 .copied()
-                .filter(|(_, r)| r.groups.contains(&group));
+                .filter(|(_, r)| r.matching(group, parent).next().is_some());
             if branch.has_families(opened.mode) {
                 rows.extend(matches.map(|(r, _)| Line::Text(r)));
             } else {

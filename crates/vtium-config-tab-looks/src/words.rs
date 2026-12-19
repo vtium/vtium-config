@@ -435,7 +435,9 @@ pub const SAMPLE_TITLE: &str = "drawn in the console's current font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.
-pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+pub const LOOK_PICTURE_TITLE: &str = "drawn with this look  [s] Test card";
+/// On the test card, the key to return to the shell sample.
+pub const TEST_TITLE: &str = "test card  [s] Shell";
 
 /// The preview's title under a font set's facts while it holds the
 /// picture of the sample drawn with the font set.

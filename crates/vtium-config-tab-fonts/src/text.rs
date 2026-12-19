@@ -7,7 +7,7 @@
 //! References:
 //! - docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md, "The screens", the Fonts tab: one line for each family, with its state in one word.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vtium_config_core::fontpick::{Family, FontState, names};
 use vtium_config_core::found::fonts::Filter;
@@ -31,12 +31,30 @@ pub struct TextRow {
     pub regular: bool,
     /// The kinds and writing systems this family's files cover.
     pub groups: Vec<Filter>,
+    /// Memberships per file. An intersection must hold for the same
+    /// file, even in a family with bitmap and outline variants.
+    by_file: Vec<Vec<Filter>>,
     /// The positions among the list's fonts of the family's files, which
     /// the search matches.
     pub items: Vec<usize>,
 }
 
 impl TextRow {
+    /// The styles that have both properties of the chosen branch.
+    pub(super) fn matching(
+        &self,
+        root: Filter,
+        child: Option<Filter>,
+    ) -> impl Iterator<Item = usize> + '_ {
+        self.items
+            .iter()
+            .copied()
+            .zip(&self.by_file)
+            .filter_map(move |(at, groups)| {
+                (groups.contains(&root) && child.is_none_or(|g| groups.contains(&g))).then_some(at)
+            })
+    }
+
     /// A family can span several branches of the file tree.
     pub(super) fn styles(&self, known: &Known) -> String {
         let mut styles: Vec<_> = self
@@ -108,15 +126,19 @@ pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
             .and_then(|i| at_of.get(&i).copied().map(|at| (i, at)))
     };
     let mut out: Vec<TextRow> = Vec::new();
-    let mut groups = Filter::choices();
-    groups.retain(|f| !matches!(f, Filter::Text | Filter::All));
     for (family, state, regular) in names::catalog(shared, &named) {
         let placed: Vec<(usize, usize)> = family.files.iter().filter_map(|p| place(p)).collect();
-        let files = placed.iter().filter_map(|(i, _)| fonts.files().get(*i));
-        let groups: Vec<_> = groups
+        let by_file: Vec<_> = placed
             .iter()
+            .filter_map(|(i, _)| fonts.files().get(*i))
+            .map(Filter::groups)
+            .collect();
+        let groups: Vec<_> = by_file
+            .iter()
+            .flatten()
             .copied()
-            .filter(|group| files.clone().any(|f| group.keeps(f)))
+            .collect::<BTreeSet<_>>()
+            .into_iter()
             .collect();
         let Some(entry) = placed.first().and_then(|(_, at)| family_node(known, *at)) else {
             continue;
@@ -127,6 +149,7 @@ pub fn rows(known: &Known, shared: &Shared) -> Vec<TextRow> {
             monospaced: groups.contains(&Filter::Monospaced),
             regular,
             groups,
+            by_file,
             items: placed.iter().map(|(_, at)| *at).collect(),
             family,
         });

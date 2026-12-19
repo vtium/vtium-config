@@ -862,6 +862,16 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
         p.shows
     );
     assert!(p.place.is_some());
+    let sample = p.article;
+    assert!(act(&mut tab, &shared, "s.view.looks").is_empty());
+    let changed = tab.preview(&shared).expect("a test card");
+    assert_eq!(changed.article, vtium_config_core::preview::Article::Test);
+    assert_eq!(changed.font, p.font);
+    act(&mut tab, &shared, "s.view.looks");
+    assert_eq!(
+        tab.preview(&shared).expect("the shell again").article,
+        sample
+    );
     act(&mut tab, &shared, "p.view.looks");
     assert!(
         tab.preview(&shared)

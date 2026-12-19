@@ -106,7 +106,7 @@ pub fn lines(
         }
         Sel::Group(branch) => {
             let group = branch.heading();
-            let mut out = vec![vec![(words::filter_name(group).to_owned(), Role::Heading)]];
+            let mut out = vec![vec![(words::group_name(group), Role::Heading)]];
             if group == Filter::Cjk {
                 out.push(vec![(words::CJK_HINT.to_owned(), Role::Row)]);
             }

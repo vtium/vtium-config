@@ -28,6 +28,21 @@
 use vtium_script_samples::{After, Sample, Sentence};
 
 use super::Place;
+use crate::found::fonts::Filter;
+
+/// The content of the preview. Both orders of a nested font group name
+/// the same writing system and property. The look draws the test card
+/// through the same font set, palette and effect as its shell sample.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Article {
+    #[default]
+    Standard,
+    Matched {
+        writing: Option<Filter>,
+        feature: Option<Filter>,
+    },
+    Test,
+}
 
 /// The scripts the sample characters card already shows, which get no
 /// card of their own.

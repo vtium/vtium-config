@@ -265,13 +265,12 @@ impl Pictures {
                 Vec::new()
             },
             extra: if wanted.detail && console.graphics {
-                shared
+                let face = shared
                     .found
                     .fonts
                     .file(std::path::Path::new(&wanted.font))
-                    .and_then(|file| file.faces().first())
-                    .map(crate::specimen::extra_letters)
-                    .unwrap_or_default()
+                    .and_then(|file| file.faces().first());
+                crate::specimen::sample_text(wanted.article, face)
             } else {
                 String::new()
             },
@@ -449,7 +448,11 @@ impl Pictures {
                 across(PREVIEW_SCREEN.0, cell.width).min(GRID_MAX.0),
                 across(PREVIEW_SCREEN.1, cell.height).min(GRID_MAX.1),
             );
-            (PREVIEW_SCREEN, shown, console::sample_screen(shown))
+            (
+                PREVIEW_SCREEN,
+                shown,
+                console::sample_screen(shown, wanted.article),
+            )
         } else {
             (shown_on, grid, Vec::new())
         };

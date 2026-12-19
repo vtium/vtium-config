@@ -26,7 +26,6 @@ pub mod pointers;
 mod sample;
 mod shot;
 mod sources;
-mod words;
 
 use std::time::Duration;
 
@@ -36,7 +35,7 @@ pub use card::{
 pub use gpu::GlAt;
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
-pub(crate) use lines::extra_letters;
+pub(crate) use lines::sample_text;
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
 pub use sample::{
     Sample, Summary, detail, draw, drawn_cell, font_sample, own_cell, sample, screen,

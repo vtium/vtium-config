@@ -519,6 +519,31 @@ pub const SAMPLE_PLAIN: &str = " beside plain text.";
 /// The sample screen's line of accented letters.
 pub const SAMPLE_ACCENTS: &str = "Accents: café, naïve, Ångström, Straße, žluťoučký";
 
+/// The rows of the test card in Looks. Labels line up at column 13.
+pub const REGULAR: &str = "Regular     ";
+/// The bold row on the test card.
+pub const BOLD: &str = "Bold        ";
+/// The italic row on the test card.
+pub const ITALIC: &str = "Italic      ";
+/// The bold italic row on the test card.
+pub const BOLD_ITALIC: &str = "Bold italic ";
+/// The letters to compare in each style.
+pub const TEST_TEXT: &str = "Aa Gg 0O 1Il  café  Σσς  Жж";
+/// The shell command on the test card.
+pub const TERMINAL: &str = "Terminal    ";
+/// The icons from Nerd Fonts.
+pub const ICONS: &str = "Icons       ";
+/// The separators in a shell prompt.
+pub const SEPARATORS: &str = "Powerline   ";
+/// The emoji sample on the test card.
+pub const EMOJI: &str = "Emoji       ";
+/// The block characters for legacy computing.
+pub const LEGACY: &str = "Legacy      ";
+/// The sample alphabets on the test card in Looks.
+pub const TEST_SCRIPTS: [&str; 9] = [
+    "Latin", "Greek", "Cyrillic", "CJK", "Braille", "Armenian", "Georgian", "Arabic", "Hebrew",
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -18,7 +18,7 @@
 use vtium_config_widgets::canvas::{self, Row, put, span};
 use vtium_config_widgets::color::{Color, Style};
 
-use super::{Place, Preview, words};
+use super::{Article, Place, Preview, words};
 
 /// The sample content of the Looks and Effects tabs' preview, one line a
 /// row, each run of text with its style: a shell prompt, a short listing,
@@ -90,18 +90,76 @@ pub fn sample_rows() -> Vec<Row> {
     ]
 }
 
+/// The same short samples as Fonts, together on one screen so the
+/// look's own fallback fonts, styles and palette appear side by side.
+///
+/// References:
+/// - ADR-1517 D5: the visual review's font and language tests.
+pub fn test_rows() -> Vec<Row> {
+    use vtium_script_samples::{Attribute, alphabet, attribute, terminal};
+    let mut rows = Vec::new();
+    let weight = |bold, italic| Style {
+        bold,
+        italic,
+        ..Style::PLAIN
+    };
+    for (style, label) in [
+        (Style::PLAIN, words::REGULAR),
+        (weight(true, false), words::BOLD),
+        (weight(false, true), words::ITALIC),
+        (weight(true, true), words::BOLD_ITALIC),
+    ] {
+        rows.push(vec![
+            span(label, Style::text(Color::BrightCyan)),
+            span(words::TEST_TEXT, style),
+        ]);
+    }
+    rows.push(Vec::new());
+    for &line in attribute(Attribute::BoxDrawing).iter().take(3) {
+        rows.push(vec![span(line, Style::text(Color::BrightGreen))]);
+    }
+    for (title, lines) in [
+        (words::TERMINAL, terminal()),
+        (words::ICONS, attribute(Attribute::NerdFonts)),
+        (words::SEPARATORS, attribute(Attribute::Powerline)),
+        (words::EMOJI, attribute(Attribute::ColorEmoji)),
+        (words::LEGACY, attribute(Attribute::Legacy)),
+    ] {
+        if let Some(&line) = lines.first() {
+            rows.push(vec![
+                span(title, Style::text(Color::Yellow)),
+                span(line, Style::PLAIN),
+            ]);
+        }
+    }
+    rows.push(Vec::new());
+    for script in words::TEST_SCRIPTS {
+        if let Some(&line) = alphabet(script).first() {
+            rows.push(vec![
+                span(format!("{script:<12}"), Style::text(Color::BrightCyan)),
+                span(line, Style::PLAIN),
+            ]);
+        }
+    }
+    rows
+}
+
 /// The sample screen laid out at `grid`, columns by rows, its content from
 /// the top left: each row holds `cols` characters, the sample's text cut
 /// at the right edge, then blanks.
-pub fn sample_screen((cols, rows): (usize, usize)) -> Vec<Row> {
-    let lines = sample_rows();
+pub fn sample_screen((cols, rows): (usize, usize), article: Article) -> Vec<Row> {
+    let lines = if article == Article::Test {
+        test_rows()
+    } else {
+        sample_rows()
+    };
     (0..rows)
         .map(|y| {
             let mut row: Row = Vec::new();
             put(&mut row, 0, &" ".repeat(cols), Style::PLAIN);
             let mut x = 0usize;
             for s in lines.get(y).into_iter().flatten() {
-                let shown: String = s.text.chars().take(cols.saturating_sub(x)).collect();
+                let shown = canvas::fit(&s.text, cols.saturating_sub(x));
                 x = put(&mut row, x, &shown, s.style);
             }
             row
