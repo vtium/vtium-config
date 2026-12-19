@@ -213,8 +213,9 @@ mod tests {
         let v = Values::of(&keys::GLYPH_SOURCE, "glyph-source = auto\n").ok_or("a choice")?;
         let texts: Vec<String> = (0..v.count()).map(|c| v.text(c).into_owned()).collect();
         let unset = words::default_choice(words::UNSET);
-        assert_eq!(texts, [unset.as_str(), "font", "sprites", "auto"]);
-        assert_eq!(v.current(), Some(3));
+        assert_eq!(texts, [unset.as_str(), "font", "sprites", "none", "auto"]);
+        assert_eq!(v.current(), Some(4));
+        assert_eq!(v.keep(3), Pick::Set(Some("none".to_owned())));
         assert_eq!(v.keep(0), Pick::Set(None));
         Ok(())
     }

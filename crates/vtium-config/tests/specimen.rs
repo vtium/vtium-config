@@ -178,7 +178,11 @@ fn the_style_card_draws_the_assigned_bold_face() {
         return;
     }
     let path = std::env::temp_dir().join(format!("vtium-bold-{}.ttf", std::process::id()));
-    std::fs::write(&path, vtium_testfont::ttf::test_mono().build()).expect("bold face");
+    let mut bold = vtium_testfont::ttf::test_mono();
+    // Only the bold strike maps this character. The regular row never asks for it.
+    bold.cmap.push((0xe123, 2));
+    bold.cmap.sort_unstable();
+    std::fs::write(&path, bold.build()).expect("bold face");
     let mut shot = screen_shot(
         "t",
         vtium_config_core::preview::Cell {
@@ -191,6 +195,7 @@ fn the_style_card_draws_the_assigned_bold_face() {
     for row in &mut shot.screen {
         row[0].text = "A".to_owned();
     }
+    shot.screen[1][0].text = "\u{e123}".to_owned();
     shot.screen[1][0].style.bold = true;
     let regular = "source=builtin:unscii-8\n";
     let styled = format!("{regular}source=outline:{}\nstyle=bold\n", path.display());
@@ -203,6 +208,35 @@ fn the_style_card_draws_the_assigned_bold_face() {
     let half = synthetic.rgba.len() / 2;
     assert_eq!(&synthetic.rgba[..half], &assigned.rgba[..half]);
     assert!(synthetic.rgba[half..] != assigned.rgba[half..]);
+}
+
+/// A draft changes just the group it names, as on the console (ADR-1200 D1).
+#[test]
+fn the_card_obeys_the_sets_drawing_choice() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let mut shot = screen_shot(
+        "t",
+        vtium_config_core::preview::Cell {
+            width: 8,
+            height: 16,
+        },
+        16,
+    );
+    shot.screen.truncate(2);
+    shot.screen[0][0].text = "█".into();
+    shot.screen[1][0].text = "─".into();
+    let tools = tools(PathBuf::new(), PathBuf::new(), 0);
+    shot.draft = Some("source=builtin:unscii-8\nglyph-source=sprites\n".into());
+    let sprites = painted(&tools, &shot).expect("sprites");
+    shot.draft =
+        Some("source=builtin:unscii-8\nglyph-source=sprites\nglyph-source-box=none\n".into());
+    let missing = painted(&tools, &shot).expect("missing");
+    let half = sprites.rgba.len() / 2;
+    assert_eq!(&sprites.rgba[..half], &missing.rgba[..half]);
+    assert!(sprites.rgba[half..] != missing.rgba[half..]);
 }
 
 /// A shot of a 640×480 display in `font` at 16 pixels, whose cell is
@@ -223,6 +257,7 @@ fn screen_shot(
         raw: false,
     }];
     vtium_config::specimen::Shot {
+        drawing: Default::default(),
         draft: None,
         font: font.to_owned(),
         height: 16,

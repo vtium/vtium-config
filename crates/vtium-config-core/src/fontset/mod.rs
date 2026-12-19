@@ -60,11 +60,10 @@ impl SetRole {
 
 /// A drawing source as the console's key table spells it.
 pub fn drawing_value(value: &str) -> Option<&'static str> {
-    use vtium_settings::keys::{GLYPH_SOURCE, Kind};
-    let Kind::Choice(values) = GLYPH_SOURCE.kind else {
-        return None;
-    };
-    values.iter().copied().find(|&v| v == value.trim())
+    vtium_settings::keys::GLYPH_SOURCES
+        .iter()
+        .copied()
+        .find(|&v| v == value.trim())
 }
 
 /// A range's setting in vtium.conf takes precedence over the setting

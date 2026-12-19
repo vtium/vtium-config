@@ -29,9 +29,7 @@ mod sources;
 
 use std::time::Duration;
 
-pub use card::{
-    CardAsk, Laid, LaidCell, asks, braille_source, draw_laid, frit_braille_source, lay_out_card,
-};
+pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card};
 pub use gpu::GlAt;
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};

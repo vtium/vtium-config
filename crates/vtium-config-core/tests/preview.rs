@@ -131,6 +131,7 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
             assert_eq!(
                 shot,
                 Shot {
+                    drawing: Default::default(),
                     draft: None,
                     font: font.to_owned(),
                     height: 16,

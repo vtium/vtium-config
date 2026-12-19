@@ -389,17 +389,6 @@ pub fn format(format: Format) -> &'static str {
     }
 }
 
-/// A face's kind: drawn with outlines or bitmaps, and its spacing.
-pub fn drawn(outline: bool, monospaced: bool) -> String {
-    let drawn = if outline { "outline" } else { "bitmap" };
-    let spacing = if monospaced {
-        "monospaced"
-    } else {
-        "proportional"
-    };
-    format!("{drawn}, {spacing}")
-}
-
 /// The scripts a face covers, or that it covers none in full.
 pub fn covers(scripts: &[&str]) -> String {
     if scripts.is_empty() {

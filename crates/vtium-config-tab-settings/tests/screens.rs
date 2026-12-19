@@ -137,7 +137,8 @@ fn a_key_s_values_open_in_the_list_box_under_its_line() {
             &words::default_choice(words::UNSET),
             "sprites",
             "auto",
-            "glyph-source: who draws",
+            "none",
+            "glyph-source: how to draw",
         ],
         |tab, shared, w, h| {
             go_to_key(tab, shared, "glyph-source", w, h);

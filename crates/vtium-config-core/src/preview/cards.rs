@@ -17,7 +17,7 @@
 //! that fits still shows. The Braille card fills the rows its sentence
 //! leaves with patterns drawn in braille cells ([`card_lines`]). Its
 //! picture takes each braille cell from where the open document has the
-//! console take Braille ([`crate::specimen::braille_source`]).
+//! console take Braille ([`vtium_settings::glyph::Drawing`]).
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, and their sentences.

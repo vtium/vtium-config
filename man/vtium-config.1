@@ -1594,7 +1594,7 @@ See also: copy-frit, remove-frit, look set
 .PP
 Change the fonts of a font set of your own in your draft.
 .PP
-Changes the font of each role that you name in the font set NAME, in your draft. Every other line of the font set stays as it is. \-\-text sets the text font, and \-\-bold, \-\-italic and \-\-bold\-italic set its bold, italic and bold italic faces. Each \-\-script adds a font for the scripts, in place of the set's own script fonts. \-\-symbols sets the font for symbols and icons, \-\-emoji the font for emoji, and \-\-fallback the font for the characters that no other font has. A FONT is an active font: a font family, or a font file by its path. The text font can also be vtium-builtin, the font built into vtium. An empty FONT leaves its role empty. \-\-cell and \-\-size set the character size. Each \-\-glyph\-source option chooses how to draw one range. Use sprites, font or auto, or an empty value to follow the default. edit-frit refuses a font that is not active, as the font set's form offers only active fonts: activate makes a font active. When the font set has these fonts already, edit-frit says that the font set is unchanged, and writes nothing. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
+Changes the font of each role that you name in the font set NAME, in your draft. Every other line of the font set stays as it is. \-\-text sets the text font, and \-\-bold, \-\-italic and \-\-bold\-italic set its bold, italic and bold italic faces. Each \-\-script adds a font for the scripts, in place of the set's own script fonts. \-\-symbols sets the font for symbols and icons, \-\-emoji the font for emoji, and \-\-fallback the font for the characters that no other font has. A FONT is an active font: a font family, or a font file by its path. The text font can also be vtium-builtin, the font built into vtium. An empty FONT leaves its role empty. \-\-cell and \-\-size set the character size. Each \-\-glyph\-source option chooses how to draw one range. Use sprites, font, auto or none. The choice none shows the missing character marker. An empty value restores the default. edit-frit refuses a font that is not active, as the font set's form offers only active fonts: activate makes a font active. When the font set has these fonts already, edit-frit says that the font set is unchanged, and writes nothing. edit-frit does not change a font set that ships with vtium: copy-frit makes a copy of your own first. The Looks tab's [e] on a font set opens the same change in the font set's form.
 .TP
 \fINAME\fR
 the font set's name
@@ -1624,22 +1624,22 @@ set the font for emoji
 set the font for the characters that no other font of the set has
 .TP
 \fB\-\-glyph\-source\-box\fR \fISOURCE\fR
-choose sprites, font or auto for box drawing. An empty value restores the default
+choose sprites, font, auto or none for box drawing. An empty value restores the default
 .TP
 \fB\-\-glyph\-source\-block\fR \fISOURCE\fR
-choose sprites, font or auto for block elements. An empty value restores the default
+choose sprites, font, auto or none for block elements. An empty value restores the default
 .TP
 \fB\-\-glyph\-source\-braille\fR \fISOURCE\fR
-choose sprites, font or auto for braille. An empty value restores the default
+choose sprites, font, auto or none for braille. An empty value restores the default
 .TP
 \fB\-\-glyph\-source\-sextants\fR \fISOURCE\fR
-choose sprites, font or auto for sextants. An empty value restores the default
+choose sprites, font, auto or none for sextants. An empty value restores the default
 .TP
 \fB\-\-glyph\-source\-octants\fR \fISOURCE\fR
-choose sprites, font or auto for octants. An empty value restores the default
+choose sprites, font, auto or none for octants. An empty value restores the default
 .TP
 \fB\-\-glyph\-source\-legacy\fR \fISOURCE\fR
-choose sprites, font or auto for legacy computing. An empty value restores the default
+choose sprites, font, auto or none for legacy computing. An empty value restores the default
 .TP
 \fB\-\-cell\fR \fIWxH\fR
 set the font set's character cell, in pixels

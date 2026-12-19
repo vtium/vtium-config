@@ -22,7 +22,7 @@
 //! The Braille card shows its sentence, then fills the rows left with
 //! patterns drawn in braille cells, a curve, bars and a gradient, which
 //! the card draws as it draws the sentence. Each braille cell comes from
-//! where the console takes Braille from ([`braille_source`]): the font's
+//! where the console takes Braille from ([`vtium_settings::glyph::Drawing`]): the font's
 //! own glyph with `font`, vtium's own drawn dots with `sprites`, and with
 //! `auto` the font's glyph where a face holds one and vtium's dots where
 //! none does.
@@ -44,7 +44,6 @@ use vtium_font::sprite::{self, Range};
 use vtium_font::{CLUSTER_SCALARS_MAX, Cell, Face, Source, Style};
 use vtium_render::joined::{self, Span};
 use vtium_script_samples::{After, Sentence};
-use vtium_settings::keys::{GLYPH_SOURCE, GLYPH_SOURCE_BRAILLE};
 use vtium_term::{Age, ClusterWidth, Glyph, Palette, Terminal, Width};
 
 use super::draw::{INK, MARK, PAPER, origin, outline, over};
@@ -54,7 +53,7 @@ use super::{Origin, PICTURE_MAX, Picture};
 /// the most pixels its picture takes, across and down, the console's
 /// `cluster-width` rule, which sets the cells a cluster with a spacing
 /// mark takes, and where the configuration has the console take Braille
-/// from ([`braille_source`]), `None` where it leaves that to the font.
+/// from ([`vtium_settings::glyph::Drawing`]), `None` where it leaves that to the font.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardAsk {
     pub sentences: &'static [Sentence],
@@ -62,37 +61,6 @@ pub struct CardAsk {
     pub max: (u32, u32),
     pub cluster_width: ClusterWidth,
     pub braille: Option<Source>,
-}
-
-/// A source's name as the configuration and a font set write it.
-fn source(text: &str) -> Option<Source> {
-    match text.trim() {
-        "font" => Some(Source::Font),
-        "sprites" => Some(Source::Sprites),
-        "auto" => Some(Source::Auto),
-        _ => None,
-    }
-}
-
-/// Where the vtium.conf `conf` has the console take Braille from, by its
-/// top level: `glyph-source-braille`, else `glyph-source`; `None` where
-/// neither names a source, which leaves it to the font set.
-pub fn braille_source(conf: &str) -> Option<Source> {
-    crate::fontset::drawing_override(conf, GLYPH_SOURCE_BRAILLE.name).and_then(source)
-}
-
-/// Where the font set of `text` has the console take Braille from: its
-/// last `glyph-source-braille=` line, else its last `glyph-source=` line;
-/// `None` where neither names a source, which leaves it to the built-in
-/// font's own policy.
-pub fn frit_braille_source(text: &str) -> Option<Source> {
-    let last = |key: &str| {
-        text.split('\n').rev().find_map(|line| {
-            let (k, v) = line.split('#').next()?.split_once('=')?;
-            (k.trim() == key).then(|| source(v)).flatten()
-        })
-    };
-    last(GLYPH_SOURCE_BRAILLE.name).or_else(|| last(GLYPH_SOURCE.name))
 }
 
 /// A sentence laid out in a font's cell: the columns and rows it takes,
@@ -346,13 +314,13 @@ pub(super) fn draw_card(
         let Some(&first) = letters.first() else {
             continue;
         };
-        let from = origin(faces, own, first);
-        let dots = Range::of(first) == Some(Range::Braille)
-            && match braille {
-                Source::Sprites => true,
-                Source::Font => false,
-                Source::Auto => from == Origin::Missing,
-            };
+        let mut from = origin(faces, own, first);
+        let group = Range::of(first) == Some(Range::Braille);
+        if group && braille == Source::None {
+            from = Origin::Missing;
+        }
+        let dots = group
+            && (braille == Source::Sprites || braille == Source::Auto && from == Origin::Missing);
         if dots {
             if let Some(glyph) =
                 sprite::draw(first, span.0, span.1, sprite::light_line(cell.height))
@@ -562,6 +530,8 @@ mod tests {
     // glyph-source-braille, else glyph-source; a look's section does not
     #[test]
     fn the_configuration_names_braille_s_source_at_its_top_level() {
+        let braille_source =
+            |text: &str| vtium_settings::glyph::Drawing::from_conf(text).source(Range::Braille);
         assert_eq!(braille_source(""), None);
         assert_eq!(braille_source("glyph-source = font\n"), Some(Source::Font));
         assert_eq!(
@@ -583,6 +553,8 @@ mod tests {
     // own line over glyph-source=, as the console reads them
     #[test]
     fn a_font_set_names_braille_s_source_by_its_lines() {
+        let frit_braille_source =
+            |text: &str| vtium_settings::glyph::Drawing::from_frit(text).source(Range::Braille);
         assert_eq!(frit_braille_source("source=builtin:unifont\n"), None);
         assert_eq!(
             frit_braille_source("glyph-source-braille=font\nglyph-source=sprites\n"),

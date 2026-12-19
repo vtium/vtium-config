@@ -52,9 +52,8 @@ pub struct Asked {
     /// A font file's description may arrive after the first picture.
     /// Ask again when it adds characters to the sample.
     pub extra: String,
-    /// Where the open document has the console take Braille from, which
-    /// the Braille card draws by, so a change to it asks again.
-    pub braille: Option<vtium_font::Source>,
+    /// A change to the drawing choices needs a fresh picture.
+    pub drawing: vtium_settings::glyph::Drawing,
     /// The Looks list and a look's card show the same sample in different
     /// boxes. A move or a resize needs a new picture.
     pub place: Place,
@@ -334,7 +333,7 @@ impl Pictures {
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
             graphics: console.graphics,
-            braille: crate::specimen::braille_source(shared.document().text()),
+            drawing: vtium_settings::glyph::Drawing::from_conf(shared.document().text()),
             place,
         });
         let moved = self
@@ -398,7 +397,7 @@ impl Pictures {
                     after: c.after,
                     max: c.place.max(preview.facts.cell_px),
                     cluster_width: shared.cluster_width(),
-                    braille: asked.braille,
+                    braille: asked.drawing.source(vtium_font::sprite::Range::Braille),
                 })
                 .collect();
             Effect::Specimen {
@@ -452,7 +451,7 @@ impl Pictures {
             return Answer::default();
         }
         match cell {
-            Ok(cell) => self.picture_of(preview, place, wanted, height, cell),
+            Ok(cell) => self.picture_of(preview, place, wanted, asked.drawing, height, cell),
             Err(why) => {
                 self.drawing = false;
                 self.caption = None;
@@ -473,6 +472,7 @@ impl Pictures {
         preview: &Preview<'_>,
         place: Place,
         wanted: Wanted,
+        drawing: vtium_settings::glyph::Drawing,
         height: u32,
         (strike, face_height): (Cell, u32),
     ) -> Answer {
@@ -521,6 +521,7 @@ impl Pictures {
             (shown_on, grid, Vec::new())
         };
         let shot = Shot {
+            drawing,
             font: wanted.font,
             draft: wanted.draft,
             height,

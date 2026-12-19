@@ -322,7 +322,7 @@ The store's `package=` is an unknown key. `compress=` chose how a stored set was
 
 `size=`, given once, is an outline frit's starting size in points, from 6 to 96. A zoom steps from that size. The console reads `size=`, and converts it at the display's density (`crates/vtium/README.md`). The helper draws at the cell that each request names.
 
-`glyph-source=`, and `glyph-source-box=`, `-block=`, `-braille=`, `-sextants=`, `-octants=` and `-legacy=`, take `font`, `sprites` or `auto`. These are the configuration's names and values, and each may be given once. The console reads them as the frit's sprite policy, with its configuration's keys over them.
+`glyph-source=`, and `glyph-source-box=`, `-block=`, `-braille=`, `-sextants=`, `-octants=` and `-legacy=`, take `font`, `sprites`, `auto` or `none`. With `none`, vtium shows the missing character marker for that range. These are the configuration's names and values, and each may be given once. The console reads them as the frit's sprite policy, with its configuration's keys over them.
 
 `antialias=` is `auto` or `no`. The engine reads it once ADR-1301 D6's grid is built.
 

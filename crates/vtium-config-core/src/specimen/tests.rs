@@ -99,6 +99,7 @@ fn shot(
     max: (u32, u32),
 ) -> Shot {
     Shot {
+        drawing: Default::default(),
         draft: None,
         font: "unifont".to_owned(),
         height: 16,
@@ -152,7 +153,10 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
     // a 24x40 display holds 3 by 2 cells of 8x16, and the second row's
     // text takes all 3 columns
     let p = builtin_only(cell)
-        .screen(&shot((24, 40), (3, 2), vec![row, plain("abc")], (24, 40)))
+        .screen(
+            "",
+            &shot((24, 40), (3, 2), vec![row, plain("abc")], (24, 40)),
+        )
         .expect("a picture");
     assert_eq!((p.width, p.height), (24, 32));
     // vga's green, its red, then the background past the short row
@@ -172,7 +176,7 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
         },
         raw: false,
     }]];
-    let p = builtin_only(cell).screen(&plain).expect("a picture");
+    let p = builtin_only(cell).screen("", &plain).expect("a picture");
     assert_eq!(px(&p, 4, 8), [0, 0, 0]);
 }
 
@@ -355,10 +359,10 @@ fn a_picture_of_the_console_shows_its_pixels_one_to_one_from_the_top_left() {
     };
     let sample = builtin_only(cell);
     let whole = sample
-        .screen(&sample_shot((1024, 768)))
+        .screen("", &sample_shot((1024, 768)))
         .expect("the whole screen");
     let part = sample
-        .screen(&sample_shot((100, 40)))
+        .screen("", &sample_shot((100, 40)))
         .expect("the part that fits");
     // the full block in column 3 of row 1 covers pixels 24 to 31
     // across and 16 to 31 down, in the default ink, on the console and
@@ -427,7 +431,7 @@ fn a_picture_of_the_console_is_whole_cells_of_its_content_and_grows_with_the_cel
         height: 16,
     };
     let p = builtin_only(cell)
-        .screen(&shot((1024, 768), (128, 48), three(), (440, 224)))
+        .screen("", &shot((1024, 768), (128, 48), three(), (440, 224)))
         .expect("a picture");
     assert_eq!((p.width, p.height), (40, 48));
     assert_eq!(p.rgba.len(), 40 * 48 * 4);
@@ -450,7 +454,7 @@ fn a_sample_keeps_its_palette_and_ends_at_its_last_occupied_cell() {
     assert_ne!(bg, PAPER, "the scheme's background is not the paper");
     let mut s = sample_shot((300, 100));
     s.palette = SchemeColors::of(&solarized);
-    let p = builtin_only(cell).screen(&s).expect("a picture");
+    let p = builtin_only(cell).screen("", &s).expect("a picture");
     assert_eq!((p.width, p.height), (152, 64));
     let fg = solarized.fg();
     // the full block in column 3 of row 1 is in the scheme's foreground
@@ -473,7 +477,8 @@ fn a_preview_area_smaller_than_one_line_of_text_has_no_picture() {
         height: 16,
     };
     let sample = builtin_only(cell);
-    let screen = |max: (u32, u32)| sample.screen(&shot((1024, 768), (1, 1), vec![plain("A")], max));
+    let screen =
+        |max: (u32, u32)| sample.screen("", &shot((1024, 768), (1, 1), vec![plain("A")], max));
     for max in [(440, 15), (7, 224), (0, 0)] {
         assert_eq!(
             screen(max),
@@ -1109,7 +1114,7 @@ fn a_look_renders_each_style_of_the_same_letter() {
             line
         });
     let shot = shot((8, 64), (1, 4), rows.to_vec(), (8, 64));
-    let image = builtin_only(shot.cell).screen(&shot).expect("preview");
+    let image = builtin_only(shot.cell).screen("", &shot).expect("preview");
     let styles = image
         .rgba
         .as_chunks::<{ 8 * 16 * 4 }>()
@@ -1124,7 +1129,7 @@ fn the_look_leaves_two_cells_for_an_emoji_or_cjk_character() {
     for text in ["😀█", "漢█"] {
         let shot = shot((32, 16), (4, 1), vec![plain(text)], (32, 16));
         let sample = builtin_only(shot.cell);
-        let image = sample.screen(&shot).expect("preview");
+        let image = sample.screen("", &shot).expect("preview");
         assert_eq!(image.width, 24);
         assert_ne!(px(&image, 20, 8), [0, 0, 0]);
     }

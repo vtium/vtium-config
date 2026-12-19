@@ -31,6 +31,8 @@ pub struct Shot {
     pub font: String,
     /// The set's text before Save, where the document changes it.
     pub draft: Option<std::sync::Arc<str>>,
+    /// The console settings that override this set's drawing choices.
+    pub drawing: vtium_settings::glyph::Drawing,
     /// The pixel height the font is asked for.
     pub height: u32,
     /// The helper's native cell and the height its faces draw at.

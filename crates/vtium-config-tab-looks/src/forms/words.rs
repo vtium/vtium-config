@@ -168,7 +168,7 @@ pub const PROPORTIONAL: &str = "Proportional: text in this font may look uneven.
 pub const SYNTHETIC: &str = "Synthetic (from regular)";
 
 /// A character group with no font of its own.
-pub const OTHER_FONTS: &str = "Other fonts in this set";
+pub const NO_EXTRA_FONT: &str = "No extra font";
 
 /// The required text font before the person chooses one.
 pub const CHOOSE_TEXT: &str = "Choose a font";
@@ -239,7 +239,7 @@ pub fn added(name: &str) -> String {
 /// is and what each role holds. An empty line is a blank line between
 /// paragraphs.
 pub const ABOUT_FONT_SETS: [&str; 12] = [
-    "A font set can mix bitmap and outline fonts. Later fonts add the characters that earlier fonts lack.",
+    "A font set can mix bitmap and outline fonts. Later fonts add the characters that earlier fonts lack. No extra font leaves that job to the fonts already in the set.",
     "",
     "Regular: the main text font in any writing system. The first choice fills in active styles from the same family. You can change each style separately.",
     "For a synthetic style, vtium thickens the regular letter for bold, slants it for italic and does both for bold italic. The same rule applies to letters a chosen style lacks.",
@@ -248,7 +248,7 @@ pub const ABOUT_FONT_SETS: [&str; 12] = [
     "Emoji: a font for emoji, such as a color emoji font.",
     "Fallback: the last font in the set.",
     "Box drawing: choose how vtium draws boxes. Each of the next five rows controls another range of characters.",
-    "An inherited range follows the font set. By default, vtium draws its own shapes (sprites). Auto uses sprites only for missing characters. A setting in vtium.conf takes priority.",
+    "An inherited range follows the font set. By default, vtium draws its own shapes (sprites). Auto uses sprites only for missing characters. None shows the missing character marker for the whole group. A setting in vtium.conf takes priority.",
     "",
     "Each list puts active fonts suited to the role first. Other… lets you type a family or file. [Enter] on Name lets you name a new set. Save installs the set.",
 ];
@@ -413,10 +413,14 @@ pub const KEEP_EDIT: &str = "Keep the changes";
 pub const NAME_ON_EDIT: &str =
     "The form keeps the font set's name. [F2] in the list renames the font set.";
 
-/// The note beside a proportional font in the text font's list: its file,
-/// and that its text looks uneven.
-pub fn proportional_note(file: &str) -> String {
-    format!("{file} · proportional")
+/// File properties and whether any look or the top level uses this file.
+pub fn font_note(face: &vtium_font_helper::describe::Face, used: bool) -> String {
+    let kind = vtium_config_core::found::words::drawn(face.outline, face.monospaced);
+    if used {
+        format!("In use · {kind}")
+    } else {
+        kind
+    }
 }
 
 /// How the form shows a layer of the font sets' directory that an edited

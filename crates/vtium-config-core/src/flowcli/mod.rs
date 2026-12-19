@@ -90,11 +90,12 @@ impl Args {
         for option in EDIT_FRIT_LINES {
             if option.starts_with("--glyph-source-")
                 && let Some(value) = args.value(option)
-                && !matches!(value, "" | "font" | "sprites" | "auto")
+                && !value.is_empty()
+                && vtium_font::Source::parse(value).is_none()
             {
-                return Err(Fail::Usage(
-                    vtium_font_helper::words::k_takes_font_sprites_auto(option),
-                ));
+                return Err(Fail::Usage(vtium_font_helper::words::glyph_source_choices(
+                    option,
+                )));
             }
         }
         Ok(args)
@@ -2128,7 +2129,7 @@ mod tests {
     fn edit_frit_takes_a_drawing_choice_or_an_empty_value_for_each_range() {
         for (range, _) in crate::frit::GLYPH_SOURCE_RANGES {
             let key = format!("glyph-source-{range}");
-            for value in ["font", "sprites", "auto", ""] {
+            for value in ["font", "sprites", "none", "auto", ""] {
                 let words = ["desk".to_owned(), format!("--{key}"), value.to_owned()];
                 assert_eq!(
                     Args::edit_frit(&words).map(|args| args.frit_lines()),

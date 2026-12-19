@@ -413,7 +413,8 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 None => out.push(vec![(words::DESCRIBING.to_owned(), Role::Dim)]),
                 Some(Described::Font(d)) => {
                     if let Some(face) = d.faces.first() {
-                        let mut kind = words::drawn(face.outline, face.monospaced);
+                        let mut kind =
+                            vtium_config_core::found::words::drawn(face.outline, face.monospaced);
                         for g in &face.groups {
                             kind.push_str(", ");
                             kind.push_str(g.name());

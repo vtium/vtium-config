@@ -125,7 +125,7 @@ impl Field {
         match self {
             Field::Text => words::CHOOSE_TEXT,
             Field::Style(_) => words::SYNTHETIC,
-            Field::Scripts | Field::Symbols | Field::Emoji => words::OTHER_FONTS,
+            Field::Scripts | Field::Symbols | Field::Emoji => words::NO_EXTRA_FONT,
             _ => words::LEAVE_EMPTY,
         }
     }
@@ -452,6 +452,7 @@ impl NewFrit {
 /// The drawing choice shown for one range of characters.
 fn drawing_shown(value: &str) -> &'static str {
     match value {
+        "none" => words::LEAVE_EMPTY,
         "font" => words::BOX_FONT,
         "auto" => words::BOX_AUTO,
         _ => words::BOX_OWN,
@@ -501,7 +502,8 @@ impl RoleChoices {
             .filter(|c| !c.note.is_empty())
             .map(|c| canvas::cells(&c.name))
             .max()
-            .unwrap_or(0);
+            .unwrap_or(0)
+            .min(40);
         let texts = choices
             .iter()
             .map(|c| {
@@ -569,9 +571,8 @@ fn preferred(face: &Face, field: Field) -> bool {
 }
 
 /// The same pick for a font chosen here or on the Fonts tab.
-pub(super) fn file_pick(field: Field, faces: &[Face], spelling: &str) -> Option<Pick> {
+pub(super) fn file_pick(field: Field, face: &Face, spelling: &str) -> Option<Pick> {
     // A path in a font set opens the first face of a collection.
-    let face = faces.first()?;
     if field == Field::Text && !preferred(face, field) {
         return None;
     }
@@ -600,7 +601,7 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
         .collect()
 }
 
-/// A drawing row offers the four drawing choices. Each font list
+/// A drawing row offers inheritance and the drawing sources. Each font list
 /// starts with Other… and, on an optional row, its default. The text role
 /// offers the fonts built into vtium last.
 ///
@@ -616,8 +617,13 @@ fn role_choices(shared: &Shared, field: Field, frit: &NewFrit, show_all: bool) -
         return RoleChoices::new(field, Vec::new(), frit);
     }
     if let Some(key) = field.key() {
-        let out = [None, Some("sprites"), Some("font"), Some("auto")]
-            .into_iter()
+        let out = std::iter::once(None)
+            .chain(
+                vtium_settings::keys::GLYPH_SOURCES
+                    .iter()
+                    .copied()
+                    .map(Some),
+            )
             .map(|v| {
                 choice(
                     v.map_or_else(|| frit.inherited(key), |s| drawing_shown(s).to_owned()),
@@ -644,7 +650,10 @@ fn role_choices(shared: &Shared, field: Field, frit: &NewFrit, show_all: bool) -
     }
     let mut has_hidden = false;
     for (path, faces, spelling) in &fonts {
-        let Some(pick) = file_pick(field, faces, spelling) else {
+        let Some(face) = faces.first() else {
+            continue;
+        };
+        let Some(pick) = file_pick(field, face, spelling) else {
             continue;
         };
         if !shared.documents.hidden_font_keys().is_empty()
@@ -656,12 +665,7 @@ fn role_choices(shared: &Shared, field: Field, frit: &NewFrit, show_all: bool) -
                 continue;
             }
         }
-        let note = canvas::printable(&path.display().to_string());
-        let note = if field == Field::Text && pick.proportional {
-            words::proportional_note(&note)
-        } else {
-            note
-        };
+        let note = words::font_note(face, !shared.fonts.table().users(path).is_empty());
         out.push(choice(pick.shown.clone(), note, Value::Pick(pick)));
     }
     for (path, spelling) in waiting_fonts(shared) {
@@ -1335,7 +1339,7 @@ pub fn places(
 /// and in a role's list the highlighted choice in full. Nothing while a
 /// value is typed, where F1 does nothing.
 pub fn full_text(form: &Form, shared: &Shared) -> Option<String> {
-    let mut out = words::ABOUT_FONT_SETS.join("\n");
+    let mut out = String::new();
     match &form.open {
         FormOpen::Typing { .. } => return None,
         FormOpen::List {
@@ -1345,7 +1349,6 @@ pub fn full_text(form: &Form, shared: &Shared) -> Option<String> {
         } => {
             let c = role_choices(shared, *field, &form.frit, *show_all);
             if let Some(choice) = c.choices.get(list.highlight()) {
-                out.push_str("\n\n");
                 out.push_str(words::THIS_CHOICE);
                 out.push_str("\n  ");
                 out.push_str(&choice.name);
@@ -1363,13 +1366,13 @@ pub fn full_text(form: &Form, shared: &Shared) -> Option<String> {
         }
         FormOpen::Nothing => {
             if let Some(field) = form.field() {
-                out.push_str(&format!(
-                    "\n\n{}: {}",
-                    field.label(),
-                    form.frit.shown(field)
-                ));
+                out.push_str(&format!("{}: {}", field.label(), form.frit.shown(field)));
             }
         }
     }
+    if !out.is_empty() {
+        out.push_str("\n\n");
+    }
+    out.push_str(&words::ABOUT_FONT_SETS.join("\n"));
     Some(out)
 }
