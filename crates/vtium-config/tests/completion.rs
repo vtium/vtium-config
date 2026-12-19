@@ -39,10 +39,10 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 /// How long a test waits for a screen or a process before it fails.
 const BOUND: Duration = Duration::from_secs(60);
 
-/// The pty's grid, roomy enough for the root's commands with their
-/// summaries, one a row, as zsh lists them.
+/// Leave room for one row per root command and its summary. Fish 3.7
+/// uses only half the rows for the first page of completions.
 const COLS: u16 = 160;
-const ROWS: u16 = 60;
+const ROWS: u16 = 96;
 
 /// The prompt each shell is given, which the test waits for.
 const PROMPT: &str = "ready>";
