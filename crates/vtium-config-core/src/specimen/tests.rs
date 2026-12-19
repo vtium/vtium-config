@@ -135,6 +135,7 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
         Span {
             text: " ".to_owned(),
             style: Style {
+                underline: true,
                 fg: Some(Color::Black),
                 bg: Some(Color::Green),
                 ..Style::PLAIN
@@ -155,6 +156,7 @@ fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
     assert_eq!((p.width, p.height), (24, 32));
     // vga's green, its red, then the background past the short row
     assert_eq!(px(&p, 4, 8), [0, 170, 0]);
+    assert_eq!(px(&p, 4, 15), [0, 0, 0], "underline in the ink color");
     assert_eq!(px(&p, 12, 8), [170, 0, 0]);
     assert_eq!(px(&p, 20, 8), [0, 0, 0]);
     // with no color, the block is the default colors

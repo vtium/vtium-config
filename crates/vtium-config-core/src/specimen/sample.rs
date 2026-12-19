@@ -472,11 +472,18 @@ impl Sample {
         let (width, height) = shown(shot)?;
         let faces = self.faces();
         let cell = drawn_cell(shot.cell, shot.face_height);
-        let palette = shot.palette.palette();
+        let decorations = faces.first().map_or_else(
+            || vtium_font::Decorations::for_height(cell.height),
+            Face::decorations,
+        );
+        let underline = decorations.underline
+            ..decorations
+                .underline
+                .saturating_add(decorations.underline_thickness);
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are
         // the background, as is a cell the screen has no text for
-        let paper = rgb(palette.bg());
+        let paper = rgb(shot.palette.bg);
         let mut picture = Picture {
             width,
             height,
@@ -508,13 +515,12 @@ impl Sample {
             let mut col = 0usize;
             'spans: for span in line {
                 let style = span.style;
-                let pick = |c: Option<vtium_config_widgets::color::Color>,
-                            default: vtium_term::Rgb| match c {
-                    Some(c) if shot.color => rgb(palette.color(c.index())),
-                    _ => rgb(default),
+                let (fg, bg) = if shot.color {
+                    shot.palette.pair(style)
+                } else {
+                    (shot.palette.fg, shot.palette.bg)
                 };
-                let (mut ink, mut back) =
-                    (pick(style.fg, palette.fg()), pick(style.bg, palette.bg()));
+                let (mut ink, mut back) = (rgb(fg), rgb(bg));
                 if style.reverse {
                     std::mem::swap(&mut ink, &mut back);
                 }
@@ -543,7 +549,11 @@ impl Sample {
                             if px >= grid_w || py >= grid_h {
                                 continue;
                             }
-                            let color = glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back));
+                            let color = if style.underline && underline.contains(&y) {
+                                ink
+                            } else {
+                                glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back))
+                            };
                             picture.put(px, py, color);
                         }
                     }

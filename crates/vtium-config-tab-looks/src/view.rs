@@ -236,8 +236,6 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
-    } else if pictured && preview.article == preview::Article::Test {
-        words::TEST_TITLE
     } else if pictured && preview.in_document.is_some() {
         words::FONT_PICTURE_TITLE
     } else if pictured {
@@ -245,10 +243,12 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, d
     } else {
         words::SAMPLE_TITLE
     };
+    let page = (!tab.picture && matches!(tab.open, Open::Nothing) && (pictured || in_console))
+        .then(|| words::page_title(preview.article, title));
+    let title = page.as_deref().unwrap_or(title);
     let lines = match (in_console, tab.picture) {
         (false, _) => Vec::new(),
-        (true, false) if preview.article == preview::Article::Test => console::test_rows(),
-        (true, false) => console::sample_rows(),
+        (true, false) => console::article_rows(preview.article),
         // the tab names no locale, so the detailed specimen shows no
         // locale's own lines
         (true, true) => vtium_config_core::specimen::detail_lines("")
@@ -320,7 +320,7 @@ fn pointers_box(
 }
 
 /// A color scheme's box: its 16 colors, as many to a row as the box
-/// holds, and a line in its foreground on its background.
+/// holds, then the sample interface in the scheme's colors.
 pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) {
     draw::preview(buf, rect, &words::colors_title(&d.title), Vec::new(), color);
     let inside = Rect::new(
@@ -351,17 +351,17 @@ pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) 
         );
         y = y.saturating_add(1);
     }
-    if let Some(sample) = d
-        .rows
-        .iter()
-        .find(|r| matches!(r, DetailRow::Sample { .. }))
-    {
-        detail_row(sample, buf, inside.x, y.saturating_add(1), inside, color);
+    let samples = d.rows.iter().filter(|r| matches!(r, DetailRow::Sample(_)));
+    if inside.bottom().saturating_sub(y) > 2 {
+        y = y.saturating_add(1);
+    }
+    for (row, sample) in (y..inside.bottom()).zip(samples) {
+        detail_row(sample, buf, inside.x, row, inside, color);
     }
 }
 
 /// The cells one swatch takes: its number, its block and its value.
-const SWATCH_CELLS: usize = 15;
+const SWATCH_CELLS: usize = 14;
 
 /// The lines of the highlighted look's card beside the list: those that
 /// decide what the look draws.
@@ -429,7 +429,7 @@ fn side_facts(d: &Detail, buf: &mut Buffer, r: Rect, color: bool) {
     let facts: Vec<DetailRow> = d
         .rows
         .iter()
-        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample { .. }))
+        .take_while(|row| !matches!(row, DetailRow::Swatches(_) | DetailRow::Sample(_)))
         .cloned()
         .collect();
     let wrapped = wrapped_rows(&facts, usize::from(r.width));
@@ -509,21 +509,22 @@ pub(crate) fn detail_row(row: &DetailRow, buf: &mut Buffer, x: u16, y: u16, r: R
                     buf,
                     at,
                     y,
-                    &format!(" {}  ", resources::hex(*rgb)),
+                    &format!(" {} ", resources::hex(*rgb)),
                     Role::Row.style(color).cell(),
                     r,
                 );
             }
         }
-        DetailRow::Sample { fg, bg } => {
-            let style = if color {
-                ratatui_core::style::Style::default()
-                    .fg(Cell::Rgb(fg.r, fg.g, fg.b))
-                    .bg(Cell::Rgb(bg.r, bg.g, bg.b))
-            } else {
-                Role::Row.style(false).cell()
-            };
-            put(buf, x, y, words::SAMPLE_LINE, style, r);
+        DetailRow::Sample(line) => {
+            let mut at = x;
+            for (text, style) in line {
+                let style = if color {
+                    *style
+                } else {
+                    ratatui_core::style::Style::default().add_modifier(style.add_modifier)
+                };
+                at = put(buf, at, y, text, style, r);
+            }
         }
     }
 }

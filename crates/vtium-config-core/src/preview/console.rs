@@ -90,13 +90,20 @@ pub fn sample_rows() -> Vec<Row> {
     ]
 }
 
-/// The same short samples as Fonts, together on one screen so the
-/// look's own fallback fonts, styles and palette appear side by side.
+/// The same page in the console and the picture the helper draws.
 ///
 /// References:
 /// - ADR-1517 D5: the visual review's font and language tests.
-pub fn test_rows() -> Vec<Row> {
-    use vtium_script_samples::{Attribute, alphabet, attribute, terminal};
+pub fn article_rows(article: Article) -> Vec<Row> {
+    match article {
+        Article::Standard | Article::Matched { .. } => sample_rows(),
+        Article::Styles => styles(),
+        Article::Symbols => symbols(),
+        Article::Scripts => scripts(),
+    }
+}
+
+fn styles() -> Vec<Row> {
     let mut rows = Vec::new();
     let weight = |bold, italic| Style {
         bold,
@@ -115,7 +122,14 @@ pub fn test_rows() -> Vec<Row> {
         ]);
     }
     rows.push(Vec::new());
-    for &line in attribute(Attribute::BoxDrawing).iter().take(3) {
+    rows.extend(words::interface_rows());
+    rows
+}
+
+fn symbols() -> Vec<Row> {
+    use vtium_script_samples::{Attribute, attribute, terminal};
+    let mut rows = Vec::new();
+    for &line in attribute(Attribute::BoxDrawing) {
         rows.push(vec![span(line, Style::text(Color::BrightGreen))]);
     }
     for (title, lines) in [
@@ -132,7 +146,12 @@ pub fn test_rows() -> Vec<Row> {
             ]);
         }
     }
-    rows.push(Vec::new());
+    rows
+}
+
+fn scripts() -> Vec<Row> {
+    use vtium_script_samples::alphabet;
+    let mut rows = Vec::new();
     for script in words::TEST_SCRIPTS {
         if let Some(&line) = alphabet(script).first() {
             rows.push(vec![
@@ -148,11 +167,7 @@ pub fn test_rows() -> Vec<Row> {
 /// the top left: each row holds `cols` characters, the sample's text cut
 /// at the right edge, then blanks.
 pub fn sample_screen((cols, rows): (usize, usize), article: Article) -> Vec<Row> {
-    let lines = if article == Article::Test {
-        test_rows()
-    } else {
-        sample_rows()
-    };
+    let lines = article_rows(article);
     (0..rows)
         .map(|y| {
             let mut row: Row = Vec::new();
@@ -185,7 +200,7 @@ pub fn lines(preview: &Preview<'_>, shown: Shown) -> Vec<Row> {
         return Vec::new();
     }
     match shown {
-        Shown::Sample => sample_rows(),
+        Shown::Sample => article_rows(preview.article),
         Shown::Detail => crate::specimen::detail_lines(&preview.facts.locale)
             .into_iter()
             .map(|line| vec![span(line, Style::PLAIN)])

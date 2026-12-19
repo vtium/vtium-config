@@ -175,6 +175,8 @@ fn a_color_scheme_s_facts_and_colors_sit_beside_the_list() {
         &[
             words::LINE_PALETTE,
             vtium_config_core::batch::words::ALWAYS_ACTIVE,
+            "todo.txt",
+            "75%",
             "#",
         ],
         true,

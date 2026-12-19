@@ -75,9 +75,19 @@ impl SchemeColors {
         }
     }
 
-    /// The palette of these colors, over xterm's cube and grey ramp.
-    pub fn palette(&self) -> vtium_term::Palette {
-        vtium_term::Palette::custom(self.sixteen, self.fg, self.bg)
+    /// Resolve the ink and paper of a sample span before reverse video.
+    /// The scheme list and the rendered test card use the same colors.
+    pub fn pair(
+        &self,
+        style: vtium_config_widgets::color::Style,
+    ) -> (vtium_term::Rgb, vtium_term::Rgb) {
+        let pick = |c: vtium_config_widgets::color::Color| {
+            self.sixteen.get(usize::from(c.index())).copied()
+        };
+        (
+            style.fg.and_then(pick).unwrap_or(self.fg),
+            style.bg.and_then(pick).unwrap_or(self.bg),
+        )
     }
 }
 
@@ -406,7 +416,7 @@ fn content(shot: &Shot) -> (u32, u32) {
     for (row, line) in shot.screen.iter().take(shot.grid.1).enumerate() {
         let mut col = 0usize;
         for span in line {
-            let filled = span.style.bg.is_some() || span.style.reverse;
+            let filled = span.style.bg.is_some() || span.style.reverse || span.style.underline;
             for c in shown_text(span).chars() {
                 col = col.saturating_add(usize::from(super::columns(c)));
                 if filled || (c != ' ' && !c.is_control()) {

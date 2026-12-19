@@ -38,8 +38,8 @@ pub enum Row {
     Text(Vec<(String, Role)>),
     /// Four of a color scheme's colors, each with its number.
     Swatches(Vec<(u8, Rgb)>),
-    /// A line of text in a scheme's foreground on its background.
-    Sample { fg: Rgb, bg: Rgb },
+    /// A line of the shared interface sample in the scheme's colors.
+    Sample(Vec<(String, ratatui_core::style::Style)>),
 }
 
 impl Row {
@@ -74,7 +74,7 @@ impl Row {
                 .map(|(n, c)| format!("{n:>2} {}", hex(*c)))
                 .collect::<Vec<_>>()
                 .join("  "),
-            Row::Sample { fg, bg } => words::sample_words(&hex(*fg), &hex(*bg)),
+            Row::Sample(parts) => parts.iter().map(|(text, _)| text.as_str()).collect(),
         }
     }
 }
@@ -328,10 +328,19 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
             rows.push(Row::in_role(words::COLORS_HEADING, Role::Heading));
             rows.extend(swatch_rows(&p, 4));
             rows.push(Row::plain(words::fg_bg(&hex(p.fg()), &hex(p.bg()))));
-            rows.push(Row::Sample {
-                fg: p.fg(),
-                bg: p.bg(),
-            });
+            let scheme = vtium_config_core::preview::SchemeColors::of(&p);
+            let rgb = |c: Rgb| ratatui_core::style::Color::Rgb(c.r, c.g, c.b);
+            for line in vtium_config_core::preview::words::interface_rows() {
+                rows.push(Row::Sample(
+                    line.into_iter()
+                        .map(|part| {
+                            let style = part.style;
+                            let (fg, bg) = scheme.pair(style);
+                            (part.text, style.cell().fg(rgb(fg)).bg(rgb(bg)))
+                        })
+                        .collect(),
+                ));
+            }
         }
         Err(why) => rows.push(Row::in_role(words::does_not_read_why(&why), Role::Warning)),
     }

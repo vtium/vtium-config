@@ -40,7 +40,9 @@ pub enum Article {
         writing: Option<Filter>,
         feature: Option<Filter>,
     },
-    Test,
+    Styles,
+    Symbols,
+    Scripts,
 }
 
 /// The scripts the sample characters card already shows, which get no

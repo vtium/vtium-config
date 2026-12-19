@@ -517,6 +517,80 @@ pub const SAMPLE_PLAIN: &str = " beside plain text.";
 /// The sample screen's line of accented letters.
 pub const SAMPLE_ACCENTS: &str = "Accents: café, naïve, Ångström, Straße, žluťoučký";
 
+/// A small file transfer in a text interface. The first two lines stand
+/// alone in a short scheme preview. Keep each line within 40 cells.
+pub fn interface_rows() -> Vec<vtium_config_widgets::canvas::Row> {
+    use vtium_config_widgets::canvas::span;
+    use vtium_config_widgets::color::{Color::*, Style};
+    let plain = Style::PLAIN;
+    let c = Style::text;
+    let link = Style {
+        underline: true,
+        ..c(BrightCyan)
+    };
+    let strong = Style {
+        bold: true,
+        ..plain
+    };
+    let hint = Style {
+        italic: true,
+        ..c(Yellow)
+    };
+    let mut rows = vec![
+        vec![
+            span(" ~/notes ", c(BrightGreen)),
+            span(" todo.txt ", plain.reversed()),
+            span("  ", plain),
+            span("Open folder", link),
+        ],
+        vec![
+            span(" Copying   ", strong),
+            span("████████████", c(Green)),
+            span("░░░░", c(Grey)),
+            span("  75% ", c(BrightWhite)),
+        ],
+        vec![
+            span("  ✓ ", c(BrightGreen)),
+            span("plan.txt       ", plain),
+            span("complete", c(Green)),
+        ],
+        vec![
+            span("  ! ", c(BrightYellow)),
+            span("draft.md       ", plain),
+            span("newer copy", hint),
+        ],
+        vec![
+            span("  × ", c(BrightRed)),
+            span("budget.csv     ", plain),
+            span("access denied", c(Red)),
+        ],
+        vec![
+            span("    ", plain),
+            span("Retry", link),
+            span("   ", plain),
+            span("Skip", link),
+            span("   ", plain),
+            span(" View log ", c(Magenta).reversed()),
+        ],
+        vec![span("────────────────────────────────────", c(Grey))],
+        vec![
+            span(" ~/notes $ ", c(Cyan)),
+            span("ls -l ", strong),
+            span("drafts/ ", c(BrightMagenta)),
+            span("build.sh", c(BrightGreen)),
+        ],
+    ];
+    // A scheme with a light background needs one continuous panel.
+    for row in &mut rows {
+        let used: usize = row
+            .iter()
+            .map(|s| vtium_config_widgets::canvas::cells(&s.text))
+            .sum();
+        row.push(span(" ".repeat(36usize.saturating_sub(used)), plain));
+    }
+    rows
+}
+
 /// The rows of the test card in Looks. Labels line up at column 13.
 pub const REGULAR: &str = "Regular     ";
 /// The bold row on the test card.

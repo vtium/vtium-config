@@ -435,9 +435,18 @@ pub const SAMPLE_TITLE: &str = "drawn in the console's current font";
 
 /// The preview's title under a look's card while it holds the picture of
 /// the sample drawn with the look.
-pub const LOOK_PICTURE_TITLE: &str = "drawn with this look  [s] Test card";
-/// On the test card, the key to return to the shell sample.
-pub const TEST_TITLE: &str = "test card  [s] Shell";
+pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+
+/// The current page and the next one on a look or font set.
+pub fn page_title(article: vtium_config_core::preview::Article, drawn: &str) -> String {
+    use vtium_config_core::preview::Article;
+    match article {
+        Article::Standard | Article::Matched { .. } => format!("1/4  {drawn}  [s] Styles"),
+        Article::Styles => "2/4  Text styles and controls  [s] Symbols".to_owned(),
+        Article::Symbols => "3/4  Symbols  [s] Writing systems".to_owned(),
+        Article::Scripts => "4/4  Writing systems  [s] Shell".to_owned(),
+    }
+}
 
 /// The preview's title under a font set's facts while it holds the
 /// picture of the sample drawn with the font set.
@@ -467,15 +476,6 @@ pub const POINTER_SHAPES: [&str; 5] = [
 pub fn colors_title(title: &str) -> String {
     let name = title.trim_start_matches("Color scheme ");
     format!("{name}'s colors")
-}
-
-/// A line of text in a scheme's foreground on its background.
-pub const SAMPLE_LINE: &str = " ~/notes $ ls -l todo.txt error done ";
-
-/// The sample line's words without color.
-pub fn sample_words(fg: &str, bg: &str) -> String {
-    let line = SAMPLE_LINE.trim();
-    format!("{line} in {fg} on {bg}")
 }
 
 /// A scheme's foreground and background.

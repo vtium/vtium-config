@@ -360,7 +360,7 @@ pub(super) static ROWS: &[Row] = &[
     Row { id: "ctrl-a.layer.list", key: "Ctrl-A", bar_key: "Ctrl+A", state: "layer:list", means: "In Looks, shows hidden families among the active fonts you can choose for a look or a role. Press [Ctrl+A] again to filter them out. Your choices in Fonts stay the same.", label: "-", supported: true, commands: &[] },
     Row { id: "s.view.fonts.sample", key: "s", bar_key: "s", state: "view:fonts", means: "Switches between the terminal sample and a sample of the font's characters. In a group, the sample shows the selected writing system or feature.", label: "Sample", supported: true, commands: &[] },
     Row { id: "s.layer.font-card", key: "s", bar_key: "s", state: "layer:font-card", means: "Switches between the terminal sample and a sample of the font's characters. In a group, the sample shows the selected writing system or feature.", label: "Sample", supported: true, commands: &[] },
-    Row { id: "s.view.looks", key: "s", bar_key: "s", state: "view:looks", means: "On a look, switches between the usual sample and a test card of symbols and writing systems. The preview leaves your settings unchanged.", label: "Test card", supported: true, commands: &[] },
+    Row { id: "s.view.looks", key: "s", bar_key: "s", state: "view:looks", means: "On a look or font set, cycles through a shell, text styles and controls, symbols, and writing systems. Move to another look or font set to compare the same page.", label: "Test card", supported: true, commands: &[] },
 ];
 
 /// Every node of the interface tree, in the tree's order.

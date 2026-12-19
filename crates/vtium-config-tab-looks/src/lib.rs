@@ -73,7 +73,7 @@ use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
 use vtium_config_core::names::Typed;
-use vtium_config_core::preview::{Previewed, Shows};
+use vtium_config_core::preview::{Article, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
@@ -191,7 +191,7 @@ pub struct Looks {
     /// The first row of the list shown.
     offset: usize,
     picture: bool,
-    test_card: bool,
+    article: Article,
     open: Open,
     /// The shell's `?` search over the list, which keeps only its matches
     /// in the list while it is open or its filter is kept.
@@ -250,7 +250,7 @@ impl Looks {
             started: Cell::new(false),
             offset: 0,
             picture: false,
-            test_card: false,
+            article: Article::Standard,
             open: Open::Nothing,
             filter: None,
             seen: Cell::new(Rect::default()),
@@ -431,7 +431,7 @@ impl Tab<Shared, Action, Command> for Looks {
             rows.retain(|r| r.id != "e.layer.look");
         }
         let highlighted = self.highlighted(shared);
-        if !matches!(highlighted, Some(Item::Look(_))) {
+        if !matches!(highlighted, Some(Item::Look(_) | Item::FontSet(_))) {
             rows.retain(|r| r.id != "s.view.looks");
         }
         if matches!(highlighted, Some(Item::Pointer(_))) {
@@ -781,10 +781,10 @@ impl Tab<Shared, Action, Command> for Looks {
             }
         };
         Some(Previewed {
-            article: if self.test_card && !self.picture && look.is_some() {
-                vtium_config_core::preview::Article::Test
+            article: if self.picture {
+                Article::Standard
             } else {
-                Default::default()
+                self.article
             },
             font,
             shows,
