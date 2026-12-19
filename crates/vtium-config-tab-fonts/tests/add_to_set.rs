@@ -256,7 +256,10 @@ fn a_staged_home_font_goes_to_the_form_by_its_system_path() {
             },
         ))
         .expect("install the font in the draft");
-    let rows = rows_of(&screen(&Fonts::new(true), &shared, 100, 30, false)).join("\n");
+    let mut families = Fonts::new(true);
+    act(&mut families, &shared, "end.view");
+    act(&mut families, &shared, "right.view.fonts");
+    let rows = rows_of(&screen(&families, &shared, 100, 30, false)).join("\n");
     assert!(rows.contains(words::COPY_ON_SAVE), "{rows}");
     let mut tab = on_file(&shared, own);
     assert!(!contract_rows(&tab, &shared).contains(&add::ROW));
