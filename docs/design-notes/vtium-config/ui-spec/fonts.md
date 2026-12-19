@@ -6,7 +6,7 @@ The tasks below are the steering session's calls on the questions of [Gaps in to
 
 The Fonts tab lists every family the font helper describes, including families without printable ASCII (decision 7 of [Fonts and looks](fonts-and-looks.md#decisions)). The tab opens with the groups closed. Enter on the header cycles through Family, Writing system, Family → Writing system, and Writing system → Family, then returns to Family.
 
-Family groups fonts by feature. The groups are Bitmap, Outline, Monospaced, Proportional, Nerd Fonts, Powerline, Color emoji, Box drawing, and Legacy computing. Writing system groups fonts by script. Latin comes first, followed by the other groups in alphabetical order. CJK combines Han, Hangul, Hiragana, and Katakana, which also have individual groups. Other includes fonts for which the helper identifies no script.
+Family groups fonts by feature. The groups are Bitmap, Outline, Monospaced, Proportional, Nerd Fonts, Powerline, Color emoji, Box drawing, and Legacy computing. Writing system groups fonts by script. Latin comes first, followed by the other groups in alphabetical order. CJK combines Han, Hangul, Hiragana, and Katakana, which also have individual groups. When the helper identifies no script, vtium-config checks the font’s character coverage for additional writing systems. Other holds fonts that still have no match.
 
 In the two nested views, the second level groups only the families that match the first. For example, Latin can appear under both Bitmap and Outline in Family → Writing system. In Writing system → Family, Bitmap and Outline can both appear under Latin. Both levels keep the order of their respective groups. A family appears in each group it matches. Empty groups stay out of the list.
 
@@ -68,9 +68,11 @@ The card of the Fonts tab rewrites `fonts/turn-a-font-off.case` to the families'
 
 ## How do I see what a font looks like?
 
-The person highlights a font on the Fonts tab and presses p. vtium-config's own window shows a preview of the font. The preview changes nothing, on the console or in the configuration.
+The person opens Greek and then Outline and highlights a family that covers Greek and Latin. The sample shows Greek. Opening Outline and then Greek gives the same result. In a feature group such as Box drawing, the sample shows the corresponding characters.
 
-On the command line, `vtium-config preview` shows the same preview.
+The person presses `s` in the list or on the family’s card to switch between the group sample and the terminal sample. The terminal sample includes Latin letters, code, and box drawing. File types, All families, and search results start with the terminal sample. There, `s` shows characters from the selected font. In the list, `p` switches between the sample and a picture of the console. Neither key changes the console or the draft.
+
+The Fonts tab leaves out missing characters. The command `vtium-config preview FONT` marks them.
 
 **Hero shot:** the Fonts tab at 100×30 with the font's preview, where the preview has room to show several lines of text.
 
