@@ -17,6 +17,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use unicode_script::{Script, UnicodeScript};
 use vtium_font_helper::outline::family_key;
 
 use crate::describe::{Face, Group, SCRIPTS};
@@ -226,6 +227,7 @@ impl Fonts {
     }
 
     /// The files that `filter` keeps, in the list's order.
+    #[cfg(feature = "test-hooks")]
     pub fn kept(&self, filter: Filter) -> impl Iterator<Item = &FontFile> {
         self.files.iter().filter(move |f| filter.keeps(f))
     }
@@ -292,9 +294,9 @@ pub enum Filter {
     Legacy,
     /// Chinese, Japanese, and Korean scripts.
     Cjk,
-    /// Faces with no script the font helper recognizes.
+    /// Faces with no identified script or group of symbols.
     Other,
-    /// A script, by its name in Unicode's Scripts.txt.
+    /// A Unicode script name or a group of symbols, such as music.
     Script(&'static str),
 }
 
@@ -320,48 +322,103 @@ pub fn holds_text(face: &Face) -> bool {
 }
 
 impl Filter {
-    /// All families, the file tree, the kinds of font, and the writing systems.
-    pub fn choices() -> Vec<Filter> {
-        let mut out = vec![
-            Filter::Text,
-            Filter::All,
-            Filter::Bitmap,
-            Filter::Outline,
-            Filter::Monospaced,
-            Filter::Proportional,
-        ];
-        out.extend(Group::ALL.iter().map(|g| Filter::Group(*g)));
-        out.extend([Filter::Legacy, Filter::Cjk]);
-        out.extend(SCRIPTS.iter().map(|s| Filter::Script(s.name)));
-        out.push(Filter::Other);
-        out
+    /// The groups of every face, from the description alone. The family
+    /// list collects them once when the description changes.
+    pub fn groups(font: &FontFile) -> Vec<Filter> {
+        let mut groups = Vec::new();
+        for face in font.faces() {
+            groups.push(if face.outline {
+                Self::Outline
+            } else {
+                Self::Bitmap
+            });
+            groups.push(if face.monospaced {
+                Self::Monospaced
+            } else {
+                Self::Proportional
+            });
+            groups.extend(face.groups.iter().copied().map(Self::Group));
+            // Symbols for Legacy Computing and its supplement.
+            if face.coverage.iter().any(|&(lo, hi)| {
+                (lo <= 0x1fbff && hi >= 0x1fb00) || (lo <= 0x1cebf && hi >= 0x1cc00)
+            }) {
+                groups.push(Self::Legacy);
+            }
+            if face.scripts.iter().any(|name| cjk(name)) {
+                groups.push(Self::Cjk);
+            }
+            if face.scripts.is_empty() {
+                from_coverage(face, &mut groups);
+            } else {
+                groups.extend(face.scripts.iter().copied().map(Self::Script));
+            }
+        }
+        if font.faces().len() > 1 {
+            groups.sort_unstable();
+            groups.dedup();
+        }
+        groups
     }
 
-    /// Whether the filter keeps `font`. Only All keeps a font the font
-    /// helper has not described, or one it cannot read, since nothing is
-    /// known of it. A font is kept when any of its faces passes.
+    /// Whether the file belongs to this group. All also lists files the
+    /// font helper could not describe.
     pub fn keeps(self, font: &FontFile) -> bool {
-        if self == Filter::All {
-            return true;
+        match self {
+            Self::All => true,
+            Self::Text => !font.faces().is_empty(),
+            _ => Self::groups(font).contains(&self),
         }
-        font.faces().iter().any(|f| match self {
-            Filter::All | Filter::Text => true,
-            Filter::Bitmap => !f.outline,
-            Filter::Outline => f.outline,
-            Filter::Monospaced => f.monospaced,
-            Filter::Proportional => !f.monospaced,
-            Filter::Group(g) => f.groups.contains(&g),
-            // A mapped character in either Unicode block qualifies, including
-            // sextants in the first block and octants in the supplement.
-            Filter::Legacy => f.coverage.iter().any(|&(lo, hi)| {
-                (lo <= 0x1fbff && hi >= 0x1fb00) || (lo <= 0x1cebf && hi >= 0x1cc00)
-            }),
-            Filter::Cjk => f
-                .scripts
-                .iter()
-                .any(|s| matches!(*s, "Han" | "Hangul" | "Hiragana" | "Katakana")),
-            Filter::Other => f.scripts.is_empty(),
-            Filter::Script(s) => f.scripts.contains(&s),
-        })
+    }
+
+    /// Whether a character belongs in a sample for this writing system.
+    /// Other has no single script, so the sample can use any mapped glyph.
+    pub fn matches_char(self, c: char) -> bool {
+        match self {
+            Self::Script(name) => system(c) == Some(name),
+            Self::Cjk => cjk(c.script().full_name()),
+            Self::Other => true,
+            _ => false,
+        }
+    }
+}
+
+fn cjk(name: &str) -> bool {
+    matches!(name, "Han" | "Hangul" | "Hiragana" | "Katakana")
+}
+
+/// Unicode assigns most punctuation, mathematical symbols and musical
+/// notation to Common. Only the named symbol ranges make groups of their
+/// own. Private characters and shared accents do not imply a script.
+fn system(c: char) -> Option<&'static str> {
+    match c.script() {
+        Script::Common => match u32::from(c) {
+            0x2200..=0x22ff | 0x2a00..=0x2aff | 0x1d400..=0x1d7ff => Some("Mathematics"),
+            0x1d000..=0x1d24f => Some("Music"),
+            0x1f300..=0x1f6ff | 0x1f900..=0x1f9ff | 0x1fa70..=0x1faff => Some("Emoji"),
+            _ => None,
+        },
+        Script::Inherited | Script::Unknown => None,
+        script => Some(script.full_name()),
+    }
+}
+
+/// A face the helper could not place needs a second look. Count its
+/// mapped characters once, excluding the scripts the helper already
+/// tested so a few Greek symbols still do not put a font under Greek.
+fn from_coverage(face: &Face, groups: &mut Vec<Filter>) {
+    let mut counts = BTreeMap::new();
+    for &(lo, hi) in &face.coverage {
+        for name in (lo..=hi).filter_map(char::from_u32).filter_map(system) {
+            *counts.entry(name).or_insert(0u32) += 1;
+        }
+    }
+    let before = groups.len();
+    for (name, count) in counts {
+        if count >= 8 && !SCRIPTS.iter().any(|s| s.name == name) {
+            groups.push(Filter::Script(name));
+        }
+    }
+    if before == groups.len() {
+        groups.push(Filter::Other);
     }
 }

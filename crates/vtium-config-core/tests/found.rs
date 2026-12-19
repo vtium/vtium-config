@@ -670,7 +670,14 @@ fn no_key_reads_a_folder() {
         .map(|p| (p.clone(), Described::NotAFont("stand-in".to_owned())))
         .collect();
     found.fonts.describe(answers);
-    let choices = Filter::choices();
+    let choices = [
+        Filter::All,
+        Filter::Bitmap,
+        Filter::Outline,
+        Filter::Monospaced,
+        Filter::Cjk,
+        Filter::Other,
+    ];
     let mut kept = 0usize;
     let typed = "dejavu mono";
     for key in 0..1_000usize {
@@ -810,7 +817,37 @@ mod fixtures {
                 .any(|(family, _, regular)| family.name == emoji && !regular)
         );
         assert!(names::text_families(&shared, &files).all(|(family, _)| family.name != emoji));
-        assert_eq!(fonts.kept(Filter::Other).count(), 1);
+        assert_eq!(fonts.kept(Filter::Script("Emoji")).count(), 1);
+        assert_eq!(fonts.kept(Filter::Other).count(), 0);
+    }
+
+    #[test]
+    fn writing_systems_outside_the_helpers_list_follow_coverage() {
+        let mut fonts = fixture::padnoir_fonts();
+        let path = Path::new(fixture::OWN_FONT);
+        let Described::Font(mut desc) = fixture::described(path) else {
+            panic!("expected a font");
+        };
+        let face = desc.faces.first_mut().unwrap();
+        face.scripts.clear();
+        face.coverage = vec![(0x391, 0x39a), (0x13a0, 0x13ef), (0x1e900, 0x1e943)];
+        fonts.describe(vec![(path.to_owned(), Described::Font(desc.clone()))]);
+        let file = fonts.file(path).unwrap();
+        assert!(Filter::Script("Cherokee").keeps(file));
+        assert!(Filter::Script("Adlam").keeps(file));
+        assert!(!Filter::Script("Greek").keeps(file));
+        assert!(!Filter::Other.keeps(file));
+
+        desc.faces.first_mut().unwrap().coverage = vec![(0x2200, 0x22ff), (0x1d100, 0x1d150)];
+        fonts.describe(vec![(path.to_owned(), Described::Font(desc.clone()))]);
+        let file = fonts.file(path).unwrap();
+        assert!(Filter::Script("Mathematics").keeps(file));
+        assert!(Filter::Script("Music").keeps(file));
+
+        desc.faces.first_mut().unwrap().coverage =
+            vec![(0x21, 0x2f), (0x13a0, 0x13a1), (0xe000, 0xe0ff)];
+        fonts.describe(vec![(path.to_owned(), Described::Font(desc))]);
+        assert!(Filter::Other.keeps(fonts.file(path).unwrap()));
     }
 
     #[test]
@@ -841,10 +878,7 @@ mod fixtures {
         let started = std::time::Instant::now();
         let found = fixture::large();
         let built = started.elapsed();
-        let mut listed = 0usize;
-        for filter in Filter::choices() {
-            listed += found.fonts.kept(filter).count();
-        }
+        let mut listed = found.fonts.files().iter().flat_map(Filter::groups).count();
         listed += found
             .fonts
             .files()
