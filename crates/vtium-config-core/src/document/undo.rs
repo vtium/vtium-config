@@ -85,21 +85,49 @@ impl History {
         self.made = self.steps.len();
     }
 
+    /// Count from the last time the steps brought the draft back to
+    /// the saved document. Keep the original save point so undoing a
+    /// removal brings back the changes that made the removed item.
+    fn unsaved_steps(&self) -> &[Step] {
+        let steps = self.steps_since_save();
+        if self.made > self.fork
+            && self.lost.is_empty()
+            && let Some(first) = steps.first()
+        {
+            return steps
+                .rsplit(|step| step.after.holds_same(&first.before))
+                .next()
+                .unwrap_or_default();
+        }
+        steps
+    }
+
+    /// The steps between the saved and open documents, including
+    /// changes that cancelled out. The steps file keeps them all.
+    fn steps_since_save(&self) -> &[Step] {
+        let (from, to) = (self.fork.min(self.made), self.fork.max(self.made));
+        self.steps.get(from..to).unwrap_or_default()
+    }
+
     /// How many steps of Undo or Redo the open document is from the saved
     /// one, counting each change it opened with as one step.
     pub fn away(&self) -> usize {
-        self.made
-            .abs_diff(self.fork)
-            .saturating_add(self.lost.len())
+        self.unsaved_steps().len().saturating_add(self.lost.len())
     }
 
     /// The name of each change between the saved document and the open
-    /// one, oldest first, as many as [`History::away`] counts: the changes
-    /// that no step holds, then the steps made since the saved document,
-    /// or each step an undo took back past it.
+    /// one, oldest first, as many as [`History::away`] counts.
     pub fn unsaved(&self) -> Vec<String> {
-        let (from, to) = (self.fork.min(self.made), self.fork.max(self.made));
-        let steps = self.steps.get(from..to).unwrap_or_default();
+        self.names(self.unsaved_steps())
+    }
+
+    /// The steps file needs even the names that cancelled out, in case
+    /// it runs out of space for the steps that hold those names.
+    pub(super) fn names_for_file(&self) -> Vec<String> {
+        self.names(self.steps_since_save())
+    }
+
+    fn names(&self, steps: &[Step]) -> Vec<String> {
         let named: Vec<String> = if self.made >= self.fork {
             steps.iter().map(|s| s.name.clone()).collect()
         } else {

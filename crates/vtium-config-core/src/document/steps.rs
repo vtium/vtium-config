@@ -44,7 +44,9 @@ pub fn text(history: &History, draft: &str) -> String {
     // With no steps left, every unsaved change needs its name. As steps fit, each unsaved step replaces the last such name.
     let mut lost = String::new();
     let mut starts = Vec::new();
-    for name in history.unsaved() {
+    let names = history.names_for_file();
+    let away = names.len();
+    for name in names {
         starts.push(lost.len());
         record(&mut lost, "lost", &name);
         if out.len().saturating_add(lost.len()) > STEPS_MAX {
@@ -72,7 +74,7 @@ pub fn text(history: &History, draft: &str) -> String {
         if at < history.fork() {
             fork = fork.saturating_add(1);
         }
-        let remaining = history.away().saturating_sub(made.abs_diff(fork));
+        let remaining = away.saturating_sub(made.abs_diff(fork));
         let names = starts.get(remaining).copied().unwrap_or(lost.len());
         bytes = bytes.saturating_add(line.len());
         let next = header(made, fork);
