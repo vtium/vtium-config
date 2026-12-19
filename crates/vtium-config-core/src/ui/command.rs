@@ -77,8 +77,8 @@ pub enum Effect {
     /// for a terminal that shows no pictures.
     Summary { font: String, height: u32 },
     /// Draws the card of the pointer theme at `theme`, an SVG pointer
-    /// file or a cursor theme's folder: its pointers at `size` pixels, in
-    /// at most `max` pixels.
+    /// file or a cursor theme's folder. The console size and the space
+    /// inside the frame determine how the five shapes wrap.
     Pointers {
         theme: PathBuf,
         size: u32,

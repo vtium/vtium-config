@@ -1,15 +1,15 @@
 //! The picture of a pointer theme's pointers, which the Looks tab shows on
 //! the card of the highlighted pointer theme as the Fonts tab shows a
 //! font's sample: the arrow, the text cursor, the hand, the busy pointer
-//! and the sideways resize pointer, side by side at the console's pointer
-//! size.
+//! and the sideways resize pointer. The console size sets the layout.
+//! The helper draws the sample at up to [`POINTER_SIDE_MAX`] pixels.
 //!
 //! vtium-config reads the theme's files the way the console reads them,
 //! and the font helper draws them in its sandbox, as it draws them for the
 //! console. An SVG pointer file is read whole, and each shape's symbol is
-//! drawn at the size. A cursor theme's folder serves each shape from the
+//! drawn at that limit. A cursor theme's folder serves each shape from the
 //! first of the shape's file names in its `cursors` folder that the font
-//! helper draws, at the theme's size nearest the size. So the TUI's
+//! helper draws, at the size nearest that limit. So the TUI's
 //! process parses no pointer file. A shape the theme has no picture of
 //! shows an empty box, where the console draws its own picture instead.
 //!
@@ -79,12 +79,6 @@ struct Drawn {
 /// the folder holds. `Err` holds why a file could not be read.
 type Tries = Vec<(PointerAsk, Result<(), String>)>;
 
-/// Whether the theme at `path` is a cursor theme's folder rather than an
-/// SVG pointer file, as the Looks tab lists it.
-fn is_folder(path: &Path) -> bool {
-    crate::found::pointers::is_folder(path)
-}
-
 /// The bytes of the file at `path`, at most `limit` of them; `Ok(None)`
 /// when there is no file there.
 fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
@@ -104,10 +98,9 @@ fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
     Ok(Some(bytes))
 }
 
-/// The asks for each shape of the theme at `theme`, drawn at `size`
-/// pixels. An SVG file that cannot be read is the card's error.
-fn asks(theme: &Path, size: u32) -> Result<Vec<(PointerShape, Tries)>, String> {
-    if !is_folder(theme) {
+/// Ask for the most detail the helper can draw for a preview.
+fn asks(theme: &Path) -> Result<Vec<(PointerShape, Tries)>, String> {
+    if !crate::found::pointers::is_folder(theme) {
         let bytes = read(theme, POINTER_SVG_BYTES_MAX)?
             .ok_or_else(|| words::no_pointer_file(&theme.display()))?;
         return Ok(SHAPES
@@ -117,7 +110,7 @@ fn asks(theme: &Path, size: u32) -> Result<Vec<(PointerShape, Tries)>, String> {
                     file: PointerFile::Svg,
                     shape,
                     size: None,
-                    heights: vec![size],
+                    heights: vec![POINTER_SIDE_MAX],
                     bytes: bytes.clone(),
                 };
                 (shape, vec![(ask, Ok(()))])
@@ -125,7 +118,6 @@ fn asks(theme: &Path, size: u32) -> Result<Vec<(PointerShape, Tries)>, String> {
             .collect());
     }
     let cursors = theme.join("cursors");
-    let size = size.clamp(*SIZES.start(), *SIZES.end());
     Ok(SHAPES
         .iter()
         .map(|&(shape, _)| {
@@ -136,7 +128,7 @@ fn asks(theme: &Path, size: u32) -> Result<Vec<(PointerShape, Tries)>, String> {
                     let ask = |bytes| PointerAsk {
                         file: PointerFile::Xcursor,
                         shape,
-                        size: Some(size),
+                        size: Some(POINTER_SIDE_MAX),
                         heights: Vec::new(),
                         bytes,
                     };
@@ -253,30 +245,20 @@ fn margin(size: u32) -> u32 {
     (size / 4).max(4)
 }
 
-/// Lays the pointers out side by side, each centered in a square of its
-/// own on the preview's paper, in as many rows as `max` pixels need, and
-/// marks a shape with no picture with an empty box of `size` pixels.
-fn lay_out(
-    drawn: &[(PointerShape, Result<Drawn, Got>)],
-    size: u32,
-    max: (u32, u32),
-) -> Result<Picture, String> {
-    let widest = drawn
+/// Wrap at the console size, then draw each square at the resolution of
+/// the supplied artwork. The shared preview fits the whole card once.
+fn lay_out(drawn: &[(PointerShape, Result<Drawn, Got>)], size: u32, max: (u32, u32)) -> Picture {
+    let side = drawn
         .iter()
         .filter_map(|(_, d)| d.as_ref().ok())
         .map(|d| d.width.max(d.height))
-        .fold(size, u32::max);
-    let square = widest.saturating_add(margin(size).saturating_mul(2));
-    let count = u32::try_from(drawn.len()).unwrap_or(u32::MAX).max(1);
-    let across = (max.0 / square.max(1)).min(count);
-    if across == 0 {
-        return Err(words::NO_ROOM.to_owned());
-    }
-    let rows = count.div_ceil(across);
-    let (width, height) = (across.saturating_mul(square), rows.saturating_mul(square));
-    if height > max.1 {
-        return Err(words::NO_ROOM.to_owned());
-    }
+        .max()
+        .unwrap_or(size);
+    let square = side + 2 * margin(side);
+    let slot = size + 2 * margin(size);
+    let count = u32::try_from(drawn.len()).unwrap_or(1).max(1);
+    let across = (max.0 / slot).clamp(1, count);
+    let (width, height) = (across * square, count.div_ceil(across) * square);
     let pixels = usize::try_from(u64::from(width) * u64::from(height)).unwrap_or(0);
     let mut picture = Picture {
         width,
@@ -294,14 +276,14 @@ fn lay_out(
                 over(&mut picture, d, (x, y));
             }
             Err(_) => {
-                let side = size.saturating_add(2);
+                let side = side.saturating_add(2);
                 let corner = square.saturating_sub(side) / 2;
                 let at = (left.saturating_add(corner), top.saturating_add(corner));
                 outline(&mut picture.rgba, stride, MARK, at, (side, side));
             }
         }
     }
-    Ok(picture)
+    picture
 }
 
 /// Draws the premultiplied pointer `d` over `picture` with its top left
@@ -332,13 +314,12 @@ fn over(picture: &mut Picture, d: &Drawn, at: (u32, u32)) {
     }
 }
 
-/// The card of the pointer theme at `theme`: its five shapes drawn by the
-/// font helper at `helper` at `size` pixels, laid out in at most `max`
-/// pixels, and what came of each shape; or why there is no card.
+/// Draw the five shapes at preview resolution, using the console's
+/// pointer size for their spacing and line breaks.
 pub fn card(helper: &Helper, theme: &Path, size: u32, max: (u32, u32)) -> Result<Card, String> {
-    let shapes = asks(theme, size)?;
+    let shapes = asks(theme)?;
     let drawn = with_helper(helper, move |stdin, stdout| draw_all(stdin, stdout, shapes))?;
-    let picture = lay_out(&drawn, size, max)?;
+    let picture = lay_out(&drawn, size.clamp(*SIZES.start(), *SIZES.end()), max);
     Ok(Card {
         picture,
         shapes: drawn
@@ -349,7 +330,6 @@ pub fn card(helper: &Helper, theme: &Path, size: u32, max: (u32, u32)) -> Result
 }
 
 #[cfg(test)]
-#[expect(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
 
@@ -362,20 +342,17 @@ mod tests {
     }
 
     /// Five pointers lie side by side where the place is wide enough, and
-    /// wrap into a second row where it is not; a place too narrow for one
-    /// square has no picture.
+    /// wrap into a second row where it is not; a very narrow card stacks them.
     #[test]
     fn the_pointers_lie_side_by_side_and_wrap_where_the_place_is_narrow() {
         let five: Vec<_> = SHAPES.iter().map(|&(s, _)| (s, Ok(drawn(16)))).collect();
         // a square of 16 pixels and a margin of 4 on each side
-        let wide = lay_out(&five, 16, (400, 100)).expect("a picture");
+        let wide = lay_out(&five, 16, (400, 100));
         assert_eq!((wide.width, wide.height), (120, 24));
-        let narrow = lay_out(&five, 16, (72, 100)).expect("a picture");
+        let narrow = lay_out(&five, 16, (72, 100));
         assert_eq!((narrow.width, narrow.height), (72, 48));
-        assert_eq!(
-            lay_out(&five, 16, (20, 100)),
-            Err(words::NO_ROOM.to_owned())
-        );
+        let column = lay_out(&five, 16, (20, 100));
+        assert_eq!((column.width, column.height), (24, 120));
     }
 
     /// A pointer's white pixels land on the paper inside its square, and
@@ -386,7 +363,7 @@ mod tests {
             (PointerShape::Default, Ok(drawn(16))),
             (PointerShape::Text, Err(Got::Missing)),
         ];
-        let p = lay_out(&two, 16, (400, 100)).expect("a picture");
+        let p = lay_out(&two, 16, (400, 100));
         let at = |x: u32, y: u32| {
             let i = usize::try_from((y * p.width + x) * 4).unwrap_or(0);
             p.rgba.get(i..i + 3).map(<[u8]>::to_vec).unwrap_or_default()

@@ -772,9 +772,10 @@ impl Tab<Shared, Action, Command> for Looks {
         } else {
             Shows::Size {
                 points,
-                dpi: look
-                    .as_ref()
-                    .map_or(shared.machine.dpi, |l| sizes::dpi(shared, &l.name)),
+                dpi: look.as_ref().map_or_else(
+                    || vtium_config_core::preview::console_dpi(shared, shared.machine.dpi),
+                    |l| sizes::dpi(shared, &l.name),
+                ),
                 colors: drawn::colors(shared, look.as_ref()),
                 effect: drawn::effect(shared, look.as_ref()),
             }

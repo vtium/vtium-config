@@ -978,3 +978,40 @@ fn automatic_density_uses_only_the_displays_in_that_group() {
     assert_eq!(dpi(&shared, Some("desk"), "big"), 142);
     assert_eq!(dpi(&shared, Some("panel"), "big"), 69);
 }
+
+#[test]
+fn samples_share_the_display_groups_density() {
+    use vtium_config_core::document::{Change, Edit};
+    let mut shared = showing(padnoir::shared());
+    shared.machine.head = Some("desk".into());
+    let facts = facts((100, 30));
+    for (group, expected) in [("", 20), ("display-dpi = 144\n", 24)] {
+        let text = padnoir::DRAFT
+            .replace("font-size = 11", "font-size = 11\ndisplay-dpi = 120")
+            .replace("look = big", &format!("{group}look = big"));
+        shared
+            .change(Change::new("Density", Edit::Text(text)))
+            .expect("a draft");
+        let font = Some("proof");
+        for source in [
+            Source::Font { font, detail: true },
+            Source::Effect {
+                font,
+                effect: Applied::Nothing,
+            },
+            Source::Pointers {
+                theme: std::path::Path::new("pointers.svg"),
+            },
+        ] {
+            let preview = Preview::of(&shared, &facts, source);
+            let ask = Pictures::default().ask(&preview, place(facts.grid));
+            let height = match only(ask.effects) {
+                Effect::Cell { height, .. }
+                | Effect::Specimen { height, .. }
+                | Effect::Pointers { size: height, .. } => height,
+                other => panic!("{other:?}"),
+            };
+            assert_eq!(height, expected, "{source:?}");
+        }
+    }
+}

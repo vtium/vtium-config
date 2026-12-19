@@ -459,13 +459,12 @@ fn listed(words: &[&str]) -> String {
     }
 }
 
-/// The line beside a pointer theme's picture: the shapes it shows at
-/// `size` pixels, and once the picture has come, `shapes`, what came of
+/// The line beside a pointer theme's picture names the shapes and,
+/// once the picture has come, what came of
 /// each. A shape the theme has no picture of is the one the console draws
 /// its own picture for, and the full text says why the font helper
 /// refused any.
 pub fn pointers_caption(
-    size: u32,
     shapes: Option<&[(vtium_term::PointerShape, crate::specimen::pointers::Got)]>,
 ) -> Message {
     use crate::specimen::pointers::{Got, SHAPES};
@@ -486,10 +485,10 @@ pub fn pointers_caption(
         })
         .collect();
     let mut text = if drawn.is_empty() {
-        format!("At {size} px the theme has none of the five pointers")
+        "The theme has none of the five pointers".to_owned()
     } else {
         let drawn = words(drawn);
-        format!("At {size} px: {drawn}")
+        format!("Sample: {drawn}")
     };
     if !own.is_empty() {
         let own = words(own);

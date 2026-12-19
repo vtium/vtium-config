@@ -512,26 +512,28 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     let _ = std::fs::remove_dir_all(&looks);
 }
 
-/// A cursor theme file in the Xcursor format with one image of `size`
-/// pixels a side, every pixel opaque red.
-fn xcursor(size: u32) -> Vec<u8> {
+/// A cursor file with a red square at each nominal size.
+fn xcursor(sizes: &[u32]) -> Vec<u8> {
     let mut out = b"Xcur".to_vec();
     let mut put = |v: u32| out.extend_from_slice(&v.to_le_bytes());
-    // the header: its length, the version, one table entry
     put(16);
     put(0x1_0000);
-    put(1);
-    // the table entry: an image of nominal size `size`, after the table
-    put(0xfffd_0002);
-    put(size);
-    put(28);
-    // the image's header: its length, type, size, version, sides, hotspot
-    // and delay, then its pixels as ARGB
-    for v in [36, 0xfffd_0002, size, 1, size, size, 0, 0, 0] {
-        put(v);
+    let count = u32::try_from(sizes.len()).expect("test sizes");
+    put(count);
+    let mut offset = 16 + count * 12;
+    for &size in sizes {
+        put(0xfffd_0002);
+        put(size);
+        put(offset);
+        offset += 36 + size * size * 4;
     }
-    for _ in 0..size * size {
-        put(0xffff_0000);
+    for &size in sizes {
+        for v in [36, 0xfffd_0002, size, 1, size, size, 0, 0, 0] {
+            put(v);
+        }
+        for _ in 0..size * size {
+            put(0xffff_0000);
+        }
     }
     out
 }
@@ -580,7 +582,7 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     // five squares side by side in one row, each with a pointer in it
     let square = p.width / 5;
     assert!(
-        square >= 16 && p.height == square,
+        square >= 64 && p.height == square,
         "{}×{}",
         p.width,
         p.height
@@ -600,10 +602,10 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
         .join(format!("vtium-config-pointer-theme-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&theme);
     std::fs::create_dir_all(theme.join("cursors")).expect("the folder");
-    std::fs::write(theme.join("cursors/default"), xcursor(24)).expect("the arrow");
+    std::fs::write(theme.join("cursors/default"), xcursor(&[24, 48])).expect("the arrow");
     // the text pointer's first file does not draw, so its second serves
     std::fs::write(theme.join("cursors/text"), b"not a cursor").expect("the text pointer");
-    std::fs::write(theme.join("cursors/xterm"), xcursor(24)).expect("the text pointer");
+    std::fs::write(theme.join("cursors/xterm"), xcursor(&[24])).expect("the text pointer");
     std::fs::write(theme.join("cursors/pointer"), b"not a cursor").expect("the hand");
     let folder = card(theme.clone(), 24);
     let _ = std::fs::remove_dir_all(&theme);
@@ -619,6 +621,16 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     assert!(matches!(got(PointerShape::Pointer), Some(Got::Refused(_))));
     assert_eq!(got(PointerShape::Wait), Some(Got::Missing));
     assert_eq!(got(PointerShape::EwResize), Some(Got::Missing));
+    // The sample takes the 48-pixel strike even on a 24-pixel console.
+    let red = folder
+        .picture
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .filter(|&&px| px == [255, 0, 0, 255])
+        .count();
+    assert_eq!(red, 48 * 48 + 24 * 24);
     // the arrow's red fills the middle of the first square
     let p = &folder.picture;
     let square = p.width / 5;

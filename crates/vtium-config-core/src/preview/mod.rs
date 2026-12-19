@@ -573,6 +573,17 @@ fn routed<'a>(
 /// - ADR-1403 D5: a display group's settings override its look's.
 /// - ADR-1200 D17: the configured density overrides the measured one.
 pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
+    resolve_dpi(shared, head, Some(look), shared.machine.dpi)
+}
+
+/// The density of the console's assigned look when the preview does not
+/// name a different look. Use the measured density if no group applies.
+pub fn console_dpi(shared: &Shared, measured: u32) -> u32 {
+    let head = crate::using::console_head(shared);
+    resolve_dpi(shared, head.as_deref(), None, measured)
+}
+
+fn resolve_dpi(shared: &Shared, head: Option<&str>, look: Option<&str>, measured: u32) -> u32 {
     let text = shared.document().text();
     let key = &vtium_settings::keys::DISPLAY_DPI;
     let config = vtium_settings::sections(text.as_bytes()).map(|r| r.parsed.config);
@@ -587,7 +598,10 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
     };
     if let Some(c) = &config {
         let group = head.and_then(|h| c.head(h));
-        let selected = c.looks.iter().find(|l| l.name == look);
+        let selected = match look {
+            Some(name) => c.looks.iter().find(|l| l.name == name),
+            None => group.and_then(|h| c.look(h)),
+        };
         if let Some(value) = group
             .and_then(|h| density(&h.settings))
             .or_else(|| selected.and_then(|l| density(&l.settings)))
@@ -604,7 +618,7 @@ pub fn dpi(shared: &Shared, head: Option<&str>, look: &str) -> u32 {
                 .map(|d| d.measured.unwrap_or(DPI))
                 .min()
         })
-        .unwrap_or(shared.machine.dpi)
+        .unwrap_or(measured)
 }
 
 /// The open document's `font-size`, else [`POINTS`] for an automatic size
@@ -679,6 +693,8 @@ pub fn console_vtlook(shared: &Shared, facts: &Facts) -> Option<String> {
 /// through this, and neither changes it.
 #[derive(Clone, Copy, Debug)]
 pub struct Preview<'a> {
+    /// The display group's density for this sample, in dots per inch.
+    pub dpi: u32,
     pub article: Article,
     pub shared: &'a Shared,
     pub facts: &'a Facts,
@@ -699,7 +715,13 @@ pub struct Preview<'a> {
 impl<'a> Preview<'a> {
     /// The preview of `source`, on the shared state and the facts.
     pub fn of(shared: &'a Shared, facts: &'a Facts, source: Source<'a>) -> Preview<'a> {
+        let dpi = match source {
+            Source::Size { dpi, .. } => dpi,
+            Source::Nothing => facts.dpi,
+            _ => console_dpi(shared, facts.dpi),
+        };
         Preview {
+            dpi,
             shared,
             facts,
             source,
@@ -785,7 +807,7 @@ impl<'a> Preview<'a> {
                 article: self.article,
                 font,
                 points: document_points(self.shared),
-                dpi: self.facts.dpi,
+                dpi: self.dpi,
                 detail,
                 filter: None,
                 colors: None,
@@ -811,7 +833,7 @@ impl<'a> Preview<'a> {
                 article: self.article,
                 font,
                 points: document_points(self.shared),
-                dpi: self.facts.dpi,
+                dpi: self.dpi,
                 detail: false,
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),

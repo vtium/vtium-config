@@ -103,8 +103,7 @@ fn a_pointer_theme_s_card_asks_for_its_pointers_and_shows_them_under_its_facts()
                 })
                 .collect();
             // the caption the card shows under the picture of these shapes
-            let want =
-                vtium_config_core::preview::words::pointers_caption(size, Some(&shapes)).line;
+            let want = vtium_config_core::preview::words::pointers_caption(Some(&shapes)).line;
             let came = pictures.pointered(
                 &preview,
                 place,

@@ -296,7 +296,11 @@ fn pointers_box(
     rect: Rect,
     color: bool,
 ) {
-    let size = preview::pointers::size(shared, shared.machine.dpi, theme);
+    let size = preview::pointers::size(
+        shared,
+        preview::console_dpi(shared, shared.machine.dpi),
+        theme,
+    );
     let lines = if shared.console.graphics {
         Vec::new()
     } else {

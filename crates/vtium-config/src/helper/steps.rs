@@ -158,9 +158,8 @@ impl Tools {
         });
     }
 
-    /// The card of the pointer theme at `theme`, its pointers drawn by the
-    /// font helper at `size` pixels in at most `max` pixels, sent as
-    /// [`Helped::Pointers`].
+    /// The helper draws the pointer card at preview resolution. Its
+    /// [`Helped::Pointers`] reply keeps the console size for the caption.
     pub fn pointers(&self, theme: PathBuf, size: u32, max: (u32, u32), back: &Back) {
         let helper = self.helper.clone();
         let back = back.clone();

@@ -3,7 +3,7 @@
 //! for the picture of its pointers ([`Effect::Pointers`]), and the line
 //! beside the picture.
 //!
-//! The pointers are drawn at the console's pointer size: for a cursor
+//! The label gives the console's pointer size: for a cursor
 //! theme, the `pointer-size` vtium.conf sets, and otherwise, as for an SVG
 //! pointer file, the height of a character cell at the document's font
 //! size. Where this terminal shows no pictures, nothing is asked of the
@@ -54,7 +54,7 @@ impl Preview<'_> {
         };
         (!self.too_small()).then(|| Pointers {
             theme: theme.to_owned(),
-            size: size(self.shared, self.facts.dpi, theme),
+            size: size(self.shared, self.dpi, theme),
             cell_px: self.facts.cell_px,
         })
     }
@@ -85,7 +85,7 @@ impl Preview<'_> {
             .as_ref()
             .filter(|(asked, _)| *asked == want)
             .map(|(_, shapes)| shapes.as_slice());
-        Some(words::pointers_caption(want.size, shapes))
+        Some(words::pointers_caption(shapes))
     }
 }
 

@@ -160,7 +160,7 @@ fn a_late_card_is_dropped_and_the_line_names_what_vtium_draws_itself() {
             });
             assert_eq!(
                 line.line,
-                vtium_config_core::preview::words::pointers_caption(24, Some(&shapes)).line
+                vtium_config_core::preview::words::pointers_caption(Some(&shapes)).line
             );
         }
     }
