@@ -1,40 +1,40 @@
 # History and several configurations
 
-Where this chapter starts: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 3 problems`. History lists four versions, each at the time a save replaced it: 11:30, 11:00, 10:20 and 09:40 on 2026-11-28.
+History lists four snapshots of padnoir, each named for the time a save replaced the file. From newest to oldest, the times are 11:30, 11:00, 10:20, and 09:40 on 2026-11-28. The current configuration has two display groups and no unsaved changes.
 
 ## History
 
-File › History › lists the versions that saves replaced, newest first. Each entry is the time a save replaced that version, so the file saved at 10:20 is listed at 11:00, when the save of [chapter 5](05-looks-and-effects.md) replaced it. The version installed now is not in the list, since Revert to saved goes back to it.
+File › History lists the snapshots newest first. The file saved at 10:20 appears under 11:00, when the save in [chapter 5](05-looks-and-effects.md) replaced it. File › Revert to saved goes back to the installed file.
 
-The person wants to see how far padnoir has come since 10:20, before Evening and work existed. File › History opens on the newest entry, and Down moves to 11:00.
+The person wants to see the configuration before Evening and work existed. Ctrl+R opens History on the newest snapshot. Down moves to 11:00.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
-│ New…                                         │ names types into the active terminal
-│ Open                                       › │                         INPUTS
-├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
-│ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ Laptop keys            │
-│ Redo · nothing to redo              Ctrl+Y   │T 1          │  ┆        │ AT Translated Set 2 k… │
-├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
-│ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
-│ Show changes · none                          │
-│ Problems                             Alt+P   │─────────────┐           ┌────────────────────────┐
-│ Edit as text…                                │             │◄─┬────────│ Laptop keys            │
-├──────────────────────────────────────────────┤T 2          │  ┆        │ AT Translated Set 2 k… │
-│ Revert to saved… · nothing to drop           │┌──────────────────────┐ └────────────────────────┘
-│ History                                    › ││ 2026-11-28 11:30     │┄roaming inputs
-├──────────────────────────────────────────────┤│ 2026-11-28 11:00     │
-│ Quit                                     q   ││ 2026-11-28 10:20     │ ┌────────────────────────┐
-└──────────────────────────────────────────────┘│ 2026-11-28 09:40     │┄│ All mice and touchpads │
- These input devices go to    ┆ the terminal on └──────────────────────┘ │ mice, touchpads, trac… │
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │
+│ Open                            › │
+├───────────────────────────────────┤
+│ Undo · nothing to undo   Ctrl+Z   │
+│ Redo · nothing to redo   Ctrl+Y   │
+├───────────────────────────────────┤
+│ Save…                    Ctrl+S   │
+│ Show changes · none               │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved… · none           │┌─────────────────────────────────────────┐
+│ History                  Ctrl+R › ││ The newest snapshot  2026-11-28 11:30   │
+├───────────────────────────────────┤│ 2026-11-28 11:00                        │
+│ Quit                          q   ││ 2026-11-28 10:20                        │
+└───────────────────────────────────┘│ 2026-11-28 09:40                        │
+                                     └─────────────────────────────────────────┘
  the active terminal.         └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
  1 keyboard and 1 display are in no route yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -43,17 +43,17 @@ The person wants to see how far padnoir has come since 10:20, before Evening and
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
 
-Picking that entry opens a sheet that counts nothing and asks nothing. It says how long the version was installed: `Installed until 2026-11-28 11:00. Then padnoir replaced the file.` `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps History's words, View changes and Use this version.
+Enter opens the snapshot. The sheet says when padnoir replaced the file. Pressing `v` shows the changes the snapshot would make. Pressing `a` loads it, and Esc returns to the page. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 describes these actions.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
- ┏━━━━━┌ Snapshot of 2026-11-28 11:00 ─────────────────────────────────────────────────── × ┐─────┐
- ┃ eDP-│ Installed until 2026-11-28 11:00. Then padnoir replaced the file.                  │     │
- ┃ by i│                                                                                    │2 k… │
- ┗━━━━━│ [v] View changes       the snapshot against the open document, read-only           │─────┘
+       ┌ Snapshot of 2026-11-28 11:00 ─────────────────────────────────────────────────── × ┐
+       │ Installed until 2026-11-28 11:00. Then padnoir replaced the file.                  │
+       │                                                                                    │
+       │ [v] View changes       the snapshot against the open document, read-only           │
        │ [a] Use this snapshot  loads it as one change, which [Ctrl+Z] undoes               │
        └────────────────────────────────────────────────────────────────────────────────────┘
  ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
@@ -71,19 +71,19 @@ Picking that entry opens a sheet that counts nothing and asks nothing. It says h
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [v] View changes  [a] Use this snapshot  [Esc] Close
+ [v] View changes  [a] Use this snapshot  [Esc] Close  [Ctrl+S] Save
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-View changes shows the version against the open document in Show changes' form, read-only. A red line would leave the document and a green one would come in. Here every changed line is red, so using the version drops Evening, work and both terminals' VTs. The rest of the list, below the screen's edge, takes out the keyboard's label Laptop keys. `w` toggles the whole file, nothing here edits, and Esc goes back to the version's sheet.
+View changes compares the snapshot with the open document. A red line would leave the document and a green one would come in. Here the snapshot removes Evening, work, and the VT assignments. Farther down, it removes the keyboard's label Laptop keys. Pressing `w` switches between the changes and the whole file. Esc returns to the snapshot.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Snapshot of 2026-11-28 11:00  against the open document, read-only  ✓ Changes only    Whole file
 
@@ -91,36 +91,36 @@ View changes shows the version against the open document in Show changes' form, 
    7 -[look Evening]
    7 -vtlook = sepia
    7 -palette = nord
-   7 -font-name = cullet-mono
+   7 -font-name = dejavu-sans-mono
    7 -
 
- @@ [head console]
-     7  [head console]
+ @@ [display-group console]
+     7  [display-group console]
+   8 -vt = 1
      8  look = My-Look
-   9 -vt = 1
 
- @@ [head work]
-   9 -[head work]
-   9 -look = Evening
+ @@ [display-group work]
+   9 -[display-group work]
    9 -vt = 2
+   9 -look = Evening
+   9 -
 
  @@ [rules]
      9  [rules]
     10  display connector:pci-0000:00:02.0/eDP-1 -> console
   11 -display connector:pci-0000:00:02.0/eDP-1 -> work
     11  input id:0001:0001 -> console
-  12 -input id:0001:0001 -> work
-                                                                              lines 1 to 23 of 29
+                                                                              lines 1 to 23 of 37
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Whole file  [Esc] Back                                                           [Ctrl+C] Quit
+ [w] Whole file  [Esc] Back  [Ctrl+S] Save                                            [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red.*
 
-`[a]` loads the version into the document as one change. No question comes first, because Ctrl+Z takes the change back and nothing is lost. The Flow page now shows the one path of 10:20, and the top row counts 13 lines that differ from the installed file.
+Pressing `a` restores the snapshot as one change. The Flow tab shows the single route from 10:20. The installed file stays as it is until Save.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
@@ -139,14 +139,14 @@ View changes shows the version against the open document in Show changes' form, 
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
- ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
  Restored the snapshot of 2026-11-28 11:00 as 1 change. Press [Ctrl+Z] to undo.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
@@ -154,24 +154,24 @@ View changes shows the version against the open document in Show changes' form, 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The person leaves the version in padnoir for now, to decide later. A version holds only vtium.conf, so using it changes no font set and no active font.
+The person leaves this change in padnoir for now. A snapshot holds only vtium.conf, so restoring it leaves the font sets and their activation unchanged.
 
 ## A second and a third configuration
 
 The person also keeps configurations that padnoir does not install. kiosk-test is for a kiosk machine at work, and travel is a copy of padnoir to try changes on. A configuration is a whole vtium.conf, so one built on padnoir can be copied to another machine and installed there.
 
-File › New… asks for a name and where the new configuration starts: from what is saved, or from vtium's defaults. The name starts as the machine's host name, made different from every configuration kept, and the person replaces it with kiosk-test. Down moves to the starting point, and the person picks vtium's defaults. The configuration that was open keeps its changes, so New never asks whether to throw them away.
+File › New… asks for a name and a starting point. The person replaces the suggested name with kiosk-test, moves down to Start, and selects vtium's defaults. The previously open configuration keeps its changes.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- C┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐
- D│ Name    kiosk-test                                                                           │
- ┏│                                                                                              │┐
- ┃│ Start   ○ from what is saved, /etc/vtium/vtium.conf                                          ││
- ┃│         ● from vtium's defaults: every setting at its default and one look, named default    ││
- ┗│                                                                                              │┘
-  │ padnoir keeps its 13 changes, not saved; File › Open brings them back.                       │
+  ┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐
+  │ Name    kiosk-test                                                                           │
+  │                                                                                              │
+  │ Start   ○ from the installed configuration in /etc/vtium/vtium.conf                          │
+  │         ● from vtium's defaults, with all settings reset and one look named default          │
+  │                                                                                              │
+  │ Reopen padnoir with 1 unsaved change from File › Open.                                       │
   └──────────────────────────────────────────────────────────────────────────────────────────────┘
                               ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
  ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
@@ -182,33 +182,33 @@ File › New… asks for a name and where the new configuration starts: from wha
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1    │
- ║ Add display… [Enter] ║  │ in display group console │  │ in no route │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌─────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1    │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in no route │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Make  [↑↓] Field  [Esc] Cancel                                               [Ctrl+C] Quit
+ [Enter] Make  [↑↓] Field  [Esc] Cancel  [Ctrl+S] Save                                [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and `● from vtium's defaults` in the sheet.*
 
-Enter makes kiosk-test and opens it. From vtium's defaults, it holds vtium-config's short header, `version = 1` and one look named default, with every setting at its default. Its changes count against the installed file, as every configuration's do, so the top row counts 33. Its Flow page has no path yet, and NEW PATH offers a terminal named console.
+Enter creates kiosk-test and opens it. The top row counts eight changes against the installed file. The Flow tab starts with no routes. NEW ROUTE offers a display group named console.
 
-vtium-config writes the new configuration to its drafts folder as soon as New makes it, so File › Open lists it at once. The person starts the kiosk's wiring: Enter on the display, All displays, and `[a]` adds the path to console. The rest of the wiring waits for the kiosk machine itself.
+The person presses Enter on Display, chooses All displays, and presses `a` to add the route. The new configuration now has nine changes. File › Open lists it, so the rest of the wiring can wait.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           kiosk-test ● 34 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help            kiosk-test ● 9 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
  ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
  │ All displays     │━━━━━━━━▶┃ console                      ┃
- │ every display, … │         ┃ default look · every VT      ┃
+ │ every display    │         ┃ default look · every VT      ┃
  └──────────────────┘         ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
                               ┌──────────────────────────────┐           ┌────────────────────────┐
@@ -220,15 +220,15 @@ vtium-config writes the new configuration to its drafts folder as soon as New ma
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┌──────────────────────────┐  ┌──────────────────────────┐
- ║ Display              ║  │ eDP-1                    │  │ HDMI-A-1                 │
- ║ Add display… [Enter] ║  │ in display group console │  │ in display group console │
+ ╔═════════════════╗  ┌──────────────────────────┐  ┌──────────────────────────┐
+ ║ Add display     ║  │ eDP-1                    │  │ HDMI-A-1                 │
+ ║ Choose… [Enter] ║  │ in display group console │  │ in display group console │
  Added the route of the display group console.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
@@ -236,168 +236,168 @@ vtium-config writes the new configuration to its drafts folder as soon as New ma
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-Then the person makes travel from what is saved. A copy of the installed file holds no change, so its top row shows its name and its problems with no ●. The message row says where kiosk-test's changes wait: `Created travel. kiosk-test still has 34 unsaved changes.` On travel's Looks tab, the person gives My-Look 14 pt for the train, which writes travel's draft.
+Next the person creates travel from the installed configuration. The message reads `Created travel. kiosk-test still has 9 unsaved changes.` On travel's Looks tab, the person sets My-Look to 14 pt for the train. That change stays in travel.
 
 ## Opening and managing configurations
 
 File › Open › lists the configurations, the open one checked. Opening another needs no question, because the one left keeps its changes.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
-┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                     │┌──────────────────────────────┐ console uses this look
-│ Open                                   › ││   kiosk-test                 │
-├──────────────────────────────────────────┤│   padnoir                    │
-│ Undo font-size = 14 in My-Look  Ctrl+Z   ││ ✓ travel                     │
-│ Redo · nothing to redo          Ctrl+Y   │├──────────────────────────────┤
-├──────────────────────────────────────────┤│   Manage configurations…     │
-│ Save…                           Ctrl+S   │└──────────────────────────────┘m vtium.conf
-│ Show changes                             │       ○ 3 fonts not active
-│ Problems                         Alt+P   │       [Enter] says which and why
-│ Edit as text…                            │
-├──────────────────────────────────────────┤in the console's current font ────────────────────────┐
-│ Revert to saved…                         │                                                      │
-│ History                                › │                                                      │
-├──────────────────────────────────────────┤                                                      │
-│ Quit                                 q   │                                                      │
-└──────────────────────────────────────────┘                                                      │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ This terminal shows no pictures.
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 3 problems
+┌───────────────────────────────────┐───────────────────────────────────────────────────────────────
+│ New…                              │┌──────────────────────────────┐
+│ Open                            › ││   kiosk-test                 │
+├───────────────────────────────────┤│   padnoir                    │
+│ Undo: The look My-Look…  Ctrl+Z   ││ ✓ travel                     │
+│ Redo · nothing to redo   Ctrl+Y   │├──────────────────────────────┤
+├───────────────────────────────────┤│   Manage configurations…     │
+│ Save…                    Ctrl+S   │└──────────────────────────────┘
+│ Show changes                      │
+│ Problems                  Alt+P   │
+│ Edit as text…                     │
+├───────────────────────────────────┤
+│ Revert to saved…                  │
+│ History                  Ctrl+R › │
+├───────────────────────────────────┤
+│ Quit                          q   │
+└───────────────────────────────────┘
+   latin1                         │ │red green yellow magenta cyan white                          │
+   minspec-16                     │ │grey red green yellow magenta cyan white                     │
+   proof                          │ │Bold text and italic text beside plain text.                 │
+   tiny5                          │ │┌──────────┬──────────┐                                      │
+ Color schemes                    │ ││ name     │ size     │                                      │
+   legacy                         │ │├──────────┼──────────┤                                      │
+   vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
+   nord                           │ │└──────────┴──────────┘                                      │
+   solarized                      │ └─────────────────────────────────────────────────────────────┘
+   solarized-black                │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, the letters N, O, U, S, c, P, E, R, H and Q. In the submenu, Manage configurations… has its M marked. Redo is greyed out, so its letter is not marked. Highlighted: the Looks tab.*
 
-The submenu's last item, Manage configurations…, opens a sheet that opens, renames and deletes them. Each configuration shows its state against the installed file, as `vtium config draft list` prints it. They live under `~/.config/vtium/drafts/`, and `/etc/vtium/vtium.conf` holds what is saved.
+Manage configurations… opens the list of drafts in `~/.config/vtium/drafts/`. The sheet compares each draft with the installed file, `/etc/vtium/vtium.conf`. Here padnoir differs in five places. When padnoir is open, its undo history records the restore as one change.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐onsole
-   My-L│ kiosk-test     ● 34 not saved                                                      │
-   Even│ padnoir        ● 13 not saved                                                      │
- Font s│ travel         ● 1 not saved      open now                                         │
-   brok│                                                                                    │
-   cull│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
-   lati│                                                                                    │
-   mins└────────────────────────────────────────────────────────────────────────────────────┘
-   proof                          │                [Enter] says which and why
-   tiny5                          │
- Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
-   legacy                         │ │                                                             │
-   vga                            │ │                                                             │
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ This terminal shows no pictures.
+       ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐
+       │ kiosk-test     ● 9 not saved                                                       │
+       │ padnoir        ● 5 not saved                                                       │
+       │ travel         ● 1 not saved      open now                                         │
+       │                                                                                    │
+       │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │
+       │                                                                                    │
+       └────────────────────────────────────────────────────────────────────────────────────┘
+     automatic size, terminus, b… │                [Enter] says which and why
+   builtin               built in │
+     automatic size, vtium-built… │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
+ ▾ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
+ Font sets                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   broken                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   cullet-mono     1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   dejavu-sans-mono               │ │user@desk:~/notes$ colors                                    │
+   latin1                         │ │red green yellow magenta cyan white                          │
+   minspec-16                     │ │grey red green yellow magenta cyan white                     │
+   proof                          │ │Bold text and italic text beside plain text.                 │
+   tiny5                          │ │┌──────────┬──────────┐                                      │
+ Color schemes                    │ ││ name     │ size     │                                      │
+   legacy                         │ │├──────────┼──────────┤                                      │
+   vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
+   nord                           │ │└──────────┴──────────┘                                      │
+   solarized                      │ └─────────────────────────────────────────────────────────────┘
+   solarized-black                │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More       [Ctrl+C] Quit
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More      [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and the row `travel  ● 1 not saved  open now`.*
 
-travel is open, so `d` or Del on it only says why it stays: `vtium-config cannot delete travel, because travel is open. Open another configuration first.` vtium-config always has a configuration open. `r` types a new name in place. The person starts on travel-2026, then keeps travel with Esc.
+The person can press F2 to rename a configuration or Del to delete one. Before deleting the open configuration, they have to open another one.
 
-The kiosk work is done for today, and the person deletes kiosk-test. Delete asks once, on the message row, and names what is lost: the configuration's changes not saved and its font sets. It never touches `/etc`.
+The person selects kiosk-test and presses Del. The question names the configuration, its font sets, and the number of unsaved changes. Deleting the draft leaves `/etc` alone.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐onsole
-   My-L│ kiosk-test     ● 34 not saved                                                      │
-   Even│ padnoir        ● 13 not saved                                                      │
- Font s│ travel         ● 1 not saved      open now                                         │
-   brok│                                                                                    │
-   cull│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
-   lati│                                                                                    │
-   mins└────────────────────────────────────────────────────────────────────────────────────┘
-   proof                          │                [Enter] says which and why
-   tiny5                          │
- Color schemes                    │ ┌ drawn in the console's current font ────────────────────────┐
-   legacy                         │ │                                                             │
-   vga                            │ │                                                             │
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ └─────────────────────────────────────────────────────────────┘
- Pointer themes                   │ This terminal shows no pictures.
- Delete kiosk-test? Its 34 changes not saved and font sets are lost; /etc is untouched.
+       ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐
+       │ kiosk-test     ● 9 not saved                                                       │
+       │ padnoir        ● 5 not saved                                                       │
+       │ travel         ● 1 not saved      open now                                         │
+       │                                                                                    │
+       │ The configurations are in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds the  │
+       │                                                                                    │
+       └────────────────────────────────────────────────────────────────────────────────────┘
+     automatic size, terminus, b… │                [Enter] says which and why
+   builtin               built in │
+     automatic size, vtium-built… │ ┌ 1/4 Shell · Current VT font [s] Next ───────────────────────┐
+ ▾ Font sets and pointer themes   │ │user@desk:~/notes$ ls -l                                     │
+ Font sets                        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   broken                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   cullet-mono     1 font missing │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   dejavu-sans-mono               │ │user@desk:~/notes$ colors                                    │
+   latin1                         │ │red green yellow magenta cyan white                          │
+   minspec-16                     │ │grey red green yellow magenta cyan white                     │
+   proof                          │ │Bold text and italic text beside plain text.                 │
+   tiny5                          │ │┌──────────┬──────────┐                                      │
+ Color schemes                    │ ││ name     │ size     │                                      │
+   legacy                         │ │├──────────┼──────────┤                                      │
+   vga                            │ ││ plan.txt │ 1.8 KiB  │                                      │
+   nord                           │ └─────────────────────────────────────────────────────────────┘
+   solarized                      │ Pictures need a terminal with kitty graphics.
+ Delete kiosk-test with its font sets and 9 changes not saved? /etc does not change.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and the row `kiosk-test  ● 34 not saved`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, the row `kiosk-test  ● 9 not saved`.*
 
-`y` deletes it, and the sheet says `Deleted kiosk-test. /etc/vtium/vtium.conf is untouched.` Enter on padnoir opens it again, where the version of 10:20 waits, and the message row says that travel keeps its change.
+Pressing `y` deletes kiosk-test. Enter opens padnoir again, with the restored snapshot still in the draft. The message says that travel keeps its one change.
 
 ## Deciding about the version
 
-Back in padnoir, Ctrl+S shows what saving the version of 10:20 would do: drop Evening, work and the label, and give console every VT again. Saving it would keep the file it replaces in History, so even that could be brought back.
+In padnoir the person returns to Flow with Alt+O and presses Ctrl+S. Save lists the changes to console, the rules, Evening, work, and the labels. The review also lists the font problems that remain.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  13 changes · fonts unchanged                                                                    │
+│  What saving changes:                                                                            │
+│    Display group console no longer sets vt.                                                      │
+│    The section [rules] changes.                                                                  │
+│    The look Evening is removed.                                                                  │
+│    Display group work is removed.                                                                │
+│    The section [labels] changes.                                                                 │
 │                                                                                                  │
-│  @@ [look Evening]                                                                               │
-│      7 -[look Evening]                                                                           │
-│      7 -vtlook = sepia                                                                           │
-│      7 -palette = nord                                                                           │
-│      7 -font-name = cullet-mono                                                                  │
-│      7 -                                                                                         │
-│  @@ [head console]                                                                               │
-│      7  [head console]                                                                           │
-│      8  look = My-Look                                                                           │
-│      9 -vt = 1                                                                                   │
-│  @@ [head work]                                                                                  │
-│      9 -[head work]                                                                              │
-│      9 -look = Evening                                                                           │
-│      9 -vt = 2                                                                                   │
-│  @@ [rules]                                                                                      │
-│      9  [rules]                                                                                  │
-│     10  display connector:pci-0000:00:02.0/eDP-1 -> console                                      │
-│     11 -display connector:pci-0000:00:02.0/eDP-1 -> work                                         │
-│     11  input id:0001:0001 -> console                                                            │
-│     12 -input id:0001:0001 -> work                                                               │
-│     12  input class:mouse -> roaming                                                             │
-│     13  input class:touchpad -> roaming                                                          │
+│  A font required by a font set is missing:                                                       │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  If you save anyway, vtium draws the text from the set's other fonts.                            │
+│                                                                                                  │
+│  2 warnings: you can save with them, or fix them first.                                          │
+│    Fonts       A font that the configuration uses is not active.                                 │
+│    Fonts       You cannot activate NotoColorEmoji.ttf. The font fails the trust rule.            │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
+│                                                                                                  │
+│  vtium on each VT reloads the new vtium.conf.                                                    │
+│  Before the install, vtium-config offers a restart where a change needs one.                     │
+│  Save runs sudo vtium-config apply and asks for your password if needed.                         │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes the version back out. Each configuration keeps its own undo history while vtium-config runs, so switching to kiosk-test and travel and back left padnoir's history whole.
+The person decides to keep the installed configuration. Esc closes the review, and Ctrl+Z undoes the restore. Each configuration keeps its own undo history while vtium-config runs.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: keyboards that the rules don't identify go to the active terminal
  DISPLAYS                     DISPLAY GROUPS                             INPUTS
@@ -422,13 +422,13 @@ The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes
  NEW ROUTE    Pick an input device and a display. Press [a] to add the route.
  ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Display group                ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ║ Choose… [Enter] ║          ║ new: display-group-1         ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
- Undid the snapshot of 2026-11-28 11:00. [Ctrl+Y] redoes it.
+ Undone: the snapshot of 2026-11-28 11:00. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add route  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with two terminals: `padnoir · 3 problems`. The person keeps two configurations, padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
+The two routes from the 11:30 save are back. History still lists four snapshots. The person keeps two configurations, padnoir and travel. Only travel has an unsaved change, the 14 pt size for My-Look.
