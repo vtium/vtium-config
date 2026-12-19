@@ -255,13 +255,21 @@ pub fn label(
 /// rule writes it, such as `edid:…`, `class:keyboard` or `*`, names
 /// itself. `None` where no part has that name.
 ///
-/// The commands name a part by this, so the part they change is the one
-/// the Flow tab shows under that name.
+/// A device name picks that device. A label keeps its saved match, even
+/// when several connected devices share the same EDID or USB serial.
+///
+/// References:
+/// - ADR-1403 D7: a label belongs to the part that its match names.
 pub fn find(flow: &Flow, doc: &Doc, kind: Kind, name: &str) -> Option<String> {
     let named = flow.devices(kind).iter().filter(|d| d.found).find_map(|d| {
-        let own = paths::own_key(flow, kind, d);
-        let labelled = doc.label(kind, &own) == Some(name);
-        (!own.is_empty() && (d.name == name || labelled)).then_some(own)
+        if d.name == name {
+            let own = paths::own_key(flow, kind, d);
+            return (!own.is_empty()).then_some(own);
+        }
+        d.keys
+            .iter()
+            .find(|key| doc.label(kind, key) == Some(name))
+            .cloned()
     });
     named.or_else(|| (name == "*" || name.contains(':')).then(|| name.to_owned()))
 }
@@ -370,6 +378,67 @@ mod tests {
         );
         assert_eq!(find(&flow, &doc, Kind::Input, "DP-1"), None);
         assert_eq!(find(&flow, &doc, Kind::Display, "Spare"), None);
+    }
+
+    #[test]
+    fn a_shared_display_label_picks_the_saved_edid() {
+        let mut pair = present();
+        for id in &mut pair.devices {
+            if let Some(edid) = &mut id.edid {
+                edid.serial = "0".to_owned();
+            }
+        }
+        let text = "version = 1\n[display-group console]\n[rules]\n\
+                    display edid:GSM:0x5b88:0 -> console\n\
+                    [labels]\ndisplay edid:GSM:0x5b88:0 = Pair\n";
+        let flow = build(text, &pair, None);
+        let doc = paths::read(&flow);
+        assert_eq!(
+            find(&flow, &doc, Kind::Display, "DP-1").as_deref(),
+            Some("connector:pci-0000:00:01.0/DP-1")
+        );
+        let gone = build(text, &Present::default(), None);
+        assert_eq!(
+            find(&gone, &paths::read(&gone), Kind::Display, "Pair"),
+            None
+        );
+        assert_eq!(
+            find(&flow, &doc, Kind::Display, "Pair").as_deref(),
+            Some("edid:GSM:0x5b88:0")
+        );
+    }
+
+    #[test]
+    fn a_shared_keyboard_label_picks_the_saved_usb_serial() {
+        let mut pair = present();
+        pair.udev = true;
+        for (port, id) in pair
+            .devices
+            .iter_mut()
+            .filter(|id| id.id.is_some())
+            .enumerate()
+        {
+            id.id = Some((0x046d, 0xc31c));
+            id.serial = Some(vtium_settings::UsbSerial {
+                vendor: 0x046d,
+                product: 0xc31c,
+                serial: "0".to_owned(),
+            });
+            id.path = Some(format!("pci-0000:00:14.0-usb-0:{port}:1.0"));
+        }
+        let text = "version = 1\n[display-group console]\n[rules]\n\
+                    [labels]\ninput serial:046d:c31c:0 = Pair\n";
+        let flow = build(text, &pair, None);
+        let doc = paths::read(&flow);
+        assert_eq!(
+            find(&flow, &doc, Kind::Input, "Right keyboard").as_deref(),
+            Some("path:pci-0000:00:14.0-usb-0:1:1.0")
+        );
+        assert_eq!(find(&flow, &doc, Kind::Display, "Pair"), None);
+        assert_eq!(
+            find(&flow, &doc, Kind::Input, "Pair").as_deref(),
+            Some("serial:046d:c31c:0")
+        );
     }
 
     // a removal takes the display group and every rule that sends to it,
