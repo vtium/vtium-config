@@ -227,13 +227,17 @@ impl History {
         made: usize,
         fork: usize,
         lost: Vec<String>,
+        restored: Option<usize>,
     ) -> Option<History> {
+        if restored.is_some_and(|count| count >= made.abs_diff(fork)) {
+            return None;
+        }
         let mut history = (made <= steps.len() && fork <= steps.len()).then_some(History {
             steps,
             made,
             fork,
             lost,
-            restored: None,
+            restored,
         })?;
         // The file alone can recognize exact copies of the saved draft.
         // Opening it also checks the files installed on this machine.
