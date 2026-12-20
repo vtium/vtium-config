@@ -34,4 +34,4 @@ at the preview
 check screen shows "picture of the console"
 check no change waits to be saved
 check nothing changed
-look-for The Fonts tab at 100×30 with wide highlighted and its preview under the list: the console drawn in wide, several lines of text in its 10×20 cells.
+look-for The Fonts tab highlights wide. On a terminal with graphics, the preview shows the console in 10×20 cells. On a text-only terminal, the message row explains why the preview is unavailable.

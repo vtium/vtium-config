@@ -1,5 +1,4 @@
-//! vtium-config: generates vtium's glyphs from frits, and switches the
-//! console's frit (ADR-1200).
+//! Entry point for the configuration editor and CLI (ADR-1403).
 
 use std::ffi::OsString;
 use std::process::ExitCode;

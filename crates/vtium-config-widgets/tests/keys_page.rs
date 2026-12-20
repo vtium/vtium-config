@@ -123,13 +123,10 @@ fn page(c: &Contract) -> Result<String, String> {
     let mut out = String::from(
         "<!-- Generated from ADR-1403's interface tree and key table by the test the_keys_page_matches_the_tables in crates/vtium-config-widgets/tests/keys_page.rs. VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test keys_page rewrites it. -->\n\n\
          # vtium-config's screens and keys\n\n\
-         vtium-config's TUI is its full-screen view of the configuration, which `vtium config tui` opens. \
-         This page lists every screen of the TUI and what each key does there. \
-         The TUI's Help tab and its action bar come from the same two tables as this page, so they say the same. \
-         [Configure vtium](../configure.md#the-tui) explains what the TUI is for.\n\n\
-         The diagram shows how the screens open from one another. \
-         A dashed box is a screen that is not built as described yet. \
-         Its section links the issue that tracks it, and says what vtium-config has today.\n\n\
+         Run `vtium config tui` to open the editor. Press [F1] for help with the selected item. \
+         See [Configure vtium](../configure.md#the-tui) for a walkthrough.\n\n\
+         The diagram shows which screens you can open from each tab. \
+         Dashed boxes indicate planned screens.\n\n\
          ```mermaid\nflowchart LR\n",
     );
     let mut planned = Vec::new();
@@ -157,9 +154,9 @@ fn page(c: &Contract) -> Result<String, String> {
     }
     out.push_str("```\n\n");
     out.push_str(
-        "Each section below names a screen by its place in the tree, says how you open and leave it, and lists its keys. \
-         The column \"Shown as\" gives the word the TUI shows beside the key, on the action bar or in the Help tab. \
-         A dash marks a key that neither of them shows.\n",
+        "Find a screen by its name in the diagram. \
+         The **Shown as** column gives the label on the action bar or in Help. \
+         A dash means the key has no visible label.\n",
     );
     for node in &c.tree {
         let id = col(node, "id");

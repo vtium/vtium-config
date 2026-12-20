@@ -2,9 +2,9 @@
 
 # vtium-config's screens and keys
 
-vtium-config's TUI is its full-screen view of the configuration, which `vtium config tui` opens. This page lists every screen of the TUI and what each key does there. The TUI's Help tab and its action bar come from the same two tables as this page, so they say the same. [Configure vtium](../configure.md#the-tui) explains what the TUI is for.
+Run `vtium config tui` to open the editor. Press [F1] for help with the selected item. See [Configure vtium](../configure.md#the-tui) for a walkthrough.
 
-The diagram shows how the screens open from one another. A dashed box is a screen that is not built as described yet. Its section links the issue that tracks it, and says what vtium-config has today.
+The diagram shows which screens you can open from each tab. Dashed boxes indicate planned screens.
 
 ```mermaid
 flowchart LR
@@ -161,15 +161,15 @@ flowchart LR
     any --> any_new
 ```
 
-Each section below names a screen by its place in the tree, says how you open and leave it, and lists its keys. The column "Shown as" gives the word the TUI shows beside the key, on the action bar or in the Help tab. A dash marks a key that neither of them shows.
+Find a screen by its name in the diagram. The **Shown as** column gives the label on the action bar or in Help. A dash means the key has no visible label.
 
 ## `tui`
 
-Vtium-config's TUI, run at a terminal of at least 80×25.
+The full-screen editor needs a terminal at least 80 columns wide and 25 rows high.
 
-**Open it:** Vtium config with no command, at a terminal.
+**Open it:** Run `vtium config tui`.
 
-**Leave it:** Q quits or asks; Ctrl-C quits, and the draft keeps every change.
+**Leave it:** Press [q] to quit. If you have unsaved changes, choose whether to save or discard them. [Ctrl-C] exits immediately and keeps the draft.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -179,9 +179,9 @@ Vtium-config's TUI, run at a terminal of at least 80×25.
 
 The Flow tab: CONFIGURATION, NEW ROUTE and PARTS.
 
-**Open it:** The TUI opens here; Tab from the tab before it, Shift-Tab from the tab after it, in the views table's order.
+**Open it:** The editor starts here. Press [4] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to the next tab, Shift-Tab to the tab before, in the views table's order.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -692,11 +692,11 @@ The list box of the policies under CONFIGURATION's heading: open and closed, eac
 
 ## `looks`
 
-The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set, color scheme or pointer theme. This node is the list while a look or a font set is highlighted. On a look, press [s] to show or hide its test card.
+Select a look, font set, color scheme, or pointer theme to preview it. On a look or font set, press [s] to cycle through the shell, text styles, symbols, and writing systems. Select another item to compare the same sample.
 
-**Open it:** Tab from effects, Shift-Tab from flow; 3 from any tab with nothing open.
+**Open it:** Press [3] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to flow, Shift-Tab to effects; a digit to another tab.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -748,9 +748,9 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 
 ## `looks-resources`
 
-The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it. On a color scheme, [n], [c], [e], [F2] and [r] make a new scheme, copy it, edit it, rename it and remove it, and [u], which acts on a look, and [p], which acts on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
+Press [Space] to activate or deactivate a color scheme or pointer theme. For color schemes, use [n] to create, [c] to copy, [e] to edit, [F2] to rename, or [r] to remove. The look controls [u] and [p] are unavailable here.
 
-**Open it:** Up, Down, Home, End, PgUp or PgDn in looks onto a color scheme or a pointer theme; Esc from looks.scheme-name or looks.scheme-edit, and Enter on a name typed for New, Copy or Rename.
+**Open it:** Select a color scheme or pointer theme in Looks.
 
 **Leave it:** The same keys onto a look or a font set go to looks; Tab to flow, Shift-Tab to effects; a digit to another tab.
 
@@ -802,11 +802,11 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 ## `looks.look`
 
-A look's card: its name, font set, size, color scheme, vtlook, pointer theme and the smallest character cell its font may draw in, a line that names the character cell and the grid its size gives on the display, and below them what the look still misses, by role.
+The look card shows the name, font set, size, color scheme, effects, pointer theme, and minimum character cell size. Check the resulting grid dimensions and see which roles lack fonts.
 
-**Open it:** Enter on a look, or n or c among the looks, which opens the card with its name being typed.
+**Open it:** Press [Enter] on a look. Press [n] for a new look or [c] for a copy, then type a name.
 
-**Leave it:** Esc to looks, with each change kept.
+**Leave it:** Press [Esc] to return to the list. Edits stay in your draft.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -848,7 +848,7 @@ A look's card: its name, font set, size, color scheme, vtlook, pointer theme and
 
 ## `looks.look.list`
 
-The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes. Beside the sizes, a line names the character cell and the grid of the highlighted size.
+Choose a font set, size, color scheme, effect, or active pointer theme. Highlight a size to see its character cell and grid dimensions.
 
 **Open it:** Enter on a line of the look's card other than its name.
 
@@ -908,7 +908,7 @@ The look's name, or its smallest character cell, being typed.
 
 ## `looks.font-set`
 
-A font set's detail, with [e] to edit its roles and its fonts by role, what it still misses by role, and the looks that use it.
+Check which fonts fill each role, which fonts are missing, and which looks use this set. Press [e] to edit the roles.
 
 **Open it:** Enter on a font set.
 
@@ -942,7 +942,7 @@ A font set's detail, with [e] to edit its roles and its fonts by role, what it s
 
 ## `looks.palette`
 
-A color scheme's detail, read-only: its file, or built in; whether it is active, its trust mark and the check it fails; the looks that use it; and its 16 colors beside text in its foreground on its background.
+Inspect the scheme's source, activation and trust status, validation errors, and the looks that use it. The preview shows all 16 colors and a sample in the scheme's foreground and background colors.
 
 **Open it:** Enter on a color scheme.
 
@@ -1006,11 +1006,11 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 
 ## `looks.scheme-name`
 
-A color scheme's name being typed: for a new scheme of your own, for a copy of the highlighted scheme, or for a scheme of your own renamed. The list stays at the left, and the right shows the name, the scheme the colors come from and those colors, and for a rename the lines of vtium.conf that follow the new name.
+Name a new scheme or a copy, or rename one of your own schemes. The preview shows the source colors. When you rename a scheme, it also shows the affected lines in vtium.conf.
 
-**Open it:** N, c or F2 on a color scheme; e on a built-in or shipped one.
+**Open it:** Press [n], [c], or [F2] on a color scheme. Editing a built-in or packaged scheme also asks you to name a copy.
 
-**Leave it:** Enter makes the change as one change and goes to looks-resources, or after e to looks.scheme-edit; a refused name stays typed and the message line says why; Esc to looks-resources, and nothing changes.
+**Leave it:** Press [Enter] to accept the name. If you started with [e], the editor opens. You can correct a rejected name or press [Esc] to cancel.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1030,7 +1030,7 @@ A color scheme's name being typed: for a new scheme of your own, for a copy of t
 
 ## `looks.scheme-edit`
 
-The editor of a color scheme of your own: its 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value as #rrggbb. Without color, the value shows in place of the swatch. The arrows move between the colors, [Enter] shows the highlighted color's choices, and [#] types it. Each color kept is one change.
+The editor shows 16 colors, plus the foreground, background, cursor, and selection colors. Each has a hexadecimal value and, on color terminals, a swatch. Use the arrows to move. Press [Enter] to choose a color or [#] to type its value.
 
 **Open it:** E on a color scheme of your own; Enter on the name of the copy that e makes of a built-in or shipped scheme.
 
@@ -1066,11 +1066,11 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 
 ## `looks.scheme-edit.list`
 
-The list box under a color of the color scheme editor: Type a color as #rrggbb…, then the scheme's own 16 colors by name, each with its swatch and value, and for the cursor and the selection, Not set.
+Choose a named color or type a value in #rrggbb format. For the cursor and selection, you can also choose Not set.
 
 **Open it:** Enter on a color of the color scheme editor.
 
-**Leave it:** Enter on a named color or Not set keeps it as one change and goes to looks.scheme-edit; Enter on Type a color goes to looks.scheme-edit.typing; Esc closes, to looks.scheme-edit.
+**Leave it:** Press [Enter] to accept the selection or start typing a color. Press [Esc] to close the list.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1103,11 +1103,11 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 
 ## `looks.scheme-edit.typing`
 
-A color of the color scheme editor being typed, in the color's place, as # and six hex digits.
+Type # followed by six hexadecimal digits.
 
 **Open it:** # on a color of the color scheme editor, or Enter on Type a color in its list box.
 
-**Leave it:** Enter keeps the color as one change and goes to looks.scheme-edit; a text that is not a color stays typed and the message line says why; Esc to looks.scheme-edit, and nothing changes.
+**Leave it:** Press [Enter] to apply the color or [Esc] to cancel. If the value is invalid, correct it in place.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1126,11 +1126,11 @@ A color of the color scheme editor being typed, in the color's place, as # and s
 
 ## `looks.new-frit`
 
-The form for a new font set: a field for each role, from the text font to the fallback, then the font set's name (the views table's new-frit).
+Choose fonts by role and name the font set.
 
-**Open it:** N among the font sets or e on the set or its look.
+**Open it:** Press [n] on a font set to create one. Press [e] to edit a set from the list or a look.
 
-**Leave it:** Esc to looks or looks.look or looks.font-set, whichever opened the form. With changes, any.question.confirm asks whether to throw them away before going back; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row keeps the set and returns to the screen that opened the form.
+**Leave it:** Press [Enter] on a role to choose a font, or on the name to edit it. Confirm the last row to keep the set. [Esc] asks before discarding changes.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1252,9 +1252,9 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 
 Group fonts by family features, by writing system, or by both in either order. For example, open Bitmap and then Latin, or Latin and then Bitmap. A family appears in every group it matches. When Family comes first, open All families below File types to see each visible family once. File types lists individual files by format, class, family, and style. Active fonts shows what activates each file. Hidden fonts starts closed at the bottom of the list. The sample below the list shows the selected writing system or feature. Press [s] to switch samples.
 
-**Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
+**Open it:** Press [1] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to effects, Shift-Tab to help; a digit to another tab.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1447,11 +1447,11 @@ The list box of the looks under a font's card, the console's look first and mark
 
 ## `effects`
 
-The Effects tab: a line of filters, then one list in four groups, with a preview of the console with the highlighted item applied. The vtlooks come first: No filter, then the presets, then the administrator's vtlooks, where one that takes a preset's name marks the preset as hidden. Then come the color maps and the shaders, each with its active mark and trust mark, and last the filters a vtlook can name, each with its layer and whether vtium draws it or plans it.
+Preview an effect by selecting it. The list groups effects, color maps, shaders, and filters. If a custom effect replaces a preset, the preset appears as hidden. Check which color maps and shaders are active and trusted. Each filter lists its layer and whether vtium supports it.
 
-**Open it:** Tab from fonts, Shift-Tab from looks; 2 from any tab with nothing open.
+**Open it:** Press [2] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to looks, Shift-Tab to fonts; a digit to another tab.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1531,7 +1531,7 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 
 ## `effects.effect`
 
-A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook's shows its file, or built in for No filter, whether it reads or the first error, its filters with their settings, and the color maps and shaders it names, each marked active or not. A color map's or a shader's shows its file, whether it is active, and its trust mark and the check it fails, and the looks that use it. A filter's shows its layer, what it does, whether vtium draws it or plans it, its settings, and the vtlooks that name it.
+Inspect an effect's file, any error, the filter settings, and which color maps and shaders are active. Select a color map or shader to see its file, trust status, and the looks that use it. A filter lists its layer, settings, and the effects that use it.
 
 **Open it:** Enter on a vtlook, a color map, a shader or a filter.
 
@@ -1565,9 +1565,9 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 
 The Settings view: the sections of vtium.conf's keys, as the shared list, then below a divider Changed settings, the keys whose values differ from the configuration as it was loaded.
 
-**Open it:** Tab from the tab before it, Shift-Tab from the tab after it, in the views table's order.
+**Open it:** Press [5] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to the next tab, Shift-Tab to the tab before, in the views table's order.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1713,9 +1713,9 @@ The list box under a key, with its allowed values.
 
 The Help view: the Help and About pages.
 
-**Open it:** Tab from the tab before it, Shift-Tab from the tab after it, in the views table's order.
+**Open it:** Press [6] when no dialog or menu is open, or click the tab.
 
-**Leave it:** Tab to the next tab, Shift-Tab to the tab before, in the views table's order.
+**Leave it:** Press [Tab] for the next tab or [Shift-Tab] for the previous one.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1768,7 +1768,7 @@ What opens over any view: questions, Use's countdown and the screen below the mi
 
 A question before an action: Install, Revert, Restore, New, deleting a look, or throwing away the changes of the font set form.
 
-**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, or Esc on the font set form once it holds a change.
+**Open it:** Choose Revert to saved, or press [r] if the file on disk changed. Removing a look or font set and leaving an edited font set can also prompt for confirmation.
 
 **Leave it:** Y acts; Esc goes back without acting, and Ctrl-C quits at once; every other key, n included, does nothing.
 
@@ -1806,11 +1806,11 @@ The question before a font, a color map, a shader, a color scheme or a pointer t
 
 ## `any.question.system-font`
 
-The question before fonts from your own folders are installed as system fonts, with what the install copies where: install and activate them, or install them only.
+Review which files vtium will copy from your home folder and where it will install them.
 
 **Open it:** Enter in the detail of a font from your own folders; Actions › Install as a system font….
 
-**Leave it:** Y installs the fonts and activates them, and i installs them only, each as one change that Save makes real; n answers no and Esc goes back, both without acting, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Press [y] to install and activate, or [i] to install only. Save applies the change. Press [n] or [Esc] to go back. [Ctrl-C] quits immediately.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1827,11 +1827,11 @@ The question before fonts from your own folders are installed as system fonts, w
 
 ## `any.question.missing-font`
 
-The question before Use of a look whose font set names a font this machine lacks: what is missing and in which font set, then use the look anyway, go to the font set, or cancel.
+Check which fonts are missing from the selected look's font set.
 
-**Open it:** U on a look in looks or on its card in looks.look, where its font set's own sources name a font this machine lacks.
+**Open it:** Press [u] on a look that uses a missing font.
 
-**Leave it:** Enter goes on as u does, to any.use; f goes to looks.new-frit on the font set, with the highlight on the role that names the font; Esc goes back without acting, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Press [Enter] to try the look anyway or [f] to edit the affected role. [Esc] cancels. [Ctrl-C] quits immediately.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1867,11 +1867,11 @@ The question before Use of a look whose font set names a font this machine lacks
 
 ## `any.question.quit`
 
-The question before vtium-config quits with changes that are not saved, which names each change: save them now, or quit and discard them.
+Review unsaved changes before leaving the editor.
 
 **Open it:** Q, or File › Quit, while changes are not saved.
 
-**Leave it:** S opens any.save and quits once the save has gone through; q drops every change not saved and quits; Esc goes back; Ctrl-C quits at once, and the draft keeps every change.
+**Leave it:** Press [s] to save and quit, [q] to discard changes and quit, or [Esc] to return. [Ctrl-C] quits immediately and keeps the draft.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1886,11 +1886,11 @@ The question before vtium-config quits with changes that are not saved, which na
 
 ## `any.question.anyway`
 
-The one question before Save saves a configuration that the check finds problems in, with their count: Save anyway, with 2 problems?
+The editor asks whether to save a configuration with problems.
 
 **Open it:** Ctrl-S on any.save where vtium check-config refuses the file, or the editor of any.editor exits and the check finds problems.
 
-**Leave it:** P opens any.problems.anyway under the question, and Esc there asks the question again; e goes to any.editor, which checks the file again; y saves anyway, through any.save.restart where Save asks it; Esc goes back without saving, and Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Press [p] to review problems, [e] to edit the file, or [y] to save anyway. Press [Esc] to return without saving. [Ctrl-C] quits immediately.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -1932,11 +1932,11 @@ The Problems list that [p] opens under Save anyway's question: every problem the
 
 ## `any.use`
 
-Use's wait: vtium's banner on the console asks whether to keep the look that Use tries, and vtium-config waits for the outcome.
+A banner on the vtium console counts down while you try the look.
 
-**Open it:** U on a look in looks or on its card in looks.look.
+**Open it:** Press [u] on a look in the list or on its card.
 
-**Leave it:** Vtium's outcome returns where Use began: k in the banner keeps the look, and any other key there or the countdown's end takes the change back; Ctrl-C quits at once; every other key does nothing.
+**Leave it:** Press [k] in the console banner to keep the look for this session. Press another key there or let the countdown expire to restore the previous look.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -2037,7 +2037,7 @@ The search row over a list box's choices: the entry after a `?` prompt, and the 
 
 A list with a filter kept: the list's own keys act on what matches, and the search row shows the pattern.
 
-**Open it:** Enter in any.search; Esc or Enter out of what is open over a list with a kept filter, such as a key's value typed from a filtered section, since the filter waits while something is open over its list.
+**Open it:** Press [Enter] in the search row to keep the filter. If you open an item and return, the filter stays in place.
 
 **Leave it:** Esc clears the filter and goes back to the list; Ctrl-F or ? goes back to any.search.
 
@@ -2054,7 +2054,7 @@ A list with a filter kept: the list's own keys act on what matches, and the sear
 
 Find: the search row with the prompt Find, and the matches from every tab in the rows above it.
 
-**Open it:** Ctrl-F or ? on a screen whose node offers no search of its own, but a question or an entry; over a menu, once the menu closes; Ctrl-F in the search row, with what was typed.
+**Open it:** Press [Ctrl-F] again in the search row to search all tabs with the same text. On screens without a local search, [Ctrl-F] or [?] opens Find directly.
 
 **Leave it:** Enter or a click goes to the item; Esc, or Backspace on an empty entry, closes Find and goes back to what was open.
 
@@ -2272,7 +2272,7 @@ The Actions menu offers Read devices again and Install as a system font. Forget 
 
 ## `any.problems`
 
-The Problems screen: every problem the check finds, with its place, as its tab and item or its line of vtium.conf, and its whole text wrapped to the screen; [f] Fix on each, and "No problems found." where there is none.
+Each problem includes the affected tab and item or the line in vtium.conf. Press [f] to apply the suggested fix or open the relevant setting.
 
 **Open it:** File › Problems, Alt-P on a tab with nothing open, or a click on the top row's problems count.
 
@@ -2297,15 +2297,15 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 
 ## `any.save`
 
-Save's review: the lines of vtium.conf that saving changes, the font sets and active fonts it changes, the problems the check reports, and where the change takes effect.
+Review the proposed changes, any problems, and when the settings will take effect.
 
-**Open it:** Ctrl-S on a tab, Ctrl-S on a level or a sheet open over it, File › Save, or Ctrl-S in any.changes.
+**Open it:** Press [Ctrl-S] or choose File › Save.
 
-**Leave it:** Ctrl-S or Enter saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.anyway first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
+**Leave it:** Press [Ctrl-S] or [Enter] to continue, or [Esc] to cancel. If a font is missing, press [f] to edit its set. You may need to confirm a warning, restart, or live trial.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, vtium-config first asks whether to restart vtium. Save uses sudo to write /etc/vtium/vtium.conf and asks for your password if needed. Where vtium check-config refuses the file, vtium-config first asks whether to save anyway. Where vtium runs on a VT, the save runs a live trial of the new configuration there before it writes the files. Switch to that VT and press [k] within 10 seconds to keep the configuration. Without [k], that VT goes back and nothing is saved. |
+| Ctrl-S, Enter | Save | Checks the draft and asks before saving with problems. System changes may require a sudo password. If a live trial starts, press [k] on the indicated console within 10 seconds. Otherwise the trial expires and nothing is saved. Over SSH or from a desktop terminal, Save skips the trial. Each virtual terminal picks up the changes at its next login. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels without making changes. |
 | f | Go to the font set | Goes to a font set that names a font that this machine lacks: one that the save installs, or one that a look uses. The font set's form opens with the highlight on the role that names the font. Nothing is saved. |
@@ -2322,16 +2322,16 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 ## `any.save.restart`
 
-Save's question before sudo: whether to restart vtium so that the new file applies now, with what a yes starts and restarts, what a no leaves for the next start, and the VTs vtium-config enables either way.
+Review which virtual terminals (VTs) will start, restart, or reload. The prompt also lists the VTs that will be enabled either way.
 
-**Open it:** Ctrl-S or Enter on any.save, or y on any.question.anyway, where the save writes /etc/vtium/vtium.conf, a font set or a color scheme and vtium runs, or is to start, on a VT.
+**Open it:** The editor asks before saving if you need to decide whether to start or restart vtium.
 
-**Leave it:** Y or n saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; Esc goes back to any.save and saves nothing.
+**Leave it:** Press [y] to proceed or [n] to save without starting or restarting vtium. Press [Esc] to return to the review without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| y | Restart | Saves. Once Save writes the new file, each vtium that runs and can reload applies the file. vtium starts on the VTs that vtium-config enables. vtium restarts where a changed key waits for a restart, or where the vtium on that VT cannot reload. Sessions do not stop, but each restarted screen loses its scrollback. |
-| n | Not now | Saves without starting or restarting vtium. Running instances that support reloading apply the file immediately. Changes that require a restart take effect the next time vtium starts. |
+| y | Restart | Saves and starts vtium on newly enabled virtual terminals. Restarts vtium where a setting requires it or the running version cannot reload. Sessions continue, but restarted screens lose their scrollback. |
+| n | Not now | Saves without starting or restarting vtium. A local save reloads running consoles that support it. Settings that require a restart wait until vtium starts again. |
 | Esc | Back | Returns to the review without saving. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
@@ -2343,11 +2343,11 @@ Save's question before sudo: whether to restart vtium so that the new file appli
 
 ## `any.save.done`
 
-Save's last screen: what the save did, in vtium-config's words: the file it saved and where vtium now runs with it, that vtium was not restarted, or what failed and what to do; [o] shows everything the save printed.
+The result shows what changed, when the changes take effect, or how to resolve an error. Press [o] to toggle the full output.
 
-**Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart, and after any.save.trial once its trial ends.
+**Open it:** The editor shows the result after the save attempt.
 
-**Leave it:** Enter or Esc goes back to the screen where Save opened, with the done line on its message row.
+**Leave it:** Press [Enter] or [Esc] to return to the screen where you started.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -2366,11 +2366,11 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 
 ## `any.save.trial`
 
-Save's trial screen, while the save tries the new configuration on a running vtium before it writes the files: the VT to switch to, then that [k] there keeps the new configuration while vtium's banner counts down, and that [Esc] here ends the trial.
+Try the new configuration before writing the files. Follow the prompt to the indicated VT and watch for the countdown banner.
 
-**Open it:** Ctrl-S or Enter on any.save, or y or n on any.save.restart, where the save installs onto a vtium that runs on a VT, which tries the new configuration on one VT first.
+**Open it:** The editor can start a live trial when you save on a vtium console. Saving over SSH or in a desktop terminal skips the trial.
 
-**Leave it:** K on the trial's VT keeps the trial, and the save goes on to any.save.done; Esc or Ctrl-C here, another key on the trial's VT, or the end of the count without k ends the trial and goes to any.save.done, which says that nothing was saved.
+**Leave it:** Press [k] on the trial VT to continue saving. Another key there or an expired countdown cancels the save. In the editor, [Esc] or [Ctrl-C] cancels the trial.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -2405,11 +2405,11 @@ Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks
 
 ## `any.editor`
 
-Edit as text: your editor runs on a copy of the configuration while the TUI steps aside.
+Edit a copy of the configuration in your text editor.
 
 **Open it:** File › Edit as text, e in any.changes, or e on any.question.anyway.
 
-**Leave it:** When the editor exits, vtium-config checks the copy and asks any.question.anyway if it finds problems; from e on that question, it goes on with the save where it finds none, and asks the question again where the editor changed nothing; otherwise it goes back.
+**Leave it:** Exit the text editor to check the copy. If problems remain, review them again. If you started from the save prompt and the check passes, saving continues.
 
 ## `any.new`
 

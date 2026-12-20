@@ -1,6 +1,6 @@
 kind how-do-i
 title How do I switch the console to a font I name?
-intro Open the console's look and choose Text font. Type a name to find an active text font and see a sample. Press Enter to give the look that font. To activate another font, open Fonts first.
+intro Open the console’s look and choose Text font. Type a name to find a font set by its main font. Press Enter to use that set. To activate another font, open Fonts first.
 intro Use then tries the look on the console, and vtium's banner counts down across the top of the display. k in the banner keeps the look until you log out, and Save installs it.
 see looks/switch-the-console-to-a-font-from-the-command-line
 see docs/design-notes/vtium-config/ui-spec/fonts-and-looks.md
@@ -52,14 +52,14 @@ When
 2. Choose My-Look.
 3. Choose Text font.
 4. Type cascadia code nf.
-note The picker lists active text fonts that match what you typed, closest first.
+note The picker lists matching active fonts, closest first. On a text-only terminal, the sample uses the current console font.
 Then
 at the font picker
 check screen shows "Cascadia-Code-NF"
 check screen lacks "CaskaydiaCove-NF"
 check screen lacks "not active"
 check the screen matches its baseline
-look-for The picker highlights Cascadia-Code-NF and shows its sample beside the list. CaskaydiaCove-NF is inactive and stays out of the list.
+look-for The picker highlights Cascadia-Code-NF. On a text-only terminal, the sample is labeled Current VT font. CaskaydiaCove-NF is inactive and stays out of the list.
 
 When
 5. Press Enter.

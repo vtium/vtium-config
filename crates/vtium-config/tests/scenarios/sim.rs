@@ -11,23 +11,24 @@
 //! kept in memory, so it cannot be cloned. A walk reaches a state again by
 //! starting a new TUI and pressing the keys that reach it.
 
+#[path = "../common/frame.rs"]
+mod frame;
+#[path = "../common/stand_in.rs"]
+mod stand_in;
+
+use stand_in::{CASCADE_MAX, base64_decode, outcome};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
-use ratatui_core::backend::TestBackend;
 use ratatui_core::buffer::Buffer;
-use ratatui_core::terminal::Terminal;
-use vtium_config_core::apply::Placement;
 use vtium_config_core::document::{Content, Installed};
 use vtium_config_core::draft::{After, Plan};
 use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Effect, Op, Shared};
-use vtium_config_core::vts::{Applied, Outcome, Question};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
-use vtium_config_tui::live::machine::{Readied, Ready};
 use vtium_config_tui::save::{Came, Saved, Step};
 use vtium_config_widgets::keys::{Button, Key, Mouse, Reply};
 
@@ -109,7 +110,7 @@ impl Machine {
 }
 
 /// The font the stand-in console draws when the TUI starts.
-pub const START_FONT: &str = "vtium-builtin";
+pub use stand_in::START_FONT;
 
 /// The six tabs, in the top row's order, each from its own crate, as the
 /// binary builds them for the shell (ADR-1206 D9).
@@ -193,9 +194,6 @@ pub struct Sim {
     /// document as it stands, in place of the stand-in privileged step.
     pub scratch_copy: bool,
 }
-
-/// The most effects one key may cause before the walk calls it a loop.
-const CASCADE_MAX: usize = 256;
 
 impl Sim {
     /// The TUI at its start in `term`, at `cols` by `rows`, on `machine`,
@@ -395,10 +393,7 @@ impl Sim {
                 }
                 Effect::Desk(Op::SystemFont { name, paths }) => {
                     did.effects.push("system font".into());
-                    Event::FontReady(Ok(Readied {
-                        name,
-                        fonts: paths.iter().map(|p| ready(p)).collect(),
-                    }))
+                    stand_in::ready(name, paths)
                 }
                 // the simulated machine has no root step, so it runs no
                 // Flow's preview of a path
@@ -415,11 +410,7 @@ impl Sim {
                     // the system's file: the step reads where vtium runs
                     // and asks first, and saves nothing yet
                     if plan.after == After::Caller && !self.scratch_copy {
-                        Event::Save(Came::Saved(Ok(Saved {
-                            installed: self.bench.installed.clone(),
-                            said: String::new(),
-                            step: Step::Asks(question()),
-                        })))
+                        stand_in::ask(&self.bench.installed)
                     } else {
                         self.bench.saves = self.bench.saves.saturating_add(1);
                         let installed = if self.scratch_copy {
@@ -501,65 +492,40 @@ impl Sim {
             self.mouse = true;
             did.effects.push("mouse on".into());
         }
-        let mut replies = Vec::new();
-        let mut rest = text.as_ref();
-        while let Some(at) = rest.find('\x1b') {
-            rest = &rest[at..];
-            if let Some(after) = rest.strip_prefix("\x1b[>q") {
-                if self.term != Term::Other {
-                    replies.push(Reply::Version("vtium(0.1.0)".into()));
-                }
-                rest = after;
-            } else if let Some(after) = rest.strip_prefix("\x1b[c") {
-                replies.push(Reply::Attributes);
-                rest = after;
-            } else if let Some(osc) = rest.strip_prefix("\x1b]50;") {
-                let Some((name, after)) = osc.split_once("\x1b\\") else {
-                    break;
+        stand_in::replies(&text, self.term != Term::Other, |name| {
+            if name == "?" {
+                return (self.term == Term::Vtium).then(|| self.console_font.clone());
+            }
+            if name == "trial:?" {
+                // The console answers only after a trial, even with font operations off.
+                return match self.term {
+                    Term::Other => None,
+                    _ => self
+                        .console_trial
+                        .as_ref()
+                        .map(|ran| format!("trial:{ran}")),
                 };
-                rest = after;
-                if name == "?" {
-                    if self.term == Term::Vtium {
-                        replies.push(Reply::Font(self.console_font.clone()));
-                    }
-                    continue;
+            }
+            if let Some(text) = name.strip_prefix("trial:look:") {
+                did.effects.push("trial".into());
+                if self.term != Term::Other {
+                    let look = look_of(text);
+                    self.console_trial = look.as_ref().map(|(l, _)| format!("running:{l}"));
+                    self.console_look = look;
                 }
-                if name == "trial:?" {
-                    // vtium answers only once it has said how a trial of a
-                    // look went, with font operations on or off
-                    if self.term != Term::Other
-                        && let Some(ran) = &self.console_trial
-                    {
-                        replies.push(Reply::Font(format!("trial:{ran}")));
-                    }
-                    continue;
-                }
-                if let Some(text) = name.strip_prefix("trial:look:") {
-                    did.effects.push("trial".into());
-                    if self.term != Term::Other {
-                        let look = look_of(text);
-                        self.console_trial = look.as_ref().map(|(l, _)| format!("running:{l}"));
-                        self.console_look = look;
-                    }
-                    continue;
-                }
+            } else {
                 did.effects.push("switch".into());
                 if self.term == Term::Vtium {
                     self.console_font = name.to_owned();
                 }
-            } else if let Some(apc) = rest.strip_prefix("\x1b_") {
-                // a kitty graphics query, which no stand-in answers
-                rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
-            } else {
-                rest = &rest[1..];
             }
-        }
-        replies
+            None
+        })
     }
 
     /// The screen as ratatui's buffer.
     pub fn draw(&self) -> Buffer {
-        draw(&self.app)
+        frame::draw(&self.app).backend().buffer().clone()
     }
 
     /// The screen as text, one line per row.
@@ -586,18 +552,6 @@ impl Sim {
     }
 }
 
-/// The font file `source` readied as a system font, as the machine's
-/// check finds it: a new file in the system's fonts folder.
-fn ready(source: &Path) -> Ready {
-    let file = source.file_name().map(PathBuf::from).unwrap_or_default();
-    let target = PathBuf::from("/usr/local/share/fonts").join(file);
-    Ready {
-        source: source.to_owned(),
-        target,
-        placement: Placement::New,
-    }
-}
-
 /// What is installed after the privileged step installs `plan` over
 /// `installed`: its vtium.conf, its font sets and its removals.
 fn installed_after(installed: &Installed, plan: &Plan) -> Installed {
@@ -618,19 +572,6 @@ fn installed_after(installed: &Installed, plan: &Plan) -> Installed {
         }
     }
     after
-}
-
-/// The screen `app` draws, as ratatui's buffer.
-pub fn draw(app: &App) -> Buffer {
-    let size = app.size();
-    let mut terminal = match Terminal::new(TestBackend::new(size.cols, size.rows)) {
-        Ok(t) => t,
-        Err(e) => panic!("a test terminal: {e}"),
-    };
-    if let Err(e) = terminal.draw(|f| vtium_config_tui::view::draw(app, f)) {
-        panic!("a frame: {e}");
-    }
-    terminal.backend().buffer().clone()
 }
 
 /// Each row of `buf` as text, one symbol for each cell, so a wide
@@ -873,38 +814,6 @@ fn heavy_box_heading(buf: &Buffer) -> Option<String> {
     None
 }
 
-/// The stand-in machine's answer to where vtium runs, before Save saves
-/// the system's file: a vtium older than the reload runs on VTs 2 to 6,
-/// and a head names VT 12, where a getty runs.
-pub fn question() -> Question {
-    Question {
-        enable: vec![(12, vec!["side".to_owned()])],
-        start: vec![12],
-        restart: vec![2, 3, 4, 5, 6],
-        ends: vec![(12, "getty@tty12".to_owned())],
-        keys: Vec::new(),
-        cannot_reload: vec![2, 3, 4, 5, 6],
-        reload: Vec::new(),
-    }
-}
-
-/// What became of the VTs after the stand-in's save, as the answer
-/// `after` chose: started and restarted after a yes, nothing after a no.
-pub fn outcome(after: After) -> Option<Outcome> {
-    let applied = match after {
-        After::Caller => return None,
-        After::Restart => Applied::Done(vec![2, 3, 4, 5, 6, 12]),
-        After::Enable => Applied::Declined,
-    };
-    Some(Outcome {
-        refused: Vec::new(),
-        applied,
-        unread: false,
-        reloaded: Default::default(),
-        trial: None,
-    })
-}
-
 /// The look whose trial the request's base64 `text` asks for, and the
 /// font set its section names, `None` where it names none: the request
 /// carries one `[look NAME]` section of vtium.conf, and the font set it
@@ -921,25 +830,6 @@ fn look_of(text: &str) -> Option<(String, Option<String>)> {
         .find(|s| s.key.name == "font-name")
         .map(|s| s.value.clone());
     Some((look.name, font))
-}
-
-/// The bytes of the base64 `text` (RFC 4648, section 4), `None` where it
-/// is not base64.
-pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut bits = 0u32;
-    let mut held = 0u32;
-    let mut out = Vec::new();
-    for b in text.trim_end_matches('=').bytes() {
-        let v = ALPHABET.iter().position(|&a| a == b)?;
-        bits = (bits << 6) | u32::try_from(v).ok()?;
-        held += 6;
-        if held >= 8 {
-            held -= 8;
-            out.push(u8::try_from((bits >> held) & 0xff).ok()?);
-        }
-    }
-    Some(out)
 }
 
 /// The font set a stand-in [`Console`] draws.

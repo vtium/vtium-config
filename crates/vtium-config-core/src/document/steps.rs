@@ -7,7 +7,9 @@
 //! The file holds the [`History`] whole: each step's name and what the
 //! draft held before and after it, how many steps are made, where the
 //! saved document stands among them, and the names of the changes not
-//! saved that no step holds. It is a list of records, each a line with a
+//! saved that no step holds. When the file keeps a return to the installed files but loses the saved draft, the optional `restored` record counts the steps since that return.
+//!
+//! The file is a list of records, each a line with a
 //! key, then for a record that carries text the text's length in bytes,
 //! the text itself and a newline. A length, not a quote or an escape,
 //! bounds each text, so a vtium.conf, a font set or a color scheme goes in
@@ -44,7 +46,10 @@ pub fn text(history: &History, draft: &str) -> String {
     // With no steps left, every unsaved change needs its name. As steps fit, each unsaved step replaces the last such name.
     let mut lost = String::new();
     let mut starts = Vec::new();
-    for name in history.unsaved() {
+    let names = history.names_for_file();
+    let all = names.len();
+    let away = history.away();
+    for name in names {
         starts.push(lost.len());
         record(&mut lost, "lost", &name);
         if out.len().saturating_add(lost.len()) > STEPS_MAX {
@@ -56,6 +61,12 @@ pub fn text(history: &History, draft: &str) -> String {
     let steps = history.steps().iter().enumerate();
     let redo = steps.clone().skip(history.made());
     let undo = steps.take(history.made()).rev();
+    // Drop the earlier names only if the step that restored the installed files no longer fits.
+    let cancelled = starts
+        .get(all.saturating_sub(away))
+        .copied()
+        .unwrap_or(lost.len());
+    let mut start = cancelled;
     let mut kept = VecDeque::new();
     let mut bytes = 0usize;
     let (mut made, mut fork) = (0usize, 0usize);
@@ -72,13 +83,29 @@ pub fn text(history: &History, draft: &str) -> String {
         if at < history.fork() {
             fork = fork.saturating_add(1);
         }
-        let remaining = history.away().saturating_sub(made.abs_diff(fork));
+        let distance = made.abs_diff(fork);
+        let remaining = all.saturating_sub(distance);
         let names = starts.get(remaining).copied().unwrap_or(lost.len());
         bytes = bytes.saturating_add(line.len());
-        let next = header(made, fork);
-        if next.len().saturating_add(names).saturating_add(bytes) > STEPS_MAX {
+        let mut next = header(made, fork);
+        let skip = if distance > away {
+            // Undo can cross the restore. If the original save point is gone, the reader needs the count as well as the earlier names.
+            if remaining > 0 {
+                next.push_str(&format!("restored {away}\n")); // not on screen: the optional restore count in the steps file
+            }
+            0
+        } else {
+            cancelled
+        };
+        if next
+            .len()
+            .saturating_add(names.saturating_sub(skip))
+            .saturating_add(bytes)
+            > STEPS_MAX
+        {
             break;
         }
+        start = skip;
         lost.truncate(names);
         out = next;
         if at >= history.made() {
@@ -87,7 +114,7 @@ pub fn text(history: &History, draft: &str) -> String {
             kept.push_front(line);
         }
     }
-    out.push_str(&lost);
+    out.push_str(lost.get(start..).unwrap_or_default());
     out.extend(kept);
     out
 }
@@ -144,7 +171,7 @@ pub fn parse(text: &str) -> Result<History, String> {
         .and_then(|r| r.strip_prefix('\n'))
         .ok_or_else(|| super::words::STEPS_UNREADABLE.to_owned())?;
     let bad = || super::words::STEPS_UNREADABLE.to_owned();
-    let (mut made, mut fork) = (None, None);
+    let (mut made, mut fork, mut restored) = (None, None, None);
     let mut lost = Vec::new();
     let mut steps: Vec<Step> = Vec::new();
     // which side of the last step the content records fill
@@ -157,6 +184,7 @@ pub fn parse(text: &str) -> Result<History, String> {
         match key {
             "made" => made = Some(count(value)?),
             "fork" => fork = Some(count(value)?),
+            "restored" => restored = Some(count(value)?),
             "before" | "after" if value.is_empty() && !steps.is_empty() => {
                 after = key == "after";
             }
@@ -190,7 +218,14 @@ pub fn parse(text: &str) -> Result<History, String> {
             }
         }
     }
-    History::of_parts(steps, made.ok_or_else(bad)?, fork.ok_or_else(bad)?, lost).ok_or_else(bad)
+    History::of_parts(
+        steps,
+        made.ok_or_else(bad)?,
+        fork.ok_or_else(bad)?,
+        lost,
+        restored,
+    )
+    .ok_or_else(bad)
 }
 
 /// Puts the record `key`, which carries `payload`, into `c`; `None` for a
@@ -336,6 +371,7 @@ mod tests {
             assert!(parse(&text[..cut]).is_err(), "cut at {cut}");
         }
         assert!(parse("vtium-config undo steps 2\nmade 0\nfork 0\n").is_err());
+        assert!(parse(&format!("{FIRST}\nmade 0\nfork 0\nrestored 1\n")).is_err());
         assert!(parse("").is_err());
     }
 

@@ -1,6 +1,6 @@
 # vtium-config
 
-vtium-config is vtium's configuration tool, which ADR-1201 and ADR-1403 decide. Users reach it as `vtium config`. vtium-config is also the program that generates vtium's glyphs at run time (ADR-1200, ADR-1301 D2). It is a binary of its own, outside the minspec build.
+The `vtium config` command runs `vtium-config`, the configuration editor and CLI (ADR-1201, ADR-1403). The editor and console both use `vtium-font-helper` for glyphs (ADR-1200, ADR-1301 D2). The minspec build omits the editor.
 
 `vtium-config tui` opens its TUI, a full-screen program drawn in the terminal's text cells. The TUI does these things:
 

@@ -1386,27 +1386,61 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     assert_eq!(status(child), 0);
 }
 
-#[test]
-fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
-    let (master, slave) = pair(80, 25);
-    let root = system_fixture("save-system");
-    // the stand-in for sudo records its argv and its blocked signals and
-    // installs nothing
-    let sudo = root.join("sudo");
-    script::executable(
-        &sudo,
-        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
-    );
-    // the draft starts as the shipped example, which the check passes on
-    // any machine, since the stand-in for vtium checks without the
-    // machine's devices ([`no_status`]), whatever the system's own
-    // vtium.conf holds
+/// Start the draft from the shipped example, which passes the check
+/// without the host's devices (see [`no_status`]). Record the arguments
+/// and signal mask that Save passes to sudo.
+fn save_fixture(name: &str) -> (PathBuf, PathBuf) {
+    let root = system_fixture(name);
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
     std::fs::create_dir_all(&drafts).expect("the store");
     std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
         .expect("the settings");
+
+    // Ubuntu's /bin/sh clears the inherited signal mask. Start awk
+    // directly and put -- before the script path and sudo's options
+    // so awk passes them through as ARGV[1], ARGV[2] and so on.
+    let bin = stand_ins(&root).1;
+    std::fs::create_dir_all(&bin).expect("the stand-ins");
+    let sudo = bin.join("sudo");
+    script::executable(
+        &sudo,
+        r#"#!/usr/bin/env -S awk -f ${VTIUM_CONFIG_STAND_INS}/sudo --
+BEGIN {
+    if (ARGC == 5 && ARGV[2] == "-n" && ARGV[3] == "-N" && ARGV[4] == "-v") exit 1
+    while ((getline line < "/proc/self/status") > 0)
+        if (line ~ /^SigBlk:/) print line > (ARGV[1] ".sigblk")
+    for (i = 2; i < ARGC; i++) print ARGV[i] > (ARGV[1] ".argv")
+    print "the stand-in installs nothing"
+    exit 1
+}
+"#,
+    );
+    (root, sudo)
+}
+
+/// Save runs sudo without a prompt while the TUI holds the terminal.
+/// The launcher releases the signals so Ctrl+C and SIGTERM reach sudo.
+fn check_sudo_apply(root: &Path, sudo: &Path, program: &Path) {
+    let argv = std::fs::read_to_string(sudo.with_extension("argv")).expect("the stand-in ran");
+    let argv: Vec<&str> = argv.lines().collect();
+    assert_eq!(argv.len(), 4, "{argv:?}");
+    assert_eq!(argv[0], "-n");
+    assert_eq!(argv[1], program.to_str().expect("a path"));
+    assert_eq!(argv[2], "apply");
+    assert!(
+        argv[3].starts_with(root.join("state/vtium").to_str().expect("a path")),
+        "{argv:?}"
+    );
+    let blocked = std::fs::read_to_string(sudo.with_extension("sigblk")).expect("the stand-in ran");
+    assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
+}
+
+#[test]
+fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
+    let (master, slave) = pair(80, 25);
+    let (root, sudo) = save_fixture("save-system");
     let mut c = Console::start(master, 80, 25, Kind::Vtium { ops: true }, TAKES);
     // the check runs the console this build made, never the host's, and
     // where vtium runs cannot be read, so Save asks nothing whatever runs
@@ -1426,7 +1460,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     // a new look on the Looks tab, so the draft differs from the system's
     // vtium.conf whatever it holds
     new_look(&mut c);
-    let program = env!("CARGO_BIN_EXE_vtium-config");
+    let program = Path::new(env!("CARGO_BIN_EXE_vtium-config"));
     save(&mut c);
     // the failure on Save's last screen, and what the stand-in printed
     // behind [o]
@@ -1444,29 +1478,13 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     c.key(b"\x03");
     assert_eq!(status(child), 130);
     c.drained(&slave);
-    // sudo's own -n, since the TUI holds the terminal, then the command a
-    // sudo rule names whole
-    let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
-    let argv: Vec<&str> = argv.lines().collect();
-    assert_eq!(argv.len(), 4, "{argv:?}");
-    assert_eq!(argv[0], "-n");
-    assert_eq!(argv[1], program);
-    assert_eq!(argv[2], "apply");
-    assert!(
-        argv[3].starts_with(root.join("state/vtium").to_str().expect("a path")),
-        "{argv:?}"
-    );
+    check_sudo_apply(&root, &sudo, program);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert_eq!(
         written.matches("\x1b[?1049l").count(),
         1,
         "left only at the end"
     );
-    // the command runs with no signal held, so Ctrl-C at sudo's password
-    // prompt, and SIGTERM to what it runs, reach it: the TUI starts it
-    // through `--run-with-signals`
-    let blocked = std::fs::read_to_string(root.join("sudo.sigblk")).expect("the stand-in ran");
-    assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
 }
 
 /// A package upgrade while the TUI runs replaces its binary, and the
@@ -1476,18 +1494,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
 #[test]
 fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     let (master, slave) = pair(80, 25);
-    let root = system_fixture("save-upgraded");
-    let sudo = root.join("sudo");
-    script::executable(
-        &sudo,
-        "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
-    );
-    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
-    let drafts = root.join("config/vtium/drafts");
-    std::fs::create_dir_all(&drafts).expect("the store");
-    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
-    std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
-        .expect("the settings");
+    let (root, sudo) = save_fixture("save-upgraded");
     // the installed binary, a second name of the one cargo built, which
     // the upgrade replaces as a package manager does: the old file goes
     // and a new one takes its name
@@ -1522,13 +1529,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     c.key(b"\x03");
     assert_eq!(status(child), 130);
     c.drained(&slave);
-    let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
-    let argv: Vec<&str> = argv.lines().collect();
-    assert_eq!(argv.len(), 4, "{argv:?}");
-    assert_eq!(argv[1], installed.to_str().expect("a path"), "{argv:?}");
-    assert_eq!(argv[2], "apply");
-    let blocked = std::fs::read_to_string(root.join("sudo.sigblk")).expect("the stand-in ran");
-    assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
+    check_sudo_apply(&root, &sudo, &installed);
 }
 
 /// A fixture for an install of the system's vtium.conf: stand-ins for

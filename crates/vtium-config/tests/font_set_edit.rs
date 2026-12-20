@@ -16,20 +16,17 @@
 //! - ADR-1205 D6, its note of 2026-11-29: a proportional face may fill the text role.
 //! - ADR-1206 D2, its note of 2026-11-28: the font states are one shared state that every tab reads.
 
+#[path = "common/active_fonts.rs"]
+mod active_fonts;
+#[path = "common/bench.rs"]
+mod bench;
+
+use bench::Bench;
 use std::path::{Path, PathBuf};
 
-use ratatui_core::backend::TestBackend;
-use ratatui_core::terminal::Terminal;
-use vtium_config_core::batch::{Folders, Start, View};
-use vtium_config_core::discover::{Described, Place};
 use vtium_config_core::fixture;
-use vtium_config_core::found::fonts::{FontFile, Fonts};
-use vtium_config_core::found::{Kind, Origin, Resource};
+use vtium_config_core::found::fonts::Fonts;
 use vtium_config_core::ui::Shared;
-use vtium_config_core::ui::shared::FontReads;
-use vtium_config_tui::app::{App, Event, Size};
-use vtium_config_widgets::keys::{Code, Key};
-use vtium_font_helper::describe::{Description, Face, Format};
 
 /// The family, as its font names it.
 const FAMILY: &str = "Nimbus Roman";
@@ -47,92 +44,25 @@ const STYLES: [(&str, &str); 2] = [
 /// set from the moment it opens.
 const SET: &str = "new-font-set";
 
-/// A trusted font file the scan found at `path` in the system's folders.
-fn file(path: &str) -> FontFile {
-    FontFile {
-        resource: Resource {
-            path: PathBuf::from(path),
-            kind: Kind::Font,
-            trust: Ok(()),
-            own: false,
-            hidden: false,
-            origin: Origin::BatchFile,
-        },
-        place: Place::System,
-        duplicate: None,
-        described: None,
-        asked: false,
-    }
+const ROOT: &str = "/nonexistent/vtium-fixture";
+
+fn family() -> Vec<(PathBuf, vtium_config_core::discover::Described)> {
+    STYLES
+        .into_iter()
+        .map(|(style, path)| {
+            (
+                PathBuf::from(path),
+                active_fonts::described(FAMILY, style, false),
+            )
+        })
+        .collect()
 }
 
-/// What the font helper says of the family's file in `style`: an outline
-/// font that is not monospaced.
-fn described(style: &str) -> Described {
-    Described::Font(Description {
-        format: Format::OpenType,
-        faces: vec![Face {
-            family: FAMILY.to_owned(),
-            style: style.to_owned(),
-            version: Some("1.0".to_owned()),
-            outline: true,
-            monospaced: false,
-            scripts: vec!["Latin"],
-            groups: Vec::new(),
-            strikes: Vec::new(),
-            codepoints: 300,
-            coverage: vec![(0x20, 0x7e)],
-            coverage_cut: false,
-        }],
-    })
-}
-
-/// The screen map's machine with the Nimbus Roman family found, described
-/// and active through the batch file.
-fn machine() -> Shared {
-    let mut shared = fixture::padnoir::shared();
-    let mut files = shared.found.fonts.files().to_vec();
-    let mut answers: Vec<(PathBuf, Described)> = files
-        .iter()
-        .filter_map(|f| Some((f.path().to_path_buf(), f.described.clone()?)))
-        .collect();
-    for (style, path) in STYLES {
-        files.push(file(path));
-        answers.push((PathBuf::from(path), described(style)));
-    }
-    let mut fonts = Fonts::new(files);
-    fonts.describe(answers);
-    shared.found.fonts = fonts;
-    let base = shared
-        .fonts
-        .reads()
-        .cloned()
-        .unwrap_or_else(|| panic!("the fixture's reads"));
-    shared.read_fonts(reads(&base, &shared.found.fonts));
-    shared
-}
-
-/// What the loop reads of the machine whose fonts are `fonts`: the batch
-/// file holding every font the fixture's batch holds, and the family.
-fn reads(base: &FontReads, fonts: &Fonts) -> FontReads {
-    let mut batch = String::new();
-    for f in fonts.files() {
-        let path = f.path();
-        if base.view.batch().holds(path) || STYLES.iter().any(|(_, p)| Path::new(p) == path) {
-            batch.push_str(&format!("{}\n", path.display()));
-        }
-    }
-    let start = Start {
-        fresh: vtium_settings::batch::Batch::default(),
-        folders: Folders {
-            package: PathBuf::from("/nonexistent/vtium-fixture/package-lists"),
-            admin: PathBuf::from("/nonexistent/vtium-fixture/batch.d"),
-        },
-        trust: vtium_settings::Trust::running_as(0),
-    };
-    FontReads {
-        view: View::new(Some(batch.as_bytes()), &start),
-        ..base.clone()
-    }
+fn machine(shared: Shared) -> Bench {
+    Bench::new(
+        active_fonts::add(shared, Path::new(ROOT), family()),
+        (100, 30),
+    )
 }
 
 #[test]
@@ -143,16 +73,11 @@ fn a_draft_names_the_family_only_after_the_helper_identifies_its_faces() {
     shared
         .change(Change::new("hand-written draft", Edit::Text(draft.into())))
         .expect("opened");
-    let base = shared.fonts.reads().cloned().expect("fixture reads");
-    shared.found.fonts = Fonts::new(STYLES.iter().map(|(_, path)| file(path)).collect());
-    shared.read_fonts(reads(&base, &shared.found.fonts));
+    let paths = STYLES.map(|(_, path)| PathBuf::from(path));
+    shared.found.fonts = Fonts::new(paths.iter().map(|p| active_fonts::file(p)).collect());
+    active_fonts::activate(&mut shared, Path::new(ROOT), &paths);
     assert_eq!(shared.document().text(), draft);
-    shared.found.fonts.describe(
-        STYLES
-            .iter()
-            .map(|(style, path)| (PathBuf::from(path), described(style)))
-            .collect(),
-    );
+    shared.found.fonts.describe(family());
     shared.refresh_fonts();
     assert!(
         shared
@@ -162,68 +87,6 @@ fn a_draft_names_the_family_only_after_the_helper_identifies_its_faces() {
             .kept
             .contains_key("nimbus-roman")
     );
-}
-
-/// The TUI over `shared` at 100 by 30, drawn once as the loop draws it
-/// before the first key.
-struct Bench {
-    app: App,
-}
-
-impl Bench {
-    fn new(shared: Shared) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
-        let size = Size::grid(100, 30);
-        let mut bench = Bench {
-            app: App::new(tabs, shared, size, true),
-        };
-        bench.app.go_to_tab(0);
-        let _ = bench.app.event(Event::Resize(size));
-        let _ = bench.screen();
-        bench
-    }
-
-    /// Presses each key of `script`, the key table's names apart by
-    /// spaces, and draws after each.
-    fn keys(&mut self, script: &str) {
-        for name in script.split_whitespace() {
-            let key = Key::named(name).unwrap_or_else(|| panic!("no key is named {name}"));
-            let _ = self.app.event(Event::Key(key));
-            let _ = self.screen();
-        }
-    }
-
-    /// Types `text` into what has the cursor, one key a character.
-    fn typing(&mut self, text: &str) {
-        for c in text.chars() {
-            let _ = self.app.event(Event::Key(Key::plain(Code::Char(c))));
-            let _ = self.screen();
-        }
-    }
-
-    /// The screen as ratatui's TestBackend draws it, a line a row.
-    fn screen(&self) -> String {
-        let size = self.app.size();
-        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
-            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
-        terminal
-            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
-            .unwrap_or_else(|e| panic!("a frame: {e}"));
-        let buf = terminal.backend().buffer();
-        let a = buf.area;
-        (a.y..a.bottom())
-            .map(|y| {
-                let row: String = (a.x..a.right())
-                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
-                    .collect();
-                format!("{}\n", row.trim_end())
-            })
-            .collect()
-    }
-
-    fn shared(&self) -> &Shared {
-        self.app.shared()
-    }
 }
 
 /// The first words of the sentence vtium-config says of a proportional
@@ -239,7 +102,7 @@ fn proportional_shown(screen: &str) -> bool {
 
 #[test]
 fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
-    let mut bench = Bench::new(machine());
+    let mut bench = machine(fixture::padnoir::shared());
     let regular = PathBuf::from(STYLES[0].1);
     // the Fonts tab, among the file types, filtered to the family,
     // highlights its Regular style
@@ -281,11 +144,15 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
         "the form says it too:\n{screen}"
     );
     // the last row adds the set, as one change
-    let steps = bench.shared().documents.history().steps().len();
+    let steps = bench.app.shared().documents.history().steps().len();
     bench.keys("End Enter");
     assert_eq!(bench.app.node(), "looks", "{}", bench.screen());
-    assert_eq!(bench.shared().documents.history().steps().len(), steps + 1);
+    assert_eq!(
+        bench.app.shared().documents.history().steps().len(),
+        steps + 1
+    );
     let text = bench
+        .app
         .shared()
         .document()
         .content()
@@ -302,7 +169,7 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
     // the list opens on the set the look names, proof, just below the new
     // set in the order of their names
     bench.keys("Up Enter");
-    let look = vtium_settings::sections(bench.shared().document().text().as_bytes())
+    let look = vtium_settings::sections(bench.app.shared().document().text().as_bytes())
         .and_then(|r| r.parsed.config.looks.into_iter().find(|l| l.name == "big"))
         .and_then(|l| {
             l.settings
@@ -313,7 +180,7 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
         });
     assert_eq!(look.as_deref(), Some(SET), "{}", bench.screen());
     // the shared font state lists the font as the set's, in the look
-    let users = bench.shared().fonts.table().users(&regular).to_vec();
+    let users = bench.app.shared().fonts.table().users(&regular).to_vec();
     assert!(
         users
             .iter()
@@ -324,22 +191,7 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
 
 #[test]
 fn a_ships_with_vtium_set_is_copied_before_the_font_goes_in() {
-    let mut shared = fixture::fresh::shared();
-    let mut files = shared.found.fonts.files().to_vec();
-    let mut answers: Vec<(PathBuf, Described)> = files
-        .iter()
-        .filter_map(|f| Some((f.path().to_path_buf(), f.described.clone()?)))
-        .collect();
-    for (style, path) in STYLES {
-        files.push(file(path));
-        answers.push((PathBuf::from(path), described(style)));
-    }
-    let mut fonts = Fonts::new(files);
-    fonts.describe(answers);
-    shared.found.fonts = fonts;
-    let base = shared.fonts.reads().cloned().expect("the fixture's reads");
-    shared.read_fonts(reads(&base, &shared.found.fonts));
-    let mut bench = Bench::new(shared);
+    let mut bench = machine(fixture::fresh::shared());
     bench.keys("1 Home ?");
     bench.typing("NimbusRoman-Regular");
     bench.keys("Enter Esc a");
@@ -354,7 +206,7 @@ fn a_ships_with_vtium_set_is_copied_before_the_font_goes_in() {
     bench.keys("Enter");
     assert_eq!(bench.app.node(), "looks.new-frit", "{}", bench.screen());
     bench.keys("End Enter");
-    let sets = &bench.shared().document().content().font_sets;
+    let sets = &bench.app.shared().document().content().font_sets;
     assert!(
         !sets.kept.contains_key("cascadia-code"),
         "the shipped set stays"

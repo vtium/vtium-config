@@ -13,10 +13,12 @@
 //! - ADR-1206 D2, its note of 2026-11-28: `shared` holds the font states, one step of update recomputes them, and no tab keeps a copy.
 //! - ADR-1205 D5: Space activates the family and queues its missing system copies in one change.
 
+#[path = "common/bench.rs"]
+mod bench;
+
+use bench::Bench;
 use std::path::{Path, PathBuf};
 
-use ratatui_core::backend::TestBackend;
-use ratatui_core::terminal::Terminal;
 use vtium_config_core::apply::Placement;
 use vtium_config_core::batch::{Folders, Start, View};
 use vtium_config_core::discover::{Described, Place};
@@ -25,12 +27,11 @@ use vtium_config_core::fixture;
 use vtium_config_core::fontuse::State;
 use vtium_config_core::found::fonts::{Filter, FontFile, Fonts};
 use vtium_config_core::found::{Kind, Origin, Resource};
+use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
-use vtium_config_core::ui::{Effect, Op, Shared};
-use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::app::{Event, Size};
 use vtium_config_tui::live::helper::Helped;
 use vtium_config_tui::live::machine::{Readied, Ready};
-use vtium_config_widgets::keys::Key;
 use vtium_font_helper::describe::{Description, Face, Format};
 
 /// The family of fonts the tests add, by the name a font set gives it.
@@ -240,91 +241,6 @@ fn machine(dirs: &Disk, family: Family, described_too: bool) -> Shared {
     shared
 }
 
-/// The TUI over `shared` at 100 by 30, drawn once as the loop draws it
-/// before the first key.
-struct Bench {
-    app: App,
-    /// What the loop answers F5's read of the batch with.
-    reread: Option<FontReads>,
-}
-
-impl Bench {
-    fn new(shared: Shared) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
-        let size = Size::grid(100, 30);
-        let mut bench = Bench {
-            app: App::new(tabs, shared, size, true),
-            reread: None,
-        };
-        bench.app.go_to_tab(0);
-        bench.event(Event::Resize(size));
-        let _ = bench.screen();
-        bench
-    }
-
-    /// Hands the App `event`, and answers each effect it causes that the
-    /// tests need answered: the read of the batch after F5, and the
-    /// readying of fonts for Install as a system font. Every other effect
-    /// waits, as a loop with no font helper leaves it.
-    fn event(&mut self, event: Event) {
-        let mut queue: std::collections::VecDeque<Effect> = self.app.event(event).into();
-        while let Some(effect) = queue.pop_front() {
-            let next = match effect {
-                Effect::Desk(Op::Fonts) => match self.reread.clone() {
-                    Some(reads) => Event::FontReads(reads),
-                    None => continue,
-                },
-                _ => continue,
-            };
-            queue.extend(self.app.event(next));
-        }
-    }
-
-    /// Presses each key of `script`, the key table's names apart by
-    /// spaces.
-    fn keys(&mut self, script: &str) {
-        for name in script.split_whitespace() {
-            let key = Key::named(name).unwrap_or_else(|| panic!("no key is named {name}"));
-            self.event(Event::Key(key));
-            let _ = self.screen();
-        }
-    }
-
-    /// Types `text` into what has the cursor, one key a character.
-    fn typing(&mut self, text: &str) {
-        for c in text.chars() {
-            self.event(Event::Key(Key::plain(
-                vtium_config_widgets::keys::Code::Char(c),
-            )));
-        }
-        let _ = self.screen();
-    }
-
-    /// The screen as ratatui's TestBackend draws it, a line a row.
-    fn screen(&self) -> String {
-        let size = self.app.size();
-        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
-            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
-        terminal
-            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
-            .unwrap_or_else(|e| panic!("a frame: {e}"));
-        let buf = terminal.backend().buffer();
-        let a = buf.area;
-        (a.y..a.bottom())
-            .map(|y| {
-                let row: String = (a.x..a.right())
-                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
-                    .collect();
-                format!("{}\n", row.trim_end())
-            })
-            .collect()
-    }
-
-    fn shared(&self) -> &Shared {
-        self.app.shared()
-    }
-}
-
 /// The rows of the Fonts tab's list that show a file of the family, once
 /// `?` filters the list to it and Enter keeps the filter, and how many of
 /// its files Active fonts lists below the divider.
@@ -425,14 +341,14 @@ fn look_all_active(row: &str, fonts: &str) -> bool {
 #[test]
 fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     let dirs = Disk::new("copies");
-    let mut bench = Bench::new(machine(&dirs, Family::Own, true));
+    let mut bench = Bench::new(machine(&dirs, Family::Own, true), (100, 30));
     bench.keys("1 Home ?");
     bench.typing("Test Cove");
     bench.keys("Enter");
-    let original = bench.shared().document().content().active.clone();
+    let original = bench.app.shared().document().content().active.clone();
     bench.keys("Space");
     assert_eq!(bench.app.node(), "fonts");
-    let active = &bench.shared().document().content().active;
+    let active = &bench.app.shared().document().content().active;
     assert_eq!(active.installs().count(), 2, "{}", bench.screen());
     for (_, name) in STYLES {
         assert_eq!(
@@ -442,11 +358,11 @@ fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
     }
     // The draft already uses this font. Deactivation asks first.
     bench.keys("Space y");
-    assert_eq!(bench.shared().document().content().active, original);
+    assert_eq!(bench.app.shared().document().content().active, original);
     bench.keys("Ctrl-Z");
     for (_, name) in STYLES {
         assert_eq!(
-            bench.shared().font_state(&dirs.own(name)),
+            bench.app.shared().font_state(&dirs.own(name)),
             Some(&State::Active),
             "{name}"
         );
@@ -468,7 +384,7 @@ fn a_family_installed_where_some_copies_exist_shows_every_style_active() {
 #[test]
 fn a_change_and_its_undo_reach_both_tabs() {
     let dirs = Disk::new("change");
-    let mut bench = Bench::new(machine(&dirs, Family::System, true));
+    let mut bench = Bench::new(machine(&dirs, Family::System, true), (100, 30));
     let (tree, _) = family_rows(&mut bench);
     assert!(none_active(&tree), "{tree:#?}");
     bench.keys("3 Home Down Enter");
@@ -508,7 +424,7 @@ fn f5_s_read_of_the_batch_reaches_both_tabs() {
         &dirs.root.join("system"),
         &listed,
     );
-    let mut bench = Bench::new(shared);
+    let mut bench = Bench::new(shared, (100, 30));
     let (row, fonts) = look_rows(&mut bench);
     assert!(!look_all_active(&row, &fonts), "{row} | {fonts}");
     bench.reread = Some(reread);
@@ -541,7 +457,7 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
         &[regular],
     );
     shared.read_fonts(first);
-    let mut bench = Bench::new(shared);
+    let mut bench = Bench::new(shared, (100, 30));
     let (row, fonts) = look_rows(&mut bench);
     assert!(look_all_active(&row, &fonts), "{row} | {fonts}");
     let bold = |tree: &[String]| {
@@ -614,7 +530,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
         .filter(|p| p.contains("TestCove"))
         .collect();
     assert_eq!(problems, Vec::<String>::new(), "no problem to fix");
-    let mut bench = Bench::new(shared);
+    let mut bench = Bench::new(shared, (100, 30));
     let mut screens: Vec<(String, String)> = Vec::new();
     // the configuration's row, under the filter line, and its facts
     bench.keys("1 Home Down");
@@ -673,7 +589,7 @@ fn a_font_in_your_home_folder_is_nothing_to_fix_and_gets_no_chown_advice() {
 #[test]
 fn the_install_question_shows_each_copy_or_counts_the_rest() {
     let dirs = Disk::new("question");
-    let mut bench = Bench::new(machine(&dirs, Family::Home, true));
+    let mut bench = Bench::new(machine(&dirs, Family::Home, true), (100, 30));
     bench.event(Event::Resize(Size::grid(80, 25)));
     let name = |i: usize| format!("TestCove-Style{i}.ttf");
     let fonts = (0..12)
