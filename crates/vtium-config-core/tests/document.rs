@@ -288,15 +288,17 @@ fn undo_to_a_previous_copy_of_the_saved_text_then_edit() {
 }
 
 #[test]
-fn trimming_undo_keeps_the_count_after_a_cancelled_change() {
-    use vtium_config_core::document::steps;
+fn trimming_undo_keeps_the_count_on_both_sides_of_a_restore() {
+    use vtium_config_core::document::{Desk, steps};
 
     let mut docs = open();
-    let big = " ".repeat(steps::STEPS_MAX / 3);
-    for key in ["mouse", "debug"] {
+    // Five copies of the comment fit in the steps file. The sixth drops the first step.
+    let big = " ".repeat(steps::STEPS_MAX / 6);
+    let keys = ["mouse", "debug", "osd = full"];
+    for key in keys {
         docs.change(Change::new(
             key,
-            Edit::Text(format!("{INSTALLED}{key}{big}\n")),
+            Edit::Text(format!("{INSTALLED}{key}\n#{big}\n")),
         ))
         .expect("change the setting");
     }
@@ -305,9 +307,19 @@ fn trimming_undo_keeps_the_count_after_a_cancelled_change() {
     docs.change(eleven()).expect("change the size");
     let history = docs.history();
     let kept = steps::parse(&steps::text(history, "padnoir")).expect("read the steps");
-    assert!(kept.steps().len() < history.steps().len());
+    assert_eq!(kept.steps().len(), 4);
     assert_eq!(history.away(), 1);
     assert_eq!(kept.unsaved(), history.unsaved());
+
+    let mut desk = InMemory::new().with_draft("padnoir", drafted(&docs));
+    desk.keep_steps("padnoir", Some(&kept))
+        .expect("keep the steps");
+    let mut reopened = Documents::new(docs.document().clone(), Box::new(desk));
+    reopened.undo().expect("undo the size change");
+    assert_eq!(reopened.document().count(), 0);
+    reopened.undo().expect("undo the restore");
+    assert_eq!(reopened.document().count(), 3);
+    assert_eq!(reopened.history().unsaved(), keys);
 }
 
 /// A document that opens with changes not saved, which a command or a
