@@ -7,7 +7,9 @@
 //! each check. A played macro's `Expect At` lines pass through as points
 //! the player waits for.
 
+use std::fmt::Write;
 use std::path::Path;
+use vtium_font::{Cell, Face, Style, set::own, spacing::stretch_rows};
 
 use crate::case::{Case, Device, Draft, Entry, Kind};
 use crate::check::Check;
@@ -642,31 +644,35 @@ fn press(key: &str) -> Result<vtium_config_macro::Step, String> {
     }
 }
 
-/// A bitmap font in BDF whose cell is `w` by `h` pixels and whose
-/// printable ASCII characters are each a box, so every glyph has ink.
+/// Write the built-in font's printable ASCII as BDF at the case's cell
+/// so a reviewer can read the console in the guest's screenshots.
 fn bdf((w, h): (u8, u8)) -> String {
     let (w, h) = (u32::from(w), u32::from(h));
-    // each row is whole bytes, the glyph's pixels in its high bits
+    let face = own::face(Cell {
+        width: w,
+        height: h,
+    })
+    .expect("a use case's cell");
+    // BDF pads the low bits of the last byte of each row with zeros.
     let bits = w.div_ceil(8) * 8;
     let digits = (bits / 4) as usize;
-    let pixel = |x: u32| 1u64 << (bits - 1 - x);
-    let full = format!("{:0digits$X}", (0..w).map(pixel).sum::<u64>());
-    let edge = format!("{:0digits$X}", pixel(0) | pixel(w - 1));
     let mut out = format!(
         "STARTFONT 2.1\nFONT -vtium-usecase-medium-r-normal--{h}-{h}0-75-75-c-{w}0-iso10646-1\nSIZE {h} 75 75\nFONTBOUNDINGBOX {w} {h} 0 -2\nSTARTPROPERTIES 2\nFONT_ASCENT {}\nFONT_DESCENT 2\nENDPROPERTIES\nCHARS 95\n",
         h - 2
     );
-    for c in 32u32..127 {
+    for ch in ' '..='~' {
+        let c = u32::from(ch);
         out.push_str(&format!(
             "STARTCHAR U+{c:04X}\nENCODING {c}\nSWIDTH 500 0\nDWIDTH {w} 0\nBBX {w} {h} 0 -2\nBITMAP\n"
         ));
-        for row in 0..h {
-            out.push_str(if row == 0 || row == h - 1 {
-                &full
-            } else {
-                &edge
-            });
-            out.push('\n');
+        let glyph = face.draw(&[ch], Style::default()).expect("built-in ASCII");
+        let mask = stretch_rows(glyph.pixels(), (glyph.width(), glyph.height()), (w, h))
+            .expect("a built-in bitmap");
+        for row in mask.chunks_exact(w as usize) {
+            let ink = row
+                .iter()
+                .fold(0u64, |bits, &p| (bits << 1) | u64::from(p != 0));
+            writeln!(out, "{:0digits$X}", ink << (bits - w)).unwrap();
         }
         out.push_str("ENDCHAR\n");
     }
