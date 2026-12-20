@@ -22,6 +22,8 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+# The test fonts use the built-in glyphs at the cells the cases name.
+vtium-font.workspace = true
 # how vtium reads a head's keys and where it places a device, which the
 # judge of the files uses so a check means what vtium does
 vtium-settings.workspace = true

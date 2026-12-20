@@ -235,8 +235,12 @@ fn a_font_line_writes_a_bitmap_font_of_its_cell() {
     // the font helper's own reader reads the font at the case's cell
     let font = vtium_font_helper::bdf::font(bdf.as_bytes()).expect("a BDF font");
     assert_eq!((font.cell.width, font.cell.height), (10, 20));
-    for c in [' ', 'a', 'M', '~'] {
-        assert!(font.map.contains_key(&u32::from(c)), "no glyph for {c:?}");
+    let rows = |c: char| &font.glyphs[font.map[&u32::from(c)] as usize].1;
+    assert_eq!(font.map.len(), 95);
+    assert!(rows(' ').iter().all(|&byte| byte == 0));
+    assert_ne!(rows('A'), rows('B'));
+    for c in ['A', 'B', 'a', 'M', '~'] {
+        assert!(rows(c).iter().any(|&byte| byte != 0), "no ink for {c:?}");
     }
 }
 
