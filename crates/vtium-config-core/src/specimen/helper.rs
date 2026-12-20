@@ -21,7 +21,8 @@ use vtium_font::{Cell, Script};
 use crate::made::Made;
 use crate::serve::{
     ASK, ASK_MADE, FRAME_BYTES_MAX, FRAME_DONE, FRAME_FAILED, FRAME_GLYPHS, FRAME_MADE,
-    FRAME_NO_OWN_CELL, FRAME_OUTLINE_CELL, FRAME_OWN_CELL, FritText, OWN_CELL, ServeRequest,
+    FRAME_NO_OWN_CELL, FRAME_NO_TEXT_FONT, FRAME_OUTLINE_CELL, FRAME_OWN_CELL, FritText, OWN_CELL,
+    ServeRequest,
 };
 
 use super::HELPER_WAIT;
@@ -277,7 +278,7 @@ pub(super) fn ask_cell(
                     false,
                 ));
             }
-            FRAME_NO_OWN_CELL => {
+            FRAME_NO_OWN_CELL | FRAME_NO_TEXT_FONT => {
                 let cell = Cell {
                     width: (height / 2).max(1),
                     height,
