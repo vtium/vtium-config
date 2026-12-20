@@ -53,4 +53,4 @@ check screen shows "Active in vtium. Available in Looks."
 check screen shows "Used by My-Look"
 check changes wait to be saved
 check the screen matches its baseline
-look-for The font's card of wide with its sample, active, used by My-Look, and the message row naming the change.
+look-for The card shows wide as active and used by My-Look. The message row confirms the change. Terminals with graphics also show a sample.
