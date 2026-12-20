@@ -203,7 +203,7 @@ Both commands read the cases of the checkout the program was built in, and `--re
 
 ## Tests
 
-`cargo test -p vtium-use-cases` runs the tool's tests, and `make test-tools` runs them too. They read every case of vtium-config, check each line of the format, and check the plan and the judge on small cases of their own. The font helper's own reader reads each font a plan writes.
+`cargo test -p vtium-use-cases` runs this tool's tests. They read every case of vtium-config, check each line of the format, and check the plan and the judge on small cases of their own. The font helper's own reader reads each font a plan writes.
 
 References:
 - ADR-1516 D1 and D2: one set of cases, two runners, and the plan with its machine, steps, checks and points to look at.
