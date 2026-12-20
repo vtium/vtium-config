@@ -17,15 +17,16 @@
 //! - ADR-1403 D11, its note of 2026-12-03: the font set owns its missing font, which reaches [u]se, Save, the Problems screen and the Looks tab's marks.
 //! - ADR-1204 D7: check-config names each missing font, and the set draws through its fallbacks.
 
-use ratatui_core::backend::TestBackend;
-use ratatui_core::terminal::Terminal;
+#[path = "common/bench.rs"]
+mod bench;
+
+use bench::Bench;
 use vtium_config_core::drafts::{Checked, Verdict};
 use vtium_config_core::fixes::Kind;
 use vtium_config_core::fixture;
-use vtium_config_core::ui::Shared;
-use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::app::Event;
 use vtium_config_tui::save::Came;
-use vtium_config_widgets::keys::{Code, Key};
+use vtium_config_widgets::keys::Key;
 use vtium_settings::fonts_report::{Named, how_to_install, missing};
 
 /// The font the maintainer typed, which no font on the machine has.
@@ -42,63 +43,7 @@ const LOOK: &str = "big";
 /// its minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
-/// The TUI over `shared`, drawn once as the loop draws it before the
-/// first key.
-struct Bench {
-    app: App,
-}
-
 impl Bench {
-    fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
-        let size = Size::grid(cols, rows);
-        let mut bench = Bench {
-            app: App::new(tabs, shared, size, true),
-        };
-        bench.app.go_to_tab(0);
-        let _ = bench.app.event(Event::Resize(size));
-        let _ = bench.screen();
-        bench
-    }
-
-    /// Presses each key of `script`, the key table's names apart by
-    /// spaces, and draws after each.
-    fn keys(&mut self, script: &str) {
-        for name in script.split_whitespace() {
-            let key = Key::named(name).unwrap_or_else(|| panic!("no key is named {name}"));
-            let _ = self.app.event(Event::Key(key));
-            let _ = self.screen();
-        }
-    }
-
-    /// Types `text` into what has the cursor, one key a character.
-    fn typing(&mut self, text: &str) {
-        for c in text.chars() {
-            let _ = self.app.event(Event::Key(Key::plain(Code::Char(c))));
-            let _ = self.screen();
-        }
-    }
-
-    /// The screen as ratatui's TestBackend draws it, a line a row.
-    fn screen(&self) -> String {
-        let size = self.app.size();
-        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
-            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
-        terminal
-            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
-            .unwrap_or_else(|e| panic!("a frame: {e}"));
-        let buf = terminal.backend().buffer();
-        let a = buf.area;
-        (a.y..a.bottom())
-            .map(|y| {
-                let row: String = (a.x..a.right())
-                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
-                    .collect();
-                format!("{}\n", row.trim_end())
-            })
-            .collect()
-    }
-
     /// Hands the TUI what `vtium check-config` says of the document as it
     /// stands: the font set needs the font, said once for each of the two
     /// source lines that name it, on the line of vtium.conf that gives
