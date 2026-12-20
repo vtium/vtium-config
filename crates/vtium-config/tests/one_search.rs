@@ -21,23 +21,22 @@
 //! - ADR-1403 D11, its note of 2026-12-02: one search on Ctrl+F, targeted where a list is in front, `?` as its second key, and Find where nothing in front offers the search.
 //! - ADR-1403 D11, "The list box": the search over a role's choices.
 
+#[path = "common/active_fonts.rs"]
+mod active_fonts;
+#[path = "common/bench.rs"]
+mod bench;
+
+use bench::Bench;
 use std::path::{Path, PathBuf};
 
-use ratatui_core::backend::TestBackend;
-use ratatui_core::terminal::Terminal;
-use vtium_config_core::batch::{Folders, Start, View};
-use vtium_config_core::discover::{self, Described, Folder, Place};
+use vtium_config_core::discover::{self, Folder, Place};
 use vtium_config_core::fixture;
-use vtium_config_core::found::fonts::{FontFile, Fonts};
-use vtium_config_core::found::{Found, Kind, Origin, Places, Resource, effects, pointers};
+use vtium_config_core::found::{Found, Places, effects, pointers};
 use vtium_config_core::ui::Shared;
-use vtium_config_core::ui::shared::FontReads;
 use vtium_config_tab_looks::forms::words as form_words;
-use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::app::Event;
 use vtium_config_tui::live::helper::Helped;
-use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::search::words::SYNTAX;
-use vtium_font_helper::describe::{Description, Face, Format};
 
 /// The family the maintainer looked for.
 const FAMILY: &str = "Atascii";
@@ -46,157 +45,30 @@ const FAMILY: &str = "Atascii";
 /// its minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
-/// What the font helper says of an outline monospace font of `family`.
-fn described(family: &str) -> Described {
-    Described::Font(Description {
-        format: Format::OpenType,
-        faces: vec![Face {
-            family: family.to_owned(),
-            style: "Regular".to_owned(),
-            version: Some("1.0".to_owned()),
-            outline: true,
-            monospaced: true,
-            scripts: vec!["Latin"],
-            groups: Vec::new(),
-            strikes: Vec::new(),
-            codepoints: 300,
-            coverage: vec![(0x20, 0x7e)],
-            coverage_cut: false,
-        }],
-    })
-}
-
-/// A trusted font file the scan found at `path` in the system's folders.
-fn file(path: &str) -> FontFile {
-    FontFile {
-        resource: Resource {
-            path: PathBuf::from(path),
-            kind: Kind::Font,
-            trust: Ok(()),
-            own: false,
-            hidden: false,
-            origin: Origin::BatchFile,
-        },
-        place: Place::System,
-        duplicate: None,
-        described: None,
-        asked: false,
-    }
-}
-
 /// The screen map's machine with thirty monospace fonts and Atascii found,
 /// described and active through the batch file, so the text font's list
 /// holds more choices than its box shows.
 fn many_fonts() -> Shared {
-    let mut shared = fixture::padnoir::shared();
-    let mut files = shared.found.fonts.files().to_vec();
-    let mut answers: Vec<(PathBuf, Described)> = files
-        .iter()
-        .filter_map(|f| Some((f.path().to_path_buf(), f.described.clone()?)))
-        .collect();
-    let mut ours: Vec<(String, String)> = (0..30)
+    let mut fonts: Vec<_> = (0..30)
         .map(|n| {
             (
-                format!("/usr/share/fonts/many/Mono{n:02}-Regular.otf"),
-                format!("Mono {n:02}"),
+                PathBuf::from(format!("/usr/share/fonts/many/Mono{n:02}-Regular.otf")),
+                active_fonts::described(&format!("Mono {n:02}"), "Regular", true),
             )
         })
         .collect();
-    ours.push((
-        "/usr/share/fonts/many/atascii.otf".to_owned(),
-        FAMILY.to_owned(),
+    fonts.push((
+        PathBuf::from("/usr/share/fonts/many/atascii.otf"),
+        active_fonts::described(FAMILY, "Regular", true),
     ));
-    for (path, family) in &ours {
-        files.push(file(path));
-        answers.push((PathBuf::from(path), described(family)));
-    }
-    let mut fonts = Fonts::new(files);
-    fonts.describe(answers);
-    shared.found.fonts = fonts;
-    let base = shared
-        .fonts
-        .reads()
-        .cloned()
-        .unwrap_or_else(|| panic!("the fixture's reads"));
-    let mut batch = String::new();
-    for f in shared.found.fonts.files() {
-        let path = f.path();
-        if base.view.batch().holds(path) || ours.iter().any(|(p, _)| Path::new(p) == path) {
-            batch.push_str(&format!("{}\n", path.display()));
-        }
-    }
-    let start = Start {
-        fresh: vtium_settings::batch::Batch::default(),
-        folders: Folders {
-            package: PathBuf::from("/nonexistent/vtium-one-search/package-lists"),
-            admin: PathBuf::from("/nonexistent/vtium-one-search/batch.d"),
-        },
-        trust: vtium_settings::Trust::running_as(0),
-    };
-    shared.read_fonts(FontReads {
-        view: View::new(Some(batch.as_bytes()), &start),
-        ..base
-    });
-    shared
-}
-
-/// The TUI over `shared`, drawn once as the loop draws it before the
-/// first key.
-struct Bench {
-    app: App,
+    active_fonts::add(
+        fixture::padnoir::shared(),
+        Path::new("/nonexistent/vtium-one-search"),
+        fonts,
+    )
 }
 
 impl Bench {
-    fn new(shared: Shared, (cols, rows): (u16, u16)) -> Bench {
-        let tabs = vtium_config::start::tabs(true, vtium_config::start::Start::Tabs, &shared);
-        let size = Size::grid(cols, rows);
-        let mut bench = Bench {
-            app: App::new(tabs, shared, size, true),
-        };
-        bench.app.go_to_tab(0);
-        let _ = bench.app.event(Event::Resize(size));
-        let _ = bench.screen();
-        bench
-    }
-
-    /// Presses each key of `script`, the key table's names apart by
-    /// spaces, and draws after each.
-    fn keys(&mut self, script: &str) {
-        for name in script.split_whitespace() {
-            let key = Key::named(name).unwrap_or_else(|| panic!("no key is named {name}"));
-            let _ = self.app.event(Event::Key(key));
-            let _ = self.screen();
-        }
-    }
-
-    /// Types `text` into what has the cursor, one key a character.
-    fn typing(&mut self, text: &str) {
-        for c in text.chars() {
-            let _ = self.app.event(Event::Key(Key::plain(Code::Char(c))));
-            let _ = self.screen();
-        }
-    }
-
-    /// The screen as ratatui's TestBackend draws it, a line a row.
-    fn screen(&self) -> String {
-        let size = self.app.size();
-        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
-            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
-        terminal
-            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
-            .unwrap_or_else(|e| panic!("a frame: {e}"));
-        let buf = terminal.backend().buffer();
-        let a = buf.area;
-        (a.y..a.bottom())
-            .map(|y| {
-                let row: String = (a.x..a.right())
-                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
-                    .collect();
-                format!("{}\n", row.trim_end())
-            })
-            .collect()
-    }
-
     /// The screen's row that holds the search row's legend, where one
     /// shows.
     fn search_row(&self) -> Option<String> {
@@ -439,7 +311,7 @@ fn a_font_activated_in_the_session_is_offered_in_the_text_role_once_described() 
     bench.keys("Esc Esc");
     let _ = bench.app.event(Event::Helped(Helped::Described(vec![(
         font.clone(),
-        described(FAMILY),
+        active_fonts::described(FAMILY, "Regular", true),
     )])));
     // once described, it is offered under its family's name
     bench.keys("n Enter");

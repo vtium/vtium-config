@@ -30,32 +30,27 @@
 //! - ADR-1206 D9: the binary builds the six tabs and hands them to the
 //!   shell, as this test does.
 
+#[path = "common/screen.rs"]
+mod screen;
+#[path = "common/stand_in.rs"]
+mod stand_in;
+
+use stand_in::{CASCADE_MAX, START_FONT, base64_decode, outcome};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
-use ratatui_core::backend::TestBackend;
-use ratatui_core::terminal::Terminal;
-use vtium_config_core::apply::Placement;
 use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
 use vtium_config_core::draft::After;
 use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Effect, Op, Shared};
-use vtium_config_core::vts::{Applied, Outcome, Question};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
-use vtium_config_tui::live::machine::{Readied, Ready};
 use vtium_config_tui::port::Painter;
 use vtium_config_tui::save::{Came, Saved, Step};
 use vtium_config_widgets::keys::{Key, Reply};
 use vtium_settings::{Class, Edid, Identity};
-
-/// The font the stand-in console draws when the TUI starts.
-const START_FONT: &str = "vtium-builtin";
-
-/// The most effects one key may cause before the test calls it a loop.
-const CASCADE_MAX: usize = 256;
 
 /// Where a screen starts: the machine, its open configuration, and the
 /// console it runs in.
@@ -275,27 +270,12 @@ impl Bench {
                     continue;
                 }
                 Effect::Desk(Op::Devices) => Event::Devices(Some(self.present.clone())),
-                Effect::Desk(Op::SystemFont { name, paths }) => Event::FontReady(Ok(Readied {
-                    name,
-                    fonts: paths.iter().map(|p| ready(p)).collect(),
-                })),
+                Effect::Desk(Op::SystemFont { name, paths }) => stand_in::ready(name, paths),
                 Effect::Desk(Op::Prepare) => Event::Save(Came::Read(Ok(self.installed.clone()))),
                 // the system's file: the step asks first, as sim.rs's
                 // stand-in does, and saves nothing yet
                 Effect::Install(plan) if plan.after == After::Caller => {
-                    Event::Save(Came::Saved(Ok(Saved {
-                        installed: self.installed.clone(),
-                        said: String::new(),
-                        step: Step::Asks(Question {
-                            enable: vec![(12, vec!["side".to_owned()])],
-                            start: vec![12],
-                            restart: vec![2, 3, 4, 5, 6],
-                            ends: vec![(12, "getty@tty12".to_owned())],
-                            keys: Vec::new(),
-                            cannot_reload: vec![2, 3, 4, 5, 6],
-                            reload: Vec::new(),
-                        }),
-                    })))
+                    stand_in::ask(&self.installed)
                 }
                 Effect::Install(plan) => {
                     let mut saved = Saved::done(
@@ -303,13 +283,7 @@ impl Bench {
                         "vtium-config apply: installed.".into(),
                     );
                     if plan.after == After::Restart {
-                        saved.step = Step::Done(Some(Outcome {
-                            refused: Vec::new(),
-                            applied: Applied::Done(vec![2, 3, 4, 5, 6, 12]),
-                            unread: false,
-                            reloaded: Default::default(),
-                            trial: None,
-                        }));
+                        saved.step = Step::Done(outcome(plan.after));
                     }
                     Event::Save(Came::Saved(Ok(saved)))
                 }
@@ -336,62 +310,27 @@ impl Bench {
     /// written form.
     fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
-        let mut replies = Vec::new();
-        let mut rest = text.as_ref();
-        while let Some(at) = rest.find('\x1b') {
-            rest = &rest[at..];
-            if let Some(after) = rest.strip_prefix("\x1b[>q") {
-                replies.push(Reply::Version("vtium(0.1.0)".into()));
-                rest = after;
-            } else if let Some(after) = rest.strip_prefix("\x1b[c") {
-                replies.push(Reply::Attributes);
-                rest = after;
-            } else if let Some(osc) = rest.strip_prefix("\x1b]50;") {
-                let Some((name, after)) = osc.split_once("\x1b\\") else {
-                    break;
-                };
-                rest = after;
-                if name == "?" {
-                    replies.push(Reply::Font(self.font.clone()));
-                } else if name == "trial:?" {
-                    let ran = self.trial.clone().unwrap_or_default();
-                    replies.push(Reply::Font(format!("trial:{ran}")));
-                } else if let Some(encoded) = name.strip_prefix("trial:look:") {
-                    let look = look_of(encoded);
-                    let outcome = if self.takes { "running" } else { "inactive" };
-                    self.trial = Some(format!("{outcome}:{look}"));
-                } else if self.takes {
-                    self.font = name.to_owned();
-                }
-            } else if let Some(apc) = rest.strip_prefix("\x1b_") {
-                rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
-            } else {
-                rest = &rest[1..];
+        stand_in::replies(&text, true, |name| {
+            if name == "?" {
+                return Some(self.font.clone());
             }
-        }
-        replies
+            if name == "trial:?" {
+                let ran = self.trial.as_deref().unwrap_or_default();
+                return Some(format!("trial:{ran}"));
+            }
+            if let Some(encoded) = name.strip_prefix("trial:look:") {
+                let look = look_of(encoded);
+                let outcome = if self.takes { "running" } else { "inactive" };
+                self.trial = Some(format!("{outcome}:{look}"));
+            } else if self.takes {
+                self.font = name.to_owned();
+            }
+            None
+        })
     }
 
-    /// The screen as ratatui's TestBackend draws it, one line a row with
-    /// its trailing spaces cut, a wide character's second cell adding
-    /// nothing.
     fn screen(&self) -> String {
-        let size = self.app.size();
-        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
-            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
-        terminal
-            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
-            .unwrap_or_else(|e| panic!("a frame: {e}"));
-        let buf = terminal.backend().buffer();
-        let a = buf.area;
-        (a.y..a.bottom())
-            .map(|y| {
-                let row: String = (a.x..a.right())
-                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
-                    .collect();
-                format!("{}\n", row.trim_end())
-            })
-            .collect()
+        screen::text(&self.app)
     }
 
     /// The bytes the TUI sends to show this screen on a terminal that
@@ -404,18 +343,6 @@ impl Bench {
             .frame(&self.app)
             .unwrap_or_else(|e| panic!("a frame: {e}"));
         [vtium_config_tui::port::ENTER, &frame].concat()
-    }
-}
-
-/// The font file `source` readied as a system font, as the machine's
-/// check finds it: a new file in the system's fonts folder.
-fn ready(source: &Path) -> Ready {
-    let file = source.file_name().map(PathBuf::from).unwrap_or_default();
-    let target = PathBuf::from("/usr/local/share/fonts").join(file);
-    Ready {
-        source: source.to_owned(),
-        target,
-        placement: Placement::New,
     }
 }
 
@@ -1112,17 +1039,7 @@ fn the_rule_above_a_docked_new_path_marks_what_lies_under_it() {
 /// The name of the look whose section the request's base64 `encoded`
 /// carries (RFC 4648, section 4).
 fn look_of(encoded: &str) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let (mut bits, mut held, mut bytes) = (0u32, 0u32, Vec::new());
-    for b in encoded.trim_end_matches('=').bytes() {
-        let v = ALPHABET.iter().position(|&a| a == b).expect("base64");
-        bits = (bits << 6) | u32::try_from(v).expect("six bits");
-        held += 6;
-        if held >= 8 {
-            held -= 8;
-            bytes.push(u8::try_from((bits >> held) & 0xff).expect("a byte"));
-        }
-    }
+    let bytes = base64_decode(encoded).expect("base64");
     let text = String::from_utf8(bytes).expect("UTF-8");
     text.lines()
         .find_map(|l| l.trim().strip_prefix("[look ")?.strip_suffix(']'))
