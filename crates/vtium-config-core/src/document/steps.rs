@@ -91,7 +91,7 @@ pub fn text(history: &History, draft: &str) -> String {
         let skip = if distance > away {
             // Undo can cross the restore. If the original save point is gone, the reader needs the count as well as the earlier names.
             if remaining > 0 {
-                next.push_str(&format!("restored {away}\n"));
+                next.push_str(&format!("restored {away}\n")); // not on screen: the optional restore count in the steps file
             }
             0
         } else {
