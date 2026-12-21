@@ -15,7 +15,7 @@ use std::thread::JoinHandle;
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
-use rustix::termios::{Winsize, tcgetattr, tcsetwinsize};
+use rustix::termios::{Action, LocalModes, Winsize, tcflow, tcgetattr, tcsetwinsize};
 use vtium_config_core::help::words as help_words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
@@ -111,10 +111,62 @@ fn run_on(
     size: (u16, u16),
     env: &[(&str, &str)],
 ) -> (String, String, Option<i32>) {
-    run_with_modes(args, stdout_is_pty, size, env, MAIN, false)
+    run_with_modes(args, stdout_is_pty, size, env, MAIN, Pause::None)
 }
 
 const MAIN: &[u8] = b"\x1b[?1049;2$y\x1b[?25;1$y";
+
+#[derive(PartialEq)]
+enum Pause {
+    None,
+    TerminateDuringProbe,
+    TerminateDuringFrame,
+    ResumeAfterFrame,
+}
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "Bound the wait for a change to the pty mode."
+)]
+fn wait_for_input_mode(
+    master: &impl std::os::fd::AsFd,
+    child: &mut std::process::Child,
+    canonical: bool,
+) {
+    let start = std::time::Instant::now();
+    while tcgetattr(master)
+        .unwrap()
+        .local_modes
+        .contains(LocalModes::ICANON)
+        != canonical
+    {
+        if start.elapsed().as_secs() >= 5 {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("the terminal did not reach the requested input mode");
+        }
+        std::thread::yield_now();
+    }
+}
+
+fn terminate_while_paused(child: &mut std::process::Child) {
+    use rustix::process::{Pid, PidfdFlags, Signal, kill_process, pidfd_open};
+    let pid = Pid::from_raw(child.id() as i32).unwrap();
+    let fd = pidfd_open(pid, PidfdFlags::empty()).unwrap();
+    kill_process(pid, Signal::TERM).unwrap();
+    let mut exits = [PollFd::new(&fd, PollFlags::IN)];
+    let limit = Timespec {
+        tv_sec: 5,
+        tv_nsec: 0,
+    };
+    if poll(&mut exits, Some(&limit)).unwrap() == 0 {
+        let _ = child.kill();
+        let _ = child.wait();
+        panic!("a paused output queue blocks SIGTERM");
+    }
+    use std::os::unix::process::ExitStatusExt;
+    assert_eq!(child.wait().unwrap().signal(), Some(Signal::TERM.as_raw()));
+}
 
 fn run_with_modes(
     args: &[&str],
@@ -122,7 +174,7 @@ fn run_with_modes(
     (cols, rows): (u16, u16),
     env: &[(&str, &str)],
     modes: &[u8],
-    pause: bool,
+    pause: Pause,
 ) -> (String, String, Option<i32>) {
     let master =
         openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).expect("openpt");
@@ -144,6 +196,9 @@ fn run_with_modes(
     };
     tcsetwinsize(&slave, size).expect("set the pty's size");
     let before = tcgetattr(&master).unwrap();
+    if pause == Pause::TerminateDuringProbe {
+        tcflow(&slave, Action::OOff).unwrap();
+    }
     let stdout = if stdout_is_pty {
         Stdio::from(slave.try_clone().expect("dup"))
     } else {
@@ -173,7 +228,11 @@ fn run_with_modes(
     // With every slave closed but the child's, reading the master ends
     // when the child exits.
     drop(command);
-    drop(slave);
+    if pause == Pause::TerminateDuringProbe {
+        wait_for_input_mode(&master, &mut child, false);
+        terminate_while_paused(&mut child);
+    }
+    let mut resume = (pause == Pause::ResumeAfterFrame).then_some(slave);
     // The child's stdout and stderr pipes are read while the loop below
     // reads the master. A pipe holds only 8 KiB once this user's pipes
     // pass /proc/sys/fs/pipe-user-pages-soft, which a loaded machine
@@ -239,26 +298,20 @@ fn run_with_modes(
                     master.write_all(b"\x1b[?62;22c").unwrap();
                 }
                 if !env.is_empty() && !stopped && screen.windows(6).any(|w| w == b"\x1b[1;1H") {
-                    if pause {
-                        // Stop draining the large frame and wait for the
-                        // child to exit without making any room for it.
-                        use rustix::process::{Pid, PidfdFlags, Signal, kill_process, pidfd_open};
-                        let pid = Pid::from_raw(child.id() as i32).unwrap();
-                        let fd = pidfd_open(pid, PidfdFlags::empty()).unwrap();
-                        kill_process(pid, Signal::TERM).unwrap();
-                        let mut exits = [PollFd::new(&fd, PollFlags::IN)];
-                        let limit = Timespec {
-                            tv_sec: 5,
-                            tv_nsec: 0,
-                        };
-                        if poll(&mut exits, Some(&limit)).unwrap() == 0 {
-                            let _ = child.kill();
-                            let _ = child.wait();
-                            panic!("a full output queue blocks SIGTERM");
-                        }
+                    if pause == Pause::TerminateDuringFrame {
+                        terminate_while_paused(&mut child);
                         break;
                     }
-                    master.write_all(b"q").unwrap();
+                    if let Some(slave) = resume.take() {
+                        // Suspend output until the guards restore input.
+                        // The next bytes must restore the screen before
+                        // the banner can start.
+                        tcflow(&slave, Action::OOff).unwrap();
+                        wait_for_input_mode(&master, &mut child, true);
+                        tcflow(&slave, Action::OOn).unwrap();
+                    } else {
+                        master.write_all(b"q").unwrap();
+                    }
                     stopped = true;
                 }
             }
@@ -486,7 +539,7 @@ fn about_skips_motion_outside_the_console_or_when_color_is_disabled() {
     assert!(out.starts_with("vtium-config "));
 }
 
-fn about_with_modes(modes: &[u8], pause: bool) -> (String, Option<i32>) {
+fn about_with_modes(modes: &[u8], pause: Pause) -> (String, Option<i32>) {
     let (screen, _, status) = run_with_modes(
         &["--help", "about"],
         true,
@@ -508,7 +561,7 @@ fn about_leaves_an_alternate_or_unknown_screen_alone() {
         b"\x1b[?1049;0$y\x1b[?25;1$y",
         b"",
     ] {
-        let (screen, status) = about_with_modes(modes, false);
+        let (screen, status) = about_with_modes(modes, Pause::None);
         assert_eq!(status, Some(0));
         assert!(!screen.contains("\x1b[?1049h"));
         assert!(!screen.contains("\x1b[?1049l"));
@@ -518,7 +571,7 @@ fn about_leaves_an_alternate_or_unknown_screen_alone() {
 
 #[test]
 fn about_preserves_a_hidden_cursor_and_the_saved_mode() {
-    let (screen, status) = about_with_modes(b"\x1b[?1049;2$y\x1b[?25;2$y", false);
+    let (screen, status) = about_with_modes(b"\x1b[?1049;2$y\x1b[?25;2$y", Pause::None);
     assert_eq!(status, Some(0));
     assert!(screen.contains("\x1b[?1049h"));
     for change in ["?25h", "?25l", "?25s", "?25r"] {
@@ -528,7 +581,24 @@ fn about_preserves_a_hidden_cursor_and_the_saved_mode() {
 
 #[test]
 fn about_restores_input_on_sigterm_with_a_paused_reader() {
-    let (screen, status) = about_with_modes(MAIN, true);
+    let (screen, status) = about_with_modes(MAIN, Pause::TerminateDuringFrame);
     assert!(screen.contains("\x1b[?1049h"));
     assert_eq!(status, None);
+}
+
+#[test]
+fn about_restores_input_on_sigterm_before_the_probe_can_write() {
+    let (screen, status) = about_with_modes(MAIN, Pause::TerminateDuringProbe);
+    assert!(screen.is_empty());
+    assert_eq!(status, None);
+}
+
+#[test]
+fn about_restores_the_screen_when_output_resumes() {
+    let (screen, status) = about_with_modes(MAIN, Pause::ResumeAfterFrame);
+    assert_eq!(status, Some(0));
+    assert_eq!(screen.matches("\x1b[?25h").count(), 1);
+    assert_eq!(screen.matches("\x1b[?1049l").count(), 1);
+    let (_, banner) = screen.split_once("\x1b[?25h\x1b[?1049l").unwrap();
+    assert!(banner.contains(KICKER));
 }

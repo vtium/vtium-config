@@ -94,7 +94,7 @@ fn play(
             if usize::from(size.ws_col) < cols || usize::from(size.ws_row) < rows {
                 return Err(words::small(cols, rows).into());
             }
-            out.write_all(&grid.frame(n + 10, turn))?;
+            out.write_all(&grid.frame(n, turn))?;
             out.flush()?;
             std::thread::sleep(deadline.saturating_duration_since(Instant::now()));
         }

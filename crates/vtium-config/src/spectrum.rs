@@ -22,29 +22,29 @@ pub(crate) fn preview(out: &mut dyn Write) {
     if std::env::var("TERM_PROGRAM").as_deref() == Ok("vtium")
         && std::env::var_os("NO_COLOR").is_none()
     {
-        let _ = out.flush().and_then(|()| play());
+        let mut pending: &[u8] = &[];
+        let _ = out.flush().and_then(|()| play(&mut pending));
+        // Raw has released the terminal. If the output queue stayed full,
+        // send the rest of the cleanup on the same stream as the banner.
+        let _ = out.write_all(pending);
     }
 }
 
 struct Screen<'a> {
     tty: &'a File,
-    visible: bool,
+    pending: &'a mut &'static [u8],
 }
 
 impl Drop for Screen<'_> {
     fn drop(&mut self) {
         // A stopped reader can leave the queue full even during cleanup.
         // Never let a blocked write prevent Raw from restoring input.
-        let _ = send(
-            self.tty,
-            None,
-            if self.visible {
-                b"\x1b[0m\x1b[?25h\x1b[?1049l"
-            } else {
-                b"\x1b[0m\x1b[?1049l"
-            },
-        );
+        let _ = send_remaining(self.tty, None, self.pending);
     }
+}
+
+fn send(tty: &File, signals: &SignalFd, mut bytes: &[u8]) -> io::Result<()> {
+    send_remaining(tty, Some(signals), &mut bytes)
 }
 
 // A frame can exceed the tty queue. Wait for room only while the
@@ -53,12 +53,12 @@ impl Drop for Screen<'_> {
     clippy::disallowed_methods,
     reason = "A stalled display must not hold the terminal in raw mode."
 )]
-fn send(mut tty: &File, signals: Option<&SignalFd>, mut bytes: &[u8]) -> io::Result<()> {
+fn send_remaining(mut tty: &File, signals: Option<&SignalFd>, bytes: &mut &[u8]) -> io::Result<()> {
     let until = deadline();
     while !bytes.is_empty() {
         match tty.write(bytes) {
             Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
-            Ok(n) => bytes = bytes.get(n..).unwrap_or_default(),
+            Ok(n) => *bytes = bytes.get(n..).unwrap_or_default(),
             Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                 let output = PollFd::new(&tty, PollFlags::OUT);
                 let left = until.saturating_duration_since(Instant::now());
@@ -104,7 +104,7 @@ fn grid() -> io::Result<Option<Grid>> {
     clippy::disallowed_methods,
     reason = "The CLI paces an optional preview."
 )]
-fn play() -> io::Result<()> {
+fn play(pending: &mut &'static [u8]) -> io::Result<()> {
     let Some(chosen) = grid()? else { return Ok(()) };
     // The probe already checked stdout. Only read keys on the same
     // foreground terminal, leaving any earlier input for the shell.
@@ -134,17 +134,22 @@ fn play() -> io::Result<()> {
     // Wake for signals held by Raw without consuming them. The guards
     // restore the screen and input mode before Raw unblocks the signals.
     let signals = SignalFd::new(&SigSet::thread_get_mask()?)?;
-    let _screen = Screen { tty: &tty, visible };
-    send(&tty, Some(&signals), b"\x1b[?1049h")?;
+    *pending = if visible {
+        b"\x1b[0m\x1b[?25h\x1b[?1049l"
+    } else {
+        b"\x1b[0m\x1b[?1049l"
+    };
+    let _screen = Screen { tty: &tty, pending };
+    send(&tty, &signals, b"\x1b[?1049h")?;
     if visible {
-        send(&tty, Some(&signals), b"\x1b[?25l")?;
+        send(&tty, &signals, b"\x1b[?25l")?;
     }
     for tick in 0..FRAMES * PAGES {
         let start = Instant::now();
         if grid()? != Some(chosen) {
             break;
         }
-        send(&tty, Some(&signals), &chosen.frame(tick, false))?;
+        send(&tty, &signals, &chosen.frame(tick, false))?;
         let mut fds = [
             PollFd::new(&tty, PollFlags::IN),
             PollFd::new(&signals, PollFlags::IN),
