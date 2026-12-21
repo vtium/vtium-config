@@ -393,7 +393,7 @@ One more Down highlights About. The version shown here comes from the build that
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ About
                      │
-  Fonts              │ vtium-config 0.1.0-alpha.17
+  Fonts              │ vtium-config 0.1.0-alpha.18
   Effects            │ vtium-config sets up the vtium console: its fonts, font sets, settings and
   Looks              │ display groups. vtium-config checks each change before it saves the change.
   Flow               │
