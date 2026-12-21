@@ -232,9 +232,14 @@ pub const VERSION_OPTION: &str = "--version";
 
 /// Writes the banner, `help about`: vtium-config's name, version and logo,
 /// styled as far as the terminal on standard output allows.
-pub fn about(out: &mut dyn std::io::Write) {
+/// Only a native console can run the optional preview before the banner.
+pub fn about(out: &mut dyn std::io::Write, preview: impl FnOnce(&mut dyn std::io::Write)) {
     let env = vtium_config_terminal::env::Env::current();
-    banner::about(out, || vtium_config_terminal::probe::probe(&env).level);
+    banner::about_with(
+        out,
+        || vtium_config_terminal::probe::probe(&env).level,
+        preview,
+    );
 }
 
 #[cfg(test)]
