@@ -104,12 +104,25 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
 }
 
 /// With an environment, give the child a controlling pty that answers
-/// XTVERSION and DA1 as vtium does. A key stops the first animated page.
+/// XTVERSION, DECRQM, and DA1 as vtium does. A key stops the first animated page.
 fn run_on(
+    args: &[&str],
+    stdout_is_pty: bool,
+    size: (u16, u16),
+    env: &[(&str, &str)],
+) -> (String, String, Option<i32>) {
+    run_with_modes(args, stdout_is_pty, size, env, MAIN, false)
+}
+
+const MAIN: &[u8] = b"\x1b[?1049;2$y\x1b[?25;1$y";
+
+fn run_with_modes(
     args: &[&str],
     stdout_is_pty: bool,
     (cols, rows): (u16, u16),
     env: &[(&str, &str)],
+    modes: &[u8],
+    pause: bool,
 ) -> (String, String, Option<i32>) {
     let master =
         openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).expect("openpt");
@@ -221,7 +234,30 @@ fn run_on(
                         .unwrap();
                     answered = true;
                 }
+                if screen.ends_with(b"\x1b[?1049$p\x1b[?25$p\x1b[c") {
+                    master.write_all(modes).unwrap();
+                    master.write_all(b"\x1b[?62;22c").unwrap();
+                }
                 if !env.is_empty() && !stopped && screen.windows(6).any(|w| w == b"\x1b[1;1H") {
+                    if pause {
+                        // Stop draining the large frame and wait for the
+                        // child to exit without making any room for it.
+                        use rustix::process::{Pid, PidfdFlags, Signal, kill_process, pidfd_open};
+                        let pid = Pid::from_raw(child.id() as i32).unwrap();
+                        let fd = pidfd_open(pid, PidfdFlags::empty()).unwrap();
+                        kill_process(pid, Signal::TERM).unwrap();
+                        let mut exits = [PollFd::new(&fd, PollFlags::IN)];
+                        let limit = Timespec {
+                            tv_sec: 5,
+                            tv_nsec: 0,
+                        };
+                        if poll(&mut exits, Some(&limit)).unwrap() == 0 {
+                            let _ = child.kill();
+                            let _ = child.wait();
+                            panic!("a full output queue blocks SIGTERM");
+                        }
+                        break;
+                    }
                     master.write_all(b"q").unwrap();
                     stopped = true;
                 }
@@ -404,7 +440,9 @@ fn about_restores_the_console_before_printing_the_banner() {
         let first = String::from_utf8(grid.frame(0, false)).unwrap();
         assert!(frame.contains(&first));
         assert!(frame.matches("\x1b[1;1H").count() < FRAMES);
-        assert!(frame.contains("\x1b[?25r"));
+        assert!(frame.contains("\x1b[?25l"));
+        assert!(frame.contains("\x1b[?25h"));
+        assert!(!frame.contains("\x1b[?25s"));
         assert!(banner.contains(KICKER));
         assert!(banner.contains("sets up the vtium console"));
         assert!(!screen.contains("\x1b]50;"));
@@ -446,4 +484,51 @@ fn about_skips_motion_outside_the_console_or_when_color_is_disabled() {
     assert!(screen.is_empty());
     assert!(!out.contains('\x1b'));
     assert!(out.starts_with("vtium-config "));
+}
+
+fn about_with_modes(modes: &[u8], pause: bool) -> (String, Option<i32>) {
+    let (screen, _, status) = run_with_modes(
+        &["--help", "about"],
+        true,
+        (160, 50),
+        &[("TERM_PROGRAM", "vtium")],
+        modes,
+        pause,
+    );
+    (screen, status)
+}
+
+#[test]
+fn about_leaves_an_alternate_or_unknown_screen_alone() {
+    for modes in [
+        b"\x1b[?1049;1$y\x1b[?25;1$y".as_slice(),
+        b"\x1b[?25;1$y",
+        b"\x1b[?1049;2$y",
+        b"\x1b[?1049;2;1$y\x1b[?25;1$y",
+        b"\x1b[?1049;0$y\x1b[?25;1$y",
+        b"",
+    ] {
+        let (screen, status) = about_with_modes(modes, false);
+        assert_eq!(status, Some(0));
+        assert!(!screen.contains("\x1b[?1049h"));
+        assert!(!screen.contains("\x1b[?1049l"));
+        assert!(screen.contains(KICKER));
+    }
+}
+
+#[test]
+fn about_preserves_a_hidden_cursor_and_the_saved_mode() {
+    let (screen, status) = about_with_modes(b"\x1b[?1049;2$y\x1b[?25;2$y", false);
+    assert_eq!(status, Some(0));
+    assert!(screen.contains("\x1b[?1049h"));
+    for change in ["?25h", "?25l", "?25s", "?25r"] {
+        assert!(!screen.contains(change));
+    }
+}
+
+#[test]
+fn about_restores_input_on_sigterm_with_a_paused_reader() {
+    let (screen, status) = about_with_modes(MAIN, true);
+    assert!(screen.contains("\x1b[?1049h"));
+    assert_eq!(status, None);
 }

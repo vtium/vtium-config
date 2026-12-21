@@ -119,7 +119,7 @@ vtium-config takes none of `--frits`, `--configdir`, `--sudo` and `--vtium` as r
 
 `vtium-config --help about` and `vtium-config help about` print the name in glass, the version, and a short description. On a vtium console the command first plays [Spectrum](../vtium-spectrum/README.md) for about 31 seconds. Press any key to skip to the banner. The Help tab stays still.
 
-Spectrum needs 80×25 cells and uses 160×50 when it fits. It keeps the current font. For the multilingual captions, try Cullet Mono with its fallback fonts. The command checks both `TERM_PROGRAM=vtium` and the console's reply to the terminal probe. A smaller terminal or one that answers with a different name gets the usual banner.
+Spectrum needs 80×25 cells and uses 160×50 when it fits. It keeps the current font. For the multilingual captions, try Cullet Mono with its fallback fonts. The command checks both `TERM_PROGRAM=vtium` and the console's reply to the terminal probe. It asks which screen is active and whether the cursor is visible. If an application already uses the alternate screen, either reply is missing, or the screen is too small, you get the usual banner.
 
 For plain text, run `NO_COLOR=1 vtium-config --help about` or pipe the output. Even an empty `NO_COLOR` skips the animation. The banner needs both stdin and stdout on terminals and skips Chinese, Japanese, and Korean locales. Other commands leave the banner out. The CLI still accepts `--no-banner` for old scripts.
 

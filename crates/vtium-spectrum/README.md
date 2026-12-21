@@ -6,7 +6,7 @@ A beam of light crosses the glass and a page of ten voices. The diamond in each 
 
 ## Play on a vtium console
 
-Run `vtium-config --help about` on the console to play all four pages once. Press any key to stop. The command returns to the main screen and prints the banner. For plain text use `NO_COLOR=1 vtium-config --help about`. See [The About screen](../vtium-config/README.md#the-about-screen) for terminal requirements.
+Run `vtium-config --help about` on the console’s main screen to play all four pages once. Press any key to stop. The command returns to the main screen and prints the banner. For plain text use `NO_COLOR=1 vtium-config --help about`. See [The About screen](../vtium-config/README.md#the-about-screen) for terminal requirements.
 
 From the workspace root, build the standalone program. Play draws over the current screen. Use a spare shell with at least 80 columns and 25 rows. The player chooses 160×50 when it fits. It checks that the terminal sets `TERM_PROGRAM=vtium` and that `NO_COLOR` is unset.
 
