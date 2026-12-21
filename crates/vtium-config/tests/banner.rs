@@ -7,7 +7,7 @@
 mod home;
 
 use std::fs::File;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::os::fd::OwnedFd;
 use std::process::{Command, Stdio};
 use std::thread::JoinHandle;
@@ -15,7 +15,7 @@ use std::thread::JoinHandle;
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
-use rustix::termios::{Winsize, tcsetwinsize};
+use rustix::termios::{Winsize, tcgetattr, tcsetwinsize};
 use vtium_config_core::help::words as help_words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
@@ -100,6 +100,30 @@ fn drain(mut pipe: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
 /// and its exit status, with stdin the pty and stdout the pty or a pipe.
 fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
+    run_on(args, stdout_is_pty, (80, 24), &[])
+}
+
+/// With an environment, give the child a controlling pty that answers
+/// XTVERSION, DECRQM, and DA1 as vtium does. A key stops the first animated page.
+fn run_on(
+    args: &[&str],
+    stdout_is_pty: bool,
+    size: (u16, u16),
+    env: &[(&str, &str)],
+) -> (String, String, Option<i32>) {
+    run_with_modes(args, stdout_is_pty, size, env, MAIN, false)
+}
+
+const MAIN: &[u8] = b"\x1b[?1049;2$y\x1b[?25;1$y";
+
+fn run_with_modes(
+    args: &[&str],
+    stdout_is_pty: bool,
+    (cols, rows): (u16, u16),
+    env: &[(&str, &str)],
+    modes: &[u8],
+    pause: bool,
+) -> (String, String, Option<i32>) {
     let master =
         openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).expect("openpt");
     grantpt(&master).expect("grantpt");
@@ -113,23 +137,31 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     )
     .expect("open the pty's slave");
     let size = Winsize {
-        ws_row: 24,
-        ws_col: 80,
+        ws_row: rows,
+        ws_col: cols,
         ws_xpixel: 0,
         ws_ypixel: 0,
     };
     tcsetwinsize(&slave, size).expect("set the pty's size");
+    let before = tcgetattr(&master).unwrap();
     let stdout = if stdout_is_pty {
         Stdio::from(slave.try_clone().expect("dup"))
     } else {
         Stdio::piped()
     };
-    // The child gets the tests' own home and these three variables, and
-    // none of the developer's environment.
-    let mut child = Command::new(BIN)
+    // Give the child the test home and only the variables chosen here.
+    let mut command = if env.is_empty() {
+        Command::new(BIN)
+    } else {
+        let mut c = Command::new("setsid");
+        c.args(["--ctty", BIN]);
+        c
+    };
+    let mut child = command
         .args(args)
         .env_clear()
         .envs(home::vars())
+        .envs(env.iter().copied())
         .env("TERM", "xterm-256color")
         .env("COLORTERM", "truecolor")
         .env("LC_ALL", "C.UTF-8")
@@ -140,6 +172,7 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
         .expect("run vtium-config");
     // With every slave closed but the child's, reading the master ends
     // when the child exits.
+    drop(command);
     drop(slave);
     // The child's stdout and stderr pipes are read while the loop below
     // reads the master. A pipe holds only 8 KiB once this user's pipes
@@ -150,6 +183,9 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     let stderr_pipe = child.stderr.take().map(drain);
     let mut screen = Vec::new();
     let mut master = File::from(master);
+
+    let mut answered = env.is_empty();
+    let mut stopped = false;
     let mut chunk = [0; 4096];
     // The wait is bounded only so that a command that never ends fails the
     // test instead of hanging it. It counts one-second turns without
@@ -190,12 +226,53 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
         quiet_turns = 0;
         match master.read(&mut chunk) {
             Ok(0) => break,
-            Ok(n) => screen.extend_from_slice(&chunk[..n]),
+            Ok(n) => {
+                screen.extend_from_slice(&chunk[..n]);
+                if !answered && screen.ends_with(b"\x1b[>q\x1b[c") {
+                    master
+                        .write_all(b"\x1bP>|vtium(0.1.0)\x1b\\\x1b[?62;22c")
+                        .unwrap();
+                    answered = true;
+                }
+                if screen.ends_with(b"\x1b[?1049$p\x1b[?25$p\x1b[c") {
+                    master.write_all(modes).unwrap();
+                    master.write_all(b"\x1b[?62;22c").unwrap();
+                }
+                if !env.is_empty() && !stopped && screen.windows(6).any(|w| w == b"\x1b[1;1H") {
+                    if pause {
+                        // Stop draining the large frame and wait for the
+                        // child to exit without making any room for it.
+                        use rustix::process::{Pid, PidfdFlags, Signal, kill_process, pidfd_open};
+                        let pid = Pid::from_raw(child.id() as i32).unwrap();
+                        let fd = pidfd_open(pid, PidfdFlags::empty()).unwrap();
+                        kill_process(pid, Signal::TERM).unwrap();
+                        let mut exits = [PollFd::new(&fd, PollFlags::IN)];
+                        let limit = Timespec {
+                            tv_sec: 5,
+                            tv_nsec: 0,
+                        };
+                        if poll(&mut exits, Some(&limit)).unwrap() == 0 {
+                            let _ = child.kill();
+                            let _ = child.wait();
+                            panic!("a full output queue blocks SIGTERM");
+                        }
+                        break;
+                    }
+                    master.write_all(b"q").unwrap();
+                    stopped = true;
+                }
+            }
             Err(e) if e.raw_os_error() == Some(rustix::io::Errno::IO.raw_os_error()) => break,
             Err(e) => panic!("read the pty: {e}"),
         }
     }
     let status = child.wait().expect("wait");
+    if !env.is_empty() {
+        let after = tcgetattr(&master).unwrap();
+        assert_eq!(before.local_modes, after.local_modes);
+        assert_eq!(before.input_modes, after.input_modes);
+        assert_eq!(before.output_modes, after.output_modes);
+    }
     let stdout = stdout_pipe.map_or_else(Vec::new, |r| r.join().expect("read stdout"));
     if let Some(r) = stderr_pipe {
         r.join().expect("read stderr");
@@ -339,4 +416,119 @@ fn no_banner_does_not_stop_help_about() {
     let (screen, _, status) = run(&["--no-banner", "--help", "about"], true);
     assert_eq!(status, Some(0));
     assert!(screen.contains(KICKER), "{screen:?}");
+}
+
+#[test]
+fn about_restores_the_console_before_printing_the_banner() {
+    use vtium_spectrum::{FRAMES, Grid};
+    for (size, grid) in [((80, 25), Grid::Compact), ((160, 50), Grid::Large)] {
+        let (screen, _, status) = run_on(
+            &["--help", "about"],
+            true,
+            size,
+            &[("TERM_PROGRAM", "vtium")],
+        );
+        assert_eq!(status, Some(0));
+        let (_, preview) = screen
+            .split_once("\x1b[?1049h")
+            .expect("enter the alternate screen");
+        let (frame, banner) = preview
+            .split_once("\x1b[?1049l")
+            .expect("leave the alternate screen");
+        // Start at the first tick so each of the four pages gets its
+        // full duration. The key should stop the first page.
+        let first = String::from_utf8(grid.frame(0, false)).unwrap();
+        assert!(frame.contains(&first));
+        assert!(frame.matches("\x1b[1;1H").count() < FRAMES);
+        assert!(frame.contains("\x1b[?25l"));
+        assert!(frame.contains("\x1b[?25h"));
+        assert!(!frame.contains("\x1b[?25s"));
+        assert!(banner.contains(KICKER));
+        assert!(banner.contains("sets up the vtium console"));
+        assert!(!screen.contains("\x1b]50;"));
+    }
+}
+
+#[test]
+fn about_skips_motion_outside_the_console_or_when_color_is_disabled() {
+    for (size, env, plain) in [
+        ((80, 24), vec![("TERM_PROGRAM", "vtium")], false),
+        ((79, 25), vec![("TERM_PROGRAM", "vtium")], false),
+        ((80, 25), vec![("TERM_PROGRAM", "other")], false),
+        (
+            (80, 25),
+            vec![("TERM_PROGRAM", "vtium"), ("NO_COLOR", "1")],
+            true,
+        ),
+        (
+            (80, 25),
+            vec![("TERM_PROGRAM", "vtium"), ("NO_COLOR", "")],
+            false,
+        ),
+    ] {
+        let (screen, _, status) = run_on(&["help", "about"], true, size, &env);
+        assert_eq!(status, Some(0));
+        assert_eq!(screen.contains(KICKER), !plain);
+        assert!(!screen.contains("\x1b[?1049h"));
+        if plain {
+            assert!(!screen.contains('\x1b'));
+        }
+    }
+    let (screen, out, status) = run_on(
+        &["help", "about"],
+        false,
+        (160, 50),
+        &[("TERM_PROGRAM", "vtium")],
+    );
+    assert_eq!(status, Some(0));
+    assert!(screen.is_empty());
+    assert!(!out.contains('\x1b'));
+    assert!(out.starts_with("vtium-config "));
+}
+
+fn about_with_modes(modes: &[u8], pause: bool) -> (String, Option<i32>) {
+    let (screen, _, status) = run_with_modes(
+        &["--help", "about"],
+        true,
+        (160, 50),
+        &[("TERM_PROGRAM", "vtium")],
+        modes,
+        pause,
+    );
+    (screen, status)
+}
+
+#[test]
+fn about_leaves_an_alternate_or_unknown_screen_alone() {
+    for modes in [
+        b"\x1b[?1049;1$y\x1b[?25;1$y".as_slice(),
+        b"\x1b[?25;1$y",
+        b"\x1b[?1049;2$y",
+        b"\x1b[?1049;2;1$y\x1b[?25;1$y",
+        b"\x1b[?1049;0$y\x1b[?25;1$y",
+        b"",
+    ] {
+        let (screen, status) = about_with_modes(modes, false);
+        assert_eq!(status, Some(0));
+        assert!(!screen.contains("\x1b[?1049h"));
+        assert!(!screen.contains("\x1b[?1049l"));
+        assert!(screen.contains(KICKER));
+    }
+}
+
+#[test]
+fn about_preserves_a_hidden_cursor_and_the_saved_mode() {
+    let (screen, status) = about_with_modes(b"\x1b[?1049;2$y\x1b[?25;2$y", false);
+    assert_eq!(status, Some(0));
+    assert!(screen.contains("\x1b[?1049h"));
+    for change in ["?25h", "?25l", "?25s", "?25r"] {
+        assert!(!screen.contains(change));
+    }
+}
+
+#[test]
+fn about_restores_input_on_sigterm_with_a_paused_reader() {
+    let (screen, status) = about_with_modes(MAIN, true);
+    assert!(screen.contains("\x1b[?1049h"));
+    assert_eq!(status, None);
 }

@@ -409,7 +409,7 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             cli.say(card::styled(node, card_width(), support).trim_end())
         }
         Route::Help(Ask::Topic(card::Topic::About)) => {
-            help::about(cli.out);
+            help::about(cli.out, crate::spectrum::preview);
             0
         }
         Route::Help(Ask::Topic(topic)) => {

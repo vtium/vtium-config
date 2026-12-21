@@ -21,6 +21,7 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | Path | What it is |
 |---|---|
 | `src/main.rs` | The binary: the command line, or the parser when run as `vtium-config --parse`. |
+| `src/spectrum.rs` | Plays the [Spectrum](../vtium-spectrum/README.md) preview on the alternate screen. |
 | `src/cli.rs` | The command line: the commands it dispatches, and their exit codes. It re-exports vtium-config-core's table of options and its `default_configdir`, so `vtium_config::cli::VALUE_OPTIONS` keeps its path. |
 | `vtium-config-core` | The configuration and the commands, in crates/vtium-config-core, which `lib.rs` re-exports. It holds the drafts and the operations on them, the store and the library, the active resources, the color schemes of the person's own, the installs and the privileged step. It also holds the flow and its commands, the font scan, the specimens, Use of a look, `report`, and the help text. For the TUI it holds the one open document and its versions, the resources found, the fonts in use, the previews and the fixes table. [Its README](../vtium-config-core/README.md) lists them and gives their bounds. |
 | `src/start.rs` | The TUI's start, for `tui` and for `new-frit` with nothing after it. It builds the six tabs and the shared state, and hands them to vtium-config-tui's shell ([The TUI](#the-tui)). |
@@ -114,7 +115,13 @@ These options change the paths and programs that vtium-config uses:
 
 vtium-config takes none of `--frits`, `--configdir`, `--sudo` and `--vtium` as root ([The privileged step](#the-privileged-step)).
 
-`vtium-config --help about` draws a banner of its name in glass (`vtium-config-core/src/banner.rs`, vtium/vtium#112), and says what the program is. `--help` lists `about` among its help topics. `--help COMMAND` prints one command's own help, from the text that the usage reads (`vtium-config-core/src/help/mod.rs`). The banner image is drawn only when stdin and stdout are both terminals. It is never drawn with a non-empty `NO_COLOR`, or in a Chinese, Japanese or Korean locale. It is never drawn into a pipe, where `--about` prints plain text. No other command prints the banner. `--no-banner` does nothing now. vtium-config accepts it so that scripts that pass it keep working.
+## The About screen
+
+`vtium-config --help about` and `vtium-config help about` print the name in glass, the version, and a short description. On a vtium console the command first plays [Spectrum](../vtium-spectrum/README.md) for about 31 seconds. Press any key to skip to the banner. The Help tab stays still.
+
+Spectrum needs 80×25 cells and uses 160×50 when it fits. It keeps the current font. For the multilingual captions, try Cullet Mono with its fallback fonts. The command checks both `TERM_PROGRAM=vtium` and the console's reply to the terminal probe. It asks which screen is active and whether the cursor is visible. If an application already uses the alternate screen, either reply is missing, or the screen is too small, you get the usual banner.
+
+For plain text, run `NO_COLOR=1 vtium-config --help about` or pipe the output. Even an empty `NO_COLOR` skips the animation. The banner needs both stdin and stdout on terminals and skips Chinese, Japanese, and Korean locales. Other commands leave the banner out. The CLI still accepts `--no-banner` for old scripts.
 
 ## The TUI
 
