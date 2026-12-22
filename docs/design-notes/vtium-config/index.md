@@ -1,6 +1,6 @@
 # vtium-config in use
 
-This book follows one person using the full-screen tool that `vtium config tui` opens, from the first run to a live macro. The screens show the version in development for 0.1.0-alpha.17.
+This book follows one person using the full-screen tool that `vtium config tui` opens, from the first run to a live macro. The screens show the version in development for 0.1.0-alpha.18.
 
 The book test compares the screens named in the [chapter macros](https://github.com/vtium/vtium/blob/main/tools/tui-review/README.md) with the text in all eleven chapters. Other examples need a separate review when the interface changes.
 

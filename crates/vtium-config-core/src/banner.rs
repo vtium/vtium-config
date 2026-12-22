@@ -116,6 +116,16 @@ pub fn plan(terminal: Terminal, env: &dyn Fn(&str) -> Option<OsString>) -> Optio
 /// level, and is called only when the banner draws; `about` itself reads
 /// nothing from the terminal and writes nothing to it but `out`.
 pub fn about(out: &mut dyn Write, level: impl FnOnce() -> Level) {
+    about_with(out, level, |_| {});
+}
+
+/// The CLI can show a preview before the static banner. The Help tab
+/// renders into memory and never enters the alternate screen.
+pub(crate) fn about_with(
+    out: &mut dyn Write,
+    level: impl FnOnce() -> Level,
+    preview: impl FnOnce(&mut dyn Write),
+) {
     let stdout = std::io::stdout();
     let terminal = Terminal {
         stdin: std::io::stdin().is_terminal(),
@@ -127,7 +137,11 @@ pub fn about(out: &mut dyn Write, level: impl FnOnce() -> Level) {
     };
     let text = match plan(terminal, &|name| std::env::var_os(name)) {
         Some(plan) => {
-            let plan = deepened(plan, level());
+            let level = level();
+            if level == Level::Native {
+                preview(out);
+            }
+            let plan = deepened(plan, level);
             format!("{}{}\n", render(plan), crate::words::PURPOSE)
         }
         None => format!(

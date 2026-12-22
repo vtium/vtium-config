@@ -33,6 +33,7 @@ pub mod macros;
 pub mod preview;
 #[cfg(test)]
 mod scratch;
+mod spectrum;
 pub mod start;
 pub mod words;
 
