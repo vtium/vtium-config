@@ -320,7 +320,9 @@ fn activate_shipped_runs_as_root_alone() {
     assert_eq!(ran.status, Some(1), "{}", ran.said());
     assert!(
         ran.err
-            .contains(vtium_config_core::batch::words::SHIPPED_AS_ROOT),
+            .contains(&vtium_settings::batch::words::shipped_as_root(
+                "vtium-config"
+            )),
         "{}",
         ran.said()
     );
