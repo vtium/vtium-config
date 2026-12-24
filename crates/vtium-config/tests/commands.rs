@@ -2083,6 +2083,59 @@ fn draft_rename_renames_a_draft_and_refuses_a_name_in_use() {
     );
 }
 
+/// vtium-config counts the problems of a draft from `vtium check-config`'s
+/// standard error, where each error is followed by the line that says what
+/// it drops. Run on the console's own report, it counts each error once
+/// and none of those lines, whatever words the drops lines use.
+#[test]
+fn each_error_of_the_consoles_check_config_is_counted_once() {
+    use vtium_config_core::drafts::{Checked, Verdict};
+    let f = fixture("counted", None);
+    let candidate = f.root.join("vtium.conf");
+    std::fs::write(
+        &candidate,
+        "version = 1\n\
+         [display-group desk]\n\
+         frob = 1\n\
+         [rules]\n\
+         display * -> desk\n\
+         input path:pci-0000:15:00.0-usb-0:3.3 -> desc\n",
+    )
+    .expect("a vtium.conf");
+    let out = std::process::Command::new(vtium())
+        .arg("check-config")
+        .arg("-c")
+        .arg(f.etc())
+        .arg(&candidate)
+        .arg("--no-devices")
+        .output()
+        .expect("vtium runs");
+    assert_eq!(out.status.code(), Some(1));
+    let problems: Vec<String> = String::from_utf8_lossy(&out.stderr)
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let drops = problems
+        .iter()
+        .filter(|l| {
+            vtium_settings::Drops::ALL
+                .iter()
+                .any(|d| l.ends_with(&d.to_string()))
+        })
+        .count();
+    // the two errors, each followed by what it drops
+    assert_eq!(drops, 2, "{problems:#?}");
+    assert_eq!(problems.len(), 4, "{problems:#?}");
+    let checked = Checked {
+        verdict: Verdict::Failed,
+        problems: problems.clone(),
+        notes: Vec::new(),
+    };
+    // the two errors, `frob` and the rule to `desc`, and none of what they
+    // drop
+    assert_eq!(checked.count(), 2, "{problems:#?}");
+}
+
 /// `install` refuses to remove a font set the top level's `font-name`
 /// names in its own words, which name the font set and the setting, before
 /// the console's check, which names only the line.
