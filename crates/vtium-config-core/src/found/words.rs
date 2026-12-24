@@ -1,6 +1,4 @@
-//! The words of what vtium-config found on the machine: the kinds of
-//! resource, singular and plural, as the batch's commands, the tabs and
-//! the headings name them; the classes of the Fonts tab's tree; and why a
+//! The classes of the Fonts tab's tree and why a
 //! font file or a color scheme cannot be used.
 //!
 //! References:
@@ -8,35 +6,7 @@
 //!   are named inside its text, with a comment that says what it is for
 //!   and where it shows.
 
-/// A font, as the batch's commands and the tabs name the kind.
-pub const FONT: &str = "font";
-
-/// A color map, as the batch's commands and the tabs name the kind.
-pub const COLOR_MAP: &str = "color map";
-
-/// A shader, as the batch's commands and the tabs name the kind.
-pub const SHADER: &str = "shader";
-
-/// A color scheme, as the batch's commands and the tabs name the kind.
-pub const COLOR_SCHEME: &str = "color scheme";
-
-/// A pointer theme, as the batch's commands and the tabs name the kind.
-pub const POINTER_THEME: &str = "pointer theme";
-
-/// Fonts, as a heading over several of them names the kind.
-pub const FONTS: &str = "fonts";
-
-/// Color maps, as a heading over several of them names the kind.
-pub const COLOR_MAPS: &str = "color maps";
-
-/// Shaders, as a heading over several of them names the kind.
-pub const SHADERS: &str = "shaders";
-
-/// Color schemes, as a heading over several of them names the kind.
-pub const COLOR_SCHEMES: &str = "color schemes";
-
-/// Pointer themes, as a heading over several of them names the kind.
-pub const POINTER_THEMES: &str = "pointer themes";
+pub use vtium_settings::batch::words::COLOR_MAP;
 
 /// The Fonts tab's tree: the class of monospace outline fonts.
 pub const MONOSPACE: &str = "Monospace";

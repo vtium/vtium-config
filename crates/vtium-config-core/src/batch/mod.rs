@@ -55,10 +55,11 @@ pub use lists::{
     Folders, Off, Start, View, activated_by, activation_source, list_lines, not_installed,
     origin_words, start,
 };
-pub use resource::{kind, named, rule_user, trusted};
+pub use resource::{rule_user, trusted};
 pub use uses::{
     Places, Through, Use, drawing_palette, drawing_vtlook, named_files, users, uses, vtlook_files,
 };
+pub use vtium_settings::batch::{kind, named};
 
 /// One change a draft makes to the active resources.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
