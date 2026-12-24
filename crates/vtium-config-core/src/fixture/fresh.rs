@@ -52,7 +52,7 @@ pub const CONSOLE_SETS: [&str; 5] = [
 
 /// The catalog's folder in the tree.
 fn catalog() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium-config/frits")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets")
 }
 
 /// The layers' folder of the catalog, as `/etc/vtium/fonts/layers` holds

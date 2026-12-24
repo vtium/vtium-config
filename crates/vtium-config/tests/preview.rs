@@ -55,7 +55,7 @@ fn fixture(name: &str, conf: Option<&str>) -> PathBuf {
 }
 
 fn frits() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("frits")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets")
 }
 
 /// `preview` with `args`, its output a pipe: its status and output.

@@ -55,7 +55,7 @@ fn unanswered(out: &str) -> Vec<&str> {
 fn every_catalog_set_gets_an_answer() {
     let dir = scratch("shipped");
     let frits = dir.join("frits");
-    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
     let mut sets = 0;
     for folder in std::fs::read_dir(&catalog).expect("the catalog") {
         let folder = folder.expect("a folder").path();
@@ -116,7 +116,7 @@ fn many_sets_of_large_fonts_each_get_an_answer() {
 //   lines.
 #[test]
 fn no_catalog_set_names_one_font_file_twice() {
-    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
     let layers = catalog.join("layers");
     let mut sets = 0;
     for folder in std::fs::read_dir(&catalog).expect("the catalog") {
@@ -155,7 +155,7 @@ fn no_catalog_set_names_one_font_file_twice() {
 // - ADR-1204 D6: the roles and the order they come in.
 #[test]
 fn the_dec_vt420_set_reads_with_a_complete_layer_stack() {
-    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
     let frit = vtium_config::frit::Frit::load_in(
         &catalog.join("classic/dec-vt420.vtfrit"),
         &catalog.join("layers"),

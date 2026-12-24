@@ -150,7 +150,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
         eprintln!("skipped: {why}");
         return;
     }
-    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
     for font in ["vtium-builtin", "unifont-icons"] {
         let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), None, 16, back)) {
@@ -541,7 +541,7 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
         shaders: Vec::new(),
     };
     let euid = rustix::process::geteuid().as_raw();
-    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
     let (cell, face_height) =
