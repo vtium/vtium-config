@@ -128,10 +128,8 @@ pub const HELPER_SENT_TOO_MUCH: &str = "the font helper sent too much";
 /// Why a font helper's answer is refused: it ends before its length says.
 pub const HELPER_CUT_SHORT: &str = "the font helper's response is not complete";
 
-/// Why a request did not reach the font helper: writing to it failed.
-pub fn helper_failed_to_write(e: impl Display) -> String {
-    format!("the font helper: {e}")
-}
+/// A question outside the font helper's limits.
+pub const INVALID_REQUEST: &str = "The font helper cannot take this request.";
 
 /// Why the font helper did not start: `program` is the program run.
 pub fn cannot_start_helper(program: impl Display, e: impl Display) -> String {

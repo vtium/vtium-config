@@ -1,4 +1,3 @@
-use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -6,7 +5,7 @@ use vtium_font::set::{Set, SetFace};
 use vtium_font::{Cell, Script, Style, Variant};
 
 use crate::made::Made;
-use crate::serve::{FRAME_FAILED, FritText, ServeRequest};
+use crate::serve::FritText;
 
 use super::draw::*;
 use super::helper::*;
@@ -37,33 +36,6 @@ fn a_helper_started_as_an_account_holds_that_account_alone() {
         assert!(why.contains(said), "{why}");
     }
     assert!(holds_account("Name:\tx\n", account).is_err());
-}
-
-/// A pipe whose reader is gone.
-struct Closed;
-
-impl Write for Closed {
-    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
-        Err(std::io::ErrorKind::BrokenPipe.into())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-fn failed_frame(why: &str) -> Vec<u8> {
-    let mut bytes = FRAME_FAILED.to_le_bytes().to_vec();
-    bytes.extend(u32::try_from(why.len()).unwrap_or(0).to_le_bytes());
-    bytes.extend(why.as_bytes());
-    bytes
-}
-
-fn any_request() -> ServeRequest {
-    super::sources::request(&FritText {
-        name: "tiny".into(),
-        text: String::new(),
-    })
 }
 
 /// A sample of the built-in fonts alone, as a frit that sends no
@@ -481,23 +453,6 @@ fn a_preview_area_smaller_than_one_line_of_text_has_no_picture() {
     // one line high and one character wide is enough
     let p = screen((8, 16)).expect("one character");
     assert_eq!((p.width, p.height), (8, 16));
-}
-
-#[test]
-fn a_request_the_helper_closed_on_gives_the_helpers_failure() {
-    let mut stdout = std::io::Cursor::new(failed_frame("boom"));
-    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
-    assert_eq!(sent, Err("boom".to_owned()));
-}
-
-#[test]
-fn a_request_the_helper_closed_on_without_a_failure_gives_the_writes_error() {
-    let mut stdout = std::io::Cursor::new(Vec::new());
-    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
-    assert!(
-        matches!(&sent, Err(why) if why.starts_with("the font helper: ")),
-        "{sent:?}"
-    );
 }
 
 /// A PSF2 font of 128 glyphs 8 wide and `height` high, glyph `g` mapping

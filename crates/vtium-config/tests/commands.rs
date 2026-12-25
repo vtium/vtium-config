@@ -1230,6 +1230,86 @@ fn a_font_frits_that_is_no_absolute_path_fails_every_frits_command() {
     }
 }
 
+/// A locally refused request sends nothing. The helper can still
+/// check the next font set.
+#[test]
+fn a_refused_sources_request_leaves_the_next_set_to_check() {
+    use vtium_config::serve::FritText;
+    use vtium_config::specimen::{Helper, Sources, found_of};
+    let frit = |name: &str| FritText {
+        name: name.into(),
+        text: "source=builtin:unifont\n".into(),
+    };
+    let found = found_of(
+        &Helper::at(font_helper::program()),
+        vec![frit(&"x".repeat(65)), frit("tiny")],
+    );
+    assert_eq!(found.len(), 2);
+    assert_eq!(
+        found[0].sources,
+        Sources::Unknown(vtium_config_core::words::INVALID_REQUEST.into())
+    );
+    assert_eq!(found[1].sources, Sources::LeftOut(Vec::new()));
+}
+
+/// The list can say what is unknown. A check that asks about a script
+/// source must not pass without that answer.
+#[test]
+fn a_missing_sources_answer_is_unknown_in_the_list_and_stops_the_check() {
+    use vtium_config_core::words;
+    let f = fixture("sources-no-answer", None);
+    let frit = f.root.join("check.vtfrit");
+    std::fs::write(
+        &frit,
+        "source=builtin:unifont\nscript-source=file:/absent.psf\n",
+    )
+    .unwrap();
+    for (name, script, why) in [
+        (
+            "newer",
+            r"printf '\027\000\000\000\011\000\000\000\377\377\377\377\001\000\000\000v'",
+            words::NEWER_VTIUM.to_owned(),
+        ),
+        (
+            "refused",
+            r"printf '\003\000\000\000\003\000\000\000old'",
+            words::older_helper("old"),
+        ),
+        ("closed", "exit 1", words::HELPER_STOPPED.to_owned()),
+        ("silent", "exec sleep 30", words::HELPER_TOO_SLOW.to_owned()),
+    ] {
+        let helper = f.root.join(name);
+        script::executable(
+            &helper,
+            &format!("#!/bin/sh\necho \"$1\" >> \"$0.starts\"\n{script}\n"),
+        );
+        let path = helper.to_str().unwrap();
+        let checked = f.run(&[
+            "--helper",
+            path,
+            "check",
+            "--verbose",
+            frit.to_str().unwrap(),
+        ]);
+        assert_eq!(checked.status, 1, "{name}: {}{}", checked.out, checked.err);
+        assert!(!checked.out.contains("ok\t"), "{name}: {}", checked.out);
+        assert!(checked.err.contains(&why), "{name}: {}", checked.err);
+        let list = f.run(&["--helper", path, "fonts"]);
+        assert_eq!(list.status, 0, "{name}: {}", list.err);
+        for set in ["spare", "tiny"] {
+            assert!(
+                list.out.contains(&format!("{set}\treads\tunknown: {why}")),
+                "{name}: {}",
+                list.out
+            );
+        }
+        assert_eq!(
+            std::fs::read_to_string(helper.with_extension("starts")).unwrap(),
+            "--protocol\n--protocol\n"
+        );
+    }
+}
+
 /// A frame of a kind that answers no sources query, as from a helper of
 /// another version, is the helper's failure: it never shifts the next
 /// frit's answer onto the frit before it.
@@ -1240,7 +1320,7 @@ fn a_frame_of_an_unknown_kind_marks_every_frit_unknown() {
     // kind 99 with no payload, then a sources answer, kind 11, with none
     script::executable(
         &helper,
-        "#!/bin/sh\nprintf '\\143\\000\\000\\000\\000\\000\\000\\000\\013\\000\\000\\000\\000\\000\\000\\000'\nexec sleep 30\n",
+        "#!/bin/sh\nprintf '\\027\\000\\000\\000\\011\\000\\000\\000\\001\\000\\000\\000\\001\\000\\000\\000v'\nprintf '\\143\\000\\000\\000\\000\\000\\000\\000\\013\\000\\000\\000\\000\\000\\000\\000'\nexec sleep 30\n",
     );
     let ran = f.run(&["--helper", helper.to_str().expect("a path"), "fonts"]);
     assert_eq!(ran.status, 0, "{}", ran.err);
@@ -1335,7 +1415,7 @@ fn fonts_keeps_the_answers_that_came_and_marks_the_rest_unknown() {
             // one sources answer, kind 11 with no payload, at its first
             // start, then nothing at the next
             "one-then-stalls",
-            "[ -e \"$0.ran\" ] && exec sleep 30\n: > \"$0.ran\"\nprintf '\\013\\000\\000\\000\\000\\000\\000\\000'\nexec sleep 30",
+            "[ -e \"$0.ran\" ] && exec sleep 30\n: > \"$0.ran\"\nprintf '\\027\\000\\000\\000\\011\\000\\000\\000\\001\\000\\000\\000\\001\\000\\000\\000v'\nprintf '\\013\\000\\000\\000\\000\\000\\000\\000'\nexec sleep 30",
             "spare\treads\t\n",
         ),
     ] {

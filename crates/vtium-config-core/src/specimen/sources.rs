@@ -3,42 +3,17 @@
 //! need, and the warnings of the frit's text.
 //!
 //! References:
+//! - ADR-1210 D3 and D4: ask the client for sources and keep failed queries unknown.
 //! - ADR-1204 D7: what vtium-config reports of each font a set needs.
 //! - ADR-1205 D4: vtium draws only from the active fonts, and the console names them to each font helper.
 
-use std::io::Write;
-use std::sync::mpsc;
-
-use vtium_font::Cell;
+use vtium_font_helper::client::{self, Failure, FritText};
+use vtium_settings::batch::Batch;
 
 use crate::needs::Differs;
-use crate::serve::{
-    DrawsNothing, FRAME_DRAWS_NOTHING, FRAME_FAILED, FRAME_SANDBOX, FRAME_SOURCES, FRAME_WARNING,
-    FritText, LeftOut, SOURCES, ServeRequest,
-};
+use crate::serve::LeftOut;
 
-use super::helper::{frame, send, send_or_failure, start, text, with_helper};
-use super::{HELPER_WAIT, Helper};
-
-pub(super) fn request(frit: &FritText) -> ServeRequest {
-    ServeRequest {
-        cluster_width: Default::default(),
-        kind: SOURCES,
-        frit: frit.clone(),
-        cell: Cell {
-            width: 0,
-            height: 0,
-        },
-        band: vtium_font::spacing::Band::NONE,
-        style: vtium_font::Style::default(),
-        script: vtium_font::Script::Baseline,
-        doubled: None,
-        codepoints: Vec::new(),
-        clusters: Vec::new(),
-        held: Vec::new(),
-        console: None,
-    }
-}
+use super::Helper;
 
 /// What the helper said of one frit's sources.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,7 +42,7 @@ pub enum Sources {
 ///   names them to each font helper.
 pub fn sources_through(
     helper: &Helper,
-    active: Option<&crate::serve::ActiveAsk>,
+    active: Option<&Batch>,
     frits: Vec<FritText>,
 ) -> Vec<Sources> {
     found_through(helper, active, frits)
@@ -113,140 +88,66 @@ pub fn found_of(helper: &Helper, frits: Vec<FritText>) -> Vec<Found> {
 
 /// [`found_of`], through the active fonts `active` where it is given, as
 /// [`sources_through`] says.
-fn found_through(
-    helper: &Helper,
-    active: Option<&crate::serve::ActiveAsk>,
-    frits: Vec<FritText>,
-) -> Vec<Found> {
-    let mut answers: Vec<Found> = Vec::with_capacity(frits.len());
-    for frit in frits {
-        let unanswered = answers.last().and_then(|last| match &last.sources {
-            Sources::Unknown(why) => Some(why.clone()),
-            _ => None,
-        });
-        match unanswered {
-            Some(why) => answers.push(Found {
-                sources: Sources::Unknown(why),
-                left_out: Vec::new(),
-                differs: Vec::new(),
-            }),
-            None => answers.extend(found_in_one(helper, active, vec![frit])),
-        }
-    }
-    answers
+fn found_through(helper: &Helper, active: Option<&Batch>, frits: Vec<FritText>) -> Vec<Found> {
+    let mut stopped: Option<String> = None;
+    frits
+        .into_iter()
+        .map(|frit| {
+            let answer = match &stopped {
+                Some(why) => Err(why.clone()),
+                None => match query(helper, active, &frit) {
+                    Ok(answer) => Ok(answer),
+                    Err(QueryError::Refused) => Err(crate::words::INVALID_REQUEST.to_owned()),
+                    Err(QueryError::Stopped(why)) => {
+                        stopped = Some(why.clone());
+                        Err(why)
+                    }
+                },
+            };
+            match answer {
+                Ok(answer) => {
+                    let left_out = answer.left_out;
+                    let sources = match answer.draws_nothing {
+                        Some(why) => Sources::DrawsNothing(why, left_out.clone()),
+                        None => Sources::LeftOut(left_out.clone()),
+                    };
+                    Found {
+                        sources,
+                        left_out,
+                        differs: answer.differs,
+                    }
+                }
+                Err(why) => Found {
+                    sources: Sources::Unknown(why),
+                    left_out: Vec::new(),
+                    differs: Vec::new(),
+                },
+            }
+        })
+        .collect()
 }
 
-/// What one helper said of each of `frits`, every request written before
-/// the answers are read, under one wait ([`found_of`]).
-fn found_in_one(
+/// A request refused before sending it concerns only this font set.
+enum QueryError {
+    Refused,
+    Stopped(String),
+}
+
+/// The installed batch belongs to root, as it does for the console.
+fn query(
     helper: &Helper,
-    active: Option<&crate::serve::ActiveAsk>,
-    frits: Vec<FritText>,
-) -> Vec<Found> {
-    let count = frits.len();
-    let mut answers = Vec::with_capacity(count);
-    let active = active.map(crate::serve::ActiveAsk::encode);
-    let session = start(helper).map(|(child, mut stdin, mut stdout)| {
-        let (arrived, answer) = mpsc::channel();
-        std::thread::spawn(move || {
-            // A helper that fails as it starts sends its failed frame and
-            // may close its end before every request is written. The
-            // answers it sent are still read, and its failed frame is the
-            // reason; the write's own error is the reason only when the
-            // helper sent none.
-            let mut unsent = None;
-            // the active fonts go first, as the console sends them first
-            if let Some(bytes) = &active
-                && let Err(e) = stdin.write_all(bytes).and_then(|()| stdin.flush())
-            {
-                unsent = Some(crate::words::helper_failed_to_write(e));
-            }
-            for frit in frits.iter().filter(|_| unsent.is_none()) {
-                if let Err(why) = send(&mut stdin, &request(frit)) {
-                    unsent = Some(why);
-                    break;
-                }
-            }
-            for _ in 0..frits.len() {
-                let found = loop {
-                    match frame(&mut stdout) {
-                        Ok((FRAME_SOURCES, payload)) => {
-                            let answer = text(&payload);
-                            let left_out: Vec<LeftOut> =
-                                answer.lines().filter_map(LeftOut::parse).collect();
-                            // a frit with no source left says so in a line
-                            // of its own, before the sources it lacks
-                            let sources = match DrawsNothing::parse(&answer) {
-                                Some(why) => Sources::DrawsNothing(why, left_out.clone()),
-                                None => Sources::LeftOut(left_out.clone()),
-                            };
-                            break Ok(Found {
-                                sources,
-                                left_out,
-                                differs: answer.lines().filter_map(Differs::parse).collect(),
-                            });
-                        }
-                        Ok((FRAME_DRAWS_NOTHING, payload)) => {
-                            break Ok(Found {
-                                sources: Sources::DrawsNothing(text(&payload), Vec::new()),
-                                left_out: Vec::new(),
-                                differs: Vec::new(),
-                            });
-                        }
-                        Ok((FRAME_FAILED, payload)) => {
-                            break Err(crate::words::helper_failed(text(&payload)));
-                        }
-                        // a warning a frit's text gave comes before its
-                        // answer, and the sandbox's report before the
-                        // first; any other kind answers no sources query,
-                        // and taking the next frame as this frit's answer
-                        // would give each later frit the one before's
-                        Ok((FRAME_WARNING | FRAME_SANDBOX, _)) => {}
-                        Ok(_) => {
-                            break Err(crate::words::HELPER_UNEXPECTED.to_owned());
-                        }
-                        Err(why) => break Err(unsent.clone().unwrap_or(why)),
-                    }
-                };
-                let failed = found.is_err();
-                if arrived.send(found).is_err() || failed {
-                    return;
-                }
-            }
-        });
-        (child, answer)
-    });
-    let why = match session {
-        Ok((mut child, answer)) => {
-            let why = loop {
-                if answers.len() >= count {
-                    break String::new();
-                }
-                match answer.recv_timeout(HELPER_WAIT) {
-                    Ok(Ok(found)) => answers.push(found),
-                    Ok(Err(why)) => break why,
-                    Err(mpsc::RecvTimeoutError::Timeout) => {
-                        break crate::words::HELPER_TOO_SLOW.to_owned();
-                    }
-                    Err(mpsc::RecvTimeoutError::Disconnected) => {
-                        break crate::words::HELPER_STOPPED.to_owned();
-                    }
-                }
-            };
-            let _ = child.kill();
-            let _ = child.wait();
-            why
-        }
-        Err(why) => why,
-    };
-    while answers.len() < count {
-        answers.push(Found {
-            sources: Sources::Unknown(why.clone()),
-            left_out: Vec::new(),
-            differs: Vec::new(),
-        });
-    }
-    answers
+    active: Option<&Batch>,
+    frit: &FritText,
+) -> Result<client::Sources, QueryError> {
+    let mut client = helper
+        .client()
+        .map_err(|why| QueryError::Stopped(why.reason()))?;
+    client
+        .sources(frit, active.map(|batch| (0, batch)))
+        .map_err(|why| match why {
+            Failure::NotSent(_) => QueryError::Refused,
+            why => QueryError::Stopped(super::helper::failure(why)),
+        })
 }
 
 /// The warnings the helper at `helper` sends as it answers a sources
@@ -254,22 +155,10 @@ fn found_in_one(
 /// notes on its `script-source=` lines (ADR-1202 D12), each naming the
 /// frit by its name and the line.
 pub fn warnings_of(helper: &Helper, frit: &FritText) -> Result<Vec<String>, String> {
-    let frit = frit.clone();
-
-    with_helper(helper, move |stdin, stdout| {
-        send_or_failure(stdin, stdout, &request(&frit))?;
-        let mut warnings = Vec::new();
-        loop {
-            match frame(stdout)? {
-                (FRAME_WARNING, payload) => warnings.push(text(&payload)),
-                // the sandbox's report, before the helper's first answer
-                (FRAME_SANDBOX, _) => {}
-                (FRAME_SOURCES | FRAME_DRAWS_NOTHING, _) => return Ok(warnings),
-                (FRAME_FAILED, payload) => {
-                    return Err(crate::words::helper_failed(text(&payload)));
-                }
-                _ => return Err(crate::words::HELPER_UNEXPECTED.to_owned()),
-            }
-        }
-    })
+    query(helper, None, frit)
+        .map(|answer| answer.warnings)
+        .map_err(|e| match e {
+            QueryError::Refused => crate::words::INVALID_REQUEST.to_owned(),
+            QueryError::Stopped(why) => why,
+        })
 }

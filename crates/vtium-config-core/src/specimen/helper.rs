@@ -1,4 +1,4 @@
-//! Start the font helper for a preview. Sources and file descriptions
+//! Start the font helper for previews and sources. Only file descriptions
 //! still use the pipes below.
 //!
 //! References:
@@ -8,12 +8,11 @@
 //! - ADR-1202 D14: the ask for superscripts and subscripts, and how each was made.
 
 use std::ffi::OsString;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::mpsc;
 
-use crate::serve::{FRAME_BYTES_MAX, FRAME_FAILED, ServeRequest};
+use crate::serve::FRAME_BYTES_MAX;
 use crate::words;
 use vtium_font::Cell;
 use vtium_font_helper::client::{self, CellAnswer, Client, Failure, Start};
@@ -60,52 +59,7 @@ pub(crate) fn frame(from: &mut dyn Read) -> Result<Frame, String> {
     Ok((kind, payload))
 }
 
-pub(super) fn text(payload: &[u8]) -> String {
-    String::from_utf8_lossy(payload).into_owned()
-}
-
-pub(super) fn send(stdin: &mut dyn Write, r: &ServeRequest) -> Result<(), String> {
-    stdin
-        .write_all(&r.encode())
-        .and_then(|()| stdin.flush())
-        .map_err(crate::words::helper_failed_to_write)
-}
-
-/// Sends `r`, as [`send`] does. A helper that fails as it starts sends its
-/// failed frame and may close its end before the request is written, so
-/// when the write fails, the helper's failed frame, read from `stdout`, is
-/// the reason; the write's own error is the reason only when the helper
-/// sent none.
-pub(super) fn send_or_failure(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    r: &ServeRequest,
-) -> Result<(), String> {
-    send(stdin, r).map_err(|why| failure_sent(stdout).unwrap_or(why))
-}
-
-/// The failure the helper sent before its frames end, if it sent one.
-pub(super) fn failure_sent(stdout: &mut dyn Read) -> Option<String> {
-    loop {
-        match frame(stdout) {
-            Ok((FRAME_FAILED, payload)) => return Some(text(&payload)),
-            Ok(_) => {}
-            Err(_) => return None,
-        }
-    }
-}
-
-/// Starts `helper` under its own sandbox, with an empty environment, `/`
-/// as its directory and its three pipes: this process opens every
-/// descriptor close-on-exec, the TUI's copies of the terminal included, so
-/// the process that parses fonts holds none of the user's terminal, and the
-/// helper sheds any other descriptor it is given as it starts
-/// ([`crate::serve::SHED_VAR`]).
-pub(crate) fn start(helper: &Helper) -> Result<(Child, ChildStdin, ChildStdout), String> {
-    start_as(helper, None)
-}
-
-/// [`start`], run as `account`, a uid and a gid, when one is given, as the
+/// Starts a font helper as `account`, when one is given, as the
 /// console runs the helper as `nobody` when it runs as root. std drops the
 /// supplementary groups before it sets the uid, but goes on when the
 /// kernel refuses that, so the helper's ids are read back from its
@@ -180,28 +134,6 @@ pub(super) fn holds_account(status: &str, (uid, gid): (u32, u32)) -> Result<(), 
     Ok(())
 }
 
-/// Starts `helper` under its own sandbox, runs `talk` on its pipes, and
-/// ends it; `talk`'s answer, or why there is none, within
-/// [`HELPER_WAIT`].
-pub(super) fn with_helper<T: Send + 'static>(
-    helper: &Helper,
-    talk: impl FnOnce(&mut dyn Write, &mut dyn Read) -> Result<T, String> + Send + 'static,
-) -> Result<T, String> {
-    let (mut child, mut stdin, mut stdout) = start(helper)?;
-    let (done, answer) = mpsc::channel();
-    std::thread::spawn(move || {
-        let result = talk(&mut stdin, &mut stdout);
-        drop(stdin);
-        let _ = done.send(result);
-    });
-    let result = answer
-        .recv_timeout(HELPER_WAIT)
-        .unwrap_or_else(|_| Err(crate::words::HELPER_TOO_SLOW.to_owned()));
-    let _ = child.kill();
-    let _ = child.wait();
-    result
-}
-
 /// Only a mismatched greeting or the helper's own refusal rules out
 /// the session. A timeout or a broken connection can clear on the next try.
 #[derive(Debug)]
@@ -216,7 +148,15 @@ impl From<String> for PreviewError {
     }
 }
 
-fn failure(why: Failure) -> String {
+impl PreviewError {
+    pub(crate) fn reason(self) -> String {
+        match self {
+            Self::Other(why) | Self::Unavailable(why) => why,
+        }
+    }
+}
+
+pub(super) fn failure(why: Failure) -> String {
     match why {
         Failure::Deadline => words::HELPER_TOO_SLOW.to_owned(),
         Failure::Ended | Failure::Finished => words::HELPER_STOPPED.to_owned(),
@@ -237,7 +177,7 @@ impl From<Failure> for PreviewError {
 }
 
 impl Helper {
-    /// One child and one time budget for a font sample or a pointer card.
+    /// One child and one time budget for a preview or a sources query.
     pub(super) fn client(&self) -> Result<Client, PreviewError> {
         let program = crate::host::program(self.program.as_os_str()).map_err(|e| {
             PreviewError::Other(words::cannot_start_helper(self.program.display(), e))
@@ -341,7 +281,7 @@ mod tests {
         assert!(
             matches!(helper.client(), Err(PreviewError::Other(why)) if why.contains("never runs the host's"))
         );
-        let started = start(&helper);
+        let started = start_as(&helper, None);
         let why = started.err().unwrap_or_default();
         assert!(why.contains("never runs the host's"), "{why}");
     }

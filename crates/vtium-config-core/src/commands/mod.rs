@@ -109,7 +109,7 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             })
         })
         .collect();
-    // one helper answers for every frit, under one wait
+    // each readable font set gets its own helper
     let mut answers = crate::specimen::found_of(&paths.helper, texts).into_iter();
     let mut found = read.into_iter().map(|(name, frit)| match frit {
         Ok(frit) => {
@@ -150,7 +150,10 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
                         Sources::Unknown(why) => ("reads".to_owned(), words::unknown_sources(&why)),
                     }
                 }
-                None => ("reads".to_owned(), String::new()),
+                None => (
+                    "reads".to_owned(),
+                    words::unknown_sources(words::HELPER_DID_NOT_ANSWER),
+                ),
             },
         };
         let _ = writeln!(out, "{}\t{state}\t{left_out}", font.name);
@@ -337,7 +340,11 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             Ok(frit) => {
                 let unknown = frit_warnings(&frit, verbose, out);
                 if verbose {
-                    for note in script_notes(&frit, paths) {
+                    let notes = match script_notes(&frit, paths) {
+                        Ok(notes) => notes,
+                        Err(why) => return failed(err, &why),
+                    };
+                    for note in notes {
                         let _ = writeln!(out, "note\t{file}:{note}");
                     }
                 }
@@ -470,26 +477,23 @@ fn unknown_key(warning: &FritError) -> Option<&str> {
 /// superscript or subscript in the frit's own cell, and a font the helper
 /// refuses. The helper reads the
 /// fonts under its own sandbox, so this process parses none (ADR-1201
-/// D3). A frit with no `script-source=` line, and a helper that does not
-/// answer, give none.
-fn script_notes(frit: &Frit, paths: &Paths) -> Vec<String> {
+/// D3). Only a frit with `script-source=` lines needs an answer.
+fn script_notes(frit: &Frit, paths: &Paths) -> Result<Vec<String>, String> {
     let lines: Vec<usize> = frit
         .sources
         .iter()
         .flat_map(|s| s.script_sources.iter().map(|k| k.line))
         .collect();
     if lines.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
     let text = crate::serve::FritText {
         name: frit.name.clone(),
         text: frit.text.clone(),
     };
-    let Ok(warnings) = crate::specimen::warnings_of(&paths.helper, &text) else {
-        return Vec::new();
-    };
+    let warnings = crate::specimen::warnings_of(&paths.helper, &text)?;
     let prefix = format!("{}:", frit.name);
-    warnings
+    Ok(warnings
         .iter()
         .filter_map(|w| w.strip_prefix(&prefix))
         .filter(|rest| {
@@ -498,7 +502,7 @@ fn script_notes(frit: &Frit, paths: &Paths) -> Vec<String> {
                 .is_some_and(|n| lines.contains(&n))
         })
         .map(str::to_owned)
-        .collect()
+        .collect())
 }
 
 /// Runs the console's `vtium check-config` on the vtium.conf `candidate`,

@@ -354,11 +354,11 @@ impl Tools {
 }
 
 /// The sources each font set of `names` in `frits` lacks or refuses, or
-/// why it draws nothing, asked of one font helper under one wait.
+/// why it draws nothing, each asked of a fresh font helper.
 fn find_sources(
     frits: &Path,
     helper: &Helper,
-    active: Option<&crate::serve::ActiveAsk>,
+    active: Option<&vtium_settings::batch::Batch>,
     names: &[String],
 ) -> Vec<(String, Sources)> {
     let texts: Vec<(String, Result<crate::serve::FritText, String>)> = names
@@ -393,10 +393,10 @@ fn find_sources(
 ///
 /// References:
 /// - ADR-1205 D4: one batch, which the console reads, and a resource passes the trust rule only when root owns it and every folder above it.
-fn installed_active() -> crate::serve::ActiveAsk {
+fn installed_active() -> vtium_settings::batch::Batch {
     let places = vtium_config_core::places::system_batch_places();
     let read = vtium_settings::batch::Batch::system(&places, &vtium_settings::Trust::running_as(0));
-    crate::serve::ActiveAsk::of_batch(0, &read.batch)
+    read.batch
 }
 
 #[cfg(test)]
@@ -478,8 +478,8 @@ mod tests {
         let machine_helper = crate::helper::Helper::new(paths, roots, root.join("control"), None);
         assert_eq!(machine_helper.tools.looks, etc.join("looks"));
         let active = installed_active();
-        assert!(!active.paths.is_empty());
-        for path in &active.paths {
+        assert!(!active.entries().is_empty());
+        for vtium_settings::batch::Entry::Path(path) in active.entries() {
             assert!(path.starts_with(&machine), "{}", path.display());
         }
     }
