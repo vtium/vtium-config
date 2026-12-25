@@ -16,7 +16,6 @@
 
 use std::path::PathBuf;
 
-use crate::discover::Described;
 use crate::document::{Change, ConfEdit, Document, Edit, Made, OnDisk};
 use crate::fontpick::{Family, Picker, Resolved, names, words};
 use crate::fontuse::{Copies, table::with_machine};
@@ -108,7 +107,7 @@ impl Command<'_, '_> {
         );
         let reads = FontReads::read(paths, rustix::process::geteuid().as_raw());
         let mut fonts = crate::found::font_files(&places);
-        describe(&mut fonts, &paths.helper);
+        describe(&mut fonts, &paths.helper).map_err(Fail::Check)?;
         let files = names::named_files(&fonts, &names::name_table_families);
         let frits = paths.frits.as_deref().ok();
         let console =
@@ -222,9 +221,8 @@ fn listed(lead: &str, families: &[Family], by_file: bool) -> String {
 
 /// What each font file of `fonts` is: the description cache's answer
 /// where it holds one for the file as it is now, and else the font
-/// helper's, which the cache then keeps. A file the font helper gives no
-/// answer for stands for its family by its file's name.
-fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) {
+/// helper's, which the cache then keeps. An unknown family stops the pick.
+fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) -> Result<(), String> {
     let paths: Vec<PathBuf> = fonts
         .files()
         .iter()
@@ -241,11 +239,8 @@ fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) {
     let mut answers = sorted.known;
     let ask: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
     if !ask.is_empty() {
-        let said = crate::discover::describe(helper, &ask);
+        let said = crate::discover::required_descriptions(helper, &ask)?;
         for ((path, stamp), described) in sorted.unknown.into_iter().zip(said) {
-            if matches!(described, Described::Unknown(_)) {
-                continue;
-            }
             if let Some(cache) = cache.as_mut() {
                 cache.put(&path, stamp, &described);
             }
@@ -256,4 +251,5 @@ fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) {
         }
     }
     fonts.describe(answers);
+    Ok(())
 }

@@ -19,7 +19,6 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::discover::Described;
 use crate::document::{Document, OnDisk};
 use crate::drafts::Session;
 use crate::fontuse::{Activated, Off, State, Used};
@@ -66,7 +65,7 @@ impl Needed {
             .iter()
             .any(|f| f.named.starts_with("font:"))
         {
-            needed.describe(&paths.helper);
+            needed.describe(&paths.helper)?;
             needed.used = needed.walk(&document);
         }
         needed.done = Activated::of(&needed.used);
@@ -75,9 +74,8 @@ impl Needed {
 
     /// Asks the font helper `helper` what each font file is that the batch
     /// does not hold, so a family a font set names finds its files as the
-    /// TUI finds them. An answer that did not come is left out, so the
-    /// file stands for a family by its name.
-    fn describe(&mut self, helper: &crate::specimen::Helper) {
+    /// TUI finds them. Stop before a filename can stand in for an unknown family.
+    fn describe(&mut self, helper: &crate::specimen::Helper) -> Result<(), Fail> {
         let batch = self.reads.view.batch();
         let ask: Vec<PathBuf> = self
             .fonts
@@ -87,16 +85,9 @@ impl Needed {
             .filter(|p| !batch.holds(p))
             .map(Path::to_path_buf)
             .collect();
-        if ask.is_empty() {
-            return;
-        }
-        let answers = crate::discover::describe(helper, &ask);
-        self.fonts.describe(
-            ask.into_iter()
-                .zip(answers)
-                .filter(|(_, d)| !matches!(d, Described::Unknown(_)))
-                .collect(),
-        );
+        let answers = crate::discover::required_descriptions(helper, &ask).map_err(Fail::Check)?;
+        self.fonts.describe(ask.into_iter().zip(answers).collect());
+        Ok(())
     }
 
     /// The fonts `document` uses, each with its state, against what this

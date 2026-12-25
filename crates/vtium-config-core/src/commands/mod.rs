@@ -1331,8 +1331,18 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
     }
     let described = describe(&paths.helper, &asked);
     let unknown = Described::Unknown(words::HELPER_DID_NOT_ANSWER.to_owned());
+    for (index, path) in asked.iter().enumerate() {
+        if let Described::Unknown(why) = described.get(index).unwrap_or(&unknown) {
+            discard();
+            let file = if index == 0 { &font.source } else { path };
+            return failed(
+                err,
+                &crate::apply::words::not_described_why(&shown_path(file), &text(why)),
+            );
+        }
+    }
     let yours = described.first().unwrap_or(&unknown);
-    if let Described::NotAFont(why) | Described::Unknown(why) = yours {
+    if let Described::NotAFont(why) = yours {
         discard();
         return failed(
             err,

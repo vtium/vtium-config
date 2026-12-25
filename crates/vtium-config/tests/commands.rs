@@ -1445,6 +1445,38 @@ fn fonts_keeps_the_answers_that_came_and_marks_the_rest_unknown() {
     }
 }
 
+/// The install needs an answer about the copy it will write. A failed
+/// greeting says nothing about the file.
+#[test]
+fn an_unknown_description_stops_install_without_refusing_the_font() {
+    let f = fixture("install-unknown", None);
+    let mine = f.root.join("home/.fonts/MyMono.ttf");
+    test_font(&mine, "Version 1.0");
+    let helper = f.root.join("other");
+    script::executable(
+        &helper,
+        "#!/bin/sh\nprintf '\\003\\000\\000\\000\\003\\000\\000\\000old'\n",
+    );
+    let ran = f.run(&[
+        "--helper",
+        helper.to_str().unwrap(),
+        "fonts",
+        "--install-system",
+        mine.to_str().unwrap(),
+    ]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.err.contains(&aw::not_described_why(
+            mine.to_str().unwrap(),
+            &vtium_config_core::words::older_helper("old")
+        )),
+        "{}",
+        ran.err
+    );
+    assert!(drafts_left(&f).is_empty());
+    assert!(!f.etc().join("local-fonts").exists());
+}
+
 /// The drafts left in the fixture's state directory.
 fn drafts_left(f: &Fixture) -> Vec<PathBuf> {
     std::fs::read_dir(f.root.join("state/vtium/drafts"))

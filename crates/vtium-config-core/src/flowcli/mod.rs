@@ -1451,7 +1451,7 @@ impl Command<'_, '_> {
             return Err(Fail::Usage(crate::fontset::words::NEEDS_TEXT.to_owned()));
         }
         let document = crate::document::OnDisk::open(self.session)?;
-        let fonts = self.described_fonts(&document, name);
+        let fonts = self.described_fonts(&document, name)?;
         let active = crate::fontset::active_fonts(&fonts, &document.content().active);
         let mut role_fonts = RoleFonts {
             roles: Vec::new(),
@@ -1477,13 +1477,13 @@ impl Command<'_, '_> {
 
     /// The font files the font folders hold, with the faces the font helper
     /// described for the files that `document`'s draft makes active and
-    /// for those the font set `set` names by their paths. A file the font
-    /// helper gives no answer for has no face.
+    /// for those the font set `set` names by their paths. The edit needs
+    /// an answer for each file to choose the faces for its roles.
     fn described_fonts(
         &self,
         document: &crate::document::Document,
         set: &str,
-    ) -> crate::found::Fonts {
+    ) -> Result<crate::found::Fonts, Fail> {
         let paths = self.session.paths;
         let targets = paths.targets();
         let places = crate::found::Places::system(
@@ -1523,16 +1523,10 @@ impl Command<'_, '_> {
                 ask.push(path);
             }
         }
-        if !ask.is_empty() {
-            let answers = crate::discover::describe(&paths.helper, &ask);
-            fonts.describe(
-                ask.into_iter()
-                    .zip(answers)
-                    .filter(|(_, d)| !matches!(d, crate::discover::Described::Unknown(_)))
-                    .collect(),
-            );
-        }
-        fonts
+        let answers =
+            crate::discover::required_descriptions(&paths.helper, &ask).map_err(Fail::Check)?;
+        fonts.describe(ask.into_iter().zip(answers).collect());
+        Ok(fonts)
     }
 
     /// Makes the change `make` gives on the current draft, opened as the

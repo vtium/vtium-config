@@ -1314,3 +1314,51 @@ fn the_check_accepts_a_draft_that_activates_what_its_vtium_conf_uses() {
         "the draft's check and apply's check each pass it:\n{checks}"
     );
 }
+
+/// Three draft commands that need the font's family. When the font
+/// helper cannot tell them, none may guess from the filename.
+#[test]
+fn an_unknown_description_stops_each_change_before_it_reaches_the_draft() {
+    let f = fixture("description");
+    let helper = f.arg("other");
+    script::executable(
+        &f.path("other"),
+        "#!/bin/sh\nprintf '\\003\\000\\000\\000\\003\\000\\000\\000old'\n",
+    );
+    let fonts = f.arg("etc/fonts");
+    let files = f.arg("res");
+    let mine = f.arg("res/mine.ttf");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!("font-frits = {fonts}\nfont-paths = {files}\nfont-name = monoid\n{INSTALLED}"),
+    )
+    .unwrap();
+    std::fs::write(
+        f.path("etc/fonts/monoid.vtfrit"),
+        format!("source=font:mine\nsource=file:{mine}\n"),
+    )
+    .unwrap();
+    std::fs::write(f.path("etc/batch.conf"), "").unwrap();
+    f.desk();
+    let draft = f.path("home/config/vtium/drafts/desk.conf");
+    let before = std::fs::read(&draft).unwrap();
+    for change in [
+        &["activate", "--needed"][..],
+        &["edit-frit", "monoid", "--text", "vtium-builtin"],
+        &["look", "add", "new-look", "--font", "mine"],
+    ] {
+        let mut args = vec!["--helper", helper.as_str()];
+        args.extend_from_slice(change);
+        let ran = f.run(&args);
+        assert_eq!(ran.status, 1, "{change:?}: {}{}", ran.out, ran.err);
+        assert!(
+            ran.err
+                .contains(&vtium_config_core::words::older_helper("old")),
+            "{change:?}: {}{}",
+            ran.out,
+            ran.err
+        );
+        assert_eq!(std::fs::read(&draft).unwrap(), before);
+        assert!(!f.changes("desk").exists());
+    }
+}

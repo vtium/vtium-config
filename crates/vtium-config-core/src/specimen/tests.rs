@@ -8,35 +8,10 @@ use crate::made::Made;
 use crate::serve::FritText;
 
 use super::draw::*;
-use super::helper::*;
 use super::lines::*;
 use super::shot::*;
 use super::*;
 use crate::scratch::Scratch;
-
-/// A helper started as an account holds that account's uid and gid in
-/// all four places and no supplementary group, or vtium-config refuses
-/// it: a saved uid of 0 would let it take root back, and a group left
-/// over from root reads what that group may read.
-#[test]
-fn a_helper_started_as_an_account_holds_that_account_alone() {
-    let status = |uid: &str, gid: &str, groups: &str| {
-        format!("Name:\tvtium-config\nUid:\t{uid}\nGid:\t{gid}\nGroups:\t{groups}\n")
-    };
-    let nobody = "65534\t65534\t65534\t65534";
-    let account = (65534, 65534);
-    assert_eq!(holds_account(&status(nobody, nobody, ""), account), Ok(()));
-    for (uid, gid, groups, said) in [
-        ("65534\t65534\t0\t65534", nobody, "", "uids"),
-        (nobody, "65534\t0\t65534\t65534", "", "gids"),
-        (nobody, nobody, "0 10", "supplementary groups"),
-        ("65534\t65534", nobody, "", "uids"),
-    ] {
-        let why = holds_account(&status(uid, gid, groups), account).unwrap_err();
-        assert!(why.contains(said), "{why}");
-    }
-    assert!(holds_account("Name:\tx\n", account).is_err());
-}
 
 /// A sample of the built-in fonts alone, as a frit that sends no
 /// glyphs draws.
