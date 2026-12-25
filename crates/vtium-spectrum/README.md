@@ -27,7 +27,7 @@ target/release/vtium-spectrum sample 160 2 > frame.vt
 ```
 
 * `ans` saves a hybrid file. Its payload contains UTF-8 text, true color and DEC line sizes. The [SAUCE](https://www.acid.org/info/sauce/sauce.htm) record gives the byte count and grid size. Its comment identifies the encoding. Readers that assume CP437 will misread the text.
-* `cp437` saves a single page for classic ANSI readers, including vtium-ansi. It uses IBM VGA blocks, 16 colors, bright backgrounds and captions that fit the code page.
+* `cp437` saves a single page for classic ANSI readers, including `vt art` of vtium-tools. It uses IBM VGA blocks, 16 colors, bright backgrounds and captions that fit the code page.
 * `sample` writes just the terminal commands and text. Use this stream to compare terminals. Keep the binary metadata of the two .ans files out of the terminal.
 
 Both `ans` and `sample` accept a page number from 1 to 4 after the size and optional `turn`. The default is page 1. The [gallery](https://github.com/vtium/vtium/tree/main/tools/gallery/prism/spectrum) has examples of both formats.

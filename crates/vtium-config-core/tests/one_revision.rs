@@ -42,7 +42,8 @@ fn cargo_lock_names_one_revision_of_vtium() {
     let sources: BTreeSet<&str> = lock
         .lines()
         .filter_map(|line| line.strip_prefix("source = "))
-        .filter(|source| source.contains("github.com/vtium/vtium"))
+        // The ? ends the address, so vtium-tools is not one of them.
+        .filter(|source| source.contains("github.com/vtium/vtium?"))
         .collect();
     assert_eq!(sources.len(), 1, "revisions of vtium: {sources:#?}");
 }

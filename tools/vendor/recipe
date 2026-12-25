@@ -1,0 +1,40 @@
+# shellcheck shell=sh disable=SC2154 # the script that reads this sets the variables
+# What vtium's tools/vendor/archive packs and tries for vtium-config. The
+# script's header describes the two functions. make release-files and make
+# release-files-check run it from the pinned vtium, and set VTIUM_SOURCE.
+#
+# vtium is a git dependency here, so vendor/ holds its crates too, from the
+# pinned commit.
+
+add_files() {
+    # No crate of vtium carries these two, and a binary ships with both.
+    for f in LICENSE COPYING; do
+        cp "$VTIUM_SOURCE/$f" "$1/vtium-$f"
+    done
+    cat > "$1/README.md" <<README
+# The crates vtium-config $version builds with
+
+This archive holds the source of every outside crate that vtium-config's \`Cargo.lock\` names at commit $commit, vtium's own crates among them, and the \`.cargo/config.toml\` that tells Cargo to read them from \`vendor/\`. Unpack it at the top of vtium-config's source tree of the same version:
+
+    tar -xf $name -C vtium-config-$version
+
+\`make build\` and \`make install\` then need no network. The tests do: some read files of vtium's repository that belong to no crate.
+
+\`vtium-LICENSE\` and \`vtium-COPYING\` come from the same commit of vtium. Ship both with the program, beside vtium-config's own \`LICENSE\` and \`NOTICES\`.
+
+\`$manifest\`, beside this archive, lists each crate with its version, its source, its license and its checksum.
+README
+}
+
+try_build() {
+    "$@" make build
+    "$@" make install DESTDIR="$work/staged" PREFIX=/usr
+    # vtcfg is the link that make install makes. vtium-config refuses to run
+    # as root, so it runs outside the namespace, in an empty home.
+    mkdir "$work/home"
+    built=$(env -i HOME="$work/home" "$work/staged/usr/bin/vtcfg" --version)
+    [ "$built" = "vtium-config $(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)" ] ||
+        die "the built program says '$built'"
+    env -i HOME="$work/home" "$work/staged/usr/bin/vtium-config" active > "$work/active"
+    grep -q '^font' "$work/active" || die "vtium-config active lists no font"
+}
