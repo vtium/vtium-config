@@ -114,6 +114,9 @@ fn a_directory_picker_opens_a_menu_and_filters_its_own_list() {
     list.replace_choices(&changed);
     assert_eq!(list.highlight(), 0);
     assert_eq!(list.filter().expect("still searching").matches(), [0]);
+    // Closing that search leaves a list that can open it again.
+    list.key(&Key::plain(Code::Escape), &changed, rect);
+    assert_eq!(list.key(&Key::char('?'), &changed, rect), Outcome::Searched);
     assert_eq!(
         list.key(&Key::plain(Code::Enter), &changed, rect),
         Outcome::Kept(0)
