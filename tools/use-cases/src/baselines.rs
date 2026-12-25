@@ -73,10 +73,11 @@ pub fn name(case: &str, step: usize) -> String {
 ///
 /// - The run's temporary folder, `temporary`, where the case's machine
 ///   lies. Its path differs from one checkout and one build folder to the
-///   next. Where the screen cuts the path short with `…`, the part before
-///   the cut is masked too, since how much of it shows depends on its
-///   length. The tail of a path cut at its start shows the case's own
-///   folders, which every run shares, and stays.
+///   next. Where the screen cuts a path in the folder short with `…`, all
+///   of the path before the cut is masked, the case's own folders too,
+///   since how much of it shows depends on the folder's length. The tail
+///   of a path cut at its start shows the case's own folders, which every
+///   run shares, and stays.
 /// - The time of a version, as File › History and a version's sheet show
 ///   it, `2026-12-15 18:26` in UTC: a version is written when the case
 ///   runs.
@@ -102,8 +103,9 @@ pub fn mask(screen: &str, temporary: &str) -> String {
     out
 }
 
-/// `row` with each whole path of `temporary`, and each start of it that
-/// the screen cuts short with `…`, replaced by [`TEMPORARY`].
+/// `row` with each whole path of `temporary` replaced by [`TEMPORARY`],
+/// and each path in it, or start of it, that the screen cuts short with
+/// `…` replaced up to the cut.
 fn mask_temporary(row: &str, temporary: &str) -> String {
     let temporary = temporary.trim_end_matches('/');
     if temporary.is_empty() {
@@ -114,33 +116,42 @@ fn mask_temporary(row: &str, temporary: &str) -> String {
     while let Some(at) = rest.find('/') {
         let (before, here) = rest.split_at(at);
         out.push_str(before);
-        if let Some(after) = here.strip_prefix(temporary) {
-            out.push_str(TEMPORARY);
-            rest = after;
-            continue;
-        }
-        // the longest start of the folder's path here, cut short by `…`
-        let shared = here
-            .char_indices()
-            .zip(temporary.chars())
-            .take_while(|((_, a), b)| a == b)
-            .last()
-            .map_or(0, |((i, c), _)| i + c.len_utf8());
-        if shared > 1 && here[shared..].starts_with('…') {
+        let whole = here.starts_with(temporary);
+        // how far the path shows: to its end below the folder, or for the
+        // longest start of the folder's path here
+        let shown = if whole {
+            let below = &here[temporary.len()..];
+            temporary.len()
+                + below
+                    .find(|c: char| c == '…' || c.is_whitespace())
+                    .unwrap_or(below.len())
+        } else {
+            here.char_indices()
+                .zip(temporary.chars())
+                .take_while(|((_, a), b)| a == b)
+                .last()
+                .map_or(0, |((i, c), _)| i + c.len_utf8())
+        };
+        if shown > 1
+            && let Some(after) = here[shown..].strip_prefix('…')
+        {
             // the screen gives a cut path a room of its own, so the mask's
             // spaces stand where the path stood
             out.push_str(TEMPORARY);
             out.push('…');
-            let hidden = here[..shared].chars().count();
+            let hidden = here[..shown].chars().count();
             out.extend(std::iter::repeat_n(
                 ' ',
                 hidden.saturating_sub(TEMPORARY.chars().count()),
             ));
-            rest = &here[shared + '…'.len_utf8()..];
-            continue;
+            rest = after;
+        } else if whole {
+            out.push_str(TEMPORARY);
+            rest = &here[temporary.len()..];
+        } else {
+            out.push('/');
+            rest = &here[1..];
         }
-        out.push('/');
-        rest = &here[1..];
     }
     out.push_str(rest);
     out

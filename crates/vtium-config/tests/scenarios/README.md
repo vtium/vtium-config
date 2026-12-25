@@ -82,7 +82,7 @@ The check `the screen matches its baseline` compares the whole screen after its 
 
 What changes from run to run is masked, before the compare and in the stored file:
 
-- The case's temporary folder becomes `<temporary folder>`, also where the screen cuts its path short with `…`. The folder lies under the test target's temporary folder, whose path differs from one checkout and build folder to the next.
+- The case's temporary folder becomes `<temporary folder>`, and where the screen cuts a path in it short with `…`, so does everything before the cut. The folder lies under the test target's temporary folder, whose path differs from one checkout and build folder to the next.
 - The time of a version, as File › History and a version's sheet show it, becomes `YYYY-MM-DD hh:mm`. A case writes the version when it runs.
 
 Two runs of every case, diffed, find no other difference.

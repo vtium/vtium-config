@@ -1,0 +1,32 @@
+# cargo-deny's configuration. `make deny`, a part of `make check`, checks the license and the source of every crate that Cargo.lock names, with no network. vtium's deny.toml sets the same rule for vtium: no code from a copyleft source, so a crate whose license is not in the allow list fails, and so does a crate from anywhere other than crates.io and the git repositories listed here.
+
+[graph]
+# Cargo.lock holds the crates of every feature and every target, so all of them are checked.
+all-features = true
+
+[licenses]
+# The licenses of the crates in Cargo.lock, each of them permissive. A crate that offers a choice, such as "MIT OR Apache-2.0", passes when one of the choices is here. A new license joins the list only after someone has read it and found it permissive.
+#
+# - Apache-2.0 and MIT: most crates, vtium's and vtium-config's own among them.
+# - BSD-2-Clause: arrayref, which tiny-skia uses.
+# - BSD-3-Clause: tiny-skia and tiny-skia-path, which rasterize an SVG pointer, and seccompiler.
+# - ISC: libloading.
+# - Unicode-3.0: the Unicode data that unicode-ident carries.
+# - Zlib: slotmap and foldhash.
+# - bzip2-1.0.6: libbz2-rs-sys.
+# - LicenseRef-CC-BY-2.0-FR: the sentences from Tatoeba in vtium-script-samples, under Creative Commons Attribution 2.0 France (https://creativecommons.org/licenses/by/2.0/fr/). vtium's deny.toml says why it is allowed.
+allow = ["Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "Unicode-3.0", "Zlib", "bzip2-1.0.6", "LicenseRef-CC-BY-2.0-FR"]
+
+[bans]
+# Cargo.lock pins one version of each crate, and the workspace's crates name each other by path, which cargo-deny counts as a wildcard version. Neither is a defect, so the bans check stops neither.
+multiple-versions = "allow"
+wildcards = "allow"
+
+[sources]
+# Crates come from crates.io, or from a git repository that is listed here and pinned by commit (`rev = "..."`). A branch or a tag can move, so neither pins a git dependency.
+unknown-registry = "deny"
+unknown-git = "deny"
+required-git-spec = "rev"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# vtium itself, and its fork of unicode-bidi, which vtium's own crates use.
+allow-git = ["https://github.com/vtium/vtium", "https://github.com/vtium/unicode-bidi"]

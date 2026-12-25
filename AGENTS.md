@@ -7,12 +7,14 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 `make check` runs every check a pull request needs, and `make help` lists the others. While you work, run the tests of the crates you touch, as in `cargo nextest run -p vtium-config-tab-looks`.
 
 - Some tests run vtium's console and font helper. `make programs` builds both from the pinned vtium, and `make test` runs that first. Name others by their absolute paths in `VTIUM_TEST_CONSOLE` and `VTIUM_TEST_FONT_HELPER`.
+- `make deny` fails on a crate whose license or source `deny.toml` does not allow. Read a new license before you add it there.
 - A full test build fills about 45 GB. `CARGO_PROFILE_DEV_DEBUG=0` leaves out the debugging information, as the check on GitHub does.
 
 ## vtium's crates
 
 - Every crate of vtium is named once, in the root `Cargo.toml`, and all at one commit. A crate's own manifest says `vtium-term.workspace = true`. Two commits of vtium would give Rust two unrelated copies of each type, and `crates/vtium-config-core/tests/one_revision.rs` fails when that happens.
 - `make pin REVISION=<commit>` moves the commit. Commit `Cargo.toml` and `Cargo.lock` together.
+- The workflow `nightly.yml` runs the checks against vtium's newest commit once a day, and commits no pin. Its header says which branch of vtium it takes and how to read a failed night.
 - A test that needs a file of vtium takes it from `vtium_settings::tree` or `vtium_settings::EXAMPLE`, which hold the files of the pinned commit. Never copy one here, and never name one by a path outside this repository. When vtium offers no name for the file, add the name in vtium first.
 - A change that needs both repositories lands in vtium first. The pull request here then moves the pin.
 

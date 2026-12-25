@@ -10,7 +10,7 @@ make tui-demo                   # try it in a temporary home, with sample data
 make check                      # run every check
 ```
 
-Building needs libudev and libxkbcommon, with their headers, and the checks need [cargo-nextest](https://nexte.st). There is no release here yet. vtium's own releases carry vtium-config until there is one.
+Building needs libudev and libxkbcommon, with their headers, and the checks need [cargo-nextest](https://nexte.st) and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny). There is no release here yet. vtium's own releases carry vtium-config until there is one.
 
 ## What is here
 

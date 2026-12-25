@@ -35,4 +35,6 @@ jobs:
       # test types in beside bash.
       - run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-dev libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1 mandoc zsh fish
       - run: cargo install --locked cargo-nextest@"$(sed -n 's/^NEXTEST_VERSION = //p' Makefile)"
+      - if: matrix.target == 'check'
+        run: cargo install --locked cargo-deny@"$(sed -n 's/^DENY_VERSION = //p' Makefile)"
       - run: make ${{ matrix.target }}

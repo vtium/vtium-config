@@ -1,0 +1,122 @@
+name: Nightly
+
+# This repository's checks against the newest commit of vtium, so that a
+# change of vtium that breaks vtium-config shows up within a day. The run moves
+# the pin in its own checkout and commits nothing. Each job's name gives the
+# commit of vtium it tests, and the summary of a failed job says whether the
+# build or a check failed, and which. A night skips its jobs when an earlier
+# night passed with the same commits of both repositories. A failed pair runs
+# again every night until one of the two moves. A run started by hand never skips.
+on:
+  schedule:
+    # 05:23 UTC, away from the top of the hour, when GitHub is busiest.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch of vtium to test. Leave it empty for the one that a night tests.
+
+permissions:
+  contents: read
+
+env:
+  # The branch of vtium that a night tests. It becomes main once vtium's main
+  # holds crates/vtium-widgets, that is, once the move of vtium-config into
+  # this repository has reached it.
+  VTIUM_BRANCH: integration
+  # As in check.yml.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  vtium:
+    name: find vtium's newest commit
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.newest.outputs.revision }}
+      short: ${{ steps.newest.outputs.short }}
+      passed: ${{ steps.passed.outputs.cache-hit }}
+    steps:
+      - id: newest
+        env:
+          BRANCH: ${{ inputs.branch || env.VTIUM_BRANCH }}
+        run: |
+          revision=$(git ls-remote https://github.com/vtium/vtium "refs/heads/$BRANCH" | cut -f1)
+          [ -n "$revision" ] || { echo "::error::vtium has no branch $BRANCH"; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "short=${revision:0:12}" >> "$GITHUB_OUTPUT"
+          echo "vtium's branch $BRANCH is at [${revision:0:12}](https://github.com/vtium/vtium/commit/$revision)." >> "$GITHUB_STEP_SUMMARY"
+      # The mark that the job `passed` leaves for these two commits.
+      - id: passed
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed
+          key: nightly-passed-${{ github.sha }}-${{ steps.newest.outputs.revision }}
+          lookup-only: true
+      - if: steps.passed.outputs.cache-hit == 'true'
+        run: echo "An earlier night passed with this commit and this repository's head, so the checks skip." >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    needs: vtium
+    if: needs.vtium.outputs.passed != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: check
+            features: --all-features
+          - target: test-default
+            features: ""
+    name: make ${{ matrix.target }} with vtium ${{ needs.vtium.outputs.short }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      REVISION: ${{ needs.vtium.outputs.revision }}
+      TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        # With this line, a step fails when a command before a pipe fails.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The packages and programs that check.yml installs.
+      - run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-dev libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1 mandoc zsh fish
+      - run: cargo install --locked cargo-nextest@"$(sed -n 's/^NEXTEST_VERSION = //p' Makefile)"
+      - if: matrix.target == 'check'
+        run: cargo install --locked cargo-deny@"$(sed -n 's/^DENY_VERSION = //p' Makefile)"
+      - name: Pin vtium's newest commit
+        run: make pin REVISION="$REVISION"
+      - name: Build
+        id: build
+        run: |
+          { make programs && cargo test --locked --workspace ${{ matrix.features }} --no-run; } 2>&1 | tee "$RUNNER_TEMP/log"
+      # -k runs the checks after one that fails too.
+      - name: Run make ${{ matrix.target }}
+        run: make -k "$TARGET" 2>&1 | tee "$RUNNER_TEMP/log"
+      - name: Say what failed
+        if: failure()
+        env:
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          case $BUILD in
+            success) said="vtium-config builds, and make $TARGET fails" ;;
+            failure) said="vtium-config does not build" ;;
+            *) said="The run failed before the build" ;;
+          esac
+          {
+            echo "$said with vtium [${REVISION:0:12}](https://github.com/vtium/vtium/commit/$REVISION)."
+            echo '```'
+            grep -E '^(error|make: \*\*\*)|^ *(FAIL|TIMEOUT|SIG[A-Z]+) \[|^test .* FAILED$' "$RUNNER_TEMP/log" | sort -u | head -n 50 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  passed:
+    needs: [vtium, check]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: touch passed
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: passed
+          key: nightly-passed-${{ github.sha }}-${{ needs.vtium.outputs.revision }}
