@@ -121,6 +121,8 @@ pub enum Event {
 
 /// The TUI's model.
 pub struct App {
+    describing: vtium_config_core::discover::Attempt,
+    described_by: Option<vtium_config_core::discover::Pair>,
     nav: Nav,
     tabs: Vec<BoxTab>,
     shared: Shared,
@@ -169,6 +171,8 @@ impl App {
             shared.message = Some(reading());
         }
         App {
+            describing: Default::default(),
+            described_by: None,
             nav,
             tabs,
             shared,

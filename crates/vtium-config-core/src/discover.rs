@@ -20,25 +20,24 @@
 //! and scripts without vtium-config parsing it.
 //!
 //! References:
+//! - ADR-1210 D3 to D5: a scan checks each helper before sending a path.
 //! - ADR-1205 D3: the folders, a user's font listed as not usable, and
 //!   the helper reading each font.
 //! - ADR-1205 D4: the trust mark and the batch state each font carries.
 //! - ADR-1205 D5: a font installed in both system folders is a duplicate.
 
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc;
+mod descriptions;
+pub use descriptions::{Attempt, Scan, Update};
+pub use vtium_font_helper::client::Pair;
 
 use vtium_settings::cullet::Rule;
 use vtium_settings::mounts::Mounts;
 
 use crate::batch::State;
 use crate::describe::Description;
-use crate::serve::{
-    DescribeAsk, FRAME_DESCRIPTION, FRAME_FAILED, FRAME_NO_DESCRIPTION, FRAME_SANDBOX,
-    FRAME_WARNING,
-};
-use crate::specimen::{HELPER_WAIT, Helper};
+use crate::specimen::Helper;
 
 /// fontconfig's folder for the fonts that packages install.
 pub const PACKAGE_FONTS: &str = "/usr/share/fonts";
@@ -484,138 +483,30 @@ pub enum Described {
     Unknown(String),
 }
 
-/// Asks the font helper at `helper` what each of `paths` is, in order, as
-/// [`describe_each`] does, and gives every answer at once.
+/// What each file is, in order, after the scan has settled.
 pub fn describe(helper: &Helper, paths: &[PathBuf]) -> Vec<Described> {
-    let mut out = Vec::with_capacity(paths.len());
-    describe_each(helper, paths, &mut |d| out.push(d));
-    out
+    describe_as(helper, None, paths)
 }
 
-/// Asks the font helper at `helper` what each of `paths` is, and passes
-/// each answer to `each` in order as soon as it arrives. One helper
-/// describes at most [`DESCRIBED_PER_HELPER`] files, and each answer is
-/// waited for at most [`HELPER_WAIT`]. When a helper fails or stalls on a
-/// file, that file is [`Described::Unknown`], with why, and a fresh
-/// helper describes the files after it, so one bad file costs only its
-/// own description. When the helper cannot start, every file is unknown.
-pub fn describe_each(helper: &Helper, paths: &[PathBuf], each: &mut dyn FnMut(Described)) {
-    describe_each_as(helper, None, paths, each);
-}
-
-/// [`describe`], with each helper run as `account`, a uid and a gid, when
-/// one is given, as `apply` runs it as `nobody` when it runs as root. A
-/// helper that holds any other id is ended, and its files are unknown.
+/// Like [`describe`], with each helper run as the given uid and gid.
 pub fn describe_as(
     helper: &Helper,
     account: Option<(u32, u32)>,
     paths: &[PathBuf],
 ) -> Vec<Described> {
-    let mut out = Vec::with_capacity(paths.len());
-    describe_each_as(helper, account, paths, &mut |d| out.push(d));
-    out
+    Scan::new(paths.to_vec())
+        .collect(helper, account, None, true)
+        .0
 }
 
-/// [`describe_each`], with each helper run as `account` when one is given.
-fn describe_each_as(
+/// A failed start or changed pair stops a choice. A failed file is
+/// still an answer the caller must weigh against the requested family.
+pub(crate) fn walk_descriptions(
     helper: &Helper,
-    account: Option<(u32, u32)>,
     paths: &[PathBuf],
-    each: &mut dyn FnMut(Described),
-) {
-    let mut rest = paths;
-    while !rest.is_empty() {
-        let chunk = rest.get(..DESCRIBED_PER_HELPER).unwrap_or(rest);
-        match describe_in_one(helper, account, chunk, each) {
-            // a helper answers at least the file it failed on
-            Ok(answered) => rest = rest.get(answered.max(1)..).unwrap_or_default(),
-            Err(why) => {
-                for _ in rest {
-                    each(Described::Unknown(why.clone()));
-                }
-                return;
-            }
-        }
-    }
-}
-
-/// The answer to one description from the helper's frames, passing over
-/// its sandbox's report and any warning. A reason the helper gives is
-/// kept as [`crate::onscreen::bytes`] gives it, cut short and with no
-/// control character, because the helper reads untrusted fonts.
-fn answer(from: &mut dyn Read) -> Result<Described, String> {
-    use crate::onscreen::bytes;
-    loop {
-        let (kind, payload) = crate::specimen::frame(from)?;
-        match kind {
-            FRAME_SANDBOX | FRAME_WARNING => {}
-            FRAME_DESCRIPTION => {
-                return Description::decode(&payload).map(Described::Font);
-            }
-            FRAME_NO_DESCRIPTION => {
-                return Ok(Described::NotAFont(bytes(&payload)));
-            }
-            FRAME_FAILED => {
-                return Err(crate::words::helper_failed(bytes(&payload)));
-            }
-            other => return Err(crate::words::helper_frame_kind(other)),
-        }
-    }
-}
-
-/// [`describe_each`] of `paths` through one helper, until the helper
-/// fails or stalls. Gives how many files it answered, counting the file
-/// the helper failed on as answered, or why the helper did not start.
-fn describe_in_one(
-    helper: &Helper,
-    account: Option<(u32, u32)>,
-    paths: &[PathBuf],
-    each: &mut dyn FnMut(Described),
-) -> Result<usize, String> {
-    let count = paths.len();
-    let paths = paths.to_vec();
-    let (mut child, mut stdin, mut stdout) = crate::specimen::start_as(helper, account)?;
-    let (arrived, answers) = mpsc::channel();
-    // every request is written first, from a thread of its own, so a
-    // helper that answers while the requests are still going in never
-    // waits on a full pipe
-    let writer = std::thread::spawn(move || {
-        for path in paths {
-            let ask = DescribeAsk { path };
-            if stdin.write_all(&ask.encode()).is_err() {
-                break;
-            }
-        }
-        let _ = stdin.flush();
-    });
-    std::thread::spawn(move || {
-        for _ in 0..count {
-            let got = answer(&mut stdout);
-            let failed = got.is_err();
-            if arrived.send(got).is_err() || failed {
-                break;
-            }
-        }
-    });
-    let mut answered = 0;
-    while answered < count {
-        answered = answered.saturating_add(1);
-        match answers.recv_timeout(HELPER_WAIT) {
-            Ok(Ok(d)) => each(d),
-            Ok(Err(why)) => {
-                each(Described::Unknown(why));
-                break;
-            }
-            Err(_) => {
-                each(Described::Unknown(crate::words::HELPER_TOO_SLOW.to_owned()));
-                break;
-            }
-        }
-    }
-    let _ = child.kill();
-    let _ = child.wait();
-    let _ = writer.join();
-    Ok(answered)
+) -> Result<Vec<Described>, String> {
+    let (answers, status) = Scan::new(paths.to_vec()).collect(helper, None, None, false);
+    status.map(|()| answers)
 }
 
 /// One file in "install as a system font", as vtium-config shows it
@@ -1030,9 +921,62 @@ mod tests {
         let script = dir.join("helper.sh");
         vtium_testscript::executable(
             &script,
-            "#!/bin/sh\nprintf '\\023\\000\\000\\000\\003\\000\\000\\000one'\n",
+            "#!/bin/sh\nprintf '\\027\\000\\000\\000\\011\\000\\000\\000\\001\\000\\000\\000\\001\\000\\000\\000v'\ndd bs=1 count=1 >/dev/null 2>&1\nprintf '\\023\\000\\000\\000\\003\\000\\000\\000one'\n",
         );
         Helper::at(script)
+    }
+
+    /// A choice cannot proceed after a change, even where a listing
+    /// could start again.
+    #[test]
+    fn a_changed_pair_stops_a_choice() {
+        let s = Scratch::new("describe-replacement");
+        let program = s.join("helper");
+        vtium_testscript::executable(
+            &program,
+            r#"#!/bin/sh
+if [ -e "$0.ran" ]; then
+    printf '\027\000\000\000\011\000\000\000\001\000\000\000\002\000\000\000v'
+    printf '\023\000\000\000\003\000\000\000two'
+else
+    : > "$0.ran"
+    printf '\027\000\000\000\011\000\000\000\001\000\000\000\001\000\000\000v'
+    i=0
+    while [ "$i" -lt 256 ]; do
+        printf '\023\000\000\000\003\000\000\000one'
+        i=$((i+1))
+    done
+fi
+exec cat >/dev/null
+"#,
+        );
+        let paths = vec![PathBuf::from("/a.ttf"); 257];
+        let got = walk_descriptions(&Helper::at(program), &paths);
+        assert_eq!(got, Err(crate::words::HELPER_CHANGED.into()));
+    }
+
+    /// A failed greeting ends the whole scan, including later chunks.
+    #[test]
+    fn a_failed_greeting_leaves_every_description_unknown() {
+        let s = Scratch::new("describe-greeting");
+        let program = s.join("helper");
+        vtium_testscript::executable(
+            &program,
+            "#!/bin/sh\necho \"$1\" >> \"$0.starts\"\nprintf '\\027\\000\\000\\000\\011\\000\\000\\000\\377\\377\\377\\377\\001\\000\\000\\000v'\n",
+        );
+        let paths = vec![PathBuf::from("/a.ttf"); DESCRIBED_PER_HELPER + 1];
+        let got = describe(&Helper::at(&program), &paths);
+        assert_eq!(got.len(), paths.len());
+        assert!(
+            got.iter()
+                .all(|d| matches!(d, Described::Unknown(why) if why == crate::words::NEWER_VTIUM)),
+            "{:?}",
+            got.first()
+        );
+        assert_eq!(
+            std::fs::read_to_string(s.join("helper.starts")).unwrap(),
+            "--protocol\n"
+        );
     }
 
     /// One file that kills the helper leaves only that file unknown: a
@@ -1051,16 +995,23 @@ mod tests {
         assert_eq!(got, [one.clone(), stopped.clone(), one, stopped]);
     }
 
-    /// The answers reach the caller one at a time, in order, as each
-    /// arrives, so a listing can print a row before the next file is read.
+    /// The tab gets each batch in path order, even across children.
     #[test]
-    fn each_answer_is_passed_on_as_it_arrives() {
+    fn answers_reach_the_tab_in_order() {
         let s = Scratch::new("discover-each");
         let paths = vec![PathBuf::from("/a.ttf"), PathBuf::from("/b.ttf")];
         let mut seen = Vec::new();
-        describe_each(&dying_helper(&s), &paths, &mut |d| seen.push(d));
+        Scan::new(paths.clone()).show(&dying_helper(&s), None, |update| {
+            if let Update::Rows(_, rows) = update {
+                seen.extend(rows);
+            }
+        });
         assert_eq!(seen.len(), 2);
-        assert_eq!(seen[0], Described::NotAFont("one".to_owned()));
+        assert_eq!(
+            seen[0],
+            (paths[0].clone(), Described::NotAFont("one".to_owned()))
+        );
+        assert_eq!(seen[1].0, paths[1]);
     }
 
     /// A file's name, the trust rule's verdict and the helper's reason

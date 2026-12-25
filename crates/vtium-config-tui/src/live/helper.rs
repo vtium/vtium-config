@@ -25,7 +25,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use vtium_config_core::discover::Described;
+use vtium_config_core::discover::Update;
 use vtium_config_core::preview::Cell;
 use vtium_config_core::specimen::pointers::Card;
 use vtium_config_core::specimen::{Outcome, Picture, Sources, Summary};
@@ -33,6 +33,8 @@ use vtium_config_core::specimen::{Outcome, Picture, Sources, Summary};
 /// What the font helper answered to one step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Helped {
+    /// No preview can start with this helper.
+    Unavailable(String),
     /// The character cell of `font` at `height` pixels, with the height
     /// its faces draw at, or why it has none.
     Celled {
@@ -72,7 +74,7 @@ pub enum Helped {
     Sourced(Vec<(String, Sources)>),
     /// What the font helper said of some of the font files asked for, as
     /// the answers came.
-    Described(Vec<(PathBuf, Described)>),
+    Described(Update),
     /// This machine has no font helper, so no picture comes for the step.
     Nothing,
 }

@@ -109,7 +109,7 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             })
         })
         .collect();
-    // one helper answers for every frit, under one wait
+    // each readable font set gets its own helper
     let mut answers = crate::specimen::found_of(&paths.helper, texts).into_iter();
     let mut found = read.into_iter().map(|(name, frit)| match frit {
         Ok(frit) => {
@@ -139,7 +139,9 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
                 Some((name, frit, found)) => {
                     // a set with no font left names the fonts it lacks
                     // as a set with some left does
-                    if let Some(frit) = &frit {
+                    if !matches!(found.sources, Sources::Unknown(_))
+                        && let Some(frit) = &frit
+                    {
                         report.extend(needs_report(&name, frit, &found.left_out, &found.differs));
                     }
                     match found.sources {
@@ -150,7 +152,10 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
                         Sources::Unknown(why) => ("reads".to_owned(), words::unknown_sources(&why)),
                     }
                 }
-                None => ("reads".to_owned(), String::new()),
+                None => (
+                    "reads".to_owned(),
+                    words::unknown_sources(words::HELPER_DID_NOT_ANSWER),
+                ),
             },
         };
         let _ = writeln!(out, "{}\t{state}\t{left_out}", font.name);
@@ -337,7 +342,11 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             Ok(frit) => {
                 let unknown = frit_warnings(&frit, verbose, out);
                 if verbose {
-                    for note in script_notes(&frit, paths) {
+                    let notes = match script_notes(&frit, paths) {
+                        Ok(notes) => notes,
+                        Err(why) => return failed(err, &why),
+                    };
+                    for note in notes {
                         let _ = writeln!(out, "note\t{file}:{note}");
                     }
                 }
@@ -470,26 +479,23 @@ fn unknown_key(warning: &FritError) -> Option<&str> {
 /// superscript or subscript in the frit's own cell, and a font the helper
 /// refuses. The helper reads the
 /// fonts under its own sandbox, so this process parses none (ADR-1201
-/// D3). A frit with no `script-source=` line, and a helper that does not
-/// answer, give none.
-fn script_notes(frit: &Frit, paths: &Paths) -> Vec<String> {
+/// D3). Only a frit with `script-source=` lines needs an answer.
+fn script_notes(frit: &Frit, paths: &Paths) -> Result<Vec<String>, String> {
     let lines: Vec<usize> = frit
         .sources
         .iter()
         .flat_map(|s| s.script_sources.iter().map(|k| k.line))
         .collect();
     if lines.is_empty() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
     let text = crate::serve::FritText {
         name: frit.name.clone(),
         text: frit.text.clone(),
     };
-    let Ok(warnings) = crate::specimen::warnings_of(&paths.helper, &text) else {
-        return Vec::new();
-    };
+    let warnings = crate::specimen::warnings_of(&paths.helper, &text)?;
     let prefix = format!("{}:", frit.name);
-    warnings
+    Ok(warnings
         .iter()
         .filter_map(|w| w.strip_prefix(&prefix))
         .filter(|rest| {
@@ -498,7 +504,7 @@ fn script_notes(frit: &Frit, paths: &Paths) -> Vec<String> {
                 .is_some_and(|n| lines.contains(&n))
         })
         .map(str::to_owned)
-        .collect()
+        .collect())
 }
 
 /// Runs the console's `vtium check-config` on the vtium.conf `candidate`,
@@ -1219,15 +1225,14 @@ pub fn new(
 /// `fonts --files`: each font file vtium-config finds on this machine, one
 /// line each, tab-separated, in the columns of [`crate::discover::row`].
 /// The font helper describes each file under its own sandbox, so this
-/// process parses no font, and each line is printed as soon as its file
-/// is described. Its state comes from the current draft, as `active`
-/// reports it.
+/// process parses no font, and prints the lines once the scan settles.
+/// Each file's state comes from the current draft, as `active` reports it.
 ///
 /// References:
 /// - ADR-1205 D3: the folders, and a user's font listed as not usable.
 /// - ADR-1205 D4: each font's trust mark and its state in the batch.
 fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    use crate::discover::{Folders, describe_each, row, scan};
+    use crate::discover::{Folders, Scan, row, scan};
     let text = match conf(paths) {
         Ok((_, text)) => text,
         Err(why) => return failed(err, &why),
@@ -1256,13 +1261,15 @@ fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         &|p: &Path| resources.state(p),
     );
     let files: Vec<PathBuf> = found.iter().map(|f| f.path.clone()).collect();
-    let mut rows = found.iter();
-    describe_each(&paths.helper, &files, &mut |d| {
-        if let Some(f) = rows.next() {
-            let _ = writeln!(out, "{}", row(f, &d));
-            let _ = out.flush();
-        }
-    });
+    let (answers, _) = Scan::new(files).collect(
+        &paths.helper,
+        None,
+        crate::found::cache::system_file(),
+        true,
+    );
+    for (file, answer) in found.iter().zip(answers) {
+        let _ = writeln!(out, "{}", row(file, &answer));
+    }
     0
 }
 
@@ -1327,8 +1334,18 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
     }
     let described = describe(&paths.helper, &asked);
     let unknown = Described::Unknown(words::HELPER_DID_NOT_ANSWER.to_owned());
+    for (index, path) in asked.iter().enumerate() {
+        if let Described::Unknown(why) = described.get(index).unwrap_or(&unknown) {
+            discard();
+            let file = if index == 0 { &font.source } else { path };
+            return failed(
+                err,
+                &crate::apply::words::not_described_why(&shown_path(file), &text(why)),
+            );
+        }
+    }
     let yours = described.first().unwrap_or(&unknown);
-    if let Described::NotAFont(why) | Described::Unknown(why) = yours {
+    if let Described::NotAFont(why) = yours {
         discard();
         return failed(
             err,

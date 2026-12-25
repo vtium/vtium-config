@@ -16,11 +16,11 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+#[cfg(test)]
+use std::time::Duration;
 
-use vtium_config_core::found::cache::Cache;
 use vtium_config_core::preview::Cell;
-use vtium_config_core::specimen::{Helper, Picture, Shot, Sources};
+use vtium_config_core::specimen::{Helper, Picture, PreviewError, Shot, Sources};
 use vtium_config_tui::live::machine::{Back, Helped};
 
 use super::facts::frit_text;
@@ -39,7 +39,7 @@ pub struct Tools {
     pub euid: u32,
     /// The file that keeps the fonts' descriptions between runs, or `None`
     /// where vtium-config keeps none.
-    pub fonts_cache: Option<PathBuf>,
+    pub fonts_cache: Option<vtium_config_core::found::cache::CacheFile>,
     pub kept: Arc<Mutex<Kept>>,
 }
 
@@ -51,24 +51,17 @@ pub struct Kept {
     picture: Option<(Shot, Picture)>,
 }
 
-/// How many descriptions the describing thread sends the loop at once.
-const DESCRIBED_AT_ONCE: usize = 32;
-
-/// How long the describing thread holds descriptions before it sends
-/// those it has.
-const DESCRIBED_WAIT: Duration = Duration::from_millis(250);
-
-/// How many new descriptions the describing thread keeps before it writes
-/// the cache, so a person who quits during the first start's long wait
-/// keeps most of what the font helper said.
-const DESCRIBED_PER_SAVE: usize = 512;
-
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the describing thread sends what it has at most a quarter second apart, and this is where time enters"
-)]
-fn now() -> Instant {
-    Instant::now()
+/// Only a definite refusal stops previews for the session. Keep failures
+/// of one start or one file with the request that produced them.
+fn preview<T>(
+    result: Result<T, PreviewError>,
+    answer: impl FnOnce(Result<T, String>) -> Helped,
+) -> Helped {
+    match result {
+        Err(PreviewError::Unavailable(why)) => Helped::Unavailable(why),
+        Err(PreviewError::Other(why)) => answer(Err(why)),
+        Ok(value) => answer(Ok(value)),
+    }
 }
 
 impl Tools {
@@ -87,7 +80,7 @@ impl Tools {
         let back = back.clone();
         std::thread::spawn(move || {
             let cell = tools.measured(&font, draft.as_deref(), height);
-            back.send(Helped::Celled { font, height, cell });
+            back.send(preview(cell, |cell| Helped::Celled { font, height, cell }));
         });
     }
 
@@ -114,29 +107,33 @@ impl Tools {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let sample = frit_text(&tools.frits, &font).and_then(|frit| {
-                let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
-                let mut cards = cards;
-                for card in &mut cards {
-                    card.max = limit(card.max);
-                }
-                crate::specimen::font_sample(
-                    &tools.helper,
-                    &frit,
+            let sample = frit_text(&tools.frits, &font)
+                .map_err(PreviewError::Other)
+                .and_then(|frit| {
+                    let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
+                    let mut cards = cards;
+                    for card in &mut cards {
+                        card.max = limit(card.max);
+                    }
+                    crate::specimen::font_sample(
+                        &tools.helper,
+                        &frit,
+                        height,
+                        &tools.locale,
+                        limit(max),
+                        (extra, cards),
+                    )
+                });
+            back.send(preview(sample, |sample| {
+                let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
+                let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
+                Helped::Detailed {
+                    font,
                     height,
-                    &tools.locale,
-                    limit(max),
-                    (extra, cards),
-                )
-            });
-            let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
-            let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
-            back.send(Helped::Detailed {
-                font,
-                height,
-                result,
-                cards,
-            });
+                    result,
+                    cards,
+                }
+            }));
         });
     }
 
@@ -146,15 +143,17 @@ impl Tools {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let summary = frit_text(&tools.frits, &font).and_then(|frit| {
-                crate::specimen::sample(&tools.helper, &frit, height, &tools.locale)
-                    .map(|s| s.summary(Some(display)))
-            });
-            back.send(Helped::Summarized {
+            let summary = frit_text(&tools.frits, &font)
+                .map_err(PreviewError::Other)
+                .and_then(|frit| {
+                    crate::specimen::sample(&tools.helper, &frit, height, &tools.locale)
+                        .map(|s| s.summary(Some(display)))
+                });
+            back.send(preview(summary, |summary| Helped::Summarized {
                 font,
                 height,
                 summary,
-            });
+            }));
         });
     }
 
@@ -165,11 +164,11 @@ impl Tools {
         let back = back.clone();
         std::thread::spawn(move || {
             let result = crate::specimen::pointers::card(&helper, &theme, size, max);
-            back.send(Helped::Pointers {
+            back.send(preview(result, |result| Helped::Pointers {
                 theme,
                 size,
                 result,
-            });
+            }));
         });
     }
 
@@ -202,46 +201,12 @@ impl Tools {
     /// kept in the cache for the next run, which is written every 512 new
     /// answers and before the last answer goes, so a run that starts once
     /// every answer came finds them all kept.
-    pub fn describe(&self, paths: Vec<PathBuf>, back: &Back) {
+    pub fn describe(&self, scan: crate::discover::Scan, back: &Back) {
         let helper = self.helper.clone();
-        let file = self.fonts_cache.clone();
+        let file = self.fonts_cache.as_ref().map(|cache| cache.writer());
         let back = back.clone();
         std::thread::spawn(move || {
-            let mut cache = file.map(Cache::open).unwrap_or_default();
-            let sorted = cache.sort(&paths);
-            let asked: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
-            let mut batch = sorted.known;
-            if !asked.is_empty() && !batch.is_empty() {
-                back.send(Helped::Described(std::mem::take(&mut batch)));
-            }
-            let mut stamps = sorted.unknown.into_iter();
-            let mut left = asked.len();
-            let mut unsaved = 0usize;
-            let mut sent = now();
-            crate::discover::describe_each(&helper, &asked, &mut |answer| {
-                left = left.saturating_sub(1);
-                if let Some((path, stamp)) = stamps.next() {
-                    cache.put(&path, stamp, &answer);
-                    batch.push((path, answer));
-                }
-                unsaved = unsaved.saturating_add(1);
-                if left > 0 && unsaved >= DESCRIBED_PER_SAVE {
-                    let _ = cache.save();
-                    unsaved = 0;
-                }
-                let due = batch.len() >= DESCRIBED_AT_ONCE
-                    || now().duration_since(sent) >= DESCRIBED_WAIT;
-                if left > 0 && due {
-                    back.send(Helped::Described(std::mem::take(&mut batch)));
-                    sent = now();
-                }
-            });
-            // a cache that cannot be written costs only the next start's
-            // wait
-            let _ = cache.save();
-            if !batch.is_empty() {
-                back.send(Helped::Described(batch));
-            }
+            scan.show(&helper, file, |update| back.send(Helped::Described(update)));
         });
     }
 
@@ -272,7 +237,7 @@ impl Tools {
         font: &str,
         draft: Option<&str>,
         height: u32,
-    ) -> Result<(Cell, u32), String> {
+    ) -> Result<(Cell, u32), PreviewError> {
         let frit = self.preview_set(font, draft)?;
         if let Ok(k) = self.kept.lock()
             && let Some((f, h, cell)) = &k.cell
@@ -310,6 +275,7 @@ impl Tools {
             None => {
                 let painted = self
                     .preview_set(&plain.font, plain.draft.as_deref())
+                    .map_err(PreviewError::Other)
                     .and_then(|frit| crate::specimen::screen(&self.helper, &frit, &plain));
                 if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
                     k.picture = Some((plain, picture.clone()));
@@ -328,17 +294,17 @@ impl Tools {
                 );
                 Helped::Filtered { picture, outcome }
             }
-            (painted, _) => Helped::Pictured(painted),
+            (painted, _) => preview(painted, Helped::Pictured),
         }
     }
 }
 
 /// The sources each font set of `names` in `frits` lacks or refuses, or
-/// why it draws nothing, asked of one font helper under one wait.
+/// why it draws nothing, each asked of a fresh font helper.
 fn find_sources(
     frits: &Path,
     helper: &Helper,
-    active: Option<&crate::serve::ActiveAsk>,
+    active: Option<&vtium_settings::batch::Batch>,
     names: &[String],
 ) -> Vec<(String, Sources)> {
     let texts: Vec<(String, Result<crate::serve::FritText, String>)> = names
@@ -373,10 +339,10 @@ fn find_sources(
 ///
 /// References:
 /// - ADR-1205 D4: one batch, which the console reads, and a resource passes the trust rule only when root owns it and every folder above it.
-fn installed_active() -> crate::serve::ActiveAsk {
+fn installed_active() -> vtium_settings::batch::Batch {
     let places = vtium_config_core::places::system_batch_places();
     let read = vtium_settings::batch::Batch::system(&places, &vtium_settings::Trust::running_as(0));
-    crate::serve::ActiveAsk::of_batch(0, &read.batch)
+    read.batch
 }
 
 #[cfg(test)]
@@ -458,8 +424,8 @@ mod tests {
         let machine_helper = crate::helper::Helper::new(paths, roots, root.join("control"), None);
         assert_eq!(machine_helper.tools.looks, etc.join("looks"));
         let active = installed_active();
-        assert!(!active.paths.is_empty());
-        for path in &active.paths {
+        assert!(!active.entries().is_empty());
+        for vtium_settings::batch::Entry::Path(path) in active.entries() {
             assert!(path.starts_with(&machine), "{}", path.display());
         }
     }

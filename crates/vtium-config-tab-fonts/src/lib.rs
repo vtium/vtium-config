@@ -960,6 +960,11 @@ impl Tab<Shared, Action, Command> for Fonts {
             .collect()
     }
 
+    fn described_list(&self, shared: &Shared) -> Option<&dyn TabSearch> {
+        self.known(shared);
+        Some(self)
+    }
+
     fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }

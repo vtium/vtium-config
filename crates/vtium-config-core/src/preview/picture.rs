@@ -217,6 +217,10 @@ impl Answer {
 /// beside the preview.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Pictures {
+    /// Why the greeting failed. Keep it across tabs and Save.
+    pub unavailable: Option<String>,
+    /// The first visible preview gives the full reason on the message row.
+    pub announced: bool,
     /// The picture or line asked for last.
     pub asked: Option<Asked>,
     /// A picture is being drawn, so the next is asked for once it comes.
@@ -250,6 +254,29 @@ pub struct Pictures {
 }
 
 impl Pictures {
+    /// No preview can ask the font helper again in this session.
+    pub fn unavailable(&mut self, why: String) {
+        self.unavailable = Some(why);
+        self.pointers = None;
+        self.pointer_shapes = None;
+        self.unpictured = None;
+        self.drawing = false;
+        self.asked = None;
+        self.caption = None;
+        self.specimen = None;
+        self.summary = None;
+    }
+
+    /// A scan and a preview can learn of the same mismatch in either order.
+    pub fn announcement(&mut self) -> Option<String> {
+        let why = self.unavailable.as_ref()?;
+        if std::mem::replace(&mut self.announced, true) {
+            None
+        } else {
+            Some(why.clone())
+        }
+    }
+
     /// The key for the actual console size while the Fonts tab shows its sample.
     pub fn marks(&self) -> Option<&'static str> {
         let detailed = self
@@ -298,6 +325,13 @@ impl Pictures {
         let shared = preview.shared;
         if shared.console.live == crate::ui::Live::Asking || shared.installs.running {
             return Answer::default();
+        }
+        if self.unavailable.is_some() && preview.needs_helper() {
+            let say = self.announcement();
+            return Answer {
+                say,
+                ..self.drop_picture()
+            };
         }
         if let Some(want) = preview.pointers() {
             return self.ask_pointers(preview, place, want);

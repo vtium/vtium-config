@@ -1,4 +1,3 @@
-use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -6,73 +5,13 @@ use vtium_font::set::{Set, SetFace};
 use vtium_font::{Cell, Script, Style, Variant};
 
 use crate::made::Made;
-use crate::serve::{ASK, FRAME_FAILED, FritText, ServeRequest};
+use crate::serve::FritText;
 
 use super::draw::*;
-use super::helper::*;
 use super::lines::*;
 use super::shot::*;
 use super::*;
 use crate::scratch::Scratch;
-
-/// A helper started as an account holds that account's uid and gid in
-/// all four places and no supplementary group, or vtium-config refuses
-/// it: a saved uid of 0 would let it take root back, and a group left
-/// over from root reads what that group may read.
-#[test]
-fn a_helper_started_as_an_account_holds_that_account_alone() {
-    let status = |uid: &str, gid: &str, groups: &str| {
-        format!("Name:\tvtium-config\nUid:\t{uid}\nGid:\t{gid}\nGroups:\t{groups}\n")
-    };
-    let nobody = "65534\t65534\t65534\t65534";
-    let account = (65534, 65534);
-    assert_eq!(holds_account(&status(nobody, nobody, ""), account), Ok(()));
-    for (uid, gid, groups, said) in [
-        ("65534\t65534\t0\t65534", nobody, "", "uids"),
-        (nobody, "65534\t0\t65534\t65534", "", "gids"),
-        (nobody, nobody, "0 10", "supplementary groups"),
-        ("65534\t65534", nobody, "", "uids"),
-    ] {
-        let why = holds_account(&status(uid, gid, groups), account).unwrap_err();
-        assert!(why.contains(said), "{why}");
-    }
-    assert!(holds_account("Name:\tx\n", account).is_err());
-}
-
-/// A pipe whose reader is gone.
-struct Closed;
-
-impl Write for Closed {
-    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
-        Err(std::io::ErrorKind::BrokenPipe.into())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-fn failed_frame(why: &str) -> Vec<u8> {
-    let mut bytes = FRAME_FAILED.to_le_bytes().to_vec();
-    bytes.extend(u32::try_from(why.len()).unwrap_or(0).to_le_bytes());
-    bytes.extend(why.as_bytes());
-    bytes
-}
-
-fn any_request() -> ServeRequest {
-    request(
-        ASK,
-        &FritText {
-            name: "tiny".to_owned(),
-            text: String::new(),
-        },
-        Cell {
-            width: 8,
-            height: 16,
-        },
-        Vec::new(),
-    )
-}
 
 /// A sample of the built-in fonts alone, as a frit that sends no
 /// glyphs draws.
@@ -489,23 +428,6 @@ fn a_preview_area_smaller_than_one_line_of_text_has_no_picture() {
     // one line high and one character wide is enough
     let p = screen((8, 16)).expect("one character");
     assert_eq!((p.width, p.height), (8, 16));
-}
-
-#[test]
-fn a_request_the_helper_closed_on_gives_the_helpers_failure() {
-    let mut stdout = std::io::Cursor::new(failed_frame("boom"));
-    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
-    assert_eq!(sent, Err("boom".to_owned()));
-}
-
-#[test]
-fn a_request_the_helper_closed_on_without_a_failure_gives_the_writes_error() {
-    let mut stdout = std::io::Cursor::new(Vec::new());
-    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
-    assert!(
-        matches!(&sent, Err(why) if why.starts_with("the font helper: ")),
-        "{sent:?}"
-    );
 }
 
 /// A PSF2 font of 128 glyphs 8 wide and `height` high, glyph `g` mapping

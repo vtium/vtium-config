@@ -19,10 +19,10 @@
 mod common;
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
+use vtium_config_core::discover::{Scan, Update};
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
@@ -97,7 +97,7 @@ fn first_font(player: &Player, family: &str) {
 
 /// The question about the fonts found, held: the way back its answer
 /// goes, and the files asked about.
-type Held = Rc<RefCell<Option<(Back, Vec<PathBuf>)>>>;
+type Held = Rc<RefCell<Option<(Back, Scan)>>>;
 
 /// A machine whose font helper holds its answer about the fonts found
 /// until the terminal releases it.
@@ -112,7 +112,7 @@ impl Desk for Holding {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err("no".to_owned())
     }
-    fn describe(&mut self, paths: Vec<PathBuf>, back: &Back) {
+    fn describe(&mut self, paths: Scan, back: &Back) {
         *self.held.borrow_mut() = Some((back.clone(), paths));
     }
 }
@@ -151,10 +151,11 @@ impl Port for Releasing {
         };
         let described = Machine::Map.shared().found.fonts;
         let answers = paths
+            .paths
             .iter()
             .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
             .collect();
-        back.send(Helped::Described(answers));
+        back.send(Helped::Described(Update::Rows(paths.attempt, answers)));
         drop(back);
         self.released = true;
         Ok(vec![Wake::Helped])
@@ -221,16 +222,17 @@ impl Desk for Threaded {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err("no".to_owned())
     }
-    fn describe(&mut self, paths: Vec<PathBuf>, back: &Back) {
+    fn describe(&mut self, paths: Scan, back: &Back) {
         let described = Machine::Map.shared().found.fonts;
         let answers: Vec<_> = paths
+            .paths
             .iter()
             .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
             .collect();
         let back = back.clone();
         self.thread = Some(std::thread::spawn(move || {
             let waited = back.waited_on_within(LIMIT);
-            back.send(Helped::Described(answers));
+            back.send(Helped::Described(Update::Rows(paths.attempt, answers)));
             waited
         }));
     }

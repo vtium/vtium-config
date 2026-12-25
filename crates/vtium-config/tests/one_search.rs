@@ -309,10 +309,15 @@ fn a_font_activated_in_the_session_is_offered_in_the_text_role_once_described() 
     assert!(screen.contains("atascii.otf"), "{screen}");
     assert!(screen.contains(form_words::WAITING), "{screen}");
     bench.keys("Esc Esc");
-    let _ = bench.app.event(Event::Helped(Helped::Described(vec![(
-        font.clone(),
-        active_fonts::described(FAMILY, "Regular", true),
-    )])));
+    let _ = bench.app.event(Event::Helped(Helped::Described(
+        vtium_config_core::discover::Update::Rows(
+            bench.app.description_attempt(),
+            vec![(
+                font.clone(),
+                active_fonts::described(FAMILY, "Regular", true),
+            )],
+        ),
+    )));
     // once described, it is offered under its family's name
     bench.keys("n Enter");
     assert_eq!(

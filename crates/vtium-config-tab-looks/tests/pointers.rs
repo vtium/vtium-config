@@ -195,3 +195,53 @@ fn where_no_picture_shows_the_card_names_the_pointers_in_words() {
         }
     }
 }
+
+/// The same notice covers fonts and pointers. A terminal that shows
+/// pointers in words still has all it needs.
+#[test]
+fn pointer_cards_give_the_reason_once_only_where_pictures_show() {
+    for (_, build) in machines() {
+        for (w, h) in SIZES {
+            for graphics in [true, false] {
+                let mut shared = build();
+                shared.console.live = Live::NotVtium;
+                shared.console.graphics = graphics;
+                let mut tab = Looks::new(true);
+                let mut pictures = std::mem::take(&mut shared.pictures);
+                let previewed = on_pointer(&mut tab, &shared, w, h);
+                let facts = Facts::of(
+                    &shared.machine,
+                    (usize::from(w), usize::from(h)),
+                    None,
+                    true,
+                    None,
+                );
+                let place = previewed.place.expect("room for the card");
+                let preview = previewed.on(&shared, &facts);
+                let why = vtium_config_core::words::NEWER_VTIUM;
+                pictures.unavailable(why.into());
+                let first = pictures.ask(&preview, place);
+                assert_eq!(first.say.as_deref(), graphics.then_some(why));
+                assert!(first.effects.is_empty());
+                let caption = preview.line(&pictures).expect("a caption");
+                if graphics {
+                    assert_eq!(caption, vtium_config_core::preview::words::unavailable(why));
+                } else {
+                    assert_eq!(
+                        caption.line,
+                        vtium_config_core::preview::words::POINTERS_IN_WORDS
+                    );
+                }
+                pictures.hide();
+                let second = pictures.ask(&preview, place);
+                assert!(second.say.is_none() && second.effects.is_empty());
+                if graphics {
+                    pictures.line = preview.line(&pictures);
+                    shared.pictures = pictures;
+                    let rows = rows_of(&screen(&tab, &shared, w, h, true));
+                    assert_eq!(under_box(&rows), caption.line);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,25 @@
+ File  Actions │ Fonts Effects Looks Flow Settings Help   1 not saved, 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ ▾ File types                  5 files · 2 active │ DejaVu Sans Mono Regular
+ ○ not all active · workstation's fonts: 1 missing│
+ ▾ Bitmap                 1 file · 0 active       │ file     DejaVuSansMono.ttf
+   ▸ OpenType bitmaps     1 file · 0 active       │ folder   /usr/share/fonts/…
+   ▸ Built into vtium                             │ kind     outline,
+ ▾ Outline                4 files · 2 active      │          monospaced, box
+   ▾ Monospace            2 files · 2 active      │          drawing, Powerline
+     ▸ Cullet Mono        ● active · Regular · 1 …│ covers   Latin, Greek,
+     ▾ DejaVu Sans Mono   ● active · Regular · 1 …│          Cyrillic
+       Regular  DejaVuSa… ● active                │ sizes    any
+   ▸ Sans serif           1 file · 0 active       │ state    ● active
+   ▸ Symbols and glyphs   1 file · 0 active       │ trust    trusted
+ ▾ Not installed          named by a font set     │ set by   batch.conf lists
+┌ Terminal  [s] Specialty ──────────────────────┐ │          this resource.
+│                                               │ │ used by  no look
+│                                               │ │
+│                                               │ │ This terminal shows no
+│                                               │ │ pictures. vtium cannot use
+│                                               │ │ this size: the font helper
+│                                               │ │ did not respond in time
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit

@@ -125,61 +125,32 @@ pub const HELPER_STOPPED: &str = "the font helper stopped and sent no answer";
 /// may be.
 pub const HELPER_SENT_TOO_MUCH: &str = "the font helper sent too much";
 
-/// Why a font helper's answer is refused: it ends before its length says.
-pub const HELPER_CUT_SHORT: &str = "the font helper's response is not complete";
+/// A replacement helper describes files differently.
+pub const HELPER_CHANGED: &str =
+    "The font helper changed while vtium-config was reading the fonts.";
 
-/// Why a request did not reach the font helper: writing to it failed.
-pub fn helper_failed_to_write(e: impl Display) -> String {
-    format!("the font helper: {e}")
+/// The choice the unanswered files could change, with up to three paths.
+pub fn unanswered_fonts(wanted: &str, count: usize, paths: &str) -> String {
+    if count == 1 {
+        format!("cannot choose {wanted}. The font helper gave no answer for 1 file: {paths}")
+    } else {
+        format!("cannot choose {wanted}. The font helper gave no answer for {count} files: {paths}")
+    }
 }
+
+/// A question outside the font helper's limits.
+pub const INVALID_REQUEST: &str = "The font helper cannot take this request.";
 
 /// Why the font helper did not start: `program` is the program run.
 pub fn cannot_start_helper(program: impl Display, e: impl Display) -> String {
     format!("cannot start the font helper {program}: {e}")
 }
 
-/// Why vtium-config stops a font helper whose account it cannot check.
-pub fn helper_ids_unreadable(e: impl Display) -> String {
-    format!("vtium-config cannot read the font helper's ids: {e}")
-}
+/// The client could not confirm the account that reads the file.
+pub const HELPER_ACCOUNT: &str = "vtium-config cannot check which account runs the font helper.";
 
 /// Why vtium-config stops a font helper it has no pipes to.
 pub const HELPER_UNREACHABLE: &str = "vtium-config cannot reach the font helper through its pipes";
-
-/// Why vtium-config stops a font helper whose status lacks the line
-/// `key`.
-pub fn helper_status_lacks(key: &str) -> String {
-    format!("the font helper's status has no {key} line")
-}
-
-/// Why vtium-config stops a font helper whose status line `key` it cannot
-/// read.
-pub fn helper_status_unreadable(key: &str) -> String {
-    format!("vtium-config cannot read the {key} line of the font helper's status")
-}
-
-/// Why vtium-config stops a font helper that runs as other users than
-/// `uid`.
-pub fn helper_uids(uids: &[u32], uid: u32) -> String {
-    format!(
-        "the font helper runs as uids {uids:?}, but vtium-config started the font helper as uid {uid} only"
-    )
-}
-
-/// Why vtium-config stops a font helper that runs with other groups than
-/// `gid`.
-pub fn helper_gids(gids: &[u32], gid: u32) -> String {
-    format!(
-        "the font helper runs with gids {gids:?}, but vtium-config started the font helper with gid {gid} only"
-    )
-}
-
-/// Why vtium-config stops a font helper that holds supplementary groups.
-pub fn helper_groups(groups: &[u32], uid: u32) -> String {
-    format!(
-        "the font helper has the supplementary groups {groups:?}. vtium-config could not remove these groups when it started the font helper as uid {uid}"
-    )
-}
 
 /// Why a font helper's answer is missing: it took longer than vtium-config
 /// waits.
@@ -194,19 +165,22 @@ pub fn helper_failed(why: impl Display) -> String {
 /// for.
 pub const HELPER_UNEXPECTED: &str = "unexpected response from the font helper";
 
-/// Why a font helper's answer is refused: its frame is of a kind
-/// vtium-config does not know.
-pub fn helper_frame_kind(kind: u32) -> String {
-    format!("the font helper sent a frame of an unknown kind, {kind}")
+/// Why the installed helper cannot draw previews.
+pub const NEWER_VTIUM: &str =
+    "The installed vtium is newer than vtium-config. Upgrade vtium-config.";
+
+/// A helper with a smaller number belongs to the older package.
+pub const OLDER_VTIUM: &str = "The installed vtium is older than vtium-config. Upgrade vtium.";
+
+/// An older helper can refuse the option before it says its version.
+pub fn older_helper(reason: &str) -> String {
+    format!(
+        "The font helper is too old or could not start. Upgrade vtium. The font helper said: {reason}"
+    )
 }
 
-/// Why a preview has no glyphs: the helper's frame of glyphs lacks the
-/// band before them.
-pub const GLYPHS_WITHOUT_BAND: &str = "the font helper sent glyphs without their band";
-
-/// Why a preview has no account of how its glyphs were made.
-pub const HELPER_MADE_UNREADABLE: &str =
-    "vtium-config cannot read the font helper's description of its glyphs";
+/// Why the client refused a preview before sending the request.
+pub const INVALID_PREVIEW: &str = "The font helper cannot take this preview request.";
 
 /// Why a preview shows nothing: the helper drew no glyph.
 pub const HELPER_DREW_NOTHING: &str = "the font helper rendered no glyphs";

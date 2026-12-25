@@ -16,7 +16,6 @@
 
 use std::path::PathBuf;
 
-use crate::discover::Described;
 use crate::document::{Change, ConfEdit, Document, Edit, Made, OnDisk};
 use crate::fontpick::{Family, Picker, Resolved, names, words};
 use crate::fontuse::{Copies, table::with_machine};
@@ -44,7 +43,9 @@ impl Command<'_, '_> {
     ) -> Result<(), Fail> {
         let document = OnDisk::open(self.session)?;
         let made = self.with_picker(&document, |picker| {
-            let family = one(&picker.resolve(typed), typed, &words::more_than_one(typed))?;
+            let resolved = picker.resolve(typed);
+            check_pick(picker, typed, &resolved)?;
+            let family = one(&resolved, typed, &words::more_than_one(typed))?;
             whose
                 .pick(picker, &family, args.value("--size"))
                 .map_err(Fail::Check)
@@ -72,7 +73,15 @@ impl Command<'_, '_> {
         let document = OnDisk::open(self.session)?;
         let made = self.with_picker(&document, |picker| {
             let size = args.value("--size");
-            match picker.named(value) {
+            let resolved = picker.named(value);
+            if let Some(choice) = &resolved {
+                check_pick(picker, value, choice)?;
+            } else if value.starts_with('/') {
+                names::Unanswered::of(picker.machine.fonts)
+                    .file(std::path::Path::new(value))
+                    .map_err(Fail::Check)?;
+            }
+            match resolved {
                 Some(Resolved::One(family)) => whose
                     .pick(picker, &family, size)
                     .map(Some)
@@ -108,7 +117,7 @@ impl Command<'_, '_> {
         );
         let reads = FontReads::read(paths, rustix::process::geteuid().as_raw());
         let mut fonts = crate::found::font_files(&places);
-        describe(&mut fonts, &paths.helper);
+        describe(&mut fonts, &paths.helper).map_err(Fail::Check)?;
         let files = names::named_files(&fonts, &names::name_table_families);
         let frits = paths.frits.as_deref().ok();
         let console =
@@ -122,6 +131,28 @@ impl Command<'_, '_> {
                 console: console.as_deref(),
             })
         })
+    }
+}
+
+/// An exact name still needs a face. A filename alone cannot settle it.
+fn check_pick(picker: &Picker<'_>, typed: &str, resolved: &Resolved) -> Result<(), Fail> {
+    let fonts = picker.machine.fonts;
+    let missing = names::Unanswered::of(fonts);
+    missing
+        .file(std::path::Path::new(typed))
+        .map_err(Fail::Check)?;
+    match resolved {
+        Resolved::One(family) if family.kbd => Ok(()),
+        Resolved::One(family) => {
+            let described = family
+                .files
+                .iter()
+                .any(|p| fonts.file(p).is_some_and(|f| !f.faces().is_empty()));
+            missing
+                .family(typed, described, &family.keys)
+                .map_err(Fail::Check)
+        }
+        _ => missing.family(typed, false, &[]).map_err(Fail::Check),
     }
 }
 
@@ -222,38 +253,20 @@ fn listed(lead: &str, families: &[Family], by_file: bool) -> String {
 
 /// What each font file of `fonts` is: the description cache's answer
 /// where it holds one for the file as it is now, and else the font
-/// helper's, which the cache then keeps. A file the font helper gives no
-/// answer for stands for its family by its file's name.
-fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) {
+/// helper's, which the cache then keeps. An unknown family stops the pick.
+fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) -> Result<(), String> {
     let paths: Vec<PathBuf> = fonts
         .files()
         .iter()
         .map(|f| f.path().to_path_buf())
         .collect();
-    let mut cache = crate::found::cache::system_file().map(crate::found::cache::Cache::open);
-    let sorted = match cache.as_mut() {
-        Some(cache) => cache.sort(&paths),
-        None => crate::found::cache::Sorted {
-            known: Vec::new(),
-            unknown: paths.into_iter().map(|p| (p, None)).collect(),
-        },
-    };
-    let mut answers = sorted.known;
-    let ask: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
-    if !ask.is_empty() {
-        let said = crate::discover::describe(helper, &ask);
-        for ((path, stamp), described) in sorted.unknown.into_iter().zip(said) {
-            if matches!(described, Described::Unknown(_)) {
-                continue;
-            }
-            if let Some(cache) = cache.as_mut() {
-                cache.put(&path, stamp, &described);
-            }
-            answers.push((path, described));
-        }
-        if let Some(cache) = cache.as_mut() {
-            let _ = cache.save();
-        }
-    }
-    fonts.describe(answers);
+    let (answers, status) = crate::discover::Scan::new(paths.clone()).collect(
+        helper,
+        None,
+        crate::found::cache::system_file(),
+        false,
+    );
+    status?;
+    fonts.describe(paths.into_iter().zip(answers).collect());
+    Ok(())
 }

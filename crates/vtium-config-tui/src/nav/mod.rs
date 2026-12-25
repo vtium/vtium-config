@@ -542,6 +542,25 @@ impl Nav {
         }
     }
 
+    /// A description can move a file to a different group. Match the
+    /// entry against the new order and follow the tab's selected file.
+    pub(crate) fn described(&mut self, tabs: &[BoxTab], shared: &vtium_config_core::ui::Shared) {
+        let Some(search) = &self.search else {
+            return;
+        };
+        let Some(list) = tabs.get(self.tab).and_then(|t| t.described_list(shared)) else {
+            return;
+        };
+        let mut next = Search::open(list, list.highlighted());
+        for c in search.entry().chars() {
+            next.key(&Key::char(c));
+        }
+        if !search.typing() {
+            next.key(&Key::plain(Code::Enter));
+        }
+        self.search = Some(next);
+    }
+
     /// Closes the `?` search and clears its filter, as when the person
     /// leaves the tab it filters.
     pub fn close_search(&mut self) {

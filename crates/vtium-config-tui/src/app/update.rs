@@ -272,10 +272,14 @@ impl App {
     /// - ADR-1206 D2, its note of 2026-11-28: one step of update recomputes the font states, and nothing else does.
     pub fn event(&mut self, event: Event) -> Vec<Effect> {
         let _rule = self.shared.measure();
+        let fonts = self.shared.found.fonts.stamp();
         let mut effects = self.handle(event);
         effects.extend(self.settle_save());
         self.shared.refresh_fonts();
         if self.leaving.is_none() {
+            if fonts != self.shared.found.fonts.stamp() {
+                self.nav.described(&self.tabs, &self.shared);
+            }
             self.hand_search();
             effects.extend(self.preview());
         }
