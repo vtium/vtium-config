@@ -15,28 +15,28 @@ authors = ["Aaron Bockelie"]
 # two unrelated copies of each type, such as Palette, and a value of one does
 # not fit the other. `make pin REVISION=<commit>` writes a new revision into
 # every line. No other manifest names vtium's repository.
-vtium-ansi = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-config-terminal = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-devices = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-font = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-font-helper = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-gpu = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-platform = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-render = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-script-samples = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-settings = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-term = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-widgets = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-ansi = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-config-terminal = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-devices = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-font = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-font-helper = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-gpu = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-platform = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-render = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-script-samples = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-settings = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-term = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-widgets = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
 # vtium's own tools, which only the tests, the man page's generator and
 # tools/tui-review use. vtium itself is here for the console's binary and
 # for the Spectrum example.
-vtium = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-man = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-specimens = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-testfont = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-testscript = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-tier2 = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
-vtium-unapproved = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-man = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-specimens = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-testfont = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-testscript = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-tier2 = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
+vtium-unapproved = { git = "https://github.com/vtium/vtium", rev = "6bf6c910fa77aec72006cff6774b8f2ba1f0818a" }
 # This repository's crates.
 vtium-config = { path = "crates/vtium-config" }
 vtium-config-core = { path = "crates/vtium-config-core" }
