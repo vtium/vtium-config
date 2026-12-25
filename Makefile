@@ -12,6 +12,10 @@ NEXTEST_ARGS ?=
 help: ## List the targets
 	@sed -n 's/^\([a-z-]*\):.*## \(.*\)/  \1\t\2/p' $(MAKEFILE_LIST) | expand -t 22
 
+# A program of the pinned vtium, which runs on this tree. VTIUM_SOURCE=DIR
+# takes it from another checkout of vtium.
+vtium-tool = cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p $(1) --
+
 .PHONY: check fmt clippy test test-default tui-review strings-check man man-check test-build-settings
 check: fmt clippy test strings-check man-check ## Run every check a pull request needs
 
@@ -61,7 +65,29 @@ strings-check: ## Check the words that vtium-config shows, with vtium's own chec
 	rm -rf $(WORDS) && mkdir -p $(WORDS)/tools/strings
 	ln -s $(CURDIR)/crates $(CURDIR)/docs $(WORDS)/
 	ln -s $(CURDIR)/tools/strings/*.tsv $(VTIUM_SOURCE)/tools/strings/dictionary.tsv $(VTIUM_SOURCE)/tools/strings/forbidden.tsv $(WORDS)/tools/strings/
-	cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p vtium-strings -- check --root $(WORDS)
+	$(call vtium-tool,vtium-strings) check --root $(WORDS)
+
+# The screen baselines, which only the maintainer approves. vtium's own
+# programs write them again and make the page to approve them on. The files
+# named baseline-stores.conf in this tree say where the baselines are.
+.PHONY: bless picture-sheet
+bless: export BLESS_REASON = $(value REASON)
+bless: programs ## Write the screen baselines again, and list each one that moved as unapproved. STORES='tab-looks screens' names a few, REASON=TEXT gives the reason
+	$(nextest-version)
+	$(call vtium-tool,vtium-unapproved --bin bless) --date $$(date +%F) --reason "$$BLESS_REASON" $(STORES)
+
+picture-sheet: export SHEET_BASE = $(value BASE)
+picture-sheet: export SHEET_HEAD = $(or $(value HEAD),HEAD)
+picture-sheet: export SHEET_OUT = $(or $(value OUT),$(CARGO_DIR)/picture-sheet)
+picture-sheet: export SHEET_NOTES = $(value NOTES)
+picture-sheet: export SHEET_ONLY = $(value ONLY)
+picture-sheet: export SHEET_CHANGED = $(value CHANGED)
+picture-sheet: export SHEET_APPLY = $(value APPLY)
+picture-sheet: ## Write a page of the unapproved baselines and of those that moved after BASE, with a form to approve them (BASE=COMMIT, HEAD=COMMIT, OUT=DIR, NOTES=TSV, ONLY=screens or snapshots, CHANGED=1 for only the moved ones). APPLY=FILE takes the approved rows off the lists
+	@if [ -n "$$SHEET_APPLY" ]; then set -- --apply "$$SHEET_APPLY"; \
+	elif [ -n "$$SHEET_BASE" ]; then set -- --base "$$SHEET_BASE" --head "$$SHEET_HEAD" --out "$$SHEET_OUT" $${SHEET_NOTES:+--notes "$$SHEET_NOTES"} $${SHEET_ONLY:+--only "$$SHEET_ONLY"} $${SHEET_CHANGED:+--changed}; \
+	else echo "make picture-sheet needs BASE=<commit>, or APPLY=<file>" >&2; exit 2; fi; \
+	$(call vtium-tool,vtium-picture-sheet) "$$@"
 
 # vtium-config(1), which crates/vtium-config-man writes from vtium-config's
 # own lists.
