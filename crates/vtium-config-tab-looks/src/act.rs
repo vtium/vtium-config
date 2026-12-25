@@ -22,8 +22,9 @@ use vtium_config_core::ui::{
 };
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
-use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::tab::Acted;
+use vtium_config_widgets::tab::open_list;
 
 use crate::card::{self, Line};
 use crate::draw::Panes;
@@ -549,7 +550,7 @@ fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Comman
         Some(line) => {
             let choices = card::choices(shared, look, line);
             c.open = CardOpen::List {
-                list: Box::new(ListBox::open(NODE_CARD_LIST, &choices)),
+                list: Box::new(open_list(NODE_CARD_LIST, &choices)),
                 line,
             };
         }

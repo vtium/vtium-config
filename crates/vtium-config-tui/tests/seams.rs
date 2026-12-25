@@ -39,7 +39,7 @@ use vtium_config_tui::view;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Searchable, Tab};
+use vtium_config_widgets::tab::{Searchable, Tab, TabSearch};
 
 use common::{FONTS, Machine, plain, press, text};
 
@@ -97,7 +97,7 @@ impl Tab<Shared, Action, Command> for Seamed {
             format!("Mark {}", shared.document().name()),
         )]
     }
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
     fn filtered(&mut self, _shared: &Shared, search: Option<&Search>) {
@@ -126,9 +126,15 @@ impl Tab<Shared, Action, Command> for Seamed {
     }
 }
 
-impl Searchable for Seamed {
+impl TabSearch for Seamed {
     fn search_node(&self) -> &'static str {
         "fonts"
+    }
+}
+
+impl Searchable for Seamed {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
     fn count(&self) -> usize {
         FONTS.len()

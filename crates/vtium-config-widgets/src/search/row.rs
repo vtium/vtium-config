@@ -19,7 +19,7 @@ use ratatui_core::layout::{Position, Rect};
 
 use super::{Search, words};
 use crate::canvas;
-use crate::roles::Role;
+use crate::paint;
 
 /// The blanks the row keeps between the entry and the help.
 const GAP: usize = 2;
@@ -93,7 +93,7 @@ fn tail(text: &str, room: usize) -> String {
 /// color ([`crate::color::enabled`]).
 pub fn draw(search: &Search, buf: &mut Buffer, area: Rect, color: bool) -> Position {
     let line = line(search, area.width);
-    let entry_style = Role::Search.style(color);
+    let entry_style = paint::SEARCH.with_color(color);
     let prompt_style = crate::color::Style {
         bold: true,
         ..entry_style
@@ -119,7 +119,7 @@ pub fn draw(search: &Search, buf: &mut Buffer, area: Rect, color: bool) -> Posit
     if let Some(help) = &line.help {
         let at = width.saturating_sub(1).saturating_sub(canvas::cells(help));
         let at = area.x.saturating_add(u16::try_from(at).unwrap_or(0));
-        put(buf, at, help, Role::SearchHelp.style(color));
+        put(buf, at, help, paint::SEARCH_HELP.with_color(color));
     }
     let cursor = if search.typing() {
         x.saturating_sub(1).max(entry_x)

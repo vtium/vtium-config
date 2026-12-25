@@ -79,7 +79,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Choices as _;
-use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab, TabSearch};
 
 use card::Line;
 use list::Item;
@@ -584,7 +584,7 @@ impl Tab<Shared, Action, Command> for Looks {
             .collect()
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 
@@ -861,13 +861,19 @@ fn card_preview<'a>(tab: &Looks, shared: &'a Shared, c: &Card) -> Option<Preview
 }
 
 /// The `?` search over the list, by each item's name.
-impl Searchable for Looks {
+impl TabSearch for Looks {
     fn search_node(&self) -> &'static str {
         if self.on_resource.get() {
             NODE_RESOURCES
         } else {
             NODE_LIST
         }
+    }
+}
+
+impl Searchable for Looks {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     fn count(&self) -> usize {

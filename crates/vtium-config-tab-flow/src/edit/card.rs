@@ -40,6 +40,7 @@ use vtium_config_widgets::canvas::{cells, fit, wrap};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 use vtium_settings::looks::BuiltinLook;
 
 use super::plan;
@@ -665,7 +666,7 @@ impl FlowTab {
                 vec![Command::Change(Change::Quiet)]
             }
             _ => {
-                card.open = Open::List(ListBox::open(LIST_NODE, &c));
+                card.open = Open::List(open_list(LIST_NODE, &c));
                 vec![Command::Change(Change::Quiet)]
             }
         };

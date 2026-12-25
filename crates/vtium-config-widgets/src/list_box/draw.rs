@@ -4,8 +4,9 @@
 //! itself are grey and indented past its text. Where choices are hidden
 //! above the rows shown, the top border says how many, as `↑ 12 more`,
 //! and the foot says how many are below, as `↓ 3 more`. Where the box
-//! scrolls, the foot ends with `[Ctrl+F] Search`, which a click opens. Without color the marks, the counts and the reverse video say
-//! all of it. The rows the box sits on are blank from edge to edge, so no
+//! scrolls, the foot ends with the caller's search hint. Without color,
+//! the marks, counts and reverse video carry the same information.
+//! The rows the box sits on are blank from edge to edge, so no
 //! part of a word or a label beneath the box shows beside it.
 //!
 //! References:
@@ -21,21 +22,16 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 
+use super::Choices;
 use super::{AROUND, ListBox, Places, UNDER_INDENT};
 use crate::canvas;
 use crate::color::Style;
-use crate::roles::Role;
-use crate::tab::Choices;
-use crate::words;
+use crate::paint;
+use crate::paint::words;
 
-/// The foot's offer of the search, which a click on it opens.
-const SEARCH: &str = words::FOOT_SEARCH;
-
-/// Where the foot's `[Ctrl+F] Search` sits in a box drawn in `rect`: at the
-/// right of the bottom border, before a rule cell and the corner. `None`
-/// where the box is too narrow to hold it.
-pub(super) fn search_place(rect: Rect) -> Option<Rect> {
-    let width = u16::try_from(SEARCH.len()).ok()?;
+/// The clickable cells of the hint at the right of the bottom border.
+pub(super) fn search_place(rect: Rect, hint: &str) -> Option<Rect> {
+    let width = u16::try_from(canvas::cells(hint)).ok()?;
     let inner = rect.width.saturating_sub(2);
     (width.saturating_add(1) < inner && rect.height >= 2).then(|| {
         Rect::new(
@@ -48,10 +44,10 @@ pub(super) fn search_place(rect: Rect) -> Option<Rect> {
 }
 
 /// The cells inside the border that the foot of a box with `count`
-/// choices needs for the most it can count and its `[Ctrl+F] Search`.
-pub(super) fn foot_cells(count: usize) -> usize {
+/// choices needs for the most it can count and its search hint.
+pub(super) fn foot_cells(count: usize, hint: &str) -> usize {
     canvas::cells(&format!(" {} ", words::more_below(count)))
-        .saturating_add(SEARCH.len())
+        .saturating_add(canvas::cells(hint))
         .saturating_add(2)
 }
 
@@ -71,11 +67,11 @@ impl ListBox {
         if rect.width < 2 || rect.height < 2 {
             return places;
         }
-        let row = Role::Row.style(color);
-        let highlight = Role::RowHighlight.style(color);
-        let grey = Role::Dim.style(color);
+        let row = paint::ROW.with_color(color);
+        let highlight = paint::ROW_HIGHLIGHT.with_color(color);
+        let grey = paint::DIM.with_color(color);
         let inner = usize::from(rect.width.saturating_sub(2));
-        crate::frame::cover(buf, rect);
+        paint::cover(buf, rect);
         for y in rect.top()..rect.bottom() {
             for x in rect.left()..rect.right() {
                 if let Some(cell) = buf.cell_mut((x, y)) {
@@ -92,7 +88,7 @@ impl ListBox {
         let below = (below > 0).then(|| words::more_below(below));
         let top = border('┌', '┐', inner, above.as_deref(), None);
         put(buf, rect.x, rect.y, &top, row);
-        let search = places.search.is_some().then_some(SEARCH);
+        let search = places.search.is_some().then_some(self.hint);
         let bottom = border('└', '┘', inner, below.as_deref(), search);
         put(buf, rect.x, rect.bottom().saturating_sub(1), &bottom, row);
         for y in rect.top().saturating_add(1)..rect.bottom().saturating_sub(1) {

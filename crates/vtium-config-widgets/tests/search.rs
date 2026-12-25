@@ -216,8 +216,8 @@ fn find_searches_names_and_descriptions_and_pages_through_its_matches() {
             index: i,
         })
         .collect();
-    let mut s = Search::find(&items);
-    assert_eq!(s.prompt(), Prompt::Find);
+    let mut s = vtium_config_widgets::tab::find(&items);
+    assert_eq!(s.prompt().text(), "Find");
     assert_eq!(s.help(), "");
     keys(&mut s, "*mono");
     assert_eq!(s.matches().len(), 15);
@@ -286,7 +286,7 @@ fn a_kept_filter_shows_its_pattern_without_the_cursor_and_find_its_prompt() {
         fact: "cullet-mono.otf".into(),
         index: 0,
     }];
-    let mut s = Search::find(&items);
+    let mut s = vtium_config_widgets::tab::find(&items);
     keys(&mut s, "*mono");
     for width in [100, 80] {
         let row = row_text(&s, width);
@@ -374,8 +374,8 @@ fn ten_thousand_fonts_filter_as_each_key_is_typed() {
 fn the_haystack_is_built_once_when_the_row_opens() {
     struct Counted(std::cell::Cell<usize>);
     impl Searchable for Counted {
-        fn search_node(&self) -> &'static str {
-            "help"
+        fn fields(&self) -> &'static [&'static str] {
+            vtium_config_widgets::contract::search("help")
         }
         fn count(&self) -> usize {
             3

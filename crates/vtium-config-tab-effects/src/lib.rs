@@ -87,7 +87,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab, TabSearch};
 
 use list::{Groups, Item, Line};
 
@@ -584,7 +584,7 @@ impl Tab<Shared, Action, Command> for Effects {
             .collect()
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 
@@ -653,9 +653,15 @@ impl Tab<Shared, Action, Command> for Effects {
 }
 
 /// The `?` search over the items of the groups shown, by their names.
-impl Searchable for Effects {
+impl TabSearch for Effects {
     fn search_node(&self) -> &'static str {
         NODE_LIST
+    }
+}
+
+impl Searchable for Effects {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     /// The highlighted item's place among the items of the groups shown,

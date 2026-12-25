@@ -14,7 +14,7 @@ use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::Key;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, Fixes, Haystack, Previews, Searchable, Tab};
+use vtium_config_widgets::tab::{Choices, Fixes, Haystack, Previews, Searchable, Tab, TabSearch};
 
 /// The shared state a test tab reads.
 struct Shared {
@@ -290,14 +290,20 @@ impl Tab<Shared, Action, Command> for Searching {
     fn update(&mut self, _shared: &Shared, _action: Action) -> Vec<Command> {
         Vec::new()
     }
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 }
 
-impl Searchable for Searching {
+impl TabSearch for Searching {
     fn search_node(&self) -> &'static str {
         "fonts"
+    }
+}
+
+impl Searchable for Searching {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
     fn count(&self) -> usize {
         self.fonts.len()
@@ -336,8 +342,8 @@ fn a_searchable_tab_answers_its_search_with_the_node_s_fields() -> Result<(), St
 fn a_search_on_a_node_with_no_search_column_has_no_fields() {
     struct Flow;
     impl Searchable for Flow {
-        fn search_node(&self) -> &'static str {
-            "flow"
+        fn fields(&self) -> &'static [&'static str] {
+            contract::search("flow")
         }
         fn count(&self) -> usize {
             2

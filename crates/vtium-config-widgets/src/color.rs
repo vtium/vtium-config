@@ -209,6 +209,21 @@ impl Style {
         }
     }
 
+    /// Without color, keep only the attributes.
+    pub(crate) fn with_color(self, color: bool) -> Style {
+        if color {
+            self
+        } else {
+            Style {
+                fg: None,
+                rgb: None,
+                bg: None,
+                back: None,
+                ..self
+            }
+        }
+    }
+
     /// The style in reverse video.
     pub const fn reversed(self) -> Style {
         Style {

@@ -34,7 +34,7 @@ use vtium_config_tui::player::label::{self, Screen};
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{Next, Source};
 use vtium_config_widgets::input;
-use vtium_config_widgets::tab::{Searchable, Tab};
+use vtium_config_widgets::tab::{Searchable, Tab, TabSearch};
 
 use common::{Machine, SIZES};
 
@@ -384,14 +384,20 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 }
 
-impl Searchable for Looks {
+impl TabSearch for Looks {
     fn search_node(&self) -> &'static str {
         "looks"
+    }
+}
+
+impl Searchable for Looks {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     fn count(&self) -> usize {

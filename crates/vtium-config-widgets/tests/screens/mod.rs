@@ -76,8 +76,8 @@ impl Fonts {
 }
 
 impl Searchable for Fonts {
-    fn search_node(&self) -> &'static str {
-        "fonts"
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search("fonts")
     }
     fn count(&self) -> usize {
         self.items.len()
