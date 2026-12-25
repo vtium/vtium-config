@@ -16,8 +16,8 @@ help: ## List the targets
 # takes it from another checkout of vtium.
 vtium-tool = cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p $(1) --
 
-.PHONY: check fmt clippy test test-default tui-review strings-check man man-check test-build-settings
-check: fmt clippy test strings-check man-check ## Run every check a pull request needs
+.PHONY: check fmt clippy test test-default tui-review strings-check layout-check man man-check test-build-settings
+check: fmt clippy test strings-check layout-check man-check ## Run every check a pull request needs
 
 fmt: ## Check the format
 	cargo fmt --all --check
@@ -66,6 +66,11 @@ strings-check: ## Check the words that vtium-config shows, with vtium's own chec
 	ln -s $(CURDIR)/crates $(CURDIR)/docs $(WORDS)/
 	ln -s $(CURDIR)/tools/strings/*.tsv $(VTIUM_SOURCE)/tools/strings/dictionary.tsv $(VTIUM_SOURCE)/tools/strings/forbidden.tsv $(WORDS)/tools/strings/
 	$(call vtium-tool,vtium-strings) check --root $(WORDS)
+
+# The rules that every screen's layout keeps (docs/design-notes/vtium-config/
+# ui-spec/every-screen.md, rules 15 to 18), checked by vtium's own program.
+layout-check: ## Check every screen baseline against the layout rules
+	$(call vtium-tool,vtium-picture-sheet) --layout-rules --root $(CURDIR)
 
 # The screen baselines, which only the maintainer approves. vtium's own
 # programs write them again and make the page to approve them on. The files
