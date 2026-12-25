@@ -57,7 +57,6 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `tests/preview.rs` | `preview` run as the binary: a line of text to a pipe, its size from `--size` or vtium.conf, and a font that this machine lacks. Under `kitty-check`, it also checks an image for each font, on a pty whose console is vtium-term built with `images`. |
 | `tests/outline.rs` | Outline rasterising on a TrueType font with COLR color glyphs, written by the TrueType test font writer in `tools/testfont/src/ttf.rs`. |
 | `tests/shaping.rs` | Clusters shaped on a TrueType font with `ccmp`, joining forms and a precomposed letter written in the test, and Kannada's below-base ra on one of the Noto subsets in vtium-font-helper's `tests/harfbuzz/fonts/`. |
-| `gen-shaping/` | The generator of vtium-font-helper's `src/shaping/data.rs`, and of vtium-font's syllable and letter tables, from the Unicode Character Database. It is a workspace of its own, run by hand. |
 
 These commands run every test of vtium-config and the crates it is made of:
 
