@@ -80,7 +80,7 @@ impl From<Failure> for PreviewError {
 impl Helper {
     /// One child and one time budget for a preview or a sources query.
     pub(super) fn client(&self) -> Result<Client, PreviewError> {
-        self.open(None, Some(HELPER_WAIT), None)
+        self.started(self.open(None, Some(HELPER_WAIT), None)?)
     }
 
     /// A scan gives each description a wait of its own. A later helper
@@ -89,7 +89,7 @@ impl Helper {
         &self,
         account: Option<(u32, u32)>,
         required: Option<client::Pair>,
-    ) -> Result<Client, PreviewError> {
+    ) -> Result<Start, PreviewError> {
         self.open(account, None, required)
     }
 
@@ -98,7 +98,7 @@ impl Helper {
         account: Option<(u32, u32)>,
         total: Option<std::time::Duration>,
         required: Option<client::Pair>,
-    ) -> Result<Client, PreviewError> {
+    ) -> Result<Start, PreviewError> {
         let program = crate::host::program(self.program.as_os_str()).map_err(|e| {
             PreviewError::Other(words::cannot_start_helper(self.program.display(), e))
         })?;
@@ -108,10 +108,10 @@ impl Helper {
         helper.limits.start = HELPER_WAIT;
         helper.limits.answer = HELPER_WAIT;
         helper.limits.total = total;
-        self.started(helper.start(required))
+        Ok(helper.start(required))
     }
 
-    fn started(&self, start: Start) -> Result<Client, PreviewError> {
+    pub(crate) fn started(&self, start: Start) -> Result<Client, PreviewError> {
         let why = match start {
             Start::Ready(client) => return Ok(client),
             Start::AnotherProtocol {

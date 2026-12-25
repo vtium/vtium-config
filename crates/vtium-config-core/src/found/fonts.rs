@@ -170,6 +170,15 @@ impl Fonts {
         self.update_shipped();
     }
 
+    /// Withdraw a scan's answers while the same paths are described again.
+    pub fn withdraw(&mut self) {
+        self.stamp = crate::stamp::next();
+        for file in &mut self.files {
+            file.described = None;
+        }
+        self.update_shipped();
+    }
+
     /// The files the font helper has not been asked to describe yet, in
     /// the list's order, which are marked as asked, so a file is never
     /// asked for twice.

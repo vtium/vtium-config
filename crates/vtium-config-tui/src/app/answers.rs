@@ -74,8 +74,18 @@ impl App {
                 self.shared.sources.extend(found);
                 Vec::new()
             }
-            Helped::Described(answers) => {
-                self.shared.found.fonts.describe(answers);
+            Helped::Described(update) => {
+                use vtium_config_core::discover::Update;
+                match update {
+                    Update::Reset(next) if self.describing.accepts_reset(next) => {
+                        self.describing = next;
+                        self.shared.found.fonts.withdraw();
+                    }
+                    Update::Rows(attempt, rows) if self.describing == attempt => {
+                        self.shared.found.fonts.describe(rows);
+                    }
+                    _ => {}
+                }
                 Vec::new()
             }
             Helped::Nothing => {
@@ -208,6 +218,21 @@ impl App {
         if paths.is_empty() {
             return Vec::new();
         }
-        vec![Effect::Describe(paths)]
+        // A new request supersedes any worker still answering. Include
+        // every path so a reset can replace all the rows on screen.
+        let fonts = &self.shared.found.fonts;
+        let paths = if paths.len() == fonts.files().len() {
+            paths
+        } else {
+            fonts.files().iter().map(|f| f.path().to_owned()).collect()
+        };
+        let scan = vtium_config_core::discover::Scan::new(paths);
+        self.describing = scan.attempt;
+        vec![Effect::Describe(scan)]
+    }
+
+    /// The pass whose answers the Fonts tab can show.
+    pub fn description_attempt(&self) -> vtium_config_core::discover::Attempt {
+        self.describing
     }
 }

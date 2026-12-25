@@ -807,14 +807,17 @@ fn described(
     let back = Back::new(Some(Arc::new(move || {
         let _ = sent.send(());
     })));
-    tools.describe(paths, &back);
+    tools.describe(vtium_config_core::discover::Scan::new(paths), &back);
     let mut out = Vec::new();
     while out.len() < count {
         came.recv_timeout(Duration::from_secs(60))
             .expect("the step answers");
         for answer in back.take() {
             match answer {
-                Helped::Described(some) => out.extend(some),
+                Helped::Described(vtium_config_core::discover::Update::Rows(_, some)) => {
+                    out.extend(some)
+                }
+                Helped::Described(vtium_config_core::discover::Update::Reset(_)) => out.clear(),
                 other => panic!("descriptions: {other:?}"),
             }
         }

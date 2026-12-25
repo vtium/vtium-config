@@ -18,9 +18,9 @@ mod common;
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
+use vtium_config_core::discover::Update;
 
 use ratatui_core::backend::TestBackend;
 use ratatui_core::buffer::CellDiffOption;
@@ -378,19 +378,23 @@ fn the_descriptions_of_the_fonts_found_reach_the_fonts_tab() {
         // once the terminal is known, the font helper is asked about every
         // font found
         let effects = app.event(Event::Timeout);
-        let asked: Vec<PathBuf> = effects
+        let asked = effects
             .iter()
             .find_map(|e| match e {
                 Effect::Describe(paths) => Some(paths.clone()),
                 _ => None,
             })
             .expect("the fonts found are described");
-        assert_eq!(asked.len(), app.shared().found.fonts.files().len());
+        assert_eq!(asked.paths.len(), app.shared().found.fonts.files().len());
         let answers = asked
+            .paths
             .iter()
             .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
             .collect();
-        app.event(Event::Helped(Helped::Described(answers)));
+        app.event(Event::Helped(Helped::Described(Update::Rows(
+            asked.attempt,
+            answers,
+        ))));
         let family = described.files()[0].family().expect("a family");
         let screen = text(&app);
         assert!(
@@ -415,7 +419,7 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
     let (mut app, _, _) = app_on(shared, (100, 30));
     app.event(Event::Resize(app.size()));
     let effects = app.event(Event::Timeout);
-    let asked: Vec<PathBuf> = effects
+    let asked = effects
         .iter()
         .find_map(|e| match e {
             Effect::Describe(paths) => Some(paths.clone()),
@@ -423,21 +427,34 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
         })
         .expect("the fonts found are described");
     let answers = asked
+        .paths
         .iter()
         .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
         .collect();
-    app.event(Event::Helped(Helped::Described(answers)));
+    app.event(Event::Helped(Helped::Described(Update::Rows(
+        asked.attempt,
+        answers,
+    ))));
     press(&mut app, plain(Code::Char('1')));
     assert_eq!(app.node(), "fonts");
     let shown = text(&app);
     let effects = press(&mut app, plain(Code::F(5)));
-    assert_eq!(
-        effects,
-        [
-            Effect::Desk(vtium_config_core::ui::Op::Fonts),
-            Effect::Describe(asked)
-        ]
-    );
+    let [
+        Effect::Desk(vtium_config_core::ui::Op::Fonts),
+        Effect::Describe(next),
+    ] = effects.as_slice()
+    else {
+        panic!("{effects:?}")
+    };
+    assert_eq!(next.paths, asked.paths);
+    assert_ne!(next.attempt, asked.attempt);
+    app.event(Event::Helped(Helped::Described(Update::Rows(
+        asked.attempt,
+        vec![(
+            asked.paths[0].clone(),
+            vtium_config_core::discover::Described::Unknown("late".into()),
+        )],
+    ))));
     assert_eq!(app.shared().found.fonts.waiting().count(), 0);
     assert_eq!(
         app.shared().message.as_ref().map(|m| m.line.as_str()),

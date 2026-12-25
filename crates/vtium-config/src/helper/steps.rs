@@ -16,9 +16,9 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+#[cfg(test)]
+use std::time::Duration;
 
-use vtium_config_core::found::cache::Cache;
 use vtium_config_core::preview::Cell;
 use vtium_config_core::specimen::{Helper, Picture, PreviewError, Shot, Sources};
 use vtium_config_tui::live::machine::{Back, Helped};
@@ -49,26 +49,6 @@ pub struct Tools {
 pub struct Kept {
     cell: Option<(crate::serve::FritText, u32, (Cell, u32))>,
     picture: Option<(Shot, Picture)>,
-}
-
-/// How many descriptions the describing thread sends the loop at once.
-const DESCRIBED_AT_ONCE: usize = 32;
-
-/// How long the describing thread holds descriptions before it sends
-/// those it has.
-const DESCRIBED_WAIT: Duration = Duration::from_millis(250);
-
-/// How many new descriptions the describing thread keeps before it writes
-/// the cache, so a person who quits during the first start's long wait
-/// keeps most of what the font helper said.
-const DESCRIBED_PER_SAVE: usize = 512;
-
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the describing thread sends what it has at most a quarter second apart, and this is where time enters"
-)]
-fn now() -> Instant {
-    Instant::now()
 }
 
 /// Only a definite refusal stops previews for the session. Keep failures
@@ -221,46 +201,12 @@ impl Tools {
     /// kept in the cache for the next run, which is written every 512 new
     /// answers and before the last answer goes, so a run that starts once
     /// every answer came finds them all kept.
-    pub fn describe(&self, paths: Vec<PathBuf>, back: &Back) {
+    pub fn describe(&self, scan: crate::discover::Scan, back: &Back) {
         let helper = self.helper.clone();
         let file = self.fonts_cache.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let mut cache = file.map(Cache::open).unwrap_or_default();
-            let sorted = cache.sort(&paths);
-            let asked: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
-            let mut batch = sorted.known;
-            if !asked.is_empty() && !batch.is_empty() {
-                back.send(Helped::Described(std::mem::take(&mut batch)));
-            }
-            let mut stamps = sorted.unknown.into_iter();
-            let mut left = asked.len();
-            let mut unsaved = 0usize;
-            let mut sent = now();
-            crate::discover::describe_each(&helper, &asked, &mut |answer| {
-                left = left.saturating_sub(1);
-                if let Some((path, stamp)) = stamps.next() {
-                    cache.put(&path, stamp, &answer);
-                    batch.push((path, answer));
-                }
-                unsaved = unsaved.saturating_add(1);
-                if left > 0 && unsaved >= DESCRIBED_PER_SAVE {
-                    let _ = cache.save();
-                    unsaved = 0;
-                }
-                let due = batch.len() >= DESCRIBED_AT_ONCE
-                    || now().duration_since(sent) >= DESCRIBED_WAIT;
-                if left > 0 && due {
-                    back.send(Helped::Described(std::mem::take(&mut batch)));
-                    sent = now();
-                }
-            });
-            // a cache that cannot be written costs only the next start's
-            // wait
-            let _ = cache.save();
-            if !batch.is_empty() {
-                back.send(Helped::Described(batch));
-            }
+            scan.show(&helper, file, |update| back.send(Helped::Described(update)));
         });
     }
 

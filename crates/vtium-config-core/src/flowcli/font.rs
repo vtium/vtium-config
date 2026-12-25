@@ -260,28 +260,13 @@ fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) -> Result<(), S
         .iter()
         .map(|f| f.path().to_path_buf())
         .collect();
-    let mut cache = crate::found::cache::system_file().map(crate::found::cache::Cache::open);
-    let sorted = match cache.as_mut() {
-        Some(cache) => cache.sort(&paths),
-        None => crate::found::cache::Sorted {
-            known: Vec::new(),
-            unknown: paths.into_iter().map(|p| (p, None)).collect(),
-        },
-    };
-    let mut answers = sorted.known;
-    let ask: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
-    if !ask.is_empty() {
-        let said = crate::discover::walk_descriptions(helper, &ask)?;
-        for ((path, stamp), described) in sorted.unknown.into_iter().zip(said) {
-            if let Some(cache) = cache.as_mut() {
-                cache.put(&path, stamp, &described);
-            }
-            answers.push((path, described));
-        }
-        if let Some(cache) = cache.as_mut() {
-            let _ = cache.save();
-        }
-    }
-    fonts.describe(answers);
+    let (answers, status) = crate::discover::Scan::new(paths.clone()).collect(
+        helper,
+        None,
+        crate::found::cache::system_file(),
+        false,
+    );
+    status?;
+    fonts.describe(paths.into_iter().zip(answers).collect());
     Ok(())
 }

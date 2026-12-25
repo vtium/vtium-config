@@ -171,6 +171,11 @@ pub trait Tab<S: Previews + Fixes, A, C> {
         None
     }
 
+    /// The list whose search fields depend on the latest font descriptions.
+    fn described_list(&self, _shared: &S) -> Option<&dyn TabSearch> {
+        None
+    }
+
     /// The search of the tab's open list box, while one is open or its
     /// filter is kept, which the shell draws where the frame puts the
     /// search row. A tab with no list box open answers `None`; the `?`

@@ -139,7 +139,9 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
                 Some((name, frit, found)) => {
                     // a set with no font left names the fonts it lacks
                     // as a set with some left does
-                    if let Some(frit) = &frit {
+                    if !matches!(found.sources, Sources::Unknown(_))
+                        && let Some(frit) = &frit
+                    {
                         report.extend(needs_report(&name, frit, &found.left_out, &found.differs));
                     }
                     match found.sources {
@@ -1223,15 +1225,14 @@ pub fn new(
 /// `fonts --files`: each font file vtium-config finds on this machine, one
 /// line each, tab-separated, in the columns of [`crate::discover::row`].
 /// The font helper describes each file under its own sandbox, so this
-/// process parses no font, and each line is printed as soon as its file
-/// is described. Its state comes from the current draft, as `active`
-/// reports it.
+/// process parses no font, and prints the lines once the scan settles.
+/// Each file's state comes from the current draft, as `active` reports it.
 ///
 /// References:
 /// - ADR-1205 D3: the folders, and a user's font listed as not usable.
 /// - ADR-1205 D4: each font's trust mark and its state in the batch.
 fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    use crate::discover::{Folders, describe_each, row, scan};
+    use crate::discover::{Folders, describe, row, scan};
     let text = match conf(paths) {
         Ok((_, text)) => text,
         Err(why) => return failed(err, &why),
@@ -1260,13 +1261,9 @@ fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         &|p: &Path| resources.state(p),
     );
     let files: Vec<PathBuf> = found.iter().map(|f| f.path.clone()).collect();
-    let mut rows = found.iter();
-    describe_each(&paths.helper, &files, &mut |d| {
-        if let Some(f) = rows.next() {
-            let _ = writeln!(out, "{}", row(f, &d));
-            let _ = out.flush();
-        }
-    });
+    for (file, answer) in found.iter().zip(describe(&paths.helper, &files)) {
+        let _ = writeln!(out, "{}", row(file, &answer));
+    }
     0
 }
 
