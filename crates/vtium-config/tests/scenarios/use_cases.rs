@@ -1306,8 +1306,12 @@ fn serve(
             if !preview {
                 say("ok");
             }
+            // a trial that goes back runs the installed file again, and
+            // answers only then, as the console does, so a program that
+            // hears the answer finds the old configuration running
+            let back = || (files.reload)(files.installed);
             let start = now();
-            let (kept, ended) = loop {
+            let ended = loop {
                 let key = {
                     let t = lock.lock().expect("the trial");
                     let (mut t, _) = woken.wait_timeout(t, TICK).expect("the trial");
@@ -1317,29 +1321,25 @@ fn serve(
                     if preview && (key == "k" || key == "K") {
                         // the session that asked keeps the candidate
                         say("ok");
-                        break (
-                            true,
-                            format!("{key} kept the preview for the session that asked"),
-                        );
+                        break format!("{key} kept the preview for the session that asked");
                     }
                     if key == "k" || key == "K" {
                         say("kept");
                         let after = heard(conn, stop);
-                        break (
-                            true,
-                            format!("{key} kept the trial, and then came {after:?}"),
-                        );
+                        break format!("{key} kept the trial, and then came {after:?}");
                     }
+                    back();
                     say("error reverted");
-                    break (false, format!("{key} went back"));
+                    break format!("{key} went back");
                 }
                 if start.elapsed() > TRIAL_COUNT {
+                    back();
                     say(if preview {
                         "error reverted"
                     } else {
                         "error timed-out"
                     });
-                    break (false, "no key came, and the trial went back".to_owned());
+                    break "no key came, and the trial went back".to_owned();
                 }
                 match rustix::net::recv(
                     conn,
@@ -1347,29 +1347,22 @@ fn serve(
                     rustix::net::RecvFlags::DONTWAIT | rustix::net::RecvFlags::PEEK,
                 ) {
                     Ok((0, _)) => {
-                        break (
-                            false,
-                            "the connection closed, and the trial went back".to_owned(),
-                        );
+                        back();
+                        break "the connection closed, and the trial went back".to_owned();
                     }
                     Ok(_) => {
                         let other = heard(conn, stop);
+                        back();
                         say("error unknown-request");
-                        break (
-                            false,
-                            format!("{other:?} came during the trial, which went back"),
-                        );
+                        break format!("{other:?} came during the trial, which went back");
                     }
                     Err(_) if stop.load(std::sync::atomic::Ordering::Relaxed) => {
-                        break (false, "the case ended during the trial".to_owned());
+                        back();
+                        break "the case ended during the trial".to_owned();
                     }
                     Err(_) => {}
                 }
             };
-            // a trial that goes back runs the installed file again
-            if !kept {
-                (files.reload)(files.installed);
-            }
             let mut t = lock.lock().expect("the trial");
             t.shown = false;
             t.key = None;
