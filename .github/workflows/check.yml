@@ -1,0 +1,38 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A test build with debugging information fills the runner's disk.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  # The default build leaves out what a feature adds, so both are tested.
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [check, test-default test-build-settings]
+    name: make ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # libudev and libxkbcommon, which vtium's platform crate links; Mesa,
+      # which the previews draw with; and the shells that the completion
+      # test types in beside bash.
+      - run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-dev libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1 mandoc zsh fish
+      - run: cargo install --locked cargo-nextest@"$(sed -n 's/^NEXTEST_VERSION = //p' Makefile)"
+      - run: make ${{ matrix.target }}

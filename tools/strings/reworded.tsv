@@ -1,0 +1,16 @@
+# The crates, and the tables of the keys and commands, whose words follow
+# vtium's ADR-1520: short sentences, and the terms of vtium's dictionary.
+vtium-config-tui
+vtium-config-widgets
+vtium-config-tab-flow
+vtium-config-tab-looks
+vtium-config-tab-settings
+vtium-config-tab-help
+vtium-config-tab-fonts
+vtium-config-tab-effects
+vtium-config-macro
+vtium-config
+vtium-config-core
+docs/architecture/platform/ADR-1403-keys.tsv
+docs/architecture/platform/ADR-1407-commands.tsv
+docs/architecture/platform/ADR-1407-options.tsv

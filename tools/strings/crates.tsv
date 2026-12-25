@@ -1,0 +1,15 @@
+# The crates whose words live in words.rs files, one a line. make strings-check
+# runs vtium's words check on them. vtium's tools/strings/README.md says what a
+# line can hold.
+vtium-config
+vtium-config-core
+vtium-config-macro
+vtium-config-tab-effects
+vtium-config-tab-flow
+vtium-config-tab-fonts
+vtium-config-tab-help
+vtium-config-tab-looks
+vtium-config-tab-settings
+vtium-config-tui
+vtium-config-widgets
+vtium-spectrum

@@ -1,0 +1,127 @@
+# The checks of vtium-config, and the tools that show its screens.
+CARGO_DIR := $(or $(CARGO_TARGET_DIR),target)
+
+# The commit of vtium that Cargo.toml pins, and cargo's checkout of it.
+VTIUM_REVISION = $(shell sed -n 's/^vtium-term = .*rev = "\([0-9a-f]*\)".*/\1/p' Cargo.toml)
+VTIUM_SOURCE = $(shell cargo metadata --locked --format-version 1 | sed -n 's|.*"manifest_path":"\([^"]*\)/crates/vtium-term/Cargo.toml".*|\1|p')
+
+NEXTEST_VERSION = 0.9.151
+NEXTEST_ARGS ?=
+
+.PHONY: help
+help: ## List the targets
+	@sed -n 's/^\([a-z-]*\):.*## \(.*\)/  \1\t\2/p' $(MAKEFILE_LIST) | expand -t 22
+
+.PHONY: check fmt clippy test test-default tui-review strings-check man man-check test-build-settings
+check: fmt clippy test strings-check man-check ## Run every check a pull request needs
+
+fmt: ## Check the format
+	cargo fmt --all --check
+
+clippy: ## Check the lints
+	cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+
+# The console and the font helper that the tests run, built from the pinned
+# vtium. The font helper has to stand beside vtium-config's own binary. Name
+# others by their absolute paths in VTIUM_TEST_CONSOLE and
+# VTIUM_TEST_FONT_HELPER.
+.PHONY: programs
+programs:
+	cargo build --locked -p vtium --bin vtium -p vtium-font-helper --bin vtium-font-helper
+
+VTIUM_TEST_CONSOLE ?= $(abspath $(CARGO_DIR))/debug/vtium
+export VTIUM_TEST_CONSOLE
+
+run-tests = status=0; cargo nextest run --locked --workspace $(1) --no-fail-fast $(NEXTEST_ARGS) || status=1; cargo test --locked --doc --workspace $(1) || status=1; exit $$status
+
+define nextest-version
+@cargo nextest --version 2>/dev/null | grep -q '^cargo-nextest $(NEXTEST_VERSION)' || { echo "The tests need cargo-nextest $(NEXTEST_VERSION): cargo install --locked cargo-nextest@$(NEXTEST_VERSION)" >&2; exit 1; }
+endef
+
+test: programs ## Run every test and doctest with every feature, tools/tui-review's included (needs cargo-nextest)
+	$(nextest-version)
+	$(call run-tests,--all-features)
+
+test-default: programs ## Run the same tests in the default build
+	$(nextest-version)
+	$(call run-tests,)
+
+tui-review: ## Run only the tests of tools/tui-review, which play the design notes' screens again
+	cargo test --locked -p vtium-tui-review
+
+test-build-settings: ## Check that a package's defaults reach vtium-config, in a build of their own
+	VTIUM_HWACCEL=on VTIUM_DISPLAY_BUFFERS=3 cargo test --locked --target-dir $(CARGO_DIR)/build-settings -p vtium-config-core --lib -- \
+		--include-ignored --exact commands::tests::package_defaults_hold_until_vtium_conf_overrides_them
+
+# vtium's words check, run from the pinned vtium on this tree. The dictionary
+# and the words to avoid are vtium's. tools/strings here holds only the lists
+# of what the check covers.
+WORDS := $(CARGO_DIR)/strings-check
+strings-check: ## Check the words that vtium-config shows, with vtium's own check
+	rm -rf $(WORDS) && mkdir -p $(WORDS)/tools/strings
+	ln -s $(CURDIR)/crates $(CURDIR)/docs $(WORDS)/
+	ln -s $(CURDIR)/tools/strings/*.tsv $(VTIUM_SOURCE)/tools/strings/dictionary.tsv $(VTIUM_SOURCE)/tools/strings/forbidden.tsv $(WORDS)/tools/strings/
+	cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p vtium-strings -- check --root $(WORDS)
+
+# vtium-config(1), which crates/vtium-config-man writes from vtium-config's
+# own lists.
+MAN_DIR := crates/vtium-config/man
+man: ## Write the man page again
+	cargo run -q --locked -p vtium-config-man -- write $(MAN_DIR)
+
+man-check: ## Check that the man page is current, and lint it where mandoc is installed
+	cargo run -q --locked -p vtium-config-man -- check $(MAN_DIR)
+	@if command -v mandoc >/dev/null; then mandoc -T lint -W warning $(MAN_DIR)/vtium-config.1; \
+	else echo "man-check: mandoc is not installed, so the page is not linted"; fi
+
+.PHONY: pin
+pin: ## Build with another vtium: REVISION=<the full hash of a commit>
+	@echo '$(REVISION)' | grep -qxE '[0-9a-f]{40}' || { echo "make pin takes REVISION=<the full hash of a commit of vtium>" >&2; exit 2; }
+	sed -i 's/$(VTIUM_REVISION)/$(REVISION)/' Cargo.toml
+	cargo metadata --format-version 1 >/dev/null
+
+# vtium-config, its short name vtcfg, its completion scripts and its man page.
+# The scripts are committed, because a cross-built package cannot run the
+# binary it builds. zsh reads every name on a script's #compdef line, and bash
+# and fish look for a file named after the command, so theirs have a second
+# name. vtium-config starts the font helper beside it, which vtium installs.
+PREFIX ?= /usr/local
+.PHONY: build install
+build: ## Build vtium-config for release
+	cargo build --locked --release -p vtium-config
+
+install: ## Install the built vtium-config under PREFIX, within DESTDIR
+	install -Dm755 $(CARGO_DIR)/release/vtium-config $(DESTDIR)$(PREFIX)/bin/vtium-config
+	ln -sfn vtium-config $(DESTDIR)$(PREFIX)/bin/vtcfg
+	install -Dm644 crates/vtium-config/completions/_vtium-config $(DESTDIR)$(PREFIX)/share/zsh/site-functions/_vtium-config
+	install -Dm644 crates/vtium-config/completions/vtium-config.bash $(DESTDIR)$(PREFIX)/share/bash-completion/completions/vtium-config
+	ln -sfn vtium-config $(DESTDIR)$(PREFIX)/share/bash-completion/completions/vtcfg
+	install -Dm644 crates/vtium-config/completions/vtium-config.fish $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/vtium-config.fish
+	ln -sfn vtium-config.fish $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/vtcfg.fish
+	install -Dm644 $(MAN_DIR)/vtium-config.1 $(DESTDIR)$(PREFIX)/share/man/man1/vtium-config.1
+	ln -sfn vtium-config.1 $(DESTDIR)$(PREFIX)/share/man/man1/vtcfg.1
+
+# What people review the TUI's screens on (tools/tui-review/README.md). None
+# is a check.
+TUI_SHOTS := $(or $(OUT),$(CARGO_DIR)/tui-shots)
+TUI_MACRO_OUT := $(or $(OUT),$(CARGO_DIR)/tui-macro/$(basename $(notdir $(MACRO))))
+.PHONY: tui-shots tui-demo tui-macro tui-test
+tui-test: export VTIUM_USE_CASE := $(if $(filter command line,$(origin CASE)),$(value CASE))
+tui-test: programs ## Run the acceptance cases. CASE=looks/ or a full case name narrows the run
+	cargo test --locked -p vtium-config --test scenarios every_use_case -- --nocapture
+
+tui-shots: ## Draw every screen baseline as a PNG, into OUT=DIR (default target/tui-shots)
+	rm -rf $(TUI_SHOTS)/bytes
+	VTIUM_CONFIG_SHOTS=$(abspath $(TUI_SHOTS))/bytes cargo test --locked -p vtium-config --test screens
+	cargo build --locked --release -p vtium-tui-review --bin tui-shots
+	$(CARGO_DIR)/release/tui-shots crates/vtium-config/tests/screens $(TUI_SHOTS)/bytes $(TUI_SHOTS)
+
+tui-demo: ## Try vtium-config in a temporary home with sample data. FIXTURE=draft (default), large or book
+	cargo build --locked -p vtium-config -p vtium-tui-review --bins
+	tools/tui-review/demo $(or $(FIXTURE),draft) $(CARGO_DIR)/debug/tui-demo $(CARGO_DIR)/debug/vtium-config
+
+tui-macro: ## Play MACRO=FILE with no terminal and write each screenshot as text into OUT=DIR (tools/tui-review/README.md)
+	@[ -n "$(MACRO)" ] || { echo "make tui-macro takes MACRO=FILE" >&2; exit 2; }
+	cargo build --locked -p vtium-tui-review --bin tui-macro
+	$(if $(OUT),,rm -rf '$(TUI_MACRO_OUT)')
+	$(CARGO_DIR)/debug/tui-macro --macro '$(MACRO)' --out '$(TUI_MACRO_OUT)' $(if $(MACHINE),--machine $(MACHINE)) $(if $(SIZE),--size $(SIZE)) $(if $(CONSOLE),--console $(CONSOLE)) $(ARGS)
