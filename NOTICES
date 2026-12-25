@@ -1,0 +1,22 @@
+vtium-config is under the MIT license in LICENSE.
+
+A vtium-config binary also holds vtium's crates. vtium's COPYING, at
+https://github.com/vtium/vtium/blob/main/COPYING, names the third-party data
+that is built into them, such as Unicode's tables and the sentences of the
+script sample cards, with their licenses. Ship it with a binary.
+
+Two test fonts here come from others. No binary holds them.
+
+DejaVu Sans Mono's subsets, crates/vtium-config/tests/fixtures/DejaVuSansMono-*.ttf:
+subsets of DejaVu Sans Mono 2.37, whose glyphs are Copyright (c) 2003 by
+Bitstream, Inc. under the Bitstream Vera Fonts license, with DejaVu's changes
+in the public domain. The license's text is DejaVuSansMono-LICENSE.txt beside
+them.
+
+Noto Naskh Arabic's subset,
+crates/vtium-config/tests/fixtures/NotoNaskhArabic-beh-fatha.ttf: a subset of
+Noto Naskh Arabic 2.021, Copyright 2022 The Noto Project Authors, under the
+SIL Open Font License 1.1. The license's text is NotoNaskhArabic-LICENSE.txt
+beside it.
+
+The README of that folder says how each subset was made.

@@ -60,7 +60,8 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 These commands run every test of vtium-config and the crates it is made of:
 
 ```sh
-cargo test -p vtium-config -p vtium-config-core -p vtium-config-widgets -p vtium-widgets -p vtium-config-macro -p vtium-font-helper
+make programs
+cargo test -p vtium-config -p vtium-config-core -p vtium-config-widgets -p vtium-config-macro
 cargo test -p vtium-config-tui -p vtium-config-tab-fonts -p vtium-config-tab-effects -p vtium-config-tab-looks
 cargo test -p vtium-config-tab-flow -p vtium-config-tab-settings -p vtium-config-tab-help
 ```
@@ -71,13 +72,13 @@ Some of vtium-config's tests run the real console, `vtium`, and the real font he
 
 | Variable | Program | When the variable is not set |
 |---|---|---|
-| `VTIUM_TEST_CONSOLE` | the console | The tests build the console from this workspace, in a target folder of their own. |
-| `VTIUM_TEST_FONT_HELPER` | the font helper | The tests take the one beside vtium-config's binary, which a run of the workspace, or one with `-p vtium-font-helper`, builds there. |
+| `VTIUM_TEST_CONSOLE` | the console | The tests build the console from the vtium that `Cargo.toml` pins, in a target folder of their own. |
+| `VTIUM_TEST_FONT_HELPER` | the font helper | The tests take the one beside vtium-config's binary, which `make programs` builds there. |
 
 For example, these commands build both programs in another folder and run the tests against them:
 
 ```sh
-cargo build -p vtium -p vtium-font-helper --target-dir /tmp/vtium-build
+cargo build -p vtium --bin vtium -p vtium-font-helper --bin vtium-font-helper --target-dir /tmp/vtium-build
 VTIUM_TEST_CONSOLE=/tmp/vtium-build/debug/vtium \
   VTIUM_TEST_FONT_HELPER=/tmp/vtium-build/debug/vtium-font-helper \
   cargo test -p vtium-config
