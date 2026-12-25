@@ -112,7 +112,7 @@ fn main() -> Result<(), String> {
 /// Check the installed font chain and the actual ink on the canvas. A
 /// missing glyph can paint a visible box, so either check alone can miss it.
 #[test]
-#[ignore = "make specimens-check supplies the pinned fonts"]
+#[ignore = "make specimens-fonts, in vtium's repository, supplies the pinned fonts"]
 fn spectrum_captions_have_glyphs_and_ink() {
     use vtium_term::Glyph;
     for grid in [Grid::Compact, Grid::Large] {

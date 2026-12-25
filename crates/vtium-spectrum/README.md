@@ -40,10 +40,10 @@ Both `ans` and `sample` accept a page number from 1 to 4 after the size and opti
 
 ```sh
 cargo test -p vtium-spectrum
-make specimens-check
-cargo run --release -p vtium-specimens --example spectrum -- png 160 > spectrum.png
+cargo test --release -p vtium-spectrum --example spectrum -- --include-ignored
+cargo run --release -p vtium-spectrum --example spectrum -- png 160 > spectrum.png
 ```
 
-The crate tests check alignment, reading direction and file contents. The specimen check draws each page through the console renderer with the pinned Cullet Mono installation and its fallback fonts. It checks the font for each caption cell and looks for ink in that cell. These checks cannot judge a translation or a letter shape.
+The crate tests check alignment, reading direction and file contents. The last two need the pinned fonts that `make specimens-fonts` fetches in vtium's repository. The example's own test draws each page through the console renderer with the pinned Cullet Mono installation and its fallback fonts. It checks the font for each caption cell and looks for ink in that cell. These checks cannot judge a translation or a letter shape.
 
 To record the large edition, replace `png 160` with `rgb 160` and read the output as 1280×950 RGB24 at 12.5 frames per second. The small edition uses 640×475. Append `turn` for the rotating version.
