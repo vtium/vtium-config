@@ -1,0 +1,147 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tools/tui-review", "tools/use-cases"]
+
+[workspace.package]
+version = "0.1.0-alpha.18"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/vtium/vtium-config"
+authors = ["Aaron Bockelie"]
+
+[workspace.dependencies]
+# vtium's crates, all of one revision of vtium. With two revisions, Rust sees
+# two unrelated copies of each type, such as Palette, and a value of one does
+# not fit the other. `make pin REVISION=<commit>` writes a new revision into
+# every line. No other manifest names vtium's repository.
+vtium-ansi = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-config-terminal = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-devices = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-font = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-font-helper = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-gpu = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-platform = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-render = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-script-samples = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-settings = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-term = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-widgets = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+# vtium's own tools, which only the tests, the man page's generator and
+# tools/tui-review use. vtium itself is here for the console's binary and
+# for the Spectrum example.
+vtium = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-man = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-specimens = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-testfont = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-testscript = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-tier2 = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+vtium-unapproved = { git = "https://github.com/vtium/vtium", rev = "ab3ba7038a8af577dc47425bc648f4acebf9eec1" }
+# This repository's crates.
+vtium-config = { path = "crates/vtium-config" }
+vtium-config-core = { path = "crates/vtium-config-core" }
+vtium-config-macro = { path = "crates/vtium-config-macro" }
+vtium-config-tab-effects = { path = "crates/vtium-config-tab-effects" }
+vtium-config-tab-flow = { path = "crates/vtium-config-tab-flow" }
+vtium-config-tab-fonts = { path = "crates/vtium-config-tab-fonts" }
+vtium-config-tab-help = { path = "crates/vtium-config-tab-help" }
+vtium-config-tab-looks = { path = "crates/vtium-config-tab-looks" }
+vtium-config-tab-settings = { path = "crates/vtium-config-tab-settings" }
+vtium-config-tui = { path = "crates/vtium-config-tui" }
+vtium-config-widgets = { path = "crates/vtium-config-widgets" }
+vtium-spectrum = { path = "crates/vtium-spectrum" }
+vtium-use-cases = { path = "tools/use-cases" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# The sprite and font tests sample every cell size. Optimized, they take
+# seconds instead of minutes.
+[profile.dev.package.vtium-font]
+opt-level = 2
+
+# The tests that draw fonts run the font helper's code, so it is built at the
+# same level.
+[profile.dev.package.vtium-font-helper]
+opt-level = 2
+
+# The screen tests of vtium's tools draw every frame through the shared
+# widgets, so they are built at the same level too.
+[profile.dev.package.vtium-widgets]
+opt-level = 2
+
+# vtium-config's screens draw through the frame and the key table, which
+# vtium-config-widgets holds.
+[profile.dev.package.vtium-config-widgets]
+opt-level = 2
+
+# The navigation walk replays the keys that reach a screen before it
+# tries each key there. Each replay runs ratatui's layout solver
+# (kasuari), draws frames and reads configuration sections.
+[profile.test.package.kasuari]
+opt-level = 2
+
+[profile.test.package.ratatui-core]
+opt-level = 2
+
+[profile.test.package.vtium-settings]
+opt-level = 2
+
+[profile.dev.package.vtium-config]
+opt-level = 2
+
+# The scenarios of vtium-config's tests edit drafts and run the commands through the
+# configuration's modules, which vtium-config-core holds, so it is built at
+# the same level too.
+[profile.dev.package.vtium-config-core]
+opt-level = 2
+
+# The Help tab's screen tests lay out every topic at both sizes, and its
+# crate is built at the level of the toolkit it draws with.
+[profile.dev.package.vtium-config-tab-help]
+opt-level = 2
+
+# The Settings tab's screen tests draw every section at two sizes on two
+# machines, so the tab is built at the same level as the toolkit it draws
+# with.
+[profile.dev.package.vtium-config-tab-settings]
+opt-level = 2
+
+# The shell's tests drive the App through every tab and menu with both
+# fixtures at two screen sizes, and draw each screen; built at the same
+# level as the crates it draws through.
+[profile.dev.package.vtium-config-tui]
+opt-level = 2
+
+# The Flow tab's screen tests lay the large machine's page out and draw
+# it at each size, and its tests press every key of the tab's nodes on
+# both machines, so the tab is built at the same level as the crates it
+# draws through.
+[profile.dev.package.vtium-config-tab-flow]
+opt-level = 2
+
+# The Effects tab's screen tests draw every screen at two sizes on two
+# machines, the large one with 200 vtlooks, so the tab is built at the
+# same level as the toolkit it draws with.
+[profile.dev.package.vtium-config-tab-effects]
+opt-level = 2
+
+# The Looks tab's screen tests draw each of its screens at two sizes on
+# two machines, so the tab is built at the same level as the toolkit it
+# draws with.
+[profile.dev.package.vtium-config-tab-looks]
+opt-level = 2
+
+# The Fonts tab's screen tests draw the list of 3,000 fonts at two sizes
+# on two machines, so the tab is built at the same level as the toolkit it
+# draws with.
+[profile.dev.package.vtium-config-tab-fonts]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

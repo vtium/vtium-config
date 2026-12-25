@@ -22,7 +22,7 @@ vtium-config-widgets.workspace = true
 vtium-config-core.workspace = true
 # The terminal's level, which the About topic's banner draws for, and the
 # reading of the live console's answer that gives it.
-vtium-config-terminal = { path = "../vtium-config-terminal" }
+vtium-config-terminal.workspace = true
 # The layout, buffer and frame the tab draws into; the version the
 # widgets build, with only its `std` feature.
 ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
@@ -32,7 +32,7 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 
 [dev-dependencies]
 # the reader of the snapshots' unapproved list
-vtium-unapproved = { path = "../../tools/unapproved" }
+vtium-unapproved.workspace = true
 # The screen map's machine and a large one, which the screen tests draw
 # the tab with.
 vtium-config-core = { workspace = true, features = ["fixture"] }

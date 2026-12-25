@@ -21,10 +21,10 @@ vtium-config-widgets.workspace = true
 vtium-config-core.workspace = true
 # The queries the TUI's batch at start asks, and how vtium names itself in
 # its answer to XTVERSION.
-vtium-config-terminal = { path = "../vtium-config-terminal" }
+vtium-config-terminal.workspace = true
 # The macros that the player drives the TUI with (the module `player`,
 # which rebuild-macro-player fills).
-vtium-config-macro = { path = "../vtium-config-macro" }
+vtium-config-macro.workspace = true
 # The console's key encoding, by which the player turns a macro's key
 # into the bytes a terminal sends (the module `player`).
 vtium-term.workspace = true
@@ -58,9 +58,9 @@ test-hooks = []
 
 [dev-dependencies]
 # Replay the keys of a failed run in the player tests.
-vtium-config-macro = { path = "../vtium-config-macro", features = ["test-hooks"] }
+vtium-config-macro = { workspace = true, features = ["test-hooks"] }
 # the reader of the snapshots' unapproved list
-vtium-unapproved = { path = "../../tools/unapproved" }
+vtium-unapproved.workspace = true
 # The crate's own test hooks, for its integration tests.
 vtium-config-tui = { path = ".", features = ["test-hooks"] }
 # The screen map's machine and the large machine that the shell's tests
@@ -72,4 +72,4 @@ vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios"] }
 # The stand-in editors and consoles the tests write and then run, put in
 # place so that the kernel never refuses to run one as busy.
-vtium-testscript = { path = "../../tools/testscript" }
+vtium-testscript.workspace = true

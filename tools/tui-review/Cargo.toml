@@ -20,22 +20,22 @@ workspace = true
 [dependencies]
 vtium-term.workspace = true
 # the six tabs as the binary builds them
-vtium-config = { path = "../../crates/vtium-config" }
+vtium-config.workspace = true
 # the shell the tabs run in, its loop on this terminal and its machine
 vtium-config-tui.workspace = true
 # the screen map's machine and the large machine the baselines draw
 vtium-config-core = { workspace = true, features = ["fixture"] }
 # the macros the book's screens play
-vtium-config-macro = { path = "../../crates/vtium-config-macro" }
+vtium-config-macro.workspace = true
 # the book machine's devices and the sentences of its check
 vtium-settings.workspace = true
 # whether the terminal is sent colors, as the binary decides it
 vtium-config-widgets.workspace = true
 # draws a byte stream through vtium-term and vtium-render in unifont
-vtium-tier2 = { path = "../tier2" }
+vtium-tier2.workspace = true
 # writes the PNGs, as the specimens are written
-vtium-specimens = { path = "../specimens" }
+vtium-specimens.workspace = true
 # the reader of the screen baselines' unapproved list
-vtium-unapproved = { path = "../unapproved" }
+vtium-unapproved.workspace = true
 # the user the demo runs as; vtium-config already links this version
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "process"] }

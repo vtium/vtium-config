@@ -35,7 +35,7 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 
 [dev-dependencies]
 # the reader of the snapshots' unapproved list
-vtium-unapproved = { path = "../../tools/unapproved" }
+vtium-unapproved.workspace = true
 # The screen map's machine and a large machine, which the screen tests
 # draw the tab on.
 vtium-config-core = { workspace = true, features = ["fixture"] }

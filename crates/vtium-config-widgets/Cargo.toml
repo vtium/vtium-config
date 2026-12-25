@@ -17,4 +17,4 @@ vtium-widgets.workspace = true
 
 [dev-dependencies]
 # the reader of the snapshots' unapproved list
-vtium-unapproved = { path = "../../tools/unapproved" }
+vtium-unapproved.workspace = true

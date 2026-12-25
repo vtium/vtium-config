@@ -1,0 +1,6 @@
+# The toolchain the checks run on, the one vtium's gates run on. Cargo.toml's
+# rust-version is the oldest Rust vtium-config builds on.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

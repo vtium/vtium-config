@@ -1,6 +1,6 @@
 # The generator of vtium-config(1), written in roff from vtium-config's own
 # command tree, option table and exit statuses and the template in
-# templates/. It writes with the roff writer of tools/man, whose program
+# templates/. It writes with the roff writer of vtium's tools/man, whose program
 # writes the console's pages. `make man` writes the page into
 # crates/vtium-config/man/, and `make man-check` fails when the committed page
 # differs from what the generator writes.
@@ -20,6 +20,6 @@ workspace = true
 
 [dependencies]
 # The roff writer, and the program's write and check commands.
-vtium-man = { path = "../../tools/man" }
+vtium-man.workspace = true
 # vtium-config's commands, options and exit statuses.
 vtium-config-core.workspace = true

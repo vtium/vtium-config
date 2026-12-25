@@ -1,0 +1,12 @@
+# The lints vtium's own crates are held to. Time enters only in named places,
+# and no order comes from a hash (vtium's docs/architecture.md,
+# "Determinism").
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "time enters only in vtium-platform and vtium-render" },
+    { path = "std::time::SystemTime::now", reason = "time enters only in vtium-platform and vtium-render" },
+    { path = "std::thread::sleep", reason = "time enters only in vtium-platform and vtium-render" },
+]
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "its iteration order is randomised; use BTreeMap" },
+    { path = "std::collections::HashSet", reason = "its iteration order is randomised; use BTreeSet" },
+]

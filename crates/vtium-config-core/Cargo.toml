@@ -28,7 +28,7 @@ vtium-config-widgets.workspace = true
 # mode that `look use` asks, the reading of the replies, the environment's
 # color rules that the banner draws by, and the probe of the terminal's
 # level that the banner asks.
-vtium-config-terminal = { path = "../vtium-config-terminal" }
+vtium-config-terminal.workspace = true
 # The built-in fonts and layers a frit may name, the glyphs a specimen
 # lays out, and the SHA-256 that the store and the installs mark files
 # with.
@@ -106,4 +106,4 @@ nix = { version = "=0.31.3", default-features = false, features = ["user", "sign
 # The stand-in programs the tests write and then run, such as a font
 # helper that stops, put in place so that the kernel never refuses to run
 # one as busy.
-vtium-testscript = { path = "../../tools/testscript" }
+vtium-testscript.workspace = true
