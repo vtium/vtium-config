@@ -19,7 +19,7 @@
 │                                               │ │ No preview.
 │                                               │ │
 └───────────────────────────────────────────────┘ │
- Font helper too old or could not start. Upgrade vtium. unknown option
- --protocol
+ The font helper is too old or could not start. Upgrade vtium. The font helper
+ said: unknown option --protocol
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit

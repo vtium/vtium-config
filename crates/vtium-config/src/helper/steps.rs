@@ -71,8 +71,8 @@ fn now() -> Instant {
     Instant::now()
 }
 
-/// A failed greeting stops previews for the session. Keep errors about
-/// a particular file with the request that produced them.
+/// Only a definite refusal stops previews for the session. Keep failures
+/// of one start or one file with the request that produced them.
 fn preview<T>(
     result: Result<T, PreviewError>,
     answer: impl FnOnce(Result<T, String>) -> Helped,

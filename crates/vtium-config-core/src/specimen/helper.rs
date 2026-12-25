@@ -202,8 +202,8 @@ pub(super) fn with_helper<T: Send + 'static>(
     result
 }
 
-/// A failed start rules out the whole preview session. A bad font
-/// or a refused question affects only the current preview.
+/// Only a mismatched greeting or the helper's own refusal rules out
+/// the session. A timeout or a broken connection can clear on the next try.
 #[derive(Debug)]
 pub enum PreviewError {
     Unavailable(String),
@@ -240,21 +240,37 @@ impl Helper {
     /// One child and one time budget for the cell and all its glyphs.
     pub(super) fn client(&self) -> Result<Client, PreviewError> {
         let program = crate::host::program(self.program.as_os_str()).map_err(|e| {
-            PreviewError::Unavailable(words::cannot_start_helper(self.program.display(), e))
+            PreviewError::Other(words::cannot_start_helper(self.program.display(), e))
         })?;
         let mut helper = client::Helper::at(program);
         helper.options.clone_from(&self.options);
         helper.limits.total = Some(HELPER_WAIT);
-        let why = match helper.start(None) {
+        self.started(helper.start(None))
+    }
+
+    fn started(&self, start: Start) -> Result<Client, PreviewError> {
+        let why = match start {
             Start::Ready(client) => return Ok(client),
-            Start::AnotherProtocol { .. } => words::HELPER_PROTOCOL.to_owned(),
+            Start::AnotherProtocol {
+                expected, actual, ..
+            } => if actual > expected {
+                words::NEWER_VTIUM
+            } else {
+                words::OLDER_VTIUM
+            }
+            .to_owned(),
             Start::OlderOrFailed { reason } => words::older_helper(&reason),
             Start::Unavailable(Failure::Io(kind)) => {
-                words::cannot_start_helper(self.program.display(), kind)
+                return Err(PreviewError::Other(words::cannot_start_helper(
+                    self.program.display(),
+                    kind,
+                )));
             }
-            Start::Unavailable(why) => failure(why),
+            Start::Unavailable(why) => return Err(why.into()),
             // A preview asks for no particular description revision.
-            Start::Changed { .. } => words::HELPER_UNEXPECTED.to_owned(),
+            Start::Changed { .. } => {
+                return Err(PreviewError::Other(words::HELPER_UNEXPECTED.to_owned()));
+            }
         };
         Err(PreviewError::Unavailable(why))
     }
@@ -285,13 +301,45 @@ pub(super) fn ask_cell(
 mod tests {
     use super::*;
 
+    // Protocol one has no earlier number. Exercise both directions
+    // with valid greeting outcomes, without reserving zero for a test.
+    #[test]
+    fn the_package_with_the_smaller_number_needs_the_upgrade() {
+        for (expected, actual, message) in [(2, 1, words::OLDER_VTIUM), (1, 2, words::NEWER_VTIUM)]
+        {
+            let start = Start::AnotherProtocol {
+                expected,
+                actual,
+                version: "v".into(),
+            };
+            let result = Helper::at("unused").started(start);
+            assert!(
+                matches!(result, Err(PreviewError::Unavailable(ref why)) if why==message),
+                "{result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_failed_start_without_a_greeting_allows_another_try() {
+        for why in [
+            Failure::Deadline,
+            Failure::Ended,
+            Failure::Malformed,
+            Failure::Io(std::io::ErrorKind::NotFound),
+        ] {
+            let result = Helper::at("unused").started(Start::Unavailable(why));
+            assert!(matches!(result, Err(PreviewError::Other(_))), "{result:?}");
+        }
+    }
+
     /// A test never starts the host's vtium-config as the font helper:
     /// the test build refuses it before it starts.
     #[test]
     fn a_test_build_starts_no_host_helper() {
         let helper = Helper::at("/usr/bin/vtium-config");
         assert!(
-            matches!(helper.client(), Err(PreviewError::Unavailable(why)) if why.contains("never runs the host's"))
+            matches!(helper.client(), Err(PreviewError::Other(why)) if why.contains("never runs the host's"))
         );
         let started = start(&helper);
         let why = started.err().unwrap_or_default();

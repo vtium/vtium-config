@@ -20,6 +20,6 @@
 │                                               │ │
 │                                               │ │
 └───────────────────────────────────────────────┘ │
- The font helper speaks another protocol. Upgrade vtium.
+ The installed vtium is newer than vtium-config. Upgrade vtium-config.
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit

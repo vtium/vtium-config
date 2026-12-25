@@ -201,11 +201,17 @@ pub fn helper_frame_kind(kind: u32) -> String {
 }
 
 /// Why the installed helper cannot draw previews.
-pub const HELPER_PROTOCOL: &str = "The font helper speaks another protocol. Upgrade vtium.";
+pub const NEWER_VTIUM: &str =
+    "The installed vtium is newer than vtium-config. Upgrade vtium-config.";
+
+/// A helper with a smaller number belongs to the older package.
+pub const OLDER_VTIUM: &str = "The installed vtium is older than vtium-config. Upgrade vtium.";
 
 /// An older helper can refuse the option before it says its version.
 pub fn older_helper(reason: &str) -> String {
-    format!("Font helper too old or could not start. Upgrade vtium. {reason}")
+    format!(
+        "The font helper is too old or could not start. Upgrade vtium. The font helper said: {reason}"
+    )
 }
 
 /// Why the client refused a preview before sending the request.

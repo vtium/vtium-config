@@ -154,3 +154,5 @@ fonts-older-100x30	The font helper cannot start a preview. Awaiting review by th
 fonts-older-80x25	The font helper cannot start a preview. Awaiting review by the maintainer.
 fonts-silent-100x30	The font helper cannot start a preview. Awaiting review by the maintainer.
 fonts-silent-80x25	The font helper cannot start a preview. Awaiting review by the maintainer.
+fonts-protocol-older-100x30	The installed vtium is older. Awaiting review by the maintainer.
+fonts-protocol-older-80x25	The installed vtium is older. Awaiting review by the maintainer.

@@ -66,6 +66,8 @@ enum Start {
     Refusing,
     /// The first preview has just received a failed greeting.
     NoPreview(fn() -> String),
+    /// The first request timed out.
+    Timeout,
     /// The large machine: ten cards of four displays, sixty inputs,
     /// twelve configurations and thirty versions.
     Large,
@@ -101,7 +103,11 @@ impl Start {
     /// records it after its first check.
     fn shared(self) -> Shared {
         match self {
-            Start::Map | Start::Refusing | Start::HandEdited | Start::NoPreview(_) => {
+            Start::Map
+            | Start::Refusing
+            | Start::HandEdited
+            | Start::NoPreview(_)
+            | Start::Timeout => {
                 let mut shared = fixture::padnoir::shared();
                 fixture::padnoir::checked(&mut shared);
                 // a session of the terminal desk, as `VTIUM_HEAD` names it
@@ -224,6 +230,16 @@ impl Bench {
         bench.event(Event::Resize(size));
         bench.screen();
         bench
+    }
+
+    // A summary requested while moving through the list may be for
+    // an earlier row. Let the loop ask for the highlighted row.
+    fn selected_summary(&mut self) -> (String, u32) {
+        let first = self.summary.take().expect("a summary was requested");
+        self.event(Event::Helped(
+            vtium_config_tui::live::helper::Helped::Nothing,
+        ));
+        self.summary.take().unwrap_or(first)
     }
 
     /// Presses the key `name`, written as the key table writes it, such
@@ -488,13 +504,19 @@ const FONTS_DEJAVU: &str = "End Up Enter Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 57] = [
+const SCREENS: [Script; 58] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
     (
         "fonts-protocol",
-        Start::NoPreview(|| vtium_config_core::words::HELPER_PROTOCOL.into()),
+        Start::NoPreview(|| vtium_config_core::words::NEWER_VTIUM.into()),
+        FONTS_DEJAVU,
+        "fonts",
+    ),
+    (
+        "fonts-protocol-older",
+        Start::NoPreview(|| vtium_config_core::words::OLDER_VTIUM.into()),
         FONTS_DEJAVU,
         "fonts",
     ),
@@ -504,12 +526,7 @@ const SCREENS: [Script; 57] = [
         FONTS_DEJAVU,
         "fonts",
     ),
-    (
-        "fonts-silent",
-        Start::NoPreview(|| vtium_config_core::words::HELPER_TOO_SLOW.into()),
-        FONTS_DEJAVU,
-        "fonts",
-    ),
+    ("fonts-silent", Start::Timeout, FONTS_DEJAVU, "fonts"),
     // The old capture name now identifies the writing system view.
     ("fonts-filter", Start::Map, "Enter", "fonts"),
     (
@@ -869,6 +886,16 @@ fn each_screen_at_its_sizes() {
     for (name, (cols, rows), (_, start, keys, node)) in baselines() {
         let mut bench = Bench::start(start, cols, rows);
         bench.keys(keys);
+        if let Start::Timeout = start {
+            let (font, height) = bench.selected_summary();
+            bench.event(Event::Helped(
+                vtium_config_tui::live::helper::Helped::Summarized {
+                    font,
+                    height,
+                    summary: Err(vtium_config_core::words::HELPER_TOO_SLOW.into()),
+                },
+            ));
+        }
         if let Start::NoPreview(reason) = start {
             assert!(bench.summary.is_some(), "{name}");
             bench.event(Event::Helped(
@@ -1085,6 +1112,9 @@ fn look_of(encoded: &str) -> String {
 #[path = "common/home.rs"]
 mod home;
 
+#[path = "common/font_helper.rs"]
+mod font_helper;
+
 mod offline {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
@@ -1099,13 +1129,18 @@ mod offline {
         back.take().pop().expect("the preview answered")
     }
 
-    fn check(name: &str, reply: &str, message: &str) {
+    fn check(name: &str, reply: &str, message: &str, retry: bool) {
         let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         std::fs::create_dir_all(&dir).unwrap();
         let program = dir.join("stand-in");
         let starts = dir.join("stand-in.starts");
         std::fs::write(&starts, "").unwrap();
         let script = format!("#!/bin/sh\necho \"$1\" >> \"$0.starts\"\n{reply}\n");
+        // After the first timeout, let the pinned helper draw the
+        // next request. Reset the log before running the command.
+        if retry {
+            std::fs::copy(font_helper::program(), dir.join("stand-in.real")).unwrap();
+        }
         std::fs::write(&program, script).unwrap();
         std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700)).unwrap();
         let mut bench = Bench::start(Start::Map, 100, 30);
@@ -1119,20 +1154,48 @@ mod offline {
             kept: Default::default(),
         };
         bench.keys(FONTS_DEJAVU);
-        let (font, height) = bench.summary.take().expect("a summary was requested");
+        let (font, height) = bench.selected_summary();
         bench.event(Event::Helped(summary(&tools, font, height)));
         let first = bench.screen();
-        assert_eq!(first.matches(message).count(), 1, "{first}");
-        assert!(first.contains("No preview"), "{first}");
-        bench.keys("5 1");
-        assert!(bench.summary.is_none());
-        let again = bench.screen();
-        assert!(
-            again.contains("No preview") && !again.contains(message),
-            "{again}"
-        );
-        assert_eq!(std::fs::read_to_string(&starts).unwrap(), "--protocol\n");
-
+        if retry {
+            let line = &bench.app.shared().pictures.line.as_ref().unwrap().line;
+            assert!(line.contains(message), "{line}");
+            bench.keys("5 1");
+            let (font, height) = bench.summary.take().expect("a new preview retries");
+            let next = summary(&tools, font, height);
+            assert!(
+                matches!(&next, Helped::Summarized { summary: Ok(_), .. }),
+                "{next:?}"
+            );
+            bench.event(Event::Helped(next));
+            assert!(
+                !bench
+                    .app
+                    .shared()
+                    .pictures
+                    .line
+                    .as_ref()
+                    .unwrap()
+                    .line
+                    .contains(message)
+            );
+            assert_eq!(
+                std::fs::read_to_string(&starts).unwrap(),
+                "--protocol\n--protocol\n"
+            );
+        } else {
+            assert_eq!(first.matches(message).count(), 1, "{first}");
+            assert!(first.contains("No preview"), "{first}");
+            bench.keys("5 1");
+            assert!(bench.summary.is_none());
+            let again = bench.screen();
+            assert!(
+                again.contains("No preview") && !again.contains(message),
+                "{again}"
+            );
+            assert_eq!(std::fs::read_to_string(&starts).unwrap(), "--protocol\n");
+        }
+        std::fs::write(&starts, "").unwrap();
         let before = bench.app.shared().document().text().to_owned();
         bench.keys("5 Enter Down*5 Enter Backspace 3 Enter");
         let changed = bench.app.shared().document().text().to_owned();
@@ -1165,14 +1228,14 @@ mod offline {
         let out = String::from_utf8(output.stdout).unwrap();
         assert_eq!(output.status.code(), Some(1), "{out} {:?}", output.stderr);
         assert_eq!(out.matches(message).count(), 1, "{out}");
-        assert!(
-            out.starts_with("failed\t") && !out.contains("character cell"),
-            "{out}"
-        );
-        assert_eq!(
-            std::fs::read_to_string(starts).unwrap(),
+        assert!(out.starts_with("failed\t"), "{out}");
+        assert_eq!(out.contains("character cell"), retry, "{out}");
+        let expected = if retry {
             "--protocol\n--protocol\n"
-        );
+        } else {
+            "--protocol\n"
+        };
+        assert_eq!(std::fs::read_to_string(starts).unwrap(), expected);
     }
 
     #[test]
@@ -1180,7 +1243,8 @@ mod offline {
         check(
             "another",
             r"printf '\027\000\000\000\011\000\000\000\377\377\377\377\001\000\000\000v'",
-            vtium_config_core::words::HELPER_PROTOCOL,
+            vtium_config_core::words::NEWER_VTIUM,
+            false,
         );
     }
 
@@ -1190,6 +1254,7 @@ mod offline {
             "older",
             r"printf '\003\000\000\000\003\000\000\000old'",
             &vtium_config_core::words::older_helper("old"),
+            false,
         );
     }
 
@@ -1197,8 +1262,10 @@ mod offline {
     fn silent_helper() {
         check(
             "silent",
-            "while read -r line; do :; done",
+            r#"if [ "$(wc -l < "$0.starts")" -gt 1 ]; then exec "$0.real" "$@"; fi
+while read -r line; do :; done"#,
             vtium_config_core::words::HELPER_TOO_SLOW,
+            true,
         );
     }
 }

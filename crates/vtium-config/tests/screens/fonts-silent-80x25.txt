@@ -12,14 +12,14 @@
        Regular  DejaVuSa… ● active                │ sizes    any
    ▸ Sans serif           1 file · 0 active       │ state    ● active
    ▸ Symbols and glyphs   1 file · 0 active       │ trust    trusted
-┌ Terminal  [s] Specialty ──────────────────────┐ │ set by   batch.conf lists
-│                                               │ │          this resource.
+ ▾ Not installed          named by a font set     │ set by   batch.conf lists
+┌ Terminal  [s] Specialty ──────────────────────┐ │          this resource.
 │                                               │ │ used by  no look
 │                                               │ │
-│                                               │ │ No preview.
-│                                               │ │
-│                                               │ │
+│                                               │ │ This terminal shows no
+│                                               │ │ pictures. vtium cannot use
+│                                               │ │ this size: the font helper
+│                                               │ │ did not respond in time
 └───────────────────────────────────────────────┘ │
- the font helper did not respond in time
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit
