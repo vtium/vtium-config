@@ -1165,7 +1165,7 @@ fn the_generator_refuses_a_command_tree_that_does_not_hold() {
 fn every_node_and_option_has_words_of_its_own() {
     let mut failures = Vec::new();
     for n in contract::commands().iter().filter(|n| n.parent != "-") {
-        let parent = n.up();
+        let parent = contract::command(n.parent);
         for (part, own, of_parent) in [
             ("summary", n.summary, parent.map(|p| p.summary)),
             ("detail", n.detail, parent.map(|p| p.detail)),
@@ -1245,7 +1245,7 @@ fn the_command_tree_holds() -> Result<(), String> {
             n.id
         );
         for c in n.children() {
-            assert_eq!(c.up(), Some(n), "{}", c.id);
+            assert_eq!(contract::command(c.parent), Some(n), "{}", c.id);
         }
     }
     let walked = |line: &str| {

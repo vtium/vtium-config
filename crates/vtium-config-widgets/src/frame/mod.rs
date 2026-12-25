@@ -36,8 +36,8 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 
 use crate::color::Style;
-use crate::paint::{Run, clear, paint};
 use crate::roles::Role;
+use vtium_widgets::paint::{Run, clear, paint};
 
 /// A message at the foot of the viewer, such as what the last action did.
 #[derive(Clone, Debug, PartialEq, Eq)]

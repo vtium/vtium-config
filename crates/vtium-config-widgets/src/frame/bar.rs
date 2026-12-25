@@ -23,8 +23,8 @@ use ratatui_core::layout::Rect;
 
 use crate::contract::Row;
 use crate::menu::{Entry, Item};
-use crate::paint::{Run, width};
 use crate::roles::Role;
+use vtium_widgets::paint::{Run, width};
 
 /// Where a button sits on the bar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

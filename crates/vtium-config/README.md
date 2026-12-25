@@ -32,7 +32,7 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `vtium-config-tui` | The TUI's shell, in crates/vtium-config-tui: the App, the navigation module, the update loop, the frame around the open tab, the menus, Save and the live console. [Its README](../vtium-config-tui/README.md) lists its files and bounds. |
 | `vtium-config-tab-*` | The six tabs, Fonts, Effects, Looks, Flow, Settings and Help, each in a crate of its own. [The TUI](#the-tui) links each crate's README. |
 | `vtium-config-macro` | The macro format, in crates/vtium-config-macro: a macro's text read into steps and written back. [Its README](../vtium-config-macro/README.md) gives the grammar and its bounds. |
-| `vtium-config-widgets` | The TUI's toolkit, in crates/vtium-config-widgets. It holds the `Tab` trait between the shell and its tabs, the compiled interface tree and key table, the frame, the menus, the search row and the list boxes. It also holds the sixteen colors, the Backend that turns ratatui's cells into bytes, and the decoder of keys, mouse reports and replies. [Its README](../vtium-config-widgets/README.md) lists its files. |
+| [vtium-config-widgets](../vtium-config-widgets/README.md) | The `Tab` trait, the compiled interface tree and key table, the frame and the screen colors. It uses [vtium-widgets](../vtium-widgets/README.md) for drawing, terminal input, menus, lists and search. |
 | `src/display.rs` | The connected displays as sysfs shows them: each display's connector, its card's udev `ID_PATH`, the modes it offers, and the size that its EDID states. A display runs at the mode that vtium.conf's `mode` lines set for it, else at its preferred mode, the first one sysfs lists. The TUI and `preview` take the density and the grid from these. vtium-platform's reader reads the EDID, and the console's own `Density::of` works out the density. So the tool's density and the console's density are one. |
 | `src/kitty.rs` | Kitty graphics' direct transmission of raw pixels: the bytes that show and delete a size's image. |
 | `src/preview.rs` | `preview FONT...`: each font's specimen. The specimen is an image where the terminal answers kitty's graphics query, and a line of text otherwise (ADR-1201 D9). |
@@ -61,7 +61,7 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 These commands run every test of vtium-config and the crates it is made of:
 
 ```sh
-cargo test -p vtium-config -p vtium-config-core -p vtium-config-widgets -p vtium-config-macro -p vtium-font-helper
+cargo test -p vtium-config -p vtium-config-core -p vtium-config-widgets -p vtium-widgets -p vtium-config-macro -p vtium-font-helper
 cargo test -p vtium-config-tui -p vtium-config-tab-fonts -p vtium-config-tab-effects -p vtium-config-tab-looks
 cargo test -p vtium-config-tab-flow -p vtium-config-tab-settings -p vtium-config-tab-help
 ```
@@ -147,7 +147,7 @@ For plain text, run `NO_COLOR=1 vtium-config --help about` or pipe the output. E
 
 `src/start.rs` builds the six tabs in the top row's order: Fonts, Effects, Looks, Flow, Settings and Help. It opens the current draft as the document, and reads the devices present and the resources found on this machine. It hands all of them to vtium-config-tui's shell, which runs the TUI until the person quits (ADR-1206 D9, ADR-1513 D4).
 
-The TUI is designed for a terminal of 100×30, and every screen still works at 80×25, its smallest size (ADR-1206 D10). [The shell's README](../vtium-config-tui/README.md) says what it draws on a smaller terminal. The TUI draws in the terminal's sixteen colors. With a non-empty `NO_COLOR`, or a `TERM` that is unset or `dumb`, it draws no color at all (`color::enabled` in vtium-config-widgets). Bold, underline and reverse video then tell each state apart.
+The TUI is designed for a terminal of 100×30, and every screen still works at 80×25, its smallest size (ADR-1206 D10). [The shell's README](../vtium-config-tui/README.md) says what it draws on a smaller terminal. The TUI draws in the terminal's sixteen colors. With a non-empty `NO_COLOR`, or a `TERM` that is unset or `dumb`, it draws no color at all (`color::enabled` in vtium-widgets). Bold, underline and reverse video then tell each state apart.
 
 `src/helper/` is the machine that the shell's loop reads and acts on. It reads the connected displays at start, and again on the Actions menu's Read devices again. It adds the font helper's steps: a font's cell, a picture of the console, the detailed specimen and a summary. It also asks for the sources each font set lacks and the descriptions of the font files found. The font helper is its own program, `vtium-font-helper`, under its own sandbox, so the TUI's process parses no font ([The helper](#the-helper)). Each step runs on a thread of its own, so the TUI goes on reading keys while a picture is drawn.
 
