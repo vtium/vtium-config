@@ -9,8 +9,30 @@ pub fn helper(program: &Path, revisions: &[u8]) {
     );
     for (i, rev) in revisions.iter().enumerate() {
         let start = i + 1;
+        if *rev == 0 {
+            script.push_str(&format!("{start}) exec sleep 30;;\n"));
+            continue;
+        }
         script.push_str(&format!("{start}) cat \"$0.{start}\";;\n"));
-        let mut bytes = vec![23, 0, 0, 0, 9, 0, 0, 0, 1, 0, 0, 0, *rev, 0, 0, 0, b'v'];
+        let mut bytes = vec![
+            23,
+            0,
+            0,
+            0,
+            9,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            *rev,
+            0,
+            0,
+            0,
+            b'a' + u8::try_from(i).unwrap(),
+        ];
         let word = match rev {
             1 => b"OLD",
             2 => b"NEW",

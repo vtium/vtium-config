@@ -267,6 +267,16 @@ impl Pictures {
         self.summary = None;
     }
 
+    /// A scan and a preview can learn of the same mismatch in either order.
+    pub fn announcement(&mut self) -> Option<String> {
+        let why = self.unavailable.as_ref()?;
+        if std::mem::replace(&mut self.announced, true) {
+            None
+        } else {
+            Some(why.clone())
+        }
+    }
+
     /// The key for the actual console size while the Fonts tab shows its sample.
     pub fn marks(&self) -> Option<&'static str> {
         let detailed = self
@@ -316,15 +326,8 @@ impl Pictures {
         if shared.console.live == crate::ui::Live::Asking || shared.installs.running {
             return Answer::default();
         }
-        if let Some(why) = &self.unavailable
-            && preview.needs_helper()
-        {
-            let say = if !self.announced {
-                self.announced = true;
-                Some(why.clone())
-            } else {
-                None
-            };
+        if self.unavailable.is_some() && preview.needs_helper() {
+            let say = self.announcement();
             return Answer {
                 say,
                 ..self.drop_picture()

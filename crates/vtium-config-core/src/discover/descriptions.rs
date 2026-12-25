@@ -27,6 +27,7 @@ pub struct Attempt {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Update {
     Reset(Attempt),
+    Greeting(Attempt, Result<client::Pair, PreviewError>),
     Rows(Attempt, Vec<(PathBuf, Described)>),
 }
 
@@ -46,7 +47,37 @@ pub struct Scan {
 
 enum Stop {
     Changed,
-    Failed(String),
+    Failed(PreviewError),
+}
+
+/// One extra start for a transient failure, shared by both attempts
+/// and every group of files. Only a matching child ever receives paths.
+struct Children<'a> {
+    helper: &'a Helper,
+    account: Option<(u32, u32)>,
+    retried: bool,
+}
+
+impl Children<'_> {
+    fn start(&mut self, required: Option<client::Pair>) -> Result<client::Client, Stop> {
+        loop {
+            let start = self
+                .helper
+                .descriptions(self.account, required)
+                .map_err(Stop::Failed)?;
+            match start {
+                Start::Changed { .. } => return Err(Stop::Changed),
+                Start::Unavailable(Failure::Deadline | Failure::Ended | Failure::Io(_))
+                    if !self.retried =>
+                {
+                    self.retried = true
+                }
+                start => {
+                    return self.helper.started(start).map_err(Stop::Failed);
+                }
+            }
+        }
+    }
 }
 
 impl Scan {
@@ -82,6 +113,7 @@ impl Scan {
             listing,
             &mut |update| match update {
                 Update::Reset(_) => rows.clear(),
+                Update::Greeting(_, _) => {}
                 Update::Rows(_, batch) => rows.extend(batch),
             },
         );
@@ -105,32 +137,54 @@ impl Scan {
         listing: bool,
         send: &mut dyn FnMut(Update),
     ) -> Result<(), String> {
+        if self.paths.is_empty() {
+            return Ok(());
+        }
+        let mut children = Children {
+            helper,
+            account,
+            retried: false,
+        };
         let mut attempt = self.attempt;
         loop {
-            match self.pass(helper, account, file.clone(), attempt, send) {
+            match self.pass(&mut children, file.clone(), attempt, send) {
                 Ok(()) => return Ok(()),
                 Err(Stop::Changed) if listing && !attempt.restarted => {
                     attempt.restarted = true;
                     send(Update::Reset(attempt));
                 }
                 Err(Stop::Changed) => return Err(words::HELPER_CHANGED.to_owned()),
-                Err(Stop::Failed(why)) => return Err(why),
+                Err(Stop::Failed(why)) => return Err(why.reason()),
             }
         }
     }
 
     fn pass(
         &self,
-        helper: &Helper,
-        account: Option<(u32, u32)>,
+        children: &mut Children<'_>,
         file: Option<PathBuf>,
         attempt: Attempt,
         send: &mut dyn FnMut(Update),
     ) -> Result<(), Stop> {
-        let mut cache = file
-            .filter(|_| !attempt.restarted)
-            .map(Cache::open)
-            .unwrap_or_default();
+        let first = match children.start(None) {
+            Ok(client) => client,
+            Err(Stop::Failed(error)) => {
+                let why = error.clone().reason();
+                send(Update::Greeting(attempt, Err(error.clone())));
+                let rows = self
+                    .paths
+                    .iter()
+                    .cloned()
+                    .map(|p| (p, Described::Unknown(why.clone())))
+                    .collect();
+                send(Update::Rows(attempt, rows));
+                return Err(Stop::Failed(error));
+            }
+            Err(Stop::Changed) => return Err(Stop::Changed),
+        };
+        let pair = first.pair();
+        send(Update::Greeting(attempt, Ok(pair)));
+        let mut cache = Cache::open(file, pair, !attempt.restarted);
         let sorted = cache.sort(&self.paths);
         let mut rest = sorted.unknown.into_iter();
         let mut batch = sorted.known;
@@ -139,23 +193,28 @@ impl Scan {
         }
         let mut sent = now();
         let mut unsaved = 0;
-        let mut required = None;
+        let mut first = Some(first);
         while rest.len() > 0 {
-            let start = helper.descriptions(account, required);
-            let changed = matches!(start, Ok(Start::Changed { .. }));
-            let mut client = match start.and_then(|s| helper.started(s)) {
+            let next = match first.take() {
+                Some(client) => Ok(client),
+                None => children.start(Some(pair)),
+            };
+            let mut client = match next {
                 Ok(client) => client,
+                Err(Stop::Changed) if !attempt.restarted => return Err(Stop::Changed),
                 Err(error) => {
-                    if changed && !attempt.restarted {
-                        return Err(Stop::Changed);
-                    }
-                    let why = error.reason();
+                    let why = match error {
+                        Stop::Changed => words::HELPER_CHANGED.to_owned(),
+                        Stop::Failed(error) => {
+                            send(Update::Greeting(attempt, Err(error.clone())));
+                            error.reason()
+                        }
+                    };
                     batch.extend(rest.map(|(path, _)| (path, Described::Unknown(why.clone()))));
                     send(Update::Rows(attempt, batch));
-                    return Err(Stop::Failed(why));
+                    return Err(Stop::Failed(why.into()));
                 }
             };
-            required = Some(client.pair());
             for _ in 0..DESCRIBED_PER_HELPER {
                 let Some((path, stamp)) = rest.next() else {
                     break;
@@ -170,9 +229,11 @@ impl Scan {
                     }
                     Err(why) => Described::Unknown(PreviewError::from(why).reason()),
                 };
-                cache.put(&path, stamp, &described);
+                if !matches!(described, Described::Unknown(_)) {
+                    cache.put(&path, stamp, &described);
+                    unsaved += 1;
+                }
                 batch.push((path, described));
-                unsaved += 1;
                 if rest.len() > 0 && unsaved == 512 {
                     let _ = cache.save();
                     unsaved = 0;

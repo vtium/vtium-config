@@ -30,6 +30,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 mod descriptions;
 pub use descriptions::{Attempt, Scan, Update};
+pub use vtium_font_helper::client::Pair;
 
 use vtium_settings::cullet::Rule;
 use vtium_settings::mounts::Mounts;

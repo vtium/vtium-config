@@ -372,3 +372,47 @@ fn fonts_files_prints_only_the_settled_attempt_in_order() {
         );
     }
 }
+
+#[test]
+fn fonts_files_checks_the_helper_even_when_every_font_is_cached() {
+    let root = fixture("files-cache");
+    let program = root.join("bin/helper");
+    scan::helper(&program, &[1, 1, 2, 2, 2]);
+    // The second start gives the same pair with a different release.
+    // It ends after the greeting, so only the cache can supply the row.
+    for n in [2, 4] {
+        let file = program.with_extension(n.to_string());
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(file)
+            .unwrap()
+            .set_len(17)
+            .unwrap();
+    }
+    let args = ["--helper", program.to_str().unwrap(), "fonts", "--files"];
+    for (i, word) in ["OLD", "OLD", "NEW", "NEW"].into_iter().enumerate() {
+        let ran = run(&root, &args);
+        assert_eq!(ran.status, Some(0), "{}", ran.err);
+        assert_eq!(ran.out.lines().count(), 1);
+        assert!(ran.out.contains(word), "{}", ran.out);
+        assert_eq!(
+            std::fs::read_to_string(program.with_extension("count")).unwrap(),
+            format!("{}\n", i + 1)
+        );
+    }
+    // A new path sorts ahead of the hit, which the worker sees first.
+    std::fs::write(root.join("machine/usr/share/fonts/000.ttf"), []).unwrap();
+    let ran = run(&root, &args);
+    let rows: Vec<_> = ran.out.lines().collect();
+    assert_eq!(rows.len(), 2, "{}", ran.said());
+    assert!(
+        rows[0].contains("000.ttf") && rows[1].contains(MACHINE_FONT),
+        "{}",
+        ran.out
+    );
+    assert!(rows.iter().all(|r| r.contains("NEW")));
+    assert_eq!(
+        std::fs::read_to_string(program.with_extension("count")).unwrap(),
+        "5\n"
+    );
+}

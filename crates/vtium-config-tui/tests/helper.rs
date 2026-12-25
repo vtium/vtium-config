@@ -426,6 +426,16 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
             _ => None,
         })
         .expect("the fonts found are described");
+    let greeting = |attempt, revision| {
+        Event::Helped(Helped::Described(Update::Greeting(
+            attempt,
+            Ok(vtium_config_core::discover::Pair {
+                protocol: 1,
+                revision,
+            }),
+        )))
+    };
+    app.event(greeting(asked.attempt, 1));
     let answers = asked
         .paths
         .iter()
@@ -469,6 +479,18 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
         text(&app).contains(&format!("first font: {family}")),
         "{shown}"
     );
+    app.event(greeting(asked.attempt, 2));
+    assert_eq!(
+        app.shared().found.fonts.waiting().count(),
+        0,
+        "a late greeting"
+    );
+    app.event(greeting(next.attempt, 2));
+    assert_eq!(
+        app.shared().found.fonts.waiting().count(),
+        asked.paths.len()
+    );
+    assert!(text(&app).contains("first font: not described"));
 }
 
 #[test]
@@ -788,4 +810,31 @@ fn an_answer_of_the_font_helper_wakes_the_terminal_and_is_no_key() {
     pty.type_keys(b"q");
     assert!(tty.pending(Duration::from_millis(500)).expect("a pause"));
     assert_eq!(tty.wait().expect("a wait"), [Wake::Bytes(b"q".to_vec())]);
+}
+
+#[test]
+fn a_scan_and_a_preview_announce_a_mismatch_only_once() {
+    let (mut app, _, _) = app(Machine::Map, (100, 30), true);
+    let why = vtium_config_core::words::NEWER_VTIUM;
+    let fail = |attempt| {
+        Event::Helped(Helped::Described(Update::Greeting(
+            attempt,
+            Err(vtium_config_core::specimen::PreviewError::Unavailable(
+                why.to_owned(),
+            )),
+        )))
+    };
+    app.event(fail(app.description_attempt()));
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(why)
+    );
+    press(&mut app, plain(Code::F(1)));
+    press(&mut app, plain(Code::Escape));
+    app.event(Event::Helped(Helped::Unavailable(why.to_owned())));
+    app.event(fail(app.description_attempt()));
+    assert_ne!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(why)
+    );
 }

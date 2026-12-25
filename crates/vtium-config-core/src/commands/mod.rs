@@ -1232,7 +1232,7 @@ pub fn new(
 /// - ADR-1205 D3: the folders, and a user's font listed as not usable.
 /// - ADR-1205 D4: each font's trust mark and its state in the batch.
 fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    use crate::discover::{Folders, describe, row, scan};
+    use crate::discover::{Folders, Scan, row, scan};
     let text = match conf(paths) {
         Ok((_, text)) => text,
         Err(why) => return failed(err, &why),
@@ -1261,7 +1261,13 @@ fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         &|p: &Path| resources.state(p),
     );
     let files: Vec<PathBuf> = found.iter().map(|f| f.path.clone()).collect();
-    for (file, answer) in found.iter().zip(describe(&paths.helper, &files)) {
+    let (answers, _) = Scan::new(files).collect(
+        &paths.helper,
+        None,
+        crate::found::cache::system_file(),
+        true,
+    );
+    for (file, answer) in found.iter().zip(answers) {
         let _ = writeln!(out, "{}", row(file, &answer));
     }
     0

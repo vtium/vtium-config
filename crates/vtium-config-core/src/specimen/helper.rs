@@ -37,7 +37,7 @@ impl Helper {
 
 /// Only a mismatched greeting or the helper's own refusal rules out
 /// the session. A timeout or a broken connection can clear on the next try.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PreviewError {
     Unavailable(String),
     Other(String),

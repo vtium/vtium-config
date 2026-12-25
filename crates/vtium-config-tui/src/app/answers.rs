@@ -79,8 +79,30 @@ impl App {
                 match update {
                     Update::Reset(next) if self.describing.accepts_reset(next) => {
                         self.describing = next;
+                        self.described_by = None;
                         self.shared.found.fonts.withdraw();
                     }
+                    Update::Greeting(attempt, result) if self.describing == attempt => match result
+                    {
+                        Ok(pair) => {
+                            if self
+                                .described_by
+                                .replace(pair)
+                                .is_some_and(|old| old != pair)
+                            {
+                                self.shared.found.fonts.withdraw();
+                            }
+                        }
+                        Err(vtium_config_core::specimen::PreviewError::Other(why)) => {
+                            self.shared.say(why)
+                        }
+                        Err(vtium_config_core::specimen::PreviewError::Unavailable(why)) => {
+                            self.shared.pictures.unavailable(why);
+                            if let Some(why) = self.shared.pictures.announcement() {
+                                self.shared.say(why);
+                            }
+                        }
+                    },
                     Update::Rows(attempt, rows) if self.describing == attempt => {
                         self.shared.found.fonts.describe(rows);
                     }

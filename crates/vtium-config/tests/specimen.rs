@@ -818,6 +818,7 @@ fn described(
                     out.extend(some)
                 }
                 Helped::Described(vtium_config_core::discover::Update::Reset(_)) => out.clear(),
+                Helped::Described(vtium_config_core::discover::Update::Greeting(_, _)) => {}
                 other => panic!("descriptions: {other:?}"),
             }
         }
@@ -826,9 +827,8 @@ fn described(
 }
 
 /// The describing step keeps what the font helper said of each font file,
-/// so the next start describes an unchanged file without the font helper,
-/// and asks it again about a file that changed. The second and third runs
-/// have a font helper that cannot start, so only the cache can answer.
+/// but even a complete cache requires a valid greeting. A helper that
+/// only greets can serve a hit. It cannot describe a changed file.
 ///
 /// References:
 /// - ADR-1205 D3: the font helper describes the font files while the TUI goes on reading keys.
@@ -861,13 +861,33 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
         helper: Helper::at("/nonexistent/vtium-config"),
         ..first.clone()
     };
-    assert_eq!(described(&no_helper, vec![font.clone()]), fresh);
+    let saved = std::fs::read(first.fonts_cache.as_ref().unwrap()).unwrap();
+    assert!(matches!(
+        described(&no_helper, vec![font.clone()])[0].1,
+        Described::Unknown(_)
+    ));
+    assert_eq!(
+        std::fs::read(first.fonts_cache.as_ref().unwrap()).unwrap(),
+        saved
+    );
+    let mut greeting = first.clone();
+    greeting.helper = Helper::at(dir.join("greeting"));
+    scan::helper(&greeting.helper.program, &[1, 1]);
+    for i in [1, 2] {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(dir.join(format!("greeting.{i}")))
+            .unwrap()
+            .set_len(17)
+            .unwrap();
+    }
+    assert_eq!(described(&greeting, vec![font.clone()]), fresh);
     std::fs::File::options()
         .append(true)
         .open(&font)
         .and_then(|mut f| std::io::Write::write_all(&mut f, b"\n"))
         .expect("the font changes");
-    let changed = described(&no_helper, vec![font.clone()]);
+    let changed = described(&greeting, vec![font.clone()]);
     assert!(
         matches!(changed.as_slice(), [(_, Described::Unknown(_))]),
         "a changed font goes to the font helper: {changed:?}"
@@ -1040,4 +1060,130 @@ fn the_fonts_card_uses_the_faces_own_coverage() {
     let (picture, summary) = result.expect("a sample of Carian");
     assert_eq!(summary.covered, 0);
     assert!(picture.rgba.as_chunks::<4>().0.contains(&[255; 4]));
+}
+
+#[path = "common/scan.rs"]
+mod scan;
+
+/// The describing thread on a private machine. Each start of the
+/// stand-in gives the revision at that position.
+fn scanning(name: &str, revisions: &[u8]) -> (Tools, PathBuf) {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut t = tools(dir.clone(), dir.clone(), 0);
+    t.helper = Helper::at(dir.join("helper"));
+    t.fonts_cache = Some(dir.join("fonts"));
+    scan::helper(&t.helper.program, revisions);
+    (t, dir)
+}
+
+#[test]
+fn scan_checks_a_full_cache_and_retries_one_silent_start() {
+    use vtium_config::discover::Described;
+    let (t, dir) = scanning("scan-full", &[1, 0, 1, 2, 0, 0, 2]);
+    let file = dir.join("one.ttf");
+    std::fs::write(&file, []).unwrap();
+    // Both successful cache hits have only a greeting available.
+    for i in [3, 7] {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(dir.join(format!("helper.{i}")))
+            .unwrap()
+            .set_len(17)
+            .unwrap();
+    }
+    let answers = || described(&t, vec![file.clone()]);
+    let starts = || std::fs::read_to_string(dir.join("helper.count")).unwrap();
+    let old = answers();
+    assert_eq!(old[0].1, Described::NotAFont("OLD".into()));
+    assert_eq!(starts(), "1\n");
+    assert_eq!(answers(), old);
+    assert_eq!(starts(), "3\n");
+    let new = answers();
+    assert_eq!(new[0].1, Described::NotAFont("NEW".into()));
+    let saved = std::fs::read(dir.join("fonts")).unwrap();
+    assert_eq!(&saved[..20], b"vtfonts\n\x02\0\0\0\x01\0\0\0\x02\0\0\0");
+    assert!(
+        matches!(&answers()[0].1,Described::Unknown(why) if why==vtium_config_core::words::HELPER_TOO_SLOW)
+    );
+    assert_eq!(starts(), "6\n");
+    assert_eq!(std::fs::read(dir.join("fonts")).unwrap(), saved);
+    assert_eq!(answers(), new);
+    assert_eq!(starts(), "7\n");
+}
+
+#[test]
+fn scan_keeps_the_first_512_of_600_answers_for_the_next_start() {
+    use vtium_config::discover::Described;
+    let (t, dir) = scanning("scan-interrupted", &[1, 1, 1]);
+    let paths: Vec<_> = (0..1000)
+        .map(|i| {
+            let p = dir.join(format!("{i}.ttf"));
+            std::fs::write(&p, []).unwrap();
+            p
+        })
+        .collect();
+    // Child three closes its output after 88 more answers. No replacement starts.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(dir.join("helper.3"))
+        .unwrap()
+        .set_len(17 + 88 * 11)
+        .unwrap();
+    let rows = described(&t, paths.clone());
+    assert!(
+        rows[..600]
+            .iter()
+            .all(|(_, d)| matches!(d, Described::NotAFont(_)))
+    );
+    assert!(
+        rows[600..]
+            .iter()
+            .all(|(_, d)| matches!(d, Described::Unknown(_)))
+    );
+    let saved = std::fs::read(dir.join("fonts")).unwrap();
+    assert_eq!(
+        &saved[..24],
+        b"vtfonts\n\x02\0\0\0\x01\0\0\0\x01\0\0\0\0\x02\0\0"
+    );
+    let mut again = t.clone();
+    again.helper = Helper::at(dir.join("again"));
+    scan::helper(&again.helper.program, &[1, 1]);
+    let rows = described(&again, paths);
+    assert_eq!(rows.len(), 1000);
+    assert!(
+        rows.iter()
+            .all(|(_, d)| matches!(d, Described::NotAFont(_)))
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.join("again.count")).unwrap(),
+        "2\n"
+    );
+}
+
+#[test]
+fn scan_never_merges_unasked_files_from_another_pair() {
+    use vtium_config::discover::Described;
+    let (t, dir) = scanning("scan-pairs", &[1, 2, 2]);
+    let a = dir.join("a.ttf");
+    let b = dir.join("b.ttf");
+    std::fs::write(&a, []).unwrap();
+    std::fs::write(&b, []).unwrap();
+    let old = described(&t, vec![a.clone()]);
+    assert_eq!(old[0].1, Described::NotAFont("OLD".into()));
+    let next = described(&t, vec![b.clone()]);
+    assert_eq!(next[0].1, Described::NotAFont("NEW".into()));
+    let rows = described(&t, vec![a.clone(), b.clone()]);
+    assert_eq!(
+        rows,
+        [
+            (b, Described::NotAFont("NEW".into())),
+            (a, Described::NotAFont("NEW".into()))
+        ]
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.join("helper.count")).unwrap(),
+        "3\n"
+    );
 }
