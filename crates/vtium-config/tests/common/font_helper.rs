@@ -1,8 +1,7 @@
 //! The font helper the tests start: the program that
 //! `VTIUM_TEST_FONT_HELPER` names, or `vtium-font-helper` beside
-//! vtium-config's binary, where a package installs both. cargo builds it
-//! there when the run builds the package vtium-font-helper too, as a run of
-//! the workspace does.
+//! vtium-config's binary, where a package installs both. `make programs`
+//! builds it there from the vtium that this workspace pins.
 
 use std::path::{Path, PathBuf};
 
@@ -24,7 +23,7 @@ pub fn program() -> PathBuf {
     let helper = Path::new(env!("CARGO_BIN_EXE_vtium-config")).with_file_name(FONT_HELPER);
     assert!(
         helper.is_file(),
-        "{} is not built: run the tests with -p vtium-font-helper too, or over the workspace, or name a font helper in {TEST_FONT_HELPER}",
+        "{} is not built: run make programs, or name a font helper in {TEST_FONT_HELPER}",
         helper.display()
     );
     helper

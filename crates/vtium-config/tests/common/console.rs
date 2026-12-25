@@ -1,5 +1,6 @@
 //! The console binary, which `apply` checks configuration files with: the
-//! one that `VTIUM_TEST_CONSOLE` names, or the one this workspace builds.
+//! one that `VTIUM_TEST_CONSOLE` names, or one built from the vtium that
+//! this workspace pins.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -42,11 +43,10 @@ pub fn own_target() -> PathBuf {
         .join("vtium-config-console")
 }
 
-/// The console of this workspace, built from the current sources with
-/// cargo into [`own_target`]. cargo rebuilds whatever changed since the
-/// last build, so the tests never run a console built from older sources,
-/// such as a `target/debug/vtium` left from an earlier build
-/// (vtium/vtium#357). Cargo's lock on the directory makes test binaries
+/// The console of the pinned vtium, built with cargo into [`own_target`].
+/// cargo rebuilds it when the pin moves, so the tests never run a console
+/// of an older vtium, such as a `target/debug/vtium` left from an earlier
+/// build (vtium/vtium#357). Cargo's lock on the directory makes test binaries
 /// that run at once build it one after another.
 fn built() -> PathBuf {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

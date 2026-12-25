@@ -141,7 +141,7 @@ fn example(fonts: &Path) -> String {
 }
 
 /// The console the tests check with is the one cargo builds from the
-/// current sources, never a binary an earlier build left in the profile
+/// pinned vtium, never a binary an earlier build left in the profile
 /// directory (vtium/vtium#357). Cargo is the judge: asked to build the
 /// console again into the tests' own directory, it reports the binary at
 /// the path the tests run, and fresh, so there is nothing newer to build.
