@@ -115,11 +115,6 @@ impl CommandNode {
         self.see.iter().filter_map(|id| command(id))
     }
 
-    /// The node's parent, or none for the root.
-    pub fn up(&self) -> Option<&'static CommandNode> {
-        command(self.parent)
-    }
-
     /// The words a person types for the node after `vtium-config`, as
     /// `library take look`; empty for the root.
     pub fn path(&self) -> String {

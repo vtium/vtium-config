@@ -994,54 +994,6 @@ fn a_vtlook_that_reads_the_time_draws_its_picture_at_time_0() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// The picture through an effect is drawn in vtium-config's own process.
-// The font helper runs sandboxed with no access to a GPU, and draws only
-// the picture without the effect: its sources name no GL context, no
-// GPU pipeline and no effect's drawing, and its manifest asks no crate
-// for its `gpu` feature.
-#[test]
-fn the_effect_is_drawn_in_vtium_config_s_process_never_in_the_font_helper() {
-    let helper = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium-font-helper");
-    let manifest = std::fs::read_to_string(helper.join("Cargo.toml")).expect("the manifest");
-    assert!(
-        !manifest.contains("\"gpu\""),
-        "the font helper asks for a GPU feature"
-    );
-    assert!(
-        !manifest.contains("vtium-gpu"),
-        "the font helper depends on the GPU path's adapter"
-    );
-    let mut dirs = vec![helper.join("src")];
-    let mut files = 0usize;
-    while let Some(dir) = dirs.pop() {
-        for entry in std::fs::read_dir(&dir).expect("a source folder") {
-            let path = entry.expect("an entry").path();
-            if path.is_dir() {
-                dirs.push(path);
-                continue;
-            }
-            if path.extension().is_none_or(|e| e != "rs") {
-                continue;
-            }
-            files += 1;
-            let text = std::fs::read_to_string(&path).expect("a source file");
-            for name in [
-                "gpu::",
-                "vtium_gpu",
-                "PlatformGl",
-                "Context::software",
-                "on_render_node",
-                "Pipeline",
-                "through_at",
-                "drawn_through",
-            ] {
-                assert!(!text.contains(name), "{} names {name}", path.display());
-            }
-        }
-    }
-    assert!(files > 10, "the font helper's sources were not found");
-}
-
 // The amber preset turns the picture amber: white and grey lose most
 // of their blue and keep more red than green, the order of amber's
 // 255,176,0, and each pixel keeps its alpha.

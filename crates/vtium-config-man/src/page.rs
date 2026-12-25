@@ -9,9 +9,8 @@
 
 use vtium_config_core::help::{self, card};
 use vtium_config_core::options::VALUE_OPTIONS;
-
-use crate::Stamp;
-use crate::roff::{Writer, synopsis};
+use vtium_man::Stamp;
+use vtium_man::roff::{Writer, synopsis};
 
 const TEMPLATE: &str = include_str!("../templates/vtium-config.1.in");
 

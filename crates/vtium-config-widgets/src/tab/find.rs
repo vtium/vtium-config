@@ -6,7 +6,7 @@ use super::FindItem;
 use crate::search::{Search, Searchable};
 
 /// One page of matches, with room left for the entry itself.
-pub const FIND_ROWS: usize = crate::frame::SEARCH_ROWS_MAX as usize - 1;
+const FIND_ROWS: usize = crate::frame::SEARCH_ROWS_MAX as usize - 1;
 
 /// Open the search across all tabs.
 pub fn find(items: &[FindItem]) -> Search {

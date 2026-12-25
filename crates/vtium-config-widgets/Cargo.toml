@@ -1,6 +1,6 @@
 [package]
 name = "vtium-config-widgets"
-description = "Draws vtium-config's TUI in a terminal's text cells: its Backend, its rows of styled text, its sixteen colors, its shared list and its decoder of keys and replies"
+description = "The tabs, frame, colors and key table of vtium-config"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,24 +12,8 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-# The layout, buffer of cells, styles and Backend trait that the Backend
-# implements. Only its `std` feature, and no backend crate: this crate's
-# own Backend turns ratatui's cells into the bytes vtium-config's loop
-# writes. The version vtium-config builds.
 ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
-# The console's width rule, by which the Backend and the text helpers
-# measure each character, and the terminal the Backend's tests draw into;
-# the crate the console already links.
-vtium-term.workspace = true
-# The superscript and subscript a style carries, as the console's
-# character attributes name them.
-vtium-font.workspace = true
-# The one filter of controls and format characters, which `vtium status`
-# shows the state file's names through too; vtium-config links it already.
-vtium-settings.workspace = true
-# The reading of the terminal's replies, which the decoders call, and the
-# environment's rules for color, which `color::enabled` follows.
-vtium-config-terminal = { path = "../vtium-config-terminal" }
+vtium-widgets.workspace = true
 
 [dev-dependencies]
 # the reader of the snapshots' unapproved list

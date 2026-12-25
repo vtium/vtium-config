@@ -13,8 +13,8 @@ use ratatui_core::terminal::{Frame, Terminal};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::Key;
 use vtium_config_widgets::roles::Role;
-use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, Fixes, Haystack, Previews, Searchable, Tab, TabSearch};
+use vtium_config_widgets::search::{Haystack, Search};
+use vtium_config_widgets::tab::{Choices, Fixes, Previews, Searchable, Tab, TabSearch};
 
 /// The shared state a test tab reads.
 struct Shared {

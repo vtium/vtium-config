@@ -3,7 +3,7 @@
 //! and the action that choosing it hands update. [`file`](mod@file) builds the File
 //! menu and [`actions`] the Actions menu. The navigation module moves
 //! through these lists, and the view draws them through
-//! vtium-config-widgets' menus.
+//! vtium-widgets' menus.
 //!
 //! An item whose action the shell does not handle yet is greyed out with
 //! the reason "not built yet", so nothing on a menu pretends to act. The
@@ -107,7 +107,7 @@ pub struct Context<'a> {
     pub shared: &'a Shared,
 }
 
-/// The lines as vtium-config-widgets' menus draw them.
+/// The lines as vtium-widgets' menus draw them.
 pub fn entries(lines: &[Line]) -> Vec<Entry> {
     lines
         .iter()

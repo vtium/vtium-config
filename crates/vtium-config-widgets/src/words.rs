@@ -1,7 +1,5 @@
 //! The words the configuration screens supply to the search widgets.
 
-pub use crate::paint::words::{more_above, more_below};
-
 /// The prompt for a search across all tabs.
 pub const FIND: &str = "Find";
 
