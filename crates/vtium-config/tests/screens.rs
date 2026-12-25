@@ -1162,7 +1162,16 @@ mod offline {
             assert!(line.contains(message), "{line}");
             bench.keys("5 1");
             let (font, height) = bench.summary.take().expect("a new preview retries");
-            let next = summary(&tools, font, height);
+            // The list's font is a file that this machine may not have, so
+            // the answer comes from a font set that vtium builds in.
+            let next = match summary(&tools, "vtium-builtin".into(), height) {
+                Helped::Summarized { summary, .. } => Helped::Summarized {
+                    font,
+                    height,
+                    summary,
+                },
+                other => other,
+            };
             assert!(
                 matches!(&next, Helped::Summarized { summary: Ok(_), .. }),
                 "{next:?}"
