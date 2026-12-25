@@ -91,6 +91,30 @@ fn the_masks_leave_two_runs_alike() {
     assert_eq!(mask(plain, "/data/1/x"), plain);
 }
 
+/// A path in the machine's folder that the screen cuts short in a room of
+/// one width, as Save's whole file does. How much of the case's own
+/// folders shows before the cut depends on the length of the machine's
+/// folder, so masked, the row is the same for a folder of any length.
+#[test]
+fn a_path_cut_below_the_folder_reads_alike_whatever_the_folder_s_length() {
+    let row = |folder: &str| {
+        let path = format!("{folder}/machine/usr/local/share/fonts/wide.bdf");
+        let shown: String = path.chars().take(50).collect();
+        mask(&format!("│  +{shown}… │ ● active"), folder)
+    };
+    let want = format!("│  +{TEMPORARY}…{} │ ● active", " ".repeat(32));
+    // cut in the case's folders, at the end of the machine's, and in it
+    for len in [20, 35, 49, 50, 51, 80] {
+        assert_eq!(row(&format!("/{}", "x".repeat(len - 1))), want, "{len}");
+    }
+    // a path that shows whole keeps what follows the folder, also in a row
+    // that cuts something else short
+    assert_eq!(
+        mask("/tmp/x/etc is a lo… ", "/tmp/x"),
+        format!("{TEMPORARY}/etc is a lo… ")
+    );
+}
+
 #[test]
 fn a_moved_screen_fails_with_the_rows_that_moved() {
     let s = store("moved");
