@@ -9,7 +9,7 @@ use vtium_settings::batch::{Places, Upgrade};
 /// lines of batch.conf, where vtium's own command names its version. The
 /// files come from the installed vtium, whose version this program does not
 /// know, and vtium-config's own version is another number.
-const INSTALLED: &str = "on this machine";
+const INSTALLED: &str = "on this machine"; // not on screen: a comment in batch.conf
 
 /// Use the same machine paths as the other batch commands.
 pub fn command(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
