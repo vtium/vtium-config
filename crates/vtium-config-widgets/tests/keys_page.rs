@@ -124,7 +124,7 @@ fn page(c: &Contract) -> Result<String, String> {
         "<!-- Generated from ADR-1403's interface tree and key table by the test the_keys_page_matches_the_tables in crates/vtium-config-widgets/tests/keys_page.rs. VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test keys_page rewrites it. -->\n\n\
          # vtium-config's screens and keys\n\n\
          Run `vtium config tui` to open the editor. Press [F1] for help with the selected item. \
-         See [Configure vtium](../configure.md#the-tui) for a walkthrough.\n\n\
+         See [Configure vtium](https://github.com/vtium/vtium/blob/main/docs/configure.md#the-tui) for a walkthrough.\n\n\
          The diagram shows which screens you can open from each tab. \
          Dashed boxes indicate planned screens.\n\n\
          ```mermaid\nflowchart LR\n",

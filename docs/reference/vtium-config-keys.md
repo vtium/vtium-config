@@ -2,7 +2,7 @@
 
 # vtium-config's screens and keys
 
-Run `vtium config tui` to open the editor. Press [F1] for help with the selected item. See [Configure vtium](../configure.md#the-tui) for a walkthrough.
+Run `vtium config tui` to open the editor. Press [F1] for help with the selected item. See [Configure vtium](https://github.com/vtium/vtium/blob/main/docs/configure.md#the-tui) for a walkthrough.
 
 The diagram shows which screens you can open from each tab. Dashed boxes indicate planned screens.
 
