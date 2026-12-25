@@ -1,0 +1,9 @@
+pattern	kind	command	why
+docs/heads/**	test	cargo test -q -p vtium-config --test screens	vtium-config draws its screens over kiosk-admin.conf and stations.conf.
+docs/scenarios/**	test	cargo build -q -p vtium-font-helper && cargo test -q -p vtium-config --test doc_scenarios --test screens --test scenarios && cargo test -q -p vtium-config-macro --test tree	vtium-config plays each macro of the how-to guide against its TUI, and installs my-look.conf in its screens and scenario tests; the macro crate parses every macro and tape in the tree.
+docs/design-notes/vtium-config/**	later	-	vtium-tui-review draws the screens of the book's chapters again and compares them with the chapters. vtium-tui-review builds the vtium crate, which a change to pages alone never builds. alpha.16 (#540) moves the check out of its reach; until then the next change to the code runs it.
+docs/architecture/platform/ADR-1403-*	test	cargo test -q -p vtium-config-tab-help --test topics	The Help tab's topics read ADR-1403's tables.
+docs/architecture/platform/ADR-1403-*	test	cargo build -q -p vtium-font-helper && cargo test -q -p vtium-config --test plain_words --test scenarios	vtium-config's scenario walk and its check of plain words read ADR-1403's tables.
+docs/architecture/font/ADR-1201-*	test	cargo test -q -p vtium-config --test plain_words	vtium-config's check of plain words reads ADR-1201's views table.
+docs	named	crates/vtium-config-macro/tests/tree.rs	The test walks crates/, tools/ and docs/ for macro files; the only ones under docs/ are the tapes of docs/scenarios/, whose row runs this test.
+docs/*.md	named	tools/use-cases/tests/	The tests' fixtures name pages that the tests write themselves.
