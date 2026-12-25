@@ -50,8 +50,8 @@ mod previews;
 
 pub use crate::list_box::Choices;
 pub use crate::menu::MenuItem;
-pub use crate::search::{Haystack, Searchable};
-pub use find::{FIND_ROWS, find};
+pub use crate::search::Searchable;
+pub use find::find;
 pub use fixes::{FIX_ROWS, Fixes};
 pub use previews::Previews;
 

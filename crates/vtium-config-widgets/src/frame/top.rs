@@ -34,8 +34,8 @@
 use ratatui_core::layout::Rect;
 
 use super::words;
-use crate::paint::{Run, lettered, width};
 use crate::roles::Role;
+use vtium_widgets::paint::{Run, lettered, width};
 
 /// One of the top row's two menus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

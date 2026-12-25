@@ -21,7 +21,7 @@
 //!   command line styles its cards through.
 
 use crate::color::{Color, Style};
-use crate::paint;
+use vtium_widgets::paint;
 
 /// A named role of an element the TUI colors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
