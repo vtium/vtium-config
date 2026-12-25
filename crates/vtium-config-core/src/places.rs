@@ -24,11 +24,33 @@ pub const FONT_HELPER: &str = "vtium-font-helper"; // not on screen: a file name
 /// lists and the checks of `apply`: `vtium-font-helper` beside this
 /// binary, where a package installs both and cargo builds both. Where the
 /// kernel cannot say where this binary is, the program the console is
-/// built to start ([`vtium_settings::keys::HELPER_PROGRAM`]).
+/// built to start ([`vtium_settings::keys::HELPER_PROGRAM`]). A test build
+/// starts the one that `VTIUM_TEST_FONT_HELPER` names, where it is set.
 pub fn font_helper() -> PathBuf {
-    this_program()
+    let helper = this_program()
         .and_then(|exe| exe.parent().map(|dir| dir.join(FONT_HELPER)))
-        .unwrap_or_else(|| PathBuf::from(vtium_settings::keys::HELPER_PROGRAM))
+        .unwrap_or_else(|| PathBuf::from(vtium_settings::keys::HELPER_PROGRAM));
+    #[cfg(any(test, feature = "test-hooks"))]
+    let helper = given(TEST_FONT_HELPER).unwrap_or(helper);
+    helper
+}
+
+/// The variable that names the font helper a test build starts, by its
+/// absolute path, so that vtium-config's tests run with a font helper
+/// built elsewhere.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+#[cfg(any(test, feature = "test-hooks"))]
+pub const TEST_FONT_HELPER: &str = "VTIUM_TEST_FONT_HELPER"; // not on screen: a variable only test builds read
+
+/// The program that a test run names in the variable `variable`, `None`
+/// where it is not set or is empty.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn given(variable: &str) -> Option<PathBuf> {
+    std::env::var_os(variable)
+        .filter(|program| !program.is_empty())
+        .map(PathBuf::from)
 }
 
 /// What the kernel names a running binary that was deleted, after its
