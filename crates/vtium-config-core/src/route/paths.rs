@@ -505,7 +505,7 @@ pub fn is_default(doc: &Doc) -> bool {
     static SHIPPED: OnceLock<Doc> = OnceLock::new();
     let shipped = SHIPPED.get_or_init(|| {
         read(&crate::flowmodel::build(
-            crate::drafts::EXAMPLE,
+            vtium_settings::EXAMPLE,
             &crate::flowmodel::Present::default(),
             None,
         ))
@@ -804,7 +804,7 @@ mod tests {
 
     #[test]
     fn the_shipped_example_is_the_built_in_default() {
-        let flow = build(crate::drafts::EXAMPLE, &Present::default(), None);
+        let flow = build(vtium_settings::EXAMPLE, &Present::default(), None);
         assert!(is_default(&read(&flow)));
     }
 

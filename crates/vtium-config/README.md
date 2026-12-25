@@ -57,7 +57,6 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `tests/preview.rs` | `preview` run as the binary: a line of text to a pipe, its size from `--size` or vtium.conf, and a font that this machine lacks. Under `kitty-check`, it also checks an image for each font, on a pty whose console is vtium-term built with `images`. |
 | `tests/outline.rs` | Outline rasterising on a TrueType font with COLR color glyphs, written by the TrueType test font writer in `tools/testfont/src/ttf.rs`. |
 | `tests/shaping.rs` | Clusters shaped on a TrueType font with `ccmp`, joining forms and a precomposed letter written in the test, and Kannada's below-base ra on one of the Noto subsets in vtium-font-helper's `tests/harfbuzz/fonts/`. |
-| `gen-shaping/` | The generator of vtium-font-helper's `src/shaping/data.rs`, and of vtium-font's syllable and letter tables, from the Unicode Character Database. It is a workspace of its own, run by hand. |
 
 These commands run every test of vtium-config and the crates it is made of:
 
@@ -66,6 +65,26 @@ cargo test -p vtium-config -p vtium-config-core -p vtium-config-widgets -p vtium
 cargo test -p vtium-config-tui -p vtium-config-tab-fonts -p vtium-config-tab-effects -p vtium-config-tab-looks
 cargo test -p vtium-config-tab-flow -p vtium-config-tab-settings -p vtium-config-tab-help
 ```
+
+### The console and the font helper the tests run
+
+Some of vtium-config's tests run the real console, `vtium`, and the real font helper, `vtium-font-helper`. Two environment variables name the programs to run, each by its absolute path. A name that is no program fails the tests that need it.
+
+| Variable | Program | When the variable is not set |
+|---|---|---|
+| `VTIUM_TEST_CONSOLE` | the console | The tests build the console from this workspace, in a target folder of their own. |
+| `VTIUM_TEST_FONT_HELPER` | the font helper | The tests take the one beside vtium-config's binary, which a run of the workspace, or one with `-p vtium-font-helper`, builds there. |
+
+For example, these commands build both programs in another folder and run the tests against them:
+
+```sh
+cargo build -p vtium -p vtium-font-helper --target-dir /tmp/vtium-build
+VTIUM_TEST_CONSOLE=/tmp/vtium-build/debug/vtium \
+  VTIUM_TEST_FONT_HELPER=/tmp/vtium-build/debug/vtium-font-helper \
+  cargo test -p vtium-config
+```
+
+`tests/common/console.rs` and `tests/common/font_helper.rs` hold the two rules, and each test that runs one of the programs takes it from there. The test build of vtium-config reads `VTIUM_TEST_FONT_HELPER` too, so the binary that a test runs starts the same font helper. The packaged binary does not read it.
 
 ## Commands
 

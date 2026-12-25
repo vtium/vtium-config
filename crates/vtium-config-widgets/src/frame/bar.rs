@@ -21,9 +21,9 @@
 
 use ratatui_core::layout::Rect;
 
-use super::{Run, width};
 use crate::contract::Row;
 use crate::menu::{Entry, Item};
+use crate::paint::{Run, width};
 use crate::roles::Role;
 
 /// Where a button sits on the bar.
@@ -228,13 +228,18 @@ pub(crate) fn layout(row: Rect, bar: &Bar) -> BarLayout {
     let mut runs = Vec::new();
     let mut shown = Vec::new();
     let mut put = |x: u16, b: &Button| -> Rect {
-        runs.push(Run::new(x, row.y, format!("[{}]", b.key), &[Role::BarKey]));
+        runs.push(Run::new(
+            x,
+            row.y,
+            format!("[{}]", b.key),
+            Role::BarKey.look(),
+        ));
         let kx = x.saturating_add(width(&b.key)).saturating_add(2);
         runs.push(Run::new(
             kx,
             row.y,
             format!(" {} ", b.label),
-            &[Role::BarButton],
+            Role::BarButton.look(),
         ));
         Rect::new(x, row.y, b.width(), 1)
     };

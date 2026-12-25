@@ -21,9 +21,9 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 
 use super::{Entry, Item, MenuPlaces, Open, Opens, Pick, Pull};
-use crate::frame::{Run, clear, cover, cut, lettered, paint, width};
-use crate::roles::Role;
-use crate::words;
+use crate::paint;
+use crate::paint::words;
+use crate::paint::{Run, clear, cover, cut, lettered, paint, width};
 
 /// An open menu as it is drawn, and its places.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -216,7 +216,7 @@ impl Builder {
                 x,
                 y,
                 format!("{l}{}{r}", "─".repeat(usize::from(inner))),
-                &[Role::Menu],
+                paint::MENU,
             )
         };
         self.runs.push(rule(top, "┌", "┐"));
@@ -257,12 +257,12 @@ impl Builder {
 
     /// The borders of a line of the box at `x`.
     fn sides(&mut self, x: u16, y: u16, inner: u16) {
-        self.runs.push(Run::new(x, y, "│", &[Role::Menu]));
+        self.runs.push(Run::new(x, y, "│", paint::MENU));
         self.runs.push(Run::new(
             x.saturating_add(inner).saturating_add(1),
             y,
             "│",
-            &[Role::Menu],
+            paint::MENU,
         ));
     }
 
@@ -270,28 +270,28 @@ impl Builder {
     fn more(&mut self, x: u16, y: u16, inner: u16, text: String) {
         self.sides(x, y, inner);
         let ix = x.saturating_add(1);
-        self.runs.push(Run::new(
-            ix,
-            y,
-            " ".repeat(usize::from(inner)),
-            &[Role::Menu],
-        ));
+        self.runs
+            .push(Run::new(ix, y, " ".repeat(usize::from(inner)), paint::MENU));
         self.runs.push(Run::new(
             ix.saturating_add(1),
             y,
             cut(&text, inner.saturating_sub(2)),
-            &[Role::Menu, Role::Dim],
+            paint::overlay(paint::MENU, paint::DIM),
         ));
     }
 
     /// An item's line inside its box, `inner` cells from `x`.
     fn line(&mut self, x: u16, y: u16, inner: u16, cols: Columns, item: &Item, lit: bool) {
         let greyed = item.greyed.is_some();
-        let first = if lit { Role::MenuHighlight } else { Role::Menu };
-        let base: &[Role] = if greyed {
-            &[first, Role::MenuGreyed]
+        let first = if lit {
+            paint::MENU_HIGHLIGHT
         } else {
-            &[first]
+            paint::MENU
+        };
+        let base = if greyed {
+            paint::overlay(first, paint::MENU_GREYED)
+        } else {
+            first
         };
         self.runs
             .push(Run::new(x, y, " ".repeat(usize::from(inner)), base));
@@ -319,9 +319,7 @@ impl Builder {
     }
 }
 
-/// The open menu `open` in `area`, the rows it may cover, which
-/// [`crate::frame::Places::menu_area`] gives as the rows from the rule
-/// under the top row to the rule over the action bar.
+/// Lay out the open menu within the rows the caller lets it cover.
 pub fn layout(area: Rect, open: &Open<'_>) -> MenuLayout {
     let mut b = Builder {
         area,

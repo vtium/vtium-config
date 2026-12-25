@@ -1891,7 +1891,7 @@ fn a_draft_made_with_nothing_installed_is_the_header_alone() {
 #[test]
 fn a_full_installed_file_keeps_every_line_but_the_one_a_change_sets() {
     let f = fixture("full");
-    let example = vtium_config::drafts::EXAMPLE;
+    let example = vtium_settings::EXAMPLE;
     std::fs::write(f.path("etc/vtium.conf"), example).expect("vtium.conf");
     f.desk();
     assert_eq!(f.draft(), example);

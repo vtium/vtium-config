@@ -55,7 +55,7 @@ impl Find {
             tabs.extend(std::iter::repeat_n(tab, its.len()));
             items.extend(its);
         }
-        let search = Search::find(&items);
+        let search = vtium_config_widgets::tab::find(&items);
         Find {
             items,
             tabs,

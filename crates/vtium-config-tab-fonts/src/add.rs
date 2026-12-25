@@ -29,6 +29,7 @@ use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, 
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 use vtium_font_helper::describe::Face;
 
 use crate::facts::FactLine;
@@ -312,7 +313,7 @@ pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     match font_at(tab, shared, &known) {
         Ok(font) => {
             let sets = font_sets(shared);
-            let list = Box::new(ListBox::open(NODE, &Asked::on(&font, &Step::Set, &sets)));
+            let list = Box::new(open_list(NODE, &Asked::on(&font, &Step::Set, &sets)));
             tab.open = crate::Open::Adding(Box::new(Adding {
                 font,
                 step: Step::Set,
@@ -369,7 +370,7 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command>
     match outcome {
         Outcome::Kept(Pick::Set(set)) => {
             let step = Step::Role { set };
-            *adding.list = ListBox::open(NODE, &Asked::on(&adding.font, &step, &adding.sets));
+            *adding.list = open_list(NODE, &Asked::on(&adding.font, &step, &adding.sets));
             adding.step = step;
             Vec::new()
         }

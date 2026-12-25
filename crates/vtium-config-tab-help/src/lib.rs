@@ -52,7 +52,7 @@ use vtium_config_terminal::probe::Level;
 use vtium_config_widgets::input::{Button, Key as InputKey};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{FindItem, Reading, Searchable, Tab, TabSearch};
 
 use page::{Kept, Layout, Look, Page, View};
 use topics::{ABOUT, Entry, Item, Kind, TOPICS};
@@ -420,7 +420,7 @@ impl Tab<Shared, Action, Command> for HelpTab {
             .collect()
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 
@@ -473,9 +473,15 @@ fn fact(kind: Kind, entries: &[Entry]) -> String {
     }
 }
 
-impl Searchable for HelpTab {
+impl TabSearch for HelpTab {
     fn search_node(&self) -> &'static str {
         "help"
+    }
+}
+
+impl Searchable for HelpTab {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     fn count(&self) -> usize {

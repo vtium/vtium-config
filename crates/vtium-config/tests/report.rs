@@ -12,8 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, SystemTime};
 
-use vtium_config::report::{Machine, file_name, marker, report};
+use vtium_config::report::{Machine, file_name, report};
 use vtium_config_core::report::words as w;
+use vtium_settings::features::{MARKERS, marker};
 
 #[path = "common/console.rs"]
 mod console;
@@ -396,7 +397,7 @@ fn a_binary_s_features_are_read_from_its_marker_text() {
     let t = Tree::new("markers");
     // each marker as a comment of the script, joined here so that this
     // source never holds the joined line
-    let comments: String = vtium_config::report::MARKERS
+    let comments: String = MARKERS
         .iter()
         .map(|(_, cut)| format!("# {}%s\n", marker(cut)))
         .collect();
@@ -437,7 +438,7 @@ fn vtium_config_s_source_holds_no_marker() {
     assert!(files.len() > 10, "{} source files", files.len());
     for file in &files {
         let text = fs::read_to_string(file).expect("a source file");
-        for (feature, cut) in vtium_config::report::MARKERS {
+        for (feature, cut) in MARKERS {
             let line = marker(cut);
             assert!(
                 !text.contains(&line),
@@ -445,24 +446,6 @@ fn vtium_config_s_source_holds_no_marker() {
                 file.display()
             );
         }
-    }
-}
-
-/// The markers are lines the console's code carries only in a build with
-/// the feature; each test here holds a marker to the file it comes from,
-/// so a change to that line fails here first.
-#[test]
-fn each_marker_is_text_its_feature_s_code_carries() {
-    let image = include_str!("../../vtium-platform/src/image_helper/words.rs");
-    let logind = include_str!("../../vtium-platform/src/logind/words.rs");
-    for (feature, cut) in vtium_config::report::MARKERS {
-        let marker = marker(cut);
-        let source = match feature {
-            "images" => image,
-            "logind" => logind,
-            other => panic!("no source named for the marker of {other}"),
-        };
-        assert!(source.contains(&marker), "{feature}: {marker:?}");
     }
 }
 

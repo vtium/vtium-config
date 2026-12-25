@@ -22,6 +22,7 @@ use std::borrow::Cow;
 use vtium_config_core::flow::{Flow, Kind};
 use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 
 use super::words;
 use crate::parts::Stage;
@@ -49,7 +50,7 @@ impl Picker {
         Picker {
             key,
             label,
-            list: ListBox::open(NODE, &Picks(picks)),
+            list: open_list(NODE, &Picks(picks)),
             typing: None,
         }
     }

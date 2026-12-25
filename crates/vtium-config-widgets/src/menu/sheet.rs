@@ -15,8 +15,8 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 
-use crate::frame::{Run, cover, cut, paint, width};
-use crate::roles::Role;
+use crate::paint;
+use crate::paint::{Run, cover, cut, paint, width};
 
 /// The close mark at the right of a sheet's top border, with a space on
 /// each side, all three of which a click may land on.
@@ -81,18 +81,18 @@ pub fn layout(area: Rect, title: &str, closes: bool) -> SheetLayout {
         .saturating_sub(width(&title))
         .saturating_sub(width(end));
     let mut runs = vec![
-        Run::new(x, y, "┌", &[Role::Menu]),
+        Run::new(x, y, "┌", paint::MENU),
         Run::new(
             x.saturating_add(1),
             y,
             title.clone(),
-            &[Role::Menu, Role::Heading],
+            paint::overlay(paint::MENU, paint::HEADING),
         ),
         Run::new(
             x.saturating_add(1).saturating_add(width(&title)),
             y,
             "─".repeat(usize::from(fill)),
-            &[Role::Menu],
+            paint::MENU,
         ),
     ];
     let cx = x
@@ -100,23 +100,23 @@ pub fn layout(area: Rect, title: &str, closes: bool) -> SheetLayout {
         .saturating_add(width(&title))
         .saturating_add(fill);
     let close = (closes && w > 2).then(|| {
-        runs.push(Run::new(cx, y, end, &[Role::Menu]));
+        runs.push(Run::new(cx, y, end, paint::MENU));
         Rect::new(cx, y, width(end), 1)
     });
     runs.push(Run::new(
         x.saturating_add(w.saturating_sub(1)),
         y,
         "┐",
-        &[Role::Menu],
+        paint::MENU,
     ));
     let bottom = area.bottom().saturating_sub(1);
     for row in y.saturating_add(1)..bottom {
-        runs.push(Run::new(x, row, "│", &[Role::Menu]));
+        runs.push(Run::new(x, row, "│", paint::MENU));
         runs.push(Run::new(
             x.saturating_add(w.saturating_sub(1)),
             row,
             "│",
-            &[Role::Menu],
+            paint::MENU,
         ));
     }
     if bottom > y {
@@ -124,7 +124,7 @@ pub fn layout(area: Rect, title: &str, closes: bool) -> SheetLayout {
             x,
             bottom,
             format!("└{}┘", "─".repeat(usize::from(inner_w))),
-            &[Role::Menu],
+            paint::MENU,
         ));
     }
     SheetLayout {

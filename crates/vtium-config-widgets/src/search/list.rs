@@ -1,27 +1,17 @@
-//! The opt-in trait for the `?` search over a tab's list. A tab hands the
-//! search its items and the text of each field the search matches, and the
-//! one search component and its matcher do the rest, so no tab draws a
-//! search row or reads a pattern itself.
+//! A list supplies the names of its search fields and each item's text
+//! in that order. The matcher reads the text once when the row opens.
 //!
 //! References:
 //! - ADR-1206 D3, the search component: one component and one matcher,
-//!   which each list hands its items and the fields to match. The
-//!   navigation state holds the component, and the tab keeps the matches
-//!   that [`crate::tab::Tab::filtered`] hands it.
+//!   which each list hands its items and the fields to match.
 //! - ADR-1206 D9: `Searchable` and its methods with defaults.
 //! - ADR-1403 D11, "Search, on ?": each screen says what its items are
 //!   matched on, and the help names those fields.
 
 use std::borrow::Cow;
 
-use crate::contract;
-
 /// A list that the `?` search filters.
 pub trait Searchable {
-    /// The node of the interface tree the list is on, whose `search`
-    /// column names the fields the search matches.
-    fn search_node(&self) -> &'static str;
-
     /// How many items the list holds.
     fn count(&self) -> usize;
 
@@ -30,11 +20,8 @@ pub trait Searchable {
     /// the item has nothing in that field, or no such item exists.
     fn text(&self, item: usize, field: usize) -> Option<Cow<'_, str>>;
 
-    /// The names of the fields the search matches, such as `family` and
-    /// `file` for a font, from the node's `search` column.
-    fn fields(&self) -> &'static [&'static str] {
-        contract::search(self.search_node())
-    }
+    /// Field names in the order in which the list supplies their text.
+    fn fields(&self) -> &'static [&'static str];
 
     /// The item the list highlights now, by its index, where the search
     /// row opens with the highlight on it. `None` puts it on the first

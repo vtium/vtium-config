@@ -25,7 +25,7 @@
 //!   words that each have to match, and an item that matches when one of
 //!   its fields matches every word.
 
-use crate::tab::Haystack;
+use super::Haystack;
 
 /// Where a word must sit in a field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

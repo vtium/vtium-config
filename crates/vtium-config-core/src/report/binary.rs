@@ -6,6 +6,8 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
+use vtium_settings::features::{FEATURES, MARKERS, marker};
+
 use super::Machine;
 use super::read::{BINARY_MAX, Ran};
 use super::words;
@@ -16,42 +18,6 @@ const BINARIES: [(&str, bool); 2] = [
     ("/usr/bin/vtium", true),
     ("/usr/local/bin/vtium-dev", false),
 ];
-
-/// The features a vtium build adds on top of minspec, as
-/// crates/vtium/Cargo.toml names them (a test holds them equal).
-pub const FEATURES: [&str; 10] = [
-    "bidi",
-    "filters",
-    "gpu",
-    "images",
-    "libseat",
-    "logind",
-    "scroll-pan",
-    "session-processes",
-    "smooth-scroll",
-    "split",
-];
-
-/// For each feature that has one, a line of text that only a build with
-/// the feature carries, with a `|` cut into it: what vtium says when it
-/// cannot open its image helper, from code built only with `images`, and
-/// what it says when logind is not on the bus, from code built only with
-/// `logind`. [`marker`] takes the `|` out only when the report searches a
-/// binary, so neither this source nor vtium-config's binary holds the line
-/// itself, which must stay in the one place a build with the feature
-/// carries it (the development install's script and its tests rely on
-/// that for `images`). The tests hold each marker to the file it comes
-/// from, and check that vtium-config's binary does not carry it.
-pub const MARKERS: [(&str, &str); 2] = [
-    ("images", "cannot open the image| helper "), // not on screen: text the report searches a binary for
-    ("logind", "logind is not on| the bus ("), // not on screen: text the report searches a binary for
-];
-
-/// The marker `cut` with its `|` taken out, as a build with its feature
-/// carries it.
-pub fn marker(cut: &str) -> String {
-    cut.replace('|', "")
-}
 
 /// What `--version` says of a binary: its version line, the revision and
 /// the features where it lists them.
@@ -173,27 +139,6 @@ pub fn vtium(m: &Machine, _: &super::units::Units) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// [`FEATURES`] is crates/vtium's own list of features but `default`
-    /// and `test-hooks`, which only vtium's tests turn on, so a feature
-    /// added there fails here until the report knows it.
-    #[test]
-    fn the_features_are_vtium_s() {
-        let manifest = include_str!("../../../vtium/Cargo.toml");
-        let section = manifest
-            .split("\n[features]\n")
-            .nth(1)
-            .and_then(|s| s.split("\n[").next())
-            .unwrap_or_default();
-        let mut named: Vec<&str> = section
-            .lines()
-            .filter(|l| !l.starts_with('#'))
-            .filter_map(|l| l.split_once('=').map(|(k, _)| k.trim()))
-            .filter(|k| !k.is_empty() && !["default", "test-hooks"].contains(k))
-            .collect();
-        named.sort_unstable();
-        assert_eq!(named, FEATURES);
-    }
 
     #[test]
     fn version_reads_the_revision_and_the_features_where_listed() {

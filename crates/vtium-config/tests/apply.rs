@@ -130,10 +130,8 @@ impl Fixture {
 /// The shipped example, with the fixture's frits directory set so the
 /// check finds its frits.
 fn example(fonts: &Path) -> String {
-    let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
-    let text = std::fs::read_to_string(shipped).expect("the shipped example");
     vtium_settings::edit_conf(
-        &text,
+        vtium_settings::EXAMPLE,
         &[vtium_settings::Edit::Set(
             "font-frits",
             fonts.to_str().expect("a path"),
@@ -147,8 +145,14 @@ fn example(fonts: &Path) -> String {
 /// directory (vtium/vtium#357). Cargo is the judge: asked to build the
 /// console again into the tests' own directory, it reports the binary at
 /// the path the tests run, and fresh, so there is nothing newer to build.
+/// A run that names its console in `VTIUM_TEST_CONSOLE` builds none, so
+/// there is nothing to check.
 #[test]
 fn the_console_the_tests_run_is_built_from_the_current_sources() {
+    if vtium_config::places::given(console::TEST_CONSOLE).is_some() {
+        eprintln!("skipped: {} names the console", console::TEST_CONSOLE);
+        return;
+    }
     let run = vtium();
     let out = std::process::Command::new(env!("CARGO"))
         .args([

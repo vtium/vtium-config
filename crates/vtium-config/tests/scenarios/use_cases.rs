@@ -267,9 +267,6 @@ impl Machine {
             .join("use-cases")
             .join(name.replace('/', "--"));
         let _ = std::fs::remove_dir_all(&dir);
-        // vtium-config describes the case's fonts through the font helper
-        // beside it, which fails here when the run did not build it
-        font_helper::program();
         let m = Machine {
             etc: dir.join("machine/etc/vtium"),
             system: dir.join("machine"),
@@ -305,8 +302,7 @@ impl Machine {
         // tier 3's guest has them, so the Looks tab lists the theme
         let svg = m.system.join("usr/share/vtium/pointers.svg");
         std::fs::create_dir_all(svg.parent().expect("a folder")).expect("the package's folder");
-        std::fs::copy(repo().join("crates/vtium/install/pointers.svg"), &svg)
-            .expect("vtium's own pointer pictures");
+        std::fs::copy(vtium_settings::tree::POINTERS, &svg).expect("vtium's own pointer pictures");
         m
     }
 
@@ -324,7 +320,8 @@ impl Machine {
 
     /// The variables every program on this machine runs with: the
     /// person's home and its folders, the folders a test build reads in
-    /// place of the system's, and the console's terminal. No VT is named,
+    /// place of the system's, the font helper that vtium-config describes
+    /// the case's fonts through, and the console's terminal. No VT is named,
     /// so nothing reaches a real console. Away from the console, as over
     /// ssh, vtium gave the session neither its head nor its console.
     fn vars(&self) -> Vec<(&'static str, OsString)> {
@@ -341,6 +338,10 @@ impl Machine {
             (
                 vtium_config_core::places::SYSTEM_ROOT,
                 self.system.clone().into(),
+            ),
+            (
+                vtium_config_core::places::TEST_FONT_HELPER,
+                font_helper::program().into(),
             ),
             ("TMPDIR", self.dir.join("tmp").into()),
             ("XDG_RUNTIME_DIR", self.dir.join("xdg-run").into()),
@@ -1305,8 +1306,12 @@ fn serve(
             if !preview {
                 say("ok");
             }
+            // a trial that goes back runs the installed file again, and
+            // answers only then, as the console does, so a program that
+            // hears the answer finds the old configuration running
+            let back = || (files.reload)(files.installed);
             let start = now();
-            let (kept, ended) = loop {
+            let ended = loop {
                 let key = {
                     let t = lock.lock().expect("the trial");
                     let (mut t, _) = woken.wait_timeout(t, TICK).expect("the trial");
@@ -1316,29 +1321,25 @@ fn serve(
                     if preview && (key == "k" || key == "K") {
                         // the session that asked keeps the candidate
                         say("ok");
-                        break (
-                            true,
-                            format!("{key} kept the preview for the session that asked"),
-                        );
+                        break format!("{key} kept the preview for the session that asked");
                     }
                     if key == "k" || key == "K" {
                         say("kept");
                         let after = heard(conn, stop);
-                        break (
-                            true,
-                            format!("{key} kept the trial, and then came {after:?}"),
-                        );
+                        break format!("{key} kept the trial, and then came {after:?}");
                     }
+                    back();
                     say("error reverted");
-                    break (false, format!("{key} went back"));
+                    break format!("{key} went back");
                 }
                 if start.elapsed() > TRIAL_COUNT {
+                    back();
                     say(if preview {
                         "error reverted"
                     } else {
                         "error timed-out"
                     });
-                    break (false, "no key came, and the trial went back".to_owned());
+                    break "no key came, and the trial went back".to_owned();
                 }
                 match rustix::net::recv(
                     conn,
@@ -1346,29 +1347,22 @@ fn serve(
                     rustix::net::RecvFlags::DONTWAIT | rustix::net::RecvFlags::PEEK,
                 ) {
                     Ok((0, _)) => {
-                        break (
-                            false,
-                            "the connection closed, and the trial went back".to_owned(),
-                        );
+                        back();
+                        break "the connection closed, and the trial went back".to_owned();
                     }
                     Ok(_) => {
                         let other = heard(conn, stop);
+                        back();
                         say("error unknown-request");
-                        break (
-                            false,
-                            format!("{other:?} came during the trial, which went back"),
-                        );
+                        break format!("{other:?} came during the trial, which went back");
                     }
                     Err(_) if stop.load(std::sync::atomic::Ordering::Relaxed) => {
-                        break (false, "the case ended during the trial".to_owned());
+                        back();
+                        break "the case ended during the trial".to_owned();
                     }
                     Err(_) => {}
                 }
             };
-            // a trial that goes back runs the installed file again
-            if !kept {
-                (files.reload)(files.installed);
-            }
             let mut t = lock.lock().expect("the trial");
             t.shown = false;
             t.key = None;

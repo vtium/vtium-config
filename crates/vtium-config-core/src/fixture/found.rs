@@ -14,6 +14,7 @@
 use std::path::{Path, PathBuf};
 
 use vtium_settings::batch::Folder as ListFolder;
+use vtium_settings::tree::SHADERS;
 
 use crate::describe::{Description, Face, Format, Group, SCRIPTS, Strike};
 use crate::discover::{Described, Duplicate, Place};
@@ -274,7 +275,7 @@ fn tint(color: &str) -> Filter {
 /// preset, and sepia, which names the color map sepia.cube; the color maps
 /// sepia.cube, which the batch file activates, warm.cube, which nothing
 /// activates, loose.cube, which fails the trust rule, and mine.cube in the
-/// person's own folder; and the package's five shaders, which the batch
+/// person's own folder; and five of the package's shaders, which the batch
 /// file activates.
 pub fn padnoir_effects() -> Effects {
     let mut green = vtlook("green", From::Preset, vec![tint("51,255,102")], Ok(()), &[]);
@@ -381,32 +382,10 @@ pub fn animated(effects: &mut Effects) {
     ));
 }
 
-/// The package's five shaders, each with the text vtium ships, read as
+/// Five of the package's shaders, each with the text vtium ships, read as
 /// vtium reads its header, with the activation's origin `origin`.
 fn packaged_shaders(origin: &Origin) -> Vec<Shader> {
-    const TEXTS: [(&str, &str); 5] = [
-        (
-            "curvature",
-            include_str!("../../../vtium/install/shaders/curvature.vtshader"),
-        ),
-        (
-            "glow",
-            include_str!("../../../vtium/install/shaders/glow.vtshader"),
-        ),
-        (
-            "mask",
-            include_str!("../../../vtium/install/shaders/mask.vtshader"),
-        ),
-        (
-            "scanlines",
-            include_str!("../../../vtium/install/shaders/scanlines.vtshader"),
-        ),
-        (
-            "sharpen",
-            include_str!("../../../vtium/install/shaders/sharpen.vtshader"),
-        ),
-    ];
-    TEXTS
+    SHADERS
         .iter()
         .map(|(name, text)| {
             let file = format!("{PACKAGE_SHADERS}/{name}.vtshader");

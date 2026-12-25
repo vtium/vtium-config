@@ -100,7 +100,7 @@ pub fn roaming() -> Shared {
 /// "Flow: vtium's built-in default": the shipped example, with every
 /// display showing console and every input roaming.
 pub fn built_in() -> Shared {
-    super::machine("padnoir", vtium_config_core::drafts::EXAMPLE, laptop())
+    super::machine("padnoir", vtium_settings::EXAMPLE, laptop())
 }
 
 /// "Flow: two terminals sharing a display on separate VTs": console on VT

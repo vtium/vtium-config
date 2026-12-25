@@ -34,7 +34,22 @@ pub use draw::{MenuLayout, layout};
 
 use ratatui_core::layout::{Position, Rect};
 
-use crate::tab::MenuItem;
+/// A menu entry and the action to take when it is picked.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MenuItem<A> {
+    /// The item's name, such as `Install as a system font`.
+    pub label: String,
+    /// The item's letter inside the open menu, drawn bold and underlined.
+    pub letter: Option<char>,
+    /// The key that does the same outside the menu, in the bar's form,
+    /// which the menu's column of shortcuts writes bare.
+    pub shortcut: Option<&'static str>,
+    /// The action to take when the item is chosen.
+    pub action: A,
+    /// Why the item cannot act here, shown beside it greyed out. `None`
+    /// where it can act.
+    pub greyed: Option<String>,
+}
 
 /// An item of a menu.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

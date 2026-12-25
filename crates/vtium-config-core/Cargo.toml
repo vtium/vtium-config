@@ -82,8 +82,9 @@ imara-diff = { version = "=0.2.0", default-features = false }
 [features]
 # The fixtures that the TUI's crates test their screens with: the screen
 # map's machine and a large one, each a `Shared` over a desk kept in
-# memory. Tests and tools turn it on; vtium-config's binary does not.
-fixture = []
+# memory, with the shaders and the font sets of vtium's tree, which
+# vtium-settings names for tests. Tests and tools turn it on; vtium-config's binary does not.
+fixture = ["vtium-settings/test-hooks"]
 # The hooks that only tests read: how often this thread read each kind's
 # folders, the origins of a specimen's characters, the shared state's font
 # state of a file, and the console's font sets for a fresh install. Only

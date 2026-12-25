@@ -27,6 +27,7 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 
 use crate::list::put_spans;
 use crate::states::Known;
@@ -239,7 +240,7 @@ pub fn start(card: &mut Card, shared: &Shared) -> Vec<Command> {
     if choices.count() == 0 {
         return say(words::NO_LOOK_TO_USE);
     }
-    card.looks = Some(Box::new(ListBox::open(NODE_LOOKS, &choices)));
+    card.looks = Some(Box::new(open_list(NODE_LOOKS, &choices)));
     Vec::new()
 }
 

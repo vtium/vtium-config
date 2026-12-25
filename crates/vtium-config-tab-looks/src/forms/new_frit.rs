@@ -61,6 +61,7 @@ use vtium_config_widgets::list_box::{self, ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 use vtium_font_helper::describe::Face;
 
 use super::{click, pressed, say, verb, words};
@@ -895,7 +896,7 @@ fn enter(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         Some(field) => {
             let c = choices(shared, field, &form.frit);
             form.open = FormOpen::List {
-                list: Box::new(ListBox::open(NODE_LIST, &c)),
+                list: Box::new(open_list(NODE_LIST, &c)),
                 field,
                 show_all: false,
             };

@@ -13,6 +13,7 @@ use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::found::{self, Activation, Found, Origin, Places, Scans, pointers};
 use vtium_render::filter::Layer;
 use vtium_settings::batch::Folder as ListFolder;
+use vtium_settings::tree::SHADERS;
 
 /// A fresh, empty folder for one test's machine, by a path with no `..`
 /// and no link in it, as the trust rule asks of a resource.
@@ -86,12 +87,12 @@ fn machine(root: &Path) -> Places {
     put(&etc_shaders.join("vhs.glsl"), "");
     // the package's scanlines, and a shader of the administrator's own
     // that vtium declares no filter for, with the same header
-    let scanlines = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/shaders/scanlines.vtshader"),
-    )
-    .unwrap_or_else(|e| panic!("{e}"));
-    put(&pkg_shaders.join("scanlines.vtshader"), &scanlines);
-    put(&etc_shaders.join("ripple.vtshader"), &scanlines);
+    let scanlines = SHADERS
+        .iter()
+        .find(|(name, _)| *name == "scanlines")
+        .map_or("", |(_, text)| text);
+    put(&pkg_shaders.join("scanlines.vtshader"), scanlines);
+    put(&etc_shaders.join("ripple.vtshader"), scanlines);
 
     let (etc_palettes, pkg_palettes) =
         (root.join("etc/palettes"), root.join("share/vtium/palettes"));

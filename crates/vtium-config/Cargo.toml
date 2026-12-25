@@ -92,6 +92,8 @@ rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs"
 # tests/scenarios/ drives the TUI over, and the font state of a file and
 # the origins of a specimen's characters, which the tests read.
 vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
+# The files of vtium's tree that the tests read, such as the font sets.
+vtium-settings = { workspace = true, features = ["filters", "test-hooks"] }
 # The sentences of the script cards, which tests/specimen.rs asks the real
 # font helper to draw.
 vtium-script-samples.workspace = true
