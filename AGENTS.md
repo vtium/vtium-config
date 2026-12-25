@@ -14,6 +14,7 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 
 - Every crate of vtium is named once, in the root `Cargo.toml`, and all at one commit. A crate's own manifest says `vtium-term.workspace = true`. Two commits of vtium would give Rust two unrelated copies of each type, and `crates/vtium-config-core/tests/one_revision.rs` fails when that happens.
 - `make pin REVISION=<commit>` moves the commit. Commit `Cargo.toml` and `Cargo.lock` together.
+- The workflow `nightly.yml` runs the checks against vtium's newest commit once a day, and commits no pin. Its header says which branch of vtium it takes and how to read a failed night.
 - A test that needs a file of vtium takes it from `vtium_settings::tree` or `vtium_settings::EXAMPLE`, which hold the files of the pinned commit. Never copy one here, and never name one by a path outside this repository. When vtium offers no name for the file, add the name in vtium first.
 - A change that needs both repositories lands in vtium first. The pull request here then moves the pin.
 
