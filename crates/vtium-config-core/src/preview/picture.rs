@@ -254,9 +254,12 @@ pub struct Pictures {
 }
 
 impl Pictures {
-    /// No glyph request can be made until the next session.
+    /// No preview can ask the font helper again in this session.
     pub fn unavailable(&mut self, why: String) {
         self.unavailable = Some(why);
+        self.pointers = None;
+        self.pointer_shapes = None;
+        self.unpictured = None;
         self.drawing = false;
         self.asked = None;
         self.caption = None;
@@ -313,6 +316,20 @@ impl Pictures {
         if shared.console.live == crate::ui::Live::Asking || shared.installs.running {
             return Answer::default();
         }
+        if let Some(why) = &self.unavailable
+            && preview.needs_helper()
+        {
+            let say = if !self.announced {
+                self.announced = true;
+                Some(why.clone())
+            } else {
+                None
+            };
+            return Answer {
+                say,
+                ..self.drop_picture()
+            };
+        }
         if let Some(want) = preview.pointers() {
             return self.ask_pointers(preview, place, want);
         }
@@ -323,18 +340,6 @@ impl Pictures {
             self.asked = None;
             self.caption = None;
             return self.drop_picture();
-        }
-        if let Some(why) = &self.unavailable {
-            let say = if !self.announced && preview.wanted().is_some() {
-                self.announced = true;
-                Some(why.clone())
-            } else {
-                None
-            };
-            return Answer {
-                say,
-                ..self.drop_picture()
-            };
         }
         let console = &shared.console;
         let max = place.max(preview.facts.cell_px);

@@ -1247,7 +1247,7 @@ fn a_frame_of_an_unknown_kind_marks_every_frit_unknown() {
     let lines: Vec<&str> = ran.out.lines().collect();
     assert!(
         lines[0].starts_with("spare\treads\tunknown: ")
-            && lines[0].contains(vtium_config_core::specimen::pointers::words::UNEXPECTED),
+            && lines[0].contains(vtium_config_core::words::HELPER_UNEXPECTED),
         "{}",
         ran.out
     );

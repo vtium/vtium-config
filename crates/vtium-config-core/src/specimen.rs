@@ -42,7 +42,6 @@ pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, th
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
 use draw::{MARK, PAPER, outline};
-use helper::{failure_sent, text, with_helper};
 
 /// Where a character of a specimen is drawn from (ADR-1201 D4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

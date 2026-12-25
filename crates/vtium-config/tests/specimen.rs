@@ -709,6 +709,92 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     assert_eq!(p.rgba.get(mid..mid + 4), Some(&[0xff, 0, 0, 0xff][..]));
 }
 
+/// A pointer card needs an answer for the shape it asked for. A missing
+/// answer must never fill the card with the boxes for missing shapes.
+#[test]
+fn a_pointer_card_needs_an_answer_for_the_requested_shape() {
+    use std::os::unix::fs::PermissionsExt;
+    use vtium_config::serve::{
+        DESCRIPTION_REVISION, FRAME_DONE, FRAME_FAILED, FRAME_GREETING, FRAME_POINTER, PROTOCOL,
+        PointerPicture, write_frame,
+    };
+    use vtium_config::specimen::pointers::Got;
+    use vtium_config_core::words;
+    use vtium_term::PointerShape::{Default as Arrow, Text};
+
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("pointer-answers");
+    std::fs::create_dir_all(dir.join("cursors")).unwrap();
+    std::fs::write(dir.join("cursors/default"), b"arrow").unwrap();
+    let program = dir.join("stand-in");
+    std::fs::write(
+        &program,
+        r#"#!/bin/sh
+[ "$1" = --protocol ] || exit 1
+cat "$0.reply"
+while read -r line; do :; done
+"#,
+    )
+    .unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let mut tools = tools(dir.clone(), dir.clone(), 0);
+    tools.helper = Helper::at(program);
+    let ask = |reply: Vec<u8>| {
+        std::fs::write(dir.join("stand-in.reply"), reply).unwrap();
+        answer(|back| tools.pointers(dir.clone(), 24, (400, 200), back))
+    };
+    let greeting = |number: u32| {
+        let mut reply = Vec::new();
+        let mut payload = number.to_le_bytes().to_vec();
+        payload.extend_from_slice(&DESCRIPTION_REVISION.to_le_bytes());
+        payload.push(b'v');
+        write_frame(&mut reply, FRAME_GREETING, &payload).unwrap();
+        reply
+    };
+    let newer = ask(greeting(PROTOCOL + 1));
+    assert!(
+        matches!(&newer, Helped::Unavailable(why) if why == words::NEWER_VTIUM),
+        "{newer:?}"
+    );
+    let mut failed = Vec::new();
+    write_frame(&mut failed, FRAME_FAILED, b"old").unwrap();
+    assert!(matches!(ask(failed), Helped::Unavailable(why) if why == words::older_helper("old")));
+    assert!(
+        matches!(ask(Vec::new()), Helped::Pointers { result: Err(why), .. } if why == words::HELPER_TOO_SLOW)
+    );
+
+    let picture = |shape, width, pixels: usize| {
+        let mut reply = greeting(PROTOCOL);
+        let drawn = PointerPicture {
+            size: 16,
+            width,
+            height: 2,
+            hot: (0, 0),
+            rgba: vec![255; pixels * 4],
+        };
+        write_frame(&mut reply, FRAME_POINTER, &drawn.payload(shape)).unwrap();
+        write_frame(&mut reply, FRAME_DONE, &[]).unwrap();
+        reply
+    };
+    let good = ask(picture(Arrow, 2, 4));
+    assert!(
+        matches!(&good, Helped::Pointers { result: Ok(card), .. } if card.shapes.first() == Some(&(Arrow, Got::Drawn))),
+        "{good:?}"
+    );
+    let mut empty = greeting(PROTOCOL);
+    write_frame(&mut empty, FRAME_DONE, &[]).unwrap();
+    for reply in [
+        empty,
+        picture(Arrow, 2, 3),
+        picture(Text, 2, 4),
+        picture(Arrow, 0, 0),
+    ] {
+        assert!(matches!(
+            ask(reply),
+            Helped::Pointers { result: Err(_), .. }
+        ));
+    }
+}
+
 /// Every description the describing step sends, until it has sent one for
 /// each of `count` files. The wait is bounded only so that a test fails
 /// instead of hanging.

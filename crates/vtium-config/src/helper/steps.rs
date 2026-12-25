@@ -184,11 +184,11 @@ impl Tools {
         let back = back.clone();
         std::thread::spawn(move || {
             let result = crate::specimen::pointers::card(&helper, &theme, size, max);
-            back.send(Helped::Pointers {
+            back.send(preview(result, |result| Helped::Pointers {
                 theme,
                 size,
                 result,
-            });
+            }));
         });
     }
 

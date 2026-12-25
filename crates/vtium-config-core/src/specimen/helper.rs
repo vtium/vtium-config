@@ -1,5 +1,5 @@
-//! Start the font helper for a preview. Sources, pointers and file
-//! descriptions still use the pipes below.
+//! Start the font helper for a preview. Sources and file descriptions
+//! still use the pipes below.
 //!
 //! References:
 //! - ADR-1210 D2 to D4: agree on the protocol before asking for a preview.
@@ -237,7 +237,7 @@ impl From<Failure> for PreviewError {
 }
 
 impl Helper {
-    /// One child and one time budget for the cell and all its glyphs.
+    /// One child and one time budget for a font sample or a pointer card.
     pub(super) fn client(&self) -> Result<Client, PreviewError> {
         let program = crate::host::program(self.program.as_os_str()).map_err(|e| {
             PreviewError::Other(words::cannot_start_helper(self.program.display(), e))
