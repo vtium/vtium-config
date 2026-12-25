@@ -17,7 +17,7 @@ help: ## List the targets
 vtium-tool = cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p $(1) --
 
 .PHONY: check fmt clippy deny test test-default tui-review strings-check layout-check man man-check test-build-settings
-check: fmt clippy deny test strings-check layout-check man-check ## Run every check a pull request needs
+check: fmt clippy deny test strings-check layout-check man-check release-test ## Run every check a pull request needs
 
 fmt: ## Check the format
 	cargo fmt --all --check
@@ -138,6 +138,25 @@ install: ## Install the built vtium-config under PREFIX, within DESTDIR
 	ln -sfn vtium-config.fish $(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/vtcfg.fish
 	install -Dm644 $(MAN_DIR)/vtium-config.1 $(DESTDIR)$(PREFIX)/share/man/man1/vtium-config.1
 	ln -sfn vtium-config.1 $(DESTDIR)$(PREFIX)/share/man/man1/vtcfg.1
+
+# The files of a release, and what has to hold before one
+# (docs/releasing.md). A name that VERSION does not give holds the commit, so
+# that nobody takes a rehearsal's files for a release's.
+RELEASE_DIR ?= $(CARGO_DIR)/release-files
+.PHONY: release-files release-files-check release-pin release-test
+release-files release-files-check: export VERSION ?= $(shell sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml)+$(shell git rev-parse --short=12 HEAD)
+release-archive = VTIUM_SOURCE='$(VTIUM_SOURCE)' tools/release/archive $(1) '$(RELEASE_DIR)'
+release-files: ## Write a release's files for the commit HEAD names into RELEASE_DIR=DIR: the source, the crates it builds with, their list and SHA256SUMS
+	$(call release-archive,pack)
+
+release-files-check: release-files ## Write a release's files, check them, and build vtium-config from them with no network
+	$(call release-archive,check)
+
+release-pin: ## Check that Cargo.toml pins the commit of a released vtium
+	tools/release/check pin
+
+release-test: ## Test the checks of a release's tag and files
+	tools/release/test
 
 # What people review the TUI's screens on (tools/tui-review/README.md). None
 # is a check.

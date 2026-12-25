@@ -1,0 +1,160 @@
+name: Release files
+
+# The files of a release, in the form of vtium's own releases. The workflow
+# has the name of vtium's too, so a package checks both in the same way:
+# gh attestation verify ... --signer-workflow <repository>/.github/workflows/release-vendor.yml
+#
+# Without draft, a run is a rehearsal. It makes the files of the branch it
+# starts on, builds vtium-config from them with no network, runs it, and
+# keeps the files as an artifact of the run. It publishes and attests nothing.
+#
+# With draft, a run starts on a tag that the maintainer signed and that has a
+# draft release. It also attests the files and attaches them to the draft.
+# The maintainer publishes the draft, and the job `published` then checks the
+# release. docs/releasing.md has the steps.
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Attach the files to the draft release of the tag that this run starts on
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions: {}
+
+# Two runs on one tag would replace each other's files.
+concurrency:
+  group: release-files-${{ inputs.draft && github.ref_name || github.run_id }}
+
+defaults:
+  run:
+    # With this line, a step fails when a command before a pipe fails.
+    shell: bash
+
+env:
+  TAG: ${{ inputs.draft && github.ref_name || github.event.release.tag_name }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  tag:
+    name: check the tag and the pin
+    if: inputs.draft
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo "::error::A run with draft starts on a tag, and $TAG is a $GITHUB_REF_TYPE."; exit 1; }
+          tools/release/check tag "$TAG" "$GITHUB_SHA"
+
+  # GitHub shows a draft only to a token that may write, so this job has one
+  # and runs no code of the repository.
+  draft:
+    name: check the draft
+    needs: tag
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] ||
+            { echo "::error::$TAG has no draft release. docs/releasing.md says how to save one."; exit 1; }
+
+  # Everything that runs the code of crates runs here, with a token that can
+  # only read.
+  files:
+    name: make the files and build from them
+    needs: draft
+    # A rehearsal skips the two jobs above.
+    if: github.event_name == 'workflow_dispatch' && !failure() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # libudev and libxkbcommon, which vtium's platform crate links.
+      - run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-dev zstd
+      # Ubuntu keeps an unprivileged user from making the network namespace
+      # that the build runs in.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Say which vtium the pin names
+        if: ${{ !inputs.draft }}
+        run: make release-pin || echo "::notice::A release needs a pin that names a released vtium. This rehearsal goes on without one."
+      - run: make release-files-check RELEASE_DIR="$RUNNER_TEMP/release" ${TAG:+VERSION="${TAG#v}"}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vtium-config-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+
+  attest:
+    name: attest the files
+    if: inputs.draft && !failure() && !cancelled()
+    needs: [tag, draft, files]
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vtium-config-release
+          path: release
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+
+  attach:
+    name: attach the files to the draft
+    needs: attest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools/release
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vtium-config-release
+          path: release
+      # The draft may have been published during the build. --clobber replaces
+      # the files of an earlier run.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] ||
+            { echo "::error::$TAG is no longer a draft."; exit 1; }
+          gh release upload "$TAG" --clobber release/*
+          tools/release/check files "$TAG" "$GITHUB_SHA"
+
+  published:
+    name: check the published release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/release/check tag "$TAG" "$GITHUB_SHA"
+          tools/release/check files "$TAG" "$GITHUB_SHA"
