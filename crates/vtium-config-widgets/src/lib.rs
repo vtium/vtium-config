@@ -17,13 +17,10 @@
 //! text to them, [`color`] their colors, and [`input`] the decoder of what
 //! the terminal sends.
 //!
-//! The rebuilt TUI joins its shell and its six tabs through this crate's
-//! seams. [`tab`] holds the `Tab` trait every tab implements and the small
-//! traits a tab implements to gain a shared behaviour, [`contract`] the
-//! interface tree and the key table compiled in, and [`roles`] the named
-//! roles every colored element is drawn through. [`keys`], [`search`],
-//! [`list_box`], [`frame`] and [`menu`] hold the shared components built
-//! on those seams.
+//! [`keys`], [`search`], [`list_box`] and [`menu`] work with data their
+//! caller supplies. The configuration screens in [`tab`] and [`frame`]
+//! bind them to the interface tree in [`contract`] and the named styles
+//! in [`roles`].
 
 pub mod backend;
 pub mod canvas;
@@ -34,6 +31,7 @@ pub mod input;
 pub mod keys;
 pub mod list_box;
 pub mod menu;
+mod paint;
 pub mod roles;
 pub mod search;
 pub mod tab;

@@ -20,12 +20,10 @@
 //! move it to the ends or by the rows shown, and Enter keeps it. Esc
 //! closes the box and changes nothing. A click on a choice highlights it,
 //! and a click on the choice already highlighted keeps it, as Enter does.
-//! Where the box's node names fields for the search, Ctrl+F or `?`, which
-//! the shell hands the box as `?`, opens the search row on the choices'
-//! text, and so does a click on the foot's `[Ctrl+F] Search`, which a box
-//! that scrolls shows. While the person types there, Enter keeps the
-//! highlighted choice, as Enter in the box does, and Esc closes the
-//! search and leaves the box open with every choice.
+//! When the caller supplies fields, `?` opens the search on the choices'
+//! text. The caller can map its shortcut to that key. A list that scrolls
+//! also shows the caller's hint in its foot. Clicking the hint opens the
+//! same row. Enter picks a match and Esc clears the search.
 //!
 //! References:
 //! - ADR-1206 D8: one widget in this crate, drawn in the place a tab
@@ -39,17 +37,18 @@
 //! - ADR-1206 D10: a list box with many choices scrolls and stays
 //!   readable.
 
+mod choices;
 mod draw;
+
+pub use choices::Choices;
 
 use std::borrow::Cow;
 
 use ratatui_core::layout::{Position, Rect};
 
 use crate::canvas;
-use crate::contract;
 use crate::keys::{Code, Key};
-use crate::search::{self, Search};
-use crate::tab::{Choices, Searchable};
+use crate::search::{self, Search, Searchable};
 
 /// What a key or a click did to the list box.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -77,17 +76,16 @@ pub struct Places {
     pub rect: Rect,
     /// Each row shown, and the number of the choice it holds.
     pub rows: Vec<(Rect, usize)>,
-    /// The foot's `[Ctrl+F] Search`, where the box scrolls and offers the
-    /// search.
+    /// The search hint, where the box scrolls and offers the search.
     pub search: Option<Rect>,
 }
 
 /// The state of an open list box.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListBox {
-    /// The node of the interface tree the box is, such as
-    /// `looks.look.list`, whose `search` column names its search's fields.
-    node: &'static str,
+    /// The search fields and the hint shown when the list scrolls.
+    hint: &'static str,
+    fields: &'static [&'static str],
     /// The highlighted choice.
     highlight: usize,
     /// The first of the choices shown, counted among those the filter
@@ -116,9 +114,13 @@ struct Line {
 }
 
 impl ListBox {
-    /// The list box of the node `node` opened on `choices`, with the
-    /// highlight on the line's choice now, or on the first.
-    pub fn open<C>(node: &'static str, choices: &dyn Choices<C>) -> ListBox {
+    /// Open on the current choice or the first one. An empty field list
+    /// disables search. The first field holds the choice's text.
+    pub fn open<C>(
+        fields: &'static [&'static str],
+        hint: &'static str,
+        choices: &dyn Choices<C>,
+    ) -> ListBox {
         let widest = (0..choices.count())
             .map(|c| {
                 let under = choices
@@ -132,7 +134,8 @@ impl ListBox {
             .max()
             .unwrap_or(0);
         ListBox {
-            node,
+            fields,
+            hint,
             highlight: choices.current().unwrap_or(0),
             offset: 0,
             widest,
@@ -142,10 +145,10 @@ impl ListBox {
 
     /// Reopen the box on a new set of choices, keeping an open search.
     pub fn replace_choices<C>(&mut self, choices: &dyn Choices<C>) {
-        let mut next = Self::open(self.node, choices);
+        let mut next = Self::open(self.fields, self.hint, choices);
         if let Some(mut filter) = self.filter.take() {
             filter.replace_list(&ChoiceList {
-                node: self.node,
+                fields: self.fields,
                 choices,
             });
             next.highlight = filter.highlighted().unwrap_or(0);
@@ -189,7 +192,7 @@ impl ListBox {
         let inner = if choices.more_than_shown(height) {
             self.widest
                 .saturating_add(AROUND)
-                .max(draw::foot_cells(choices.count()))
+                .max(draw::foot_cells(choices.count(), self.hint))
         } else {
             self.widest.saturating_add(AROUND)
         };
@@ -200,17 +203,14 @@ impl ListBox {
         Rect::new(x, top, width, height)
     }
 
-    /// Whether the box, drawn in `rect`, shows the search in its foot: its
-    /// line has more choices than the box shows, and its node names the
-    /// fields the search matches.
+    /// Show the hint only when the choices overflow a searchable box.
     pub fn offers_search<C>(&self, choices: &dyn Choices<C>, rect: Rect) -> bool {
         choices.more_than_shown(rect.height) && self.searchable()
     }
 
-    /// Whether the box's search opens on Ctrl+F: its node names the fields
-    /// the search matches, however many choices it holds.
+    /// A short list can be searched even when its hint is hidden.
     pub fn searchable(&self) -> bool {
-        !contract::search(self.node).is_empty()
+        !self.fields.is_empty()
     }
 
     /// Acts on `key`, for the box drawn in `rect`.
@@ -311,7 +311,7 @@ impl ListBox {
             .collect();
         let search = self
             .offers_search(choices, rect)
-            .then(|| draw::search_place(rect))
+            .then(|| draw::search_place(rect, self.hint))
             .flatten();
         Places { rect, rows, search }
     }
@@ -464,7 +464,7 @@ impl ListBox {
         }
     }
 
-    /// Ctrl+F or `?`: opens the search where the box's node names fields,
+    /// Ctrl+F or `?`: opens the search where the caller supplies fields,
     /// or puts the cursor back in a kept filter's entry.
     fn search<C>(&mut self, choices: &dyn Choices<C>, _rect: Rect) -> Outcome<C> {
         if let Some(filter) = self.filter.as_mut() {
@@ -475,7 +475,7 @@ impl ListBox {
             return Outcome::Ignored;
         }
         let list = ChoiceList {
-            node: self.node,
+            fields: self.fields,
             choices,
         };
         self.filter = Some(Search::open(&list, Some(self.highlight)));
@@ -498,13 +498,13 @@ fn signed_gap(matches: &[usize], from: usize, to: usize) -> isize {
 
 /// A line's choices as a list the search matches on each choice's text.
 struct ChoiceList<'a, C> {
-    node: &'static str,
+    fields: &'static [&'static str],
     choices: &'a dyn Choices<C>,
 }
 
 impl<C> Searchable for ChoiceList<'_, C> {
-    fn search_node(&self) -> &'static str {
-        self.node
+    fn fields(&self) -> &'static [&'static str] {
+        self.fields
     }
 
     fn count(&self) -> usize {

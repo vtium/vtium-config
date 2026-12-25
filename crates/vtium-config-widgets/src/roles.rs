@@ -21,6 +21,7 @@
 //!   command line styles its cards through.
 
 use crate::color::{Color, Style};
+use crate::paint;
 
 /// A named role of an element the TUI colors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -137,18 +138,10 @@ const BOLD: Style = Style {
 /// of ADR-1206 D4's table.
 const TABLE: [(Role, &str, Style); 45] = [
     (Role::MenuBar, "menu-bar", OWN),
-    (Role::Menu, "menu", OWN),
-    (Role::MenuHighlight, "menu-highlight", REVERSE),
-    (Role::MenuGreyed, "menu-greyed", Style::text(Color::Grey)),
-    (
-        Role::Letter,
-        "letter",
-        Style {
-            bold: true,
-            underline: true,
-            ..Style::PLAIN
-        },
-    ),
+    (Role::Menu, "menu", paint::MENU),
+    (Role::MenuHighlight, "menu-highlight", paint::MENU_HIGHLIGHT),
+    (Role::MenuGreyed, "menu-greyed", paint::MENU_GREYED),
+    (Role::Letter, "letter", paint::LETTER),
     (Role::Tab, "tab", OWN),
     (Role::TabOpen, "tab-open", REVERSE),
     (Role::Facts, "facts", OWN),
@@ -166,22 +159,15 @@ const TABLE: [(Role, &str, Style); 45] = [
     (Role::ScratchCopy, "scratch-copy", BOLD),
     (Role::BarKey, "bar-key", BOLD),
     (Role::BarButton, "bar-button", REVERSE),
-    (Role::Row, "row", OWN),
-    (Role::RowHighlight, "row-highlight", REVERSE),
+    (Role::Row, "row", paint::ROW),
+    (Role::RowHighlight, "row-highlight", paint::ROW_HIGHLIGHT),
     (Role::Active, "active", Style::text(Color::Green)),
     (Role::Inactive, "inactive", Style::text(Color::Grey)),
     (Role::Missing, "missing", Style::text(Color::Red)),
-    (Role::Dim, "dim", Style::text(Color::Grey)),
-    (Role::Search, "search", OWN),
-    (Role::SearchHelp, "search-help", Style::text(Color::Grey)),
-    (
-        Role::Heading,
-        "heading",
-        Style {
-            bold: true,
-            ..Style::text(Color::BrightWhite)
-        },
-    ),
+    (Role::Dim, "dim", paint::DIM),
+    (Role::Search, "search", paint::SEARCH),
+    (Role::SearchHelp, "search-help", paint::SEARCH_HELP),
+    (Role::Heading, "heading", paint::HEADING),
     (Role::Warning, "warning", Style::text(Color::Yellow)),
     (Role::DiffAdded, "diff-added", Style::text(Color::Green)),
     (Role::DiffRemoved, "diff-removed", Style::text(Color::Red)),
@@ -255,18 +241,7 @@ impl Role {
     /// and only its attributes where it draws none, under `NO_COLOR` or on
     /// a terminal without color ([`crate::color::enabled`]).
     pub fn style(self, color: bool) -> Style {
-        let look = self.look();
-        if color {
-            look
-        } else {
-            Style {
-                fg: None,
-                rgb: None,
-                bg: None,
-                back: None,
-                ..look
-            }
-        }
+        self.look().with_color(color)
     }
 }
 

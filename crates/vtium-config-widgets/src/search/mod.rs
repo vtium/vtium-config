@@ -1,30 +1,10 @@
-//! The search component, which every list's search and Find use. Ctrl+F,
-//! or `?`, opens the search over the list in front, and Find where
-//! nothing in front offers a search of its own. It owns the row stacked on the action bar, the entry, the syntax
-//! help and the row's keys, and [`matcher`] turns the entry into a
-//! pattern. A list hands it anything [`Searchable`], and the component
-//! reads every item's fields once, when the row opens, into a haystack.
-//! Each key typed then filters that haystack, so nothing is read again
-//! from the tab, and a list of ten thousand fonts filters as the person
-//! types.
+//! A search row over a list of items. [`Search::open`] filters the list.
+//! [`Search::pick`] lets a person choose a match with Enter and move by
+//! a page with PgUp and PgDn. The caller supplies the page step and prompt.
 //!
-//! The component keeps the indexes that match, so a filter kept with
-//! Enter survives every redraw, and the highlighted item among them. A
-//! [`Search`] is a value that the state holding it keeps, as the
-//! navigation state keeps a menu's, and [`row::draw`] draws it. The
-//! haystack is shared between copies, so the copy that the shell hands a
-//! tab after each key costs the matches alone.
-//!
-//! The row's keys: a character is typed into the entry, `?` and `q`
-//! included; Backspace deletes the last character, and on an empty entry
-//! closes the row; Enter keeps the filter and goes back to the list; Esc
-//! closes the row and clears the filter; Up and Down move the list's
-//! highlight while the cursor stays in the entry, and in Find PgUp and
-//! PgDn move it by a page. With the filter kept, `?` puts the cursor back
-//! in the entry, Esc clears the filter, and every other key is the list's.
-//! A list box reads Enter in its search itself, as the pick of the
-//! highlighted choice, and the shell reads Ctrl+F in the row, which
-//! opens Find with what was typed.
+//! The row reads the fields of each item once when it opens. Typing
+//! filters that copy. Enter keeps a filter, `?` resumes it, and Esc
+//! clears it. The caller draws the row with [`row::draw`].
 //!
 //! References:
 //! - ADR-1206 D3, "One search component": the component owns the row,
@@ -35,15 +15,15 @@
 //!   row and of Find, and Find's prompt.
 //! - ADR-1403 D11, its note of 2026-12-02: Ctrl+F is the one search key, and `?` does what it does.
 
+mod list;
 pub mod matcher;
 pub mod row;
 pub mod words;
 
-use std::borrow::Cow;
+pub use list::{Haystack, Searchable};
 use std::rc::Rc;
 
 use crate::keys::{Code, Key};
-use crate::tab::{FindItem, Haystack, Searchable};
 use matcher::Pattern;
 
 /// The prompt before the entry, which names what the row does.
@@ -51,8 +31,8 @@ use matcher::Pattern;
 pub enum Prompt {
     /// `?`: the row filters the list on screen, opened by Ctrl+F or `?`.
     Search,
-    /// `Find`: the row finds items across the tabs.
-    Find,
+    /// Enter picks a match. The caller names the prompt and the page step.
+    Pick { label: &'static str, page: usize },
 }
 
 impl Prompt {
@@ -60,7 +40,7 @@ impl Prompt {
     pub fn text(self) -> &'static str {
         match self {
             Prompt::Search => "?",
-            Prompt::Find => "Find",
+            Prompt::Pick { label, .. } => label,
         }
     }
 }
@@ -83,10 +63,6 @@ pub enum Outcome {
     /// The key is not the row's.
     Ignored,
 }
-
-/// The rows Find's matches take above the row, and so the step of PgUp
-/// and PgDn there.
-pub const FIND_ROWS: usize = 8;
 
 /// The state of one search row.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -118,11 +94,14 @@ impl Search {
         self.at = (!self.matches.is_empty()).then_some(0);
     }
 
-    /// Opens Find over `items`, the items every tab answers for, matched
-    /// on each one's name and description.
-    pub fn find(items: &[FindItem]) -> Search {
-        let list = FindList(items);
-        Search::over(Prompt::Find, list.haystack(), String::new(), None)
+    /// Open a picker whose page keys move the highlight by `page` matches.
+    pub fn pick(list: &dyn Searchable, label: &'static str, page: usize) -> Search {
+        Search::over(
+            Prompt::Pick { label, page },
+            list.haystack(),
+            String::new(),
+            None,
+        )
     }
 
     fn over(
@@ -222,7 +201,9 @@ impl Search {
                 Outcome::Typed
             }
             Code::Backspace | Code::Escape => Outcome::Closed,
-            Code::Enter if self.prompt == Prompt::Find && self.highlighted().is_none() => {
+            Code::Enter
+                if matches!(self.prompt, Prompt::Pick { .. }) && self.highlighted().is_none() =>
+            {
                 Outcome::Ignored
             }
             Code::Enter => {
@@ -231,8 +212,17 @@ impl Search {
             }
             Code::Up => self.step(-1),
             Code::Down => self.step(1),
-            Code::PageUp if self.prompt == Prompt::Find => self.step(-page()),
-            Code::PageDown if self.prompt == Prompt::Find => self.step(page()),
+            Code::PageUp | Code::PageDown => {
+                let Prompt::Pick { page, .. } = self.prompt else {
+                    return Outcome::Ignored;
+                };
+                let step = isize::try_from(page).unwrap_or(1);
+                self.step(if key.code == Code::PageUp {
+                    -step
+                } else {
+                    step
+                })
+            }
             _ => Outcome::Ignored,
         }
     }
@@ -266,37 +256,5 @@ impl Search {
             Some(at) => Some(at),
             None => (!self.matches.is_empty()).then_some(0),
         };
-    }
-}
-
-/// Find's step for PgUp and PgDn, as a signed count.
-fn page() -> isize {
-    isize::try_from(FIND_ROWS).unwrap_or(1)
-}
-
-/// Find's items as a list the search matches on each item's name and
-/// description.
-struct FindList<'a>(&'a [FindItem]);
-
-impl Searchable for FindList<'_> {
-    fn search_node(&self) -> &'static str {
-        "any.find"
-    }
-
-    fn count(&self) -> usize {
-        self.0.len()
-    }
-
-    fn text(&self, item: usize, field: usize) -> Option<Cow<'_, str>> {
-        let item = self.0.get(item)?;
-        match field {
-            0 => Some(Cow::Borrowed(item.name.as_str())),
-            1 => item.description.as_deref().map(Cow::Borrowed),
-            _ => None,
-        }
-    }
-
-    fn fields(&self) -> &'static [&'static str] {
-        &["name", "description"]
     }
 }

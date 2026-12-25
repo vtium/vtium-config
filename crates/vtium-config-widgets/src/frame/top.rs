@@ -33,7 +33,8 @@
 
 use ratatui_core::layout::Rect;
 
-use super::{Run, lettered, width, words};
+use super::words;
+use crate::paint::{Run, lettered, width};
 use crate::roles::Role;
 
 /// One of the top row's two menus.
@@ -311,11 +312,11 @@ fn menus_and_tabs(
         } else {
             Role::MenuBar
         };
-        runs.extend(lettered(x, y, &text, menu.letter(), base));
+        runs.extend(lettered(x, y, &text, menu.letter(), base.look()));
         *place = Rect::new(x, y, w, 1);
         x = x.saturating_add(w);
     }
-    runs.push(Run::new(x, y, "│", &[Role::MenuBar]));
+    runs.push(Run::new(x, y, "│", Role::MenuBar.look()));
     x = x.saturating_add(1);
     // Each tab's name starts a gap after the last, with one cell of the
     // gap as its leading pad: the open tab's reverse video covers that
@@ -335,9 +336,9 @@ fn menus_and_tabs(
         let lead = at.saturating_sub(1);
         if open {
             let text = format!(" {name} ");
-            runs.extend(lettered(lead, y, &text, *letter, Role::TabOpen));
+            runs.extend(lettered(lead, y, &text, *letter, Role::TabOpen.look()));
         } else {
-            runs.extend(lettered(*at, y, name, *letter, Role::Tab));
+            runs.extend(lettered(*at, y, name, *letter, Role::Tab.look()));
         }
         // The places tile the row: from a tab's leading pad to the next
         // tab's, and the last one cell past its name.
@@ -425,7 +426,7 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
     let mut x = right.saturating_sub(pieces_width(&pieces));
     let (mut not_saved, mut problems) = (None, None);
     for p in pieces {
-        let run = Run::new(x, row.y, p.text, &[p.role]);
+        let run = Run::new(x, row.y, p.text, p.role.look());
         match p.count {
             Some(Which::NotSaved) => not_saved = Some(run.rect()),
             Some(Which::Problems) => problems = Some(run.rect()),
@@ -449,16 +450,16 @@ mod tests {
 
     #[test]
     fn the_letter_is_found_in_either_case_and_only_once() {
-        let runs = lettered(3, 0, "Effects", 'e', Role::Tab);
+        let runs = lettered(3, 0, "Effects", 'e', Role::Tab.look());
         assert_eq!(runs.len(), 2);
         assert_eq!(runs.first().map(|r| (r.x, r.text.as_str())), Some((3, "E")));
         assert_eq!(
             runs.get(1).map(|r| (r.x, r.text.as_str())),
             Some((4, "ffects"))
         );
-        let runs = lettered(0, 0, "Fonts", 'n', Role::Tab);
+        let runs = lettered(0, 0, "Fonts", 'n', Role::Tab.look());
         assert_eq!(runs.get(1).map(|r| (r.x, r.text.as_str())), Some((2, "n")));
-        assert_eq!(lettered(0, 0, "Help", 'z', Role::Tab).len(), 1);
+        assert_eq!(lettered(0, 0, "Help", 'z', Role::Tab.look()).len(), 1);
     }
 
     #[test]

@@ -27,6 +27,7 @@ use vtium_config_core::schemes::change::Schemes;
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 use vtium_term::{Palette, Rgb};
 
 use super::words;
@@ -257,7 +258,7 @@ fn keys(ed: &mut Editor, shared: &Shared, action: &Action) -> (Vec<Command>, boo
         "right.layer.scheme-edit" => ed.column = 1,
         "enter.layer.scheme-edit" => {
             if let Some(choices) = picks(ed, shared) {
-                ed.open = Open::List(Box::new(ListBox::open(NODE_LIST, &choices)));
+                ed.open = Open::List(Box::new(open_list(NODE_LIST, &choices)));
             }
         }
         "hash.layer.scheme-edit" => return (start_typing(ed, shared), false),

@@ -44,21 +44,33 @@
 //!   none, so [`Tab::reading`] tells the player's field read what the
 //!   screen alone does not.
 
-mod choices;
+mod find;
 mod fixes;
 mod previews;
-mod search;
 
-pub use choices::Choices;
+pub use crate::list_box::Choices;
+pub use crate::menu::MenuItem;
+pub use crate::search::{Haystack, Searchable};
+pub use find::{FIND_ROWS, find};
 pub use fixes::{FIX_ROWS, Fixes};
 pub use previews::Previews;
-pub use search::{Haystack, Searchable};
 
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 
 use crate::contract::{self, Row};
 use crate::roles::Role;
+
+/// A tab also identifies the screen that supplies its search fields.
+pub trait TabSearch: Searchable {
+    /// The screen whose list is being searched.
+    fn search_node(&self) -> &'static str;
+}
+
+/// Open a tab's list box with the fields named in the interface tree.
+pub fn open_list<C>(node: &str, choices: &dyn Choices<C>) -> crate::list_box::ListBox {
+    crate::list_box::ListBox::open(contract::search(node), crate::words::FOOT_SEARCH, choices)
+}
 
 /// What every tab of the TUI answers. `S` is the shared state every tab
 /// reads, `A` the action the navigation module hands the open tab, and `C`
@@ -155,7 +167,7 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// The tab's `?` search, where the tab implements [`Searchable`]: such
     /// a tab answers `Some(self)`. A tab that offers no search answers
     /// `None`, and `?` then reaches no list in it.
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         None
     }
 
@@ -306,23 +318,6 @@ pub struct Group {
     /// Whether the group is closed, so the lines under it show only once
     /// it opens.
     pub closed: bool,
-}
-
-/// An item a tab adds to the Actions menu.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct MenuItem<A> {
-    /// The item's name, such as `Install as a system font`.
-    pub label: String,
-    /// The item's letter inside the open menu, drawn bold and underlined.
-    pub letter: Option<char>,
-    /// The key that does the same outside the menu, in the bar's form,
-    /// which the menu's column of shortcuts writes bare.
-    pub shortcut: Option<&'static str>,
-    /// The action that choosing the item hands the tab.
-    pub action: A,
-    /// Why the item cannot act here, shown beside it greyed out. `None`
-    /// where it can act.
-    pub greyed: Option<String>,
 }
 
 /// An item that Find lists among its matches.

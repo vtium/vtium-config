@@ -18,6 +18,7 @@ use vtium_config_core::document::ConfEdit;
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::open_list;
 use vtium_settings::Policy;
 
 use super::words;
@@ -97,7 +98,7 @@ impl FlowTab {
     pub(crate) fn open_policy(&mut self, model: &Model, layout: &Layout) -> Vec<Command> {
         let window = usize::from(self.viewer().height);
         self.state.to_top(layout, window);
-        let list = ListBox::open(NODE, &Policies::of(model));
+        let list = open_list(NODE, &Policies::of(model));
         self.open_level(Level::Policy(list))
     }
 

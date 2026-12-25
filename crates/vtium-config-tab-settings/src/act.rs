@@ -22,10 +22,10 @@ use ratatui_core::layout::Position;
 use vtium_config_core::ui::{Action, Carries, Command, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
-use vtium_config_widgets::list_box::ListBox;
 use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::Acted;
+use vtium_config_widgets::tab::open_list;
 
 use crate::value::{self, Pick, Values};
 use crate::{Focus, NODE_LIST, Open, Settings, keys, position, sections};
@@ -180,7 +180,7 @@ fn enter(tab: &mut Settings, shared: &Shared) -> Vec<Command> {
             let text = shared.document().text();
             tab.open = match Values::of(entry.key, text) {
                 Some(values) => Open::Values {
-                    list: Box::new(ListBox::open(NODE_LIST, &values)),
+                    list: Box::new(open_list(NODE_LIST, &values)),
                     values,
                 },
                 None => Open::Typing(value::typing_starts(entry.key, text)),

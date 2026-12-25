@@ -93,7 +93,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Acted, FindItem, Group, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Group, Reading, Searchable, Tab, TabSearch};
 
 use layout::Panes;
 use list::{Branch, ListPane, Opened, Organization, Sel};
@@ -960,7 +960,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             .collect()
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 
@@ -1042,9 +1042,15 @@ impl Tab<Shared, Action, Command> for Fonts {
 
 /// The `?` search over every font the tab lists, by its family and its
 /// file's name.
-impl Searchable for Fonts {
+impl TabSearch for Fonts {
     fn search_node(&self) -> &'static str {
         NODE
+    }
+}
+
+impl Searchable for Fonts {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     /// The highlighted font's place among every font the tab lists.

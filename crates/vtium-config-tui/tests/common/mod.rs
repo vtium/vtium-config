@@ -31,7 +31,7 @@ use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::port::{Port, Wake};
 use vtium_config_widgets::input;
 use vtium_config_widgets::keys::{Button, Code, Key, Mouse};
-use vtium_config_widgets::tab::{Acted, MenuItem, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, MenuItem, Searchable, Tab, TabSearch};
 
 /// Every action a stand-in tab was handed, in order.
 pub type Log = Rc<RefCell<Vec<Action>>>;
@@ -184,14 +184,20 @@ impl Tab<Shared, Action, Command> for Fonts {
         }
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 }
 
-impl Searchable for Fonts {
+impl TabSearch for Fonts {
     fn search_node(&self) -> &'static str {
         "fonts"
+    }
+}
+
+impl Searchable for Fonts {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     fn count(&self) -> usize {

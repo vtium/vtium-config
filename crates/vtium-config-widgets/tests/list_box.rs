@@ -17,7 +17,7 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
-use vtium_config_widgets::tab::Choices;
+use vtium_config_widgets::tab::{Choices, open_list};
 
 use screens::rows_of;
 
@@ -86,7 +86,7 @@ const SCREEN: Rect = Rect::new(0, 2, 100, 25);
 #[test]
 fn it_opens_under_its_line_with_the_highlight_on_the_line_s_choice() {
     let sets = font_sets();
-    let b = ListBox::open("looks.look.list", &sets);
+    let b = open_list("looks.look.list", &sets);
     assert_eq!(b.highlight(), 1);
     let rect = b.place(&sets, SCREEN, 5, 17);
     // under the line, wide enough for the longest choice and its mark
@@ -97,13 +97,13 @@ fn it_opens_under_its_line_with_the_highlight_on_the_line_s_choice() {
         current: None,
         ..font_sets()
     };
-    assert_eq!(ListBox::open("looks.look.list", &other).highlight(), 0);
+    assert_eq!(open_list("looks.look.list", &other).highlight(), 0);
 }
 
 #[test]
 fn at_the_screen_s_last_rows_it_opens_above_its_line() {
     let sets = font_sets();
-    let b = ListBox::open("looks.look.list", &sets);
+    let b = open_list("looks.look.list", &sets);
     // the line is the area's second row from the bottom: one row below it
     let rect = b.place(&sets, SCREEN, 25, 17);
     assert_eq!(rect, Rect::new(17, 18, 44, 7));
@@ -115,7 +115,7 @@ fn at_the_screen_s_last_rows_it_opens_above_its_line() {
     assert_eq!(rect.width, 30);
     // with room on neither side for every choice, the larger side scrolls
     let choices = many();
-    let b = ListBox::open("looks.new-frit.list", &choices);
+    let b = open_list("looks.new-frit.list", &choices);
     let below = b.place(&choices, SCREEN, 8, 0);
     assert_eq!((below.y, below.bottom()), (9, SCREEN.bottom()));
     let above = b.place(&choices, SCREEN, 20, 0);
@@ -125,7 +125,7 @@ fn at_the_screen_s_last_rows_it_opens_above_its_line() {
 #[test]
 fn five_hundred_choices_scroll_and_offer_the_search() {
     let choices = many();
-    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    let mut b = open_list("looks.new-frit.list", &choices);
     let rect = b.place(&choices, SCREEN, 2, 10);
     let rows = usize::from(rect.height - 2);
     assert!(b.offers_search(&choices, rect));
@@ -164,7 +164,7 @@ fn five_hundred_choices_scroll_and_offer_the_search() {
         Outcome::Kept(Set("choice 149".into()))
     );
     // with nothing matching, Enter does nothing and the person types on
-    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    let mut b = open_list("looks.new-frit.list", &choices);
     b.key(&Key::char('?'), &choices, rect);
     typed(&mut b, &choices, rect, "zzz");
     assert_eq!(press(&mut b, &choices, rect, Code::Enter), Outcome::Ignored);
@@ -180,7 +180,7 @@ fn five_hundred_choices_scroll_and_offer_the_search() {
 #[test]
 fn a_line_with_few_choices_searches_on_its_key_with_nothing_in_its_foot() {
     let sets = font_sets();
-    let mut b = ListBox::open("looks.look.list", &sets);
+    let mut b = open_list("looks.look.list", &sets);
     let rect = b.place(&sets, SCREEN, 5, 17);
     assert!(b.places(&sets, rect).search.is_none());
     // Ctrl+F, which the shell hands the box as `?`, opens the search on
@@ -189,7 +189,7 @@ fn a_line_with_few_choices_searches_on_its_key_with_nothing_in_its_foot() {
     assert!(b.filter().is_some_and(|s| s.typing()));
     // a list box on a node that names no search field offers none
     let choices = many();
-    let mut b = ListBox::open("fonts.card.looks", &choices);
+    let mut b = open_list("fonts.card.looks", &choices);
     let rect = b.place(&choices, SCREEN, 5, 17);
     assert!(!b.offers_search(&choices, rect));
     assert_eq!(b.key(&Key::char('?'), &choices, rect), Outcome::Ignored);
@@ -198,7 +198,7 @@ fn a_line_with_few_choices_searches_on_its_key_with_nothing_in_its_foot() {
 #[test]
 fn enter_keeps_the_pick_as_the_tab_s_change_and_esc_changes_nothing() {
     let sets = font_sets();
-    let mut b = ListBox::open("looks.look.list", &sets);
+    let mut b = open_list("looks.look.list", &sets);
     let rect = b.place(&sets, SCREEN, 5, 17);
     assert_eq!(press(&mut b, &sets, rect, Code::Down), Outcome::Moved);
     assert_eq!(press(&mut b, &sets, rect, Code::Down), Outcome::Moved);
@@ -206,12 +206,12 @@ fn enter_keeps_the_pick_as_the_tab_s_change_and_esc_changes_nothing() {
         press(&mut b, &sets, rect, Code::Enter),
         Outcome::Kept(Set("terminus".into()))
     );
-    let mut b = ListBox::open("looks.look.list", &sets);
+    let mut b = open_list("looks.look.list", &sets);
     press(&mut b, &sets, rect, Code::Down);
     assert_eq!(press(&mut b, &sets, rect, Code::Escape), Outcome::Closed);
     // with a filter kept, the first Esc clears it, the second closes
     let choices = many();
-    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    let mut b = open_list("looks.new-frit.list", &choices);
     let rect = b.place(&choices, SCREEN, 2, 10);
     b.key(&Key::char('?'), &choices, rect);
     typed(&mut b, &choices, rect, "^choice 1");
@@ -227,7 +227,7 @@ fn enter_keeps_the_pick_as_the_tab_s_change_and_esc_changes_nothing() {
         items: Vec::new(),
         current: None,
     };
-    let mut b = ListBox::open("looks.look.list", &none);
+    let mut b = open_list("looks.look.list", &none);
     let rect = b.place(&none, SCREEN, 5, 17);
     assert_eq!(press(&mut b, &none, rect, Code::Enter), Outcome::Ignored);
 }
@@ -238,7 +238,7 @@ fn the_places_are_where_the_choices_are_drawn_and_a_click_lands_on_what_it_hits(
         ("looks.look.list", font_sets(), 5),
         ("looks.new-frit.list", many(), 24),
     ] {
-        let mut b = ListBox::open(node, &choices);
+        let mut b = open_list(node, &choices);
         let rect = b.place(&choices, SCREEN, line, 17);
         let mut buf = Buffer::empty(Rect::new(0, 0, 100, 30));
         let places = b.draw(&choices, &mut buf, rect, true);
@@ -291,7 +291,7 @@ fn the_places_are_where_the_choices_are_drawn_and_a_click_lands_on_what_it_hits(
     }
     // a click on the foot's [?] Search opens the search
     let choices = many();
-    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    let mut b = open_list("looks.new-frit.list", &choices);
     let rect = b.place(&choices, SCREEN, 2, 10);
     let search = b.places(&choices, rect).search.expect("the search");
     assert_eq!(
@@ -304,7 +304,7 @@ fn the_places_are_where_the_choices_are_drawn_and_a_click_lands_on_what_it_hits(
 #[test]
 fn drawing_in_a_smaller_place_keeps_the_highlight_in_sight() {
     let choices = many();
-    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    let mut b = open_list("looks.new-frit.list", &choices);
     let rect = b.place(&choices, SCREEN, 2, 10);
     press(&mut b, &choices, rect, Code::End);
     let small = Rect::new(rect.x, rect.y, rect.width, 6);
@@ -360,7 +360,7 @@ fn ports() -> Grouped {
 #[test]
 fn the_rows_under_a_choice_take_rows_of_the_box_and_act_on_the_choice() {
     let choices = ports();
-    let mut b = ListBox::open("flow.maker.picker", &choices);
+    let mut b = open_list("flow.maker.picker", &choices);
     let rect = b.place(&choices, SCREEN, 5, 10);
     // ten rows of choices and the border
     assert_eq!(rect.height, 12);
@@ -420,7 +420,7 @@ fn the_list_box_screens_match_their_snapshots() {
             ("list-box-font-sets", "looks.look.list", font_sets(), 5),
             ("list-box-many", "looks.new-frit.list", many(), rows - 5),
         ] {
-            let b = ListBox::open(node, &choices);
+            let b = open_list(node, &choices);
             let screen = card_screen(&b, &choices, cols, rows, line, true);
             screens::check_rows(&screen, cols, rows);
             let mono = card_screen(&b, &choices, cols, rows, line, false);
@@ -480,7 +480,7 @@ fn twelve(under: usize) -> Grouped {
 #[test]
 fn a_page_moves_by_the_choices_shown_and_skips_none_unseen() {
     let choices = twelve(2);
-    let mut b = ListBox::open("flow.maker.picker", &choices);
+    let mut b = open_list("flow.maker.picker", &choices);
     let rect = Rect::new(5, 2, 40, 11);
     let shown: Vec<usize> = b.places(&choices, rect).rows.iter().map(|r| r.1).collect();
     assert_eq!(shown, [0, 0, 0, 1, 1, 1, 2, 2, 2]);
@@ -495,7 +495,7 @@ fn a_page_moves_by_the_choices_shown_and_skips_none_unseen() {
 
     // with nothing under the choices a page is the box's rows
     let plain = twelve(0);
-    let mut b = ListBox::open("flow.maker.picker", &plain);
+    let mut b = open_list("flow.maker.picker", &plain);
     press(&mut b, &plain, rect, Code::PageDown);
     assert_eq!(b.highlight(), 9);
     press(&mut b, &plain, rect, Code::PageUp);

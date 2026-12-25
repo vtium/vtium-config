@@ -29,8 +29,9 @@ use vtium_config_core::found::effects::Group;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
-use vtium_config_widgets::list_box::{ListBox, Outcome as BoxOutcome};
+use vtium_config_widgets::list_box::Outcome as BoxOutcome;
 use vtium_config_widgets::tab::Acted;
+use vtium_config_widgets::tab::open_list;
 
 use crate::list::{self, Item};
 use crate::{Effects, NODE_GROUPS, Open, Panes, detail, words};
@@ -181,7 +182,7 @@ fn enter(tab: &mut Effects, shared: &Shared) {
     match tab.highlighted(shared) {
         Some(item) => tab.open = Open::Detail { item, top: 0 },
         None if tab.highlight.is_none() => {
-            tab.open = Open::Groups(Box::new(ListBox::open(NODE_GROUPS, &tab.choices())));
+            tab.open = Open::Groups(Box::new(open_list(NODE_GROUPS, &tab.choices())));
         }
         None => {}
     }

@@ -75,7 +75,7 @@ use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab};
+use vtium_config_widgets::tab::{Acted, FindItem, Reading, Searchable, Tab, TabSearch};
 use vtium_settings::keys::{Key, Kind};
 
 use keys::Line;
@@ -617,7 +617,7 @@ impl Tab<Shared, Action, Command> for Settings {
             .collect()
     }
 
-    fn searchable(&self) -> Option<&dyn Searchable> {
+    fn searchable(&self) -> Option<&dyn TabSearch> {
         Some(self)
     }
 
@@ -671,12 +671,18 @@ impl Tab<Shared, Action, Command> for Settings {
 
 /// The `?` search over every key the tab shows, by its name and its
 /// description.
-impl Searchable for Settings {
+impl TabSearch for Settings {
     fn search_node(&self) -> &'static str {
         match self.focus {
             Focus::Keys => NODE_KEYS,
             Focus::Sections => NODE_SECTIONS,
         }
+    }
+}
+
+impl Searchable for Settings {
+    fn fields(&self) -> &'static [&'static str] {
+        vtium_config_widgets::contract::search(self.search_node())
     }
 
     fn count(&self) -> usize {
