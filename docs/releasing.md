@@ -13,9 +13,9 @@ A release starts with a tag that the maintainer signs. A workflow makes the file
 
 Unpack the vendor archive over the source, and `make build` and `make install` need no network. The tests still need vtium's repository.
 
-## Try it first
+## Rehearse a release
 
-This run makes the files of a branch, builds vtium-config from them and publishes nothing. Anyone who can write to the repository can start one:
+A rehearsal makes the files of a branch, builds vtium-config from them, and publishes nothing. Anyone who can write to the repository can start one:
 
 ```sh
 gh workflow run release-vendor.yml --ref BRANCH
@@ -29,9 +29,9 @@ vtium's release comes first, because vtium-config is released against one. The e
 
 1. Open a pull request that prepares the release, and merge it into main once its checks pass:
    - Pin the released vtium with `make pin REVISION=<the commit of vtium's tag>`. `make release-pin` checks the pin.
-   - Set the version in `Cargo.toml` and the day in `crates/vtium-config-man/src/main.rs`. Then run `make man`, which also updates `Cargo.lock`.
+   - Set the version in `Cargo.toml` and the day in `crates/vtium-config-man/src/main.rs`. Then run `cargo update --workspace`, which writes the version into `Cargo.lock`, and `make man`.
    - Write the release notes in `docs/releases/0.1.0-alpha.19.md`. Give links their full address, because GitHub shows the same text on the release.
-2. Start a trial run on main, as above, and wait until it passes.
+2. Rehearse the release on main, as above, and wait until the run passes.
 3. Sign the tag on main's merge of that pull request, check it, and push it:
 
    ```sh

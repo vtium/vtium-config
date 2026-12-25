@@ -141,7 +141,7 @@ install: ## Install the built vtium-config under PREFIX, within DESTDIR
 
 # The files of a release, and what has to hold before one
 # (docs/releasing.md). A name that VERSION does not give holds the commit, so
-# that nobody takes a trial's files for a release's.
+# that nobody takes a rehearsal's files for a release's.
 RELEASE_DIR ?= $(CARGO_DIR)/release-files
 .PHONY: release-files release-files-check release-pin release-test
 release-files release-files-check: export VERSION ?= $(shell sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml)+$(shell git rev-parse --short=12 HEAD)
