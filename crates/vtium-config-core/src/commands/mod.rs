@@ -1398,6 +1398,30 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
 mod tests {
     use super::*;
 
+    // In a build with the vtium package's defaults, get and the Settings
+    // tab show those defaults, and show the user's values once vtium.conf
+    // overrides them. The console's test of the same name checks that the
+    // console runs with the same values for the same vtium.conf.
+    //
+    // References:
+    // - ADR-1500 D8: the vtium package enables acceleration and uses three buffers.
+    #[test]
+    #[ignore = "make test-build-settings builds with the vtium package defaults"]
+    fn package_defaults_hold_until_vtium_conf_overrides_them() {
+        assert_eq!(value_text(&keys::HWACCEL, None), ("on".into(), false));
+        assert_eq!(
+            value_text(&keys::DISPLAY_BUFFERS, None),
+            ("3".into(), false)
+        );
+
+        let text = "no-hwaccel\ndisplay-buffers=1\n";
+        assert_eq!(value_text(&keys::HWACCEL, Some(text)), ("off".into(), true));
+        assert_eq!(
+            value_text(&keys::DISPLAY_BUFFERS, Some(text)),
+            ("1".into(), true)
+        );
+    }
+
     // `vtium config set palette` takes a built-in palette's name or a
     // file's name, and refuses a value that breaks the name rule.
     #[test]

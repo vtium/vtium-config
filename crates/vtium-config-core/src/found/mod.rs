@@ -50,52 +50,7 @@ pub use effects::Effects;
 pub use fonts::Fonts;
 pub use palettes::Palettes;
 
-/// What kind of resource a file is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Kind {
-    Font,
-    ColorMap,
-    Shader,
-    ColorScheme,
-    PointerTheme,
-}
-
-impl Kind {
-    /// The kind in the words a person uses, as the batch's commands name
-    /// it.
-    pub const fn words(self) -> &'static str {
-        match self {
-            Kind::Font => words::FONT,
-            Kind::ColorMap => words::COLOR_MAP,
-            Kind::Shader => words::SHADER,
-            Kind::ColorScheme => words::COLOR_SCHEME,
-            Kind::PointerTheme => words::POINTER_THEME,
-        }
-    }
-
-    /// The kind's plural in the words a person uses, as a heading over
-    /// several of them names it.
-    pub const fn plural(self) -> &'static str {
-        match self {
-            Kind::Font => words::FONTS,
-            Kind::ColorMap => words::COLOR_MAPS,
-            Kind::Shader => words::SHADERS,
-            Kind::ColorScheme => words::COLOR_SCHEMES,
-            Kind::PointerTheme => words::POINTER_THEMES,
-        }
-    }
-
-    /// Every kind, in the order a list of changes to the active resources
-    /// groups them: fonts, color schemes, pointer themes, color maps and
-    /// shaders.
-    pub const ALL: [Kind; 5] = [
-        Kind::Font,
-        Kind::ColorScheme,
-        Kind::PointerTheme,
-        Kind::ColorMap,
-        Kind::Shader,
-    ];
-}
+pub use vtium_settings::batch::Kind;
 
 /// Where the installed batch's activation of a resource comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]

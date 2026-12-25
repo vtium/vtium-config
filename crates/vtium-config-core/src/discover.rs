@@ -933,6 +933,34 @@ mod tests {
         }
     }
 
+    // The Fonts tab sends OSC 50 the path of a font file that it lists,
+    // and draws its own preview of that file from a font set whose source
+    // `source_of` builds. The console builds its source for the path with
+    // vtium-settings' `path_source`. For each extension of a file the tab
+    // lists, the two give the same source, so the console draws the font
+    // the tab showed.
+    //
+    // References:
+    // - ADR-1200 D5, "Trying one font from vtium-config's Fonts tab".
+    #[test]
+    fn a_listed_font_files_source_is_the_one_the_console_builds() {
+        use vtium_settings::fontpath::path_source;
+        let mut names: Vec<String> = FONT_SUFFIXES.iter().map(|s| format!("a.{s}")).collect();
+        for s in COMPRESSIBLE_SUFFIXES {
+            names.extend(COMPRESSED.iter().map(|c| format!("a.{s}.{c}")));
+        }
+        for name in names {
+            for name in [name.clone(), name.to_ascii_uppercase()] {
+                let path = format!("/usr/share/fonts/{name}");
+                assert_eq!(
+                    source_of(Path::new(&path)),
+                    Some(path_source(&path)),
+                    "{path}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn font_paths_gives_its_absolute_folders_and_the_users_come_last() {
         let f = Folders::system(
