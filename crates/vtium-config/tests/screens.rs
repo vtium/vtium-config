@@ -449,14 +449,14 @@ const SHARED_VTS: Start = Start::Conf {
 /// docs/heads/kiosk-admin.conf: a kiosk with an operator's head.
 const KIOSK_ADMIN: Start = Start::Conf {
     name: "kiosk-admin",
-    conf: include_str!("../../../docs/heads/kiosk-admin.conf"),
+    conf: vtium_settings::tree::KIOSK_ADMIN,
     devices: kiosk_devices,
 };
 
 /// docs/heads/stations.conf: three stations.
 const STATIONS: Start = Start::Conf {
     name: "stations",
-    conf: include_str!("../../../docs/heads/stations.conf"),
+    conf: vtium_settings::tree::STATIONS,
     devices: stations_devices,
 };
 

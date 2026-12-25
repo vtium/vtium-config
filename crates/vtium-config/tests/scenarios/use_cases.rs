@@ -305,8 +305,7 @@ impl Machine {
         // tier 3's guest has them, so the Looks tab lists the theme
         let svg = m.system.join("usr/share/vtium/pointers.svg");
         std::fs::create_dir_all(svg.parent().expect("a folder")).expect("the package's folder");
-        std::fs::copy(repo().join("crates/vtium/install/pointers.svg"), &svg)
-            .expect("vtium's own pointer pictures");
+        std::fs::copy(vtium_settings::tree::POINTERS, &svg).expect("vtium's own pointer pictures");
         m
     }
 

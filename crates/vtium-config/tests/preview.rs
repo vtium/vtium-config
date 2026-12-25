@@ -32,10 +32,7 @@ fn builtin_cell() -> String {
 /// GNU Unifont as a font source, read from the tree's unifont.hex: a font
 /// that draws every character of the specimen.
 fn tree_unifont() -> String {
-    format!(
-        "hex:{}/../vtium-font/data/unifont.hex",
-        env!("CARGO_MANIFEST_DIR")
-    )
+    format!("hex:{}", vtium_settings::tree::UNIFONT)
 }
 
 /// A configuration directory holding `conf` as vtium.conf, if any, and the
@@ -55,7 +52,7 @@ fn fixture(name: &str, conf: Option<&str>) -> PathBuf {
 }
 
 fn frits() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets")
+    PathBuf::from(vtium_settings::tree::FONT_SETS)
 }
 
 /// `preview` with `args`, its output a pipe: its status and output.

@@ -644,11 +644,7 @@ fn effects_folder(name: &str) -> PathBuf {
     std::fs::create_dir_all(&dir).expect("the folder");
     // a resource's path is absolute, with no `..`
     let dir = std::fs::canonicalize(&dir).expect("the folder's path");
-    let amber = std::fs::read(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/looks/amber.vtlook"),
-    )
-    .expect("the amber preset");
-    std::fs::write(dir.join("amber.vtlook"), amber).expect("amber");
+    std::fs::write(dir.join("amber.vtlook"), vtium_settings::tree::AMBER).expect("amber");
     // every color to pure red
     let red = "LUT_3D_SIZE 2\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n";
     std::fs::write(dir.join("red.cube"), red).expect("red");
@@ -713,11 +709,9 @@ const SHADERS: [&str; 5] = [
 /// each vtlook of `looks`, a name and its text.
 fn spatial_folder(name: &str, looks: &[(&str, &str)]) -> PathBuf {
     let dir = effects_folder(name);
-    let package = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/shaders");
     std::fs::create_dir_all(dir.join("shaders")).expect("the shader folder");
-    for file in SHADERS {
-        let name = file.trim_start_matches("shaders/");
-        std::fs::copy(package.join(name), dir.join(file)).expect("a shader");
+    for (name, text) in vtium_settings::tree::SHADERS {
+        std::fs::write(dir.join(format!("shaders/{name}.vtshader")), text).expect("a shader");
     }
     for (name, text) in looks {
         std::fs::write(dir.join(format!("{name}.vtlook")), text).expect("a vtlook");

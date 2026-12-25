@@ -24,6 +24,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use vtium_settings::batch::{Batch, PACKAGE_FONTS, PACKAGE_POINTERS};
+use vtium_settings::tree::FONT_SETS;
 
 use crate::batch::{Folders, Start, View};
 use crate::describe::{Description, Face, Format, Strike};
@@ -52,7 +53,7 @@ pub const CONSOLE_SETS: [&str; 5] = [
 
 /// The catalog's folder in the tree.
 fn catalog() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets")
+    PathBuf::from(FONT_SETS)
 }
 
 /// The layers' folder of the catalog, as `/etc/vtium/fonts/layers` holds

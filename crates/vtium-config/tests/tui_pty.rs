@@ -440,8 +440,8 @@ fn fixture(name: &str) -> (PathBuf, PathBuf) {
     let fonts = root.join("fonts");
     let layers = fonts.join("layers");
     std::fs::create_dir_all(&layers).expect("the fixture");
-    let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
-    let sets: Vec<_> = vtium_config::switch::frit_files(&shipped)
+    let shipped = Path::new(vtium_settings::tree::FONT_SETS);
+    let sets: Vec<_> = vtium_config::switch::frit_files(shipped)
         .into_iter()
         .filter(|(name, _)| FIXTURE_SETS.contains(&name.as_str()))
         .collect();
