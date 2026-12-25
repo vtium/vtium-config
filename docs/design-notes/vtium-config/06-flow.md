@@ -2,7 +2,7 @@
 
 The save of 2026-11-28 at 11:00 adds Evening, a look with DejaVu Sans Mono, the nord color scheme, and the sepia effect. No display group uses Evening yet. History lists three snapshots, and the top row reads `padnoir · 3 problems`.
 
-A route joins displays and input devices through a display group. The Flow tab shows the current routes under CONFIGURATION. NEW ROUTE holds a route while the person builds or revises it. PARTS lists the displays, groups, inputs, and looks they can use. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D7 describes the page. The person wants a second display group, work, on VT 2. It should use Evening on the same display and keyboard as console.
+A route joins displays and input devices through a display group. The Flow tab shows the current routes under CONFIGURATION. NEW ROUTE holds a route while the person builds or revises it. PARTS lists the displays, groups, inputs, and looks they can use. [ADR-1403](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D7 describes the page. The person wants a second display group, work, on VT 2. It should use Evening on the same display and keyboard as console.
 
 ## Reading the page
 

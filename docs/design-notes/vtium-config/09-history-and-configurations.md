@@ -43,7 +43,7 @@ The person wants to see the configuration before Evening and work existed. Ctrl+
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
 
-Enter opens the snapshot. The sheet says when padnoir replaced the file. Pressing `v` shows the changes the snapshot would make. Pressing `a` loads it, and Esc returns to the page. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 describes these actions.
+Enter opens the snapshot. The sheet says when padnoir replaced the file. Pressing `v` shows the changes the snapshot would make. Pressing `a` loads it, and Esc returns to the page. [ADR-1403](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 describes these actions.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 3 problems

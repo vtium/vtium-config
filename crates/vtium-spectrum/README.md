@@ -2,7 +2,7 @@
 
 A beam of light crosses the glass and a page of ten voices. The diamond in each row stays still while the words on either side change. A page lasts 7.68 seconds. The four pages take about 31 seconds.
 
-![Four pages of Many voices, one console in Cullet Mono and its fallback fonts](../../tools/gallery/prism/spectrum/160.gif)
+![Four pages of Many voices, one console in Cullet Mono and its fallback fonts](https://github.com/vtium/vtium/raw/main/tools/gallery/prism/spectrum/160.gif)
 
 ## Play on a vtium console
 
@@ -30,7 +30,7 @@ target/release/vtium-spectrum sample 160 2 > frame.vt
 * `cp437` saves a single page for classic ANSI readers, including vtium-ansi. It uses IBM VGA blocks, 16 colors, bright backgrounds and captions that fit the code page.
 * `sample` writes just the terminal commands and text. Use this stream to compare terminals. Keep the binary metadata of the two .ans files out of the terminal.
 
-Both `ans` and `sample` accept a page number from 1 to 4 after the size and optional `turn`. The default is page 1. The [gallery](../../tools/gallery/prism/spectrum/) has examples of both formats.
+Both `ans` and `sample` accept a page number from 1 to 4 after the size and optional `turn`. The default is page 1. The [gallery](https://github.com/vtium/vtium/tree/main/tools/gallery/prism/spectrum) has examples of both formats.
 
 ## Use the library
 

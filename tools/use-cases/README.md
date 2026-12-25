@@ -12,7 +12,7 @@ For example, [hide an active family and keep its font in a look](../../crates/vt
 make tui-test CASE=looks/keep-a-hidden-font-active
 ```
 
-To play the same steps on VT 5 in the [tier 3 guest](../tier3/README.md#use-cases), run
+To play the same steps on VT 5 in the [tier 3 guest](https://github.com/vtium/vtium/blob/main/tools/tier3/README.md#use-cases), run
 
 ```sh
 make tier3 CASE=looks/keep-a-hidden-font-active FEATURES=images

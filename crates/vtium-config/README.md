@@ -32,11 +32,11 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `vtium-config-tui` | The TUI's shell, in crates/vtium-config-tui: the App, the navigation module, the update loop, the frame around the open tab, the menus, Save and the live console. [Its README](../vtium-config-tui/README.md) lists its files and bounds. |
 | `vtium-config-tab-*` | The six tabs, Fonts, Effects, Looks, Flow, Settings and Help, each in a crate of its own. [The TUI](#the-tui) links each crate's README. |
 | `vtium-config-macro` | The macro format, in crates/vtium-config-macro: a macro's text read into steps and written back. [Its README](../vtium-config-macro/README.md) gives the grammar and its bounds. |
-| [vtium-config-widgets](../vtium-config-widgets/README.md) | The `Tab` trait, the compiled interface tree and key table, the frame and the screen colors. It uses [vtium-widgets](../vtium-widgets/README.md) for drawing, terminal input, menus, lists and search. |
+| [vtium-config-widgets](../vtium-config-widgets/README.md) | The `Tab` trait, the compiled interface tree and key table, the frame and the screen colors. It uses [vtium-widgets](https://github.com/vtium/vtium/blob/main/crates/vtium-widgets/README.md) for drawing, terminal input, menus, lists and search. |
 | `src/display.rs` | The connected displays as sysfs shows them: each display's connector, its card's udev `ID_PATH`, the modes it offers, and the size that its EDID states. A display runs at the mode that vtium.conf's `mode` lines set for it, else at its preferred mode, the first one sysfs lists. The TUI and `preview` take the density and the grid from these. vtium-platform's reader reads the EDID, and the console's own `Density::of` works out the density. So the tool's density and the console's density are one. |
 | `src/kitty.rs` | Kitty graphics' direct transmission of raw pixels: the bytes that show and delete a size's image. |
 | `src/preview.rs` | `preview FONT...`: each font's specimen. The specimen is an image where the terminal answers kitty's graphics query, and a line of text otherwise (ADR-1201 D9). |
-| `vtium-font-helper` | The font helper's modules, in crates/vtium-font-helper: the frits, the sources, the decoders, the rasteriser, the shaper and `serve`, which `lib.rs` re-exports. [Its README](../vtium-font-helper/README.md) lists them and gives the helper's bounds. |
+| `vtium-font-helper` | The font helper's modules, in crates/vtium-font-helper: the frits, the sources, the decoders, the rasteriser, the shaper and `serve`, which `lib.rs` re-exports. [Its README](https://github.com/vtium/vtium/blob/main/crates/vtium-font-helper/README.md) lists them and gives the helper's bounds. |
 | `tests/cli.rs` | The command line's usage errors, the check that the store's commands are gone, and the parser's child under its limits. |
 | `tests/common/parser.rs` | The parent's side of the parser's child, which `tests/parser_child.rs` starts. vtium-font-helper keeps a copy, which its `tests/parser.rs` tests. |
 | `tests/look_use.rs` | `look use` on a real pty in raw mode: its usage errors, the terminal's mode put back after a SIGTERM, and input left unread dropped before the shell sees it. |
@@ -246,7 +246,7 @@ The installed vtium.conf can change while a draft waits, through a hand edit or 
 
 A rule's number is its place in `[rules]`, counted from 1. `rule add` without `--before` places a rule through vtium-settings's `placement`. A rule that names one device goes before the first rule of its kind that names a kind of device. A rule that names a kind goes before the first `*` rule of its kind. `flow` prints the draft's flow, with the devices present placed on it. It reads the devices from sysfs and udev's database, without privilege. `flow --json` prints one object whose `version` is 1, with the draft's name, state and problems.
 
-The exit codes 0 to 5 are `vtium-config-core/src/outcome.rs`'s, and [Configure vtium](../../docs/configure.md#the-commands) lists what each means.
+The exit codes 0 to 5 are `vtium-config-core/src/outcome.rs`'s, and [Configure vtium](https://github.com/vtium/vtium/blob/main/docs/configure.md#the-commands) lists what each means.
 
 `display-group rm` removes a display group, and leaves the rules that send to it. It names those rules, and the check lists them until each is pointed elsewhere or removed. `look rm` refuses a look that a display group names, and names the display groups. With `--force`, it first sets those display groups to the default look. `--name` on `display-group set` and `look set` renames the section, together with every rule or display group that names it, in one change. `display-group active` needs the control socket that ADR-1401 D12 plans, and says so with exit 2.
 
@@ -821,4 +821,4 @@ A color glyph always keeps its size, whatever `fit=` says. A stretched glyph's i
 
 ## Bounds
 
-The bounds of the frits, the sources, the decoders, the parser and the helper are vtium-font-helper's, and [its README](../vtium-font-helper/README.md#bounds) lists them.
+The bounds of the frits, the sources, the decoders, the parser and the helper are vtium-font-helper's, and [its README](https://github.com/vtium/vtium/blob/main/crates/vtium-font-helper/README.md#bounds) lists them.

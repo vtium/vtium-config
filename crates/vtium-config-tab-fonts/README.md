@@ -1,6 +1,6 @@
 # vtium-config-tab-fonts
 
-The Fonts tab in `vtium config` manages the families that a font set can use. [Configure vtium](../../docs/configure.md) describes the keys and the settings file.
+The Fonts tab in `vtium config` manages the families that a font set can use. [Configure vtium](https://github.com/vtium/vtium/blob/main/docs/configure.md) describes the keys and the settings file.
 
 **Organize by** cycles through Family, Writing system and the two orders that nest one inside the other. Each group refers to the same family row. For example, activating a family under Greek also updates its row under Outline. Press Enter on a family to see its styles and the looks that use it. Press `s` to switch between a terminal sample and a sample for the highlighted group. The same font shows Greek under either order of Greek and Outline.
 

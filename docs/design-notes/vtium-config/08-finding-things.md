@@ -2,7 +2,7 @@
 
 The configuration on padnoir still matches the 11:30 save on 2026-11-28. My-Look uses 12 pt, and the top row reads `padnoir · 3 problems`.
 
-Ctrl+F searches the current list. A second Ctrl+F opens Find across all tabs. F1 explains the highlighted item, and the Help tab lists the keys. See [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11.
+Ctrl+F searches the current list. A second Ctrl+F opens Find across all tabs. F1 explains the highlighted item, and the Help tab lists the keys. See [ADR-1403](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11.
 
 ## Ctrl+F searches a list
 

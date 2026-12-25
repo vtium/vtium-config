@@ -4,7 +4,7 @@ Where this chapter starts: vtium runs on padnoir, a laptop with one built-in dis
 
 ## The configuration vtium-config makes
 
-The person types `vtium config tui` at the console. vtium-config keeps no configuration of the person's yet, so it makes one. It copies `/etc/vtium/vtium.conf` with every line and comment, and names the copy padnoir, after the machine. Nothing on the screen marks this step. The copy is the draft, a file under `~/.config/vtium/drafts/` that keeps the person's work across a quit, and the draft has no step of its own. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 says where the draft comes from, and D11 why the screens never show it.
+The person types `vtium config tui` at the console. vtium-config keeps no configuration of the person's yet, so it makes one. It copies `/etc/vtium/vtium.conf` with every line and comment, and names the copy padnoir, after the machine. Nothing on the screen marks this step. The copy is the draft, a file under `~/.config/vtium/drafts/` that keeps the person's work across a quit, and the draft has no step of its own. [ADR-1403](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 says where the draft comes from, and D11 why the screens never show it.
 
 The configuration is the one open document, as a file is in a word processor. Every change edits it, ● marks it while it holds changes that are not saved, and one Save writes it to `/etc/vtium/vtium.conf`.
 

@@ -162,7 +162,7 @@ The family pages name the cases that their own tasks rewrite or add.
 
 ## References
 
-- [ADR-1519](../../../architecture/project/ADR-1519-vtium-config-s-interface-work-is-acceptance-test-driven-a-ui-spec-states-each-task-in-a-person-s-words-an-acceptance-test-case-encodes-it-and-fails-first-and-a-card-makes-it-pass.md) D3 and D5: the page of rules on every screen, and the card's first commit that rewrites a case.
-- [ADR-1401](../../../architecture/platform/ADR-1401-heads-a-terminal-per-physical-display-placed-by-a-first-match-ruleset.md) D12: vtium's trial, its banner and the control socket.
-- [ADR-1521](../../../architecture/project/ADR-1521-the-maintainer-reviews-each-batch-in-one-review-that-a-passing-gate-line-writes-every-verdict-takes-one-format-and-one-step-applies-them-all.md) D10: the hero shot of each task, which each family page names.
+- [ADR-1519](https://github.com/vtium/vtium/blob/main/docs/architecture/project/ADR-1519-vtium-config-s-interface-work-is-acceptance-test-driven-a-ui-spec-states-each-task-in-a-person-s-words-an-acceptance-test-case-encodes-it-and-fails-first-and-a-card-makes-it-pass.md) D3 and D5: the page of rules on every screen, and the card's first commit that rewrites a case.
+- [ADR-1401](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1401-heads-a-terminal-per-physical-display-placed-by-a-first-match-ruleset.md) D12: vtium's trial, its banner and the control socket.
+- [ADR-1521](https://github.com/vtium/vtium/blob/main/docs/architecture/project/ADR-1521-the-maintainer-reviews-each-batch-in-one-review-that-a-passing-gate-line-writes-every-verdict-takes-one-format-and-one-step-applies-them-all.md) D10: the hero shot of each task, which each family page names.
 - [The UI spec](index.md): how a task is written and approved, and the build order.

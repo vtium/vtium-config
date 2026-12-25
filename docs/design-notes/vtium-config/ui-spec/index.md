@@ -68,5 +68,5 @@ The maintainer approved [Fonts and looks](fonts-and-looks.md) and took its decis
 
 ## References
 
-- [ADR-1519](../../../architecture/project/ADR-1519-vtium-config-s-interface-work-is-acceptance-test-driven-a-ui-spec-states-each-task-in-a-person-s-words-an-acceptance-test-case-encodes-it-and-fails-first-and-a-card-makes-it-pass.md): the order of the work, from a task's prose to a failing case and a card that makes it pass, and the layout of this spec's pages.
-- [ADR-1518](../../../architecture/project/ADR-1518-vtium-config-s-acceptance-test-cases-check-and-its-macros-act-an-acceptance-test-case-in-given-when-then-form-reads-the-screen-a-field-the-configuration-or-a-command-and-calls-the-macro-player-through-one-interface.md): the form of an acceptance test case.
+- [ADR-1519](https://github.com/vtium/vtium/blob/main/docs/architecture/project/ADR-1519-vtium-config-s-interface-work-is-acceptance-test-driven-a-ui-spec-states-each-task-in-a-person-s-words-an-acceptance-test-case-encodes-it-and-fails-first-and-a-card-makes-it-pass.md): the order of the work, from a task's prose to a failing case and a card that makes it pass, and the layout of this spec's pages.
+- [ADR-1518](https://github.com/vtium/vtium/blob/main/docs/architecture/project/ADR-1518-vtium-config-s-acceptance-test-cases-check-and-its-macros-act-an-acceptance-test-case-in-given-when-then-form-reads-the-screen-a-field-the-configuration-or-a-command-and-calls-the-macro-player-through-one-interface.md): the form of an acceptance test case.

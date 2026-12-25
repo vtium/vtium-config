@@ -6,7 +6,7 @@ The three problems have been in the top row since [chapter 1](01-first-run.md). 
 
 ## The Problems screen
 
-Alt+P, File › Problems, or a click on "3 problems" opens the Problems screen over the whole viewer. Each problem says in one sentence what is wrong, wrapped to the screen, and its first line ends with the key that fixes it, such as `[f] Activate the font`. Problems that stop Save come first, then the warnings, each group in the tabs' order. F1 opens the rest of the highlighted problem: where it is, as the tab or the file and its line number, and what to do. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the screen.
+Alt+P, File › Problems, or a click on "3 problems" opens the Problems screen over the whole viewer. Each problem says in one sentence what is wrong, wrapped to the screen, and its first line ends with the key that fixes it, such as `[f] Activate the font`. Problems that stop Save come first, then the warnings, each group in the tabs' order. F1 opens the rest of the highlighted problem: where it is, as the tab or the file and its line number, and what to do. [ADR-1403](https://github.com/vtium/vtium/blob/main/docs/architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the screen.
 
 [Chapter 1](01-first-run.md#the-problems) shows the same three warnings. The console's check and the TUI both find that Terminus is inactive, so the list shows the warning once. For Symbols Nerd Font Mono, F1 names the package that supplies the missing font, `ttf-nerd-fonts-symbols-mono`.
 
@@ -129,7 +129,7 @@ The person opens More details and presses Enter on a font under Fonts by role. T
 
 ## Activate needed fonts
 
-A font draws on the console only while the batch, the file that lists the active resources, holds it. So a look whose font set names a font that is installed but not active draws without that font, and Terminus has been missing from My-Look. vtium-config lists, for the open configuration, every font that its font sets would draw and that is installed and trusted but not active. A font that a `-PATH` line or a masked list turns off on purpose does not count. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) D4 says which fonts count.
+A font draws on the console only while the batch, the file that lists the active resources, holds it. So a look whose font set names a font that is installed but not active draws without that font, and Terminus has been missing from My-Look. vtium-config lists, for the open configuration, every font that its font sets would draw and that is installed and trusted but not active. A font that a `-PATH` line or a masked list turns off on purpose does not count. [ADR-1205](https://github.com/vtium/vtium/blob/main/docs/architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) D4 says which fonts count.
 
 The Family and Writing system groups list families. File types shows the files behind them. Here the person follows File types › Bitmap › OpenType bitmaps › Terminus. The file `ter-u16n.otb` supplies the Regular style at 8×16.
 

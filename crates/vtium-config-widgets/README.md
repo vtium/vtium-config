@@ -1,6 +1,6 @@
 # vtium-config-widgets
 
-This crate connects the configuration screens to [vtium-widgets](../vtium-widgets/README.md). It holds the frame, the `Tab` trait, the color roles, the interface tree and the key table. The table supplies the buttons in the action bar and the tree names the fields each screen can search.
+This crate connects the configuration screens to [vtium-widgets](https://github.com/vtium/vtium/blob/main/crates/vtium-widgets/README.md). It holds the frame, the `Tab` trait, the color roles, the interface tree and the key table. The table supplies the buttons in the action bar and the tree names the fields each screen can search.
 
 The shell, the tab crates, vtium-config-core and vtium-config use this crate. It also exports the shared widgets these callers use.
 

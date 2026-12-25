@@ -2,7 +2,7 @@
 
 Where this chapter starts: the save of 2026-11-28 at 10:20 holds My-Look at 12 pt without root's `osd = full`, and the console draws 12 pt: `padnoir · 3 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.
 
-A look puts together what the console draws with: a font set and its size, a color scheme, a vtlook that holds the frame's filters, and a pointer theme. The pieces are resources. A look can use a resource only while it is active: root trusts it, and the batch, the list of active resources, holds it. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) decides how a look is assembled. The person wants a second look for the evening, with darker colors.
+A look puts together what the console draws with: a font set and its size, a color scheme, a vtlook that holds the frame's filters, and a pointer theme. The pieces are resources. A look can use a resource only while it is active: root trusts it, and the batch, the list of active resources, holds it. [ADR-1205](https://github.com/vtium/vtium/blob/main/docs/architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) decides how a look is assembled. The person wants a second look for the evening, with darker colors.
 
 ## The Looks tab's lists
 
@@ -318,7 +318,7 @@ To change a personal set for all its looks, the person opens the set under Font 
 
 ## Effects
 
-Alt+E opens Effects. A vtlook chooses filters in two layers. The color layer is built into vtium: gamma, contrast, tint, color-blind, cube, which reads a `.cube` color table, and levels. Both drawing paths draw it. The spatial layer is shader files, and vtium ships five: scanlines, sharpen, mask, curvature and glow. The GPU path draws every spatial filter. The CPU path draws only the package's scanlines and mask, which read nothing but the pixel they write. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) decides both layers.
+Alt+E opens Effects. A vtlook chooses filters in two layers. The color layer is built into vtium: gamma, contrast, tint, color-blind, cube, which reads a `.cube` color table, and levels. Both drawing paths draw it. The spatial layer is shader files, and vtium ships five: scanlines, sharpen, mask, curvature and glow. The GPU path draws every spatial filter. The CPU path draws only the package's scanlines and mask, which read nothing but the pixel they write. [ADR-1304](https://github.com/vtium/vtium/blob/main/docs/architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) decides both layers.
 
 The list has four groups: the vtlooks, the color maps, the shaders and the filters. Each filter's row says which paths draw it. Enter on "Show: All ▾" shows one group or all of them. padnoir has the five shaders active, and the box beside the list says that this terminal shows no pictures.
 
@@ -472,7 +472,7 @@ A filter needs no activating, and Space on one says so: "You do not activate a f
 
 ## Planned: editing vtlooks and the shader filters
 
-The Effects tab reads vtlooks and shaders and does not yet make or change them. A shader's detail already comes from the `#pragma vtium` header of its file: its help line, its license, and each parameter's kind, range and default. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) plans the rest, and the TUI cannot draw those screens yet:
+The Effects tab reads vtlooks and shaders and does not yet make or change them. A shader's detail already comes from the `#pragma vtium` header of its file: its help line, its license, and each parameter's kind, range and default. [ADR-1304](https://github.com/vtium/vtium/blob/main/docs/architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) plans the rest, and the TUI cannot draw those screens yet:
 
 - An animated shader is marked so in the Shaders group (slice 11), and a shader's detail adds its measured cost against the frame-rate floor (D15, D16).
 - A shader in Ghostty's dialect loads as its author wrote it, and a translation report lists what vtium does not support (D20).
