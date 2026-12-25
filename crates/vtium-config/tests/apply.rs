@@ -130,10 +130,8 @@ impl Fixture {
 /// The shipped example, with the fixture's frits directory set so the
 /// check finds its frits.
 fn example(fonts: &Path) -> String {
-    let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
-    let text = std::fs::read_to_string(shipped).expect("the shipped example");
     vtium_settings::edit_conf(
-        &text,
+        vtium_settings::EXAMPLE,
         &[vtium_settings::Edit::Set(
             "font-frits",
             fonts.to_str().expect("a path"),

@@ -1391,10 +1391,9 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
 /// and signal mask that Save passes to sudo.
 fn save_fixture(name: &str) -> (PathBuf, PathBuf) {
     let root = system_fixture(name);
-    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
     std::fs::create_dir_all(&drafts).expect("the store");
-    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(drafts.join("pty.conf"), vtium_settings::EXAMPLE).expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
         .expect("the settings");
 
@@ -1685,10 +1684,9 @@ echo "$pw" > "$0.pw"
 echo 'wrote /etc/vtium/vtium.conf'
 "#,
     );
-    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
     std::fs::create_dir_all(&drafts).expect("the store");
-    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(drafts.join("pty.conf"), vtium_settings::EXAMPLE).expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
         .expect("the settings");
     let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
@@ -1765,10 +1763,9 @@ fn aside_for_the_password_only_the_trial_s_words_show() {
         &sudo,
         "#!/bin/sh\n[ \"$*\" = '-n -N -v' ] && exit 1\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
     );
-    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
     std::fs::create_dir_all(&drafts).expect("the store");
-    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(drafts.join("pty.conf"), vtium_settings::EXAMPLE).expect("the draft");
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
         .expect("the settings");
     let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
