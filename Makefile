@@ -144,8 +144,11 @@ install: ## Install the built vtium-config under PREFIX, within DESTDIR
 # that nobody takes a rehearsal's files for a release's.
 RELEASE_DIR ?= $(CARGO_DIR)/release-files
 .PHONY: release-files release-files-check release-pin release-test
-release-files release-files-check: export VERSION ?= $(shell sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml)+$(shell git rev-parse --short=12 HEAD)
-release-archive = VTIUM_SOURCE='$(VTIUM_SOURCE)' tools/release/archive $(1) '$(RELEASE_DIR)'
+release-files release-files-check: export VTIUM_VENDOR_NAME = vtium-config
+release-files release-files-check: export VTIUM_VENDOR_VERSION = $(VERSION)
+release-files release-files-check: VERSION ?= $(shell sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml)+$(shell git rev-parse --short=12 HEAD)
+# vtium's own script, which reads tools/vendor/recipe.
+release-archive = export VTIUM_SOURCE='$(VTIUM_SOURCE)'; "$$VTIUM_SOURCE/tools/vendor/archive" $(1) '$(RELEASE_DIR)'
 release-files: ## Write a release's files for the commit HEAD names into RELEASE_DIR=DIR: the source, the crates it builds with, their list and SHA256SUMS
 	$(call release-archive,pack)
 
@@ -155,7 +158,7 @@ release-files-check: release-files ## Write a release's files, check them, and b
 release-pin: ## Check that Cargo.toml pins the commit of a released vtium
 	tools/release/check pin
 
-release-test: ## Test the checks of a release's tag and files
+release-test: ## Test the checks of a release's tag and pin
 	tools/release/test
 
 # What people review the TUI's screens on (tools/tui-review/README.md). None

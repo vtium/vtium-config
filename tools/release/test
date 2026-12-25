@@ -1,18 +1,17 @@
 #!/bin/sh
-# Tests tools/release/check with a repository, a vtium, keys and a gh of its
-# own. It reads none of the user's git configuration and uses no network.
+# Tests tools/release/check with a repository, a vtium and keys of its own.
+# It reads none of the user's git configuration and uses no network.
 set -eu
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
-export VTIUM_REPOSITORY="file://$work/vtium" GITHUB_REPOSITORY=vtium/vtium-config PATH="$work/bin:$PATH"
+export VTIUM_REPOSITORY="file://$work/vtium"
 unset GITHUB_ACTIONS
 
 for key in maintainer other; do
     ssh-keygen -q -t ed25519 -N '' -C "$key" -f "$work/$key"
 done
-mkdir "$work/bin"
 cp "$(dirname "$0")/check" "$work/check"
 echo "test@example.com namespaces=\"git\" $(cat "$work/maintainer.pub")" > "$work/allowed_signers"
 
@@ -88,35 +87,3 @@ sign maintainer v1.0.0 "$unpublished"
 refuses "a pin whose release is not published" "whose release is not published" tag v1.0.0 "$unpublished"
 sign maintainer v1.0.0 "$two"
 refuses "two pins" "does not pin one commit" tag v1.0.0 "$two"
-
-# A gh that serves the folder release, and finds no attestation for the file
-# that the variable UNATTESTED names.
-cat > "$work/bin/gh" <<GH
-#!/bin/sh
-case "\$1 \$2" in
-    "release download") cp -R "$work/release" "\$7" ;;
-    "attestation verify") [ "\$3" != "\${UNATTESTED:-}" ] ;;
-esac
-GH
-chmod +x "$work/bin/gh"
-release() {
-    rm -rf "$work/release" && mkdir "$work/release" && cd "$work/release"
-    for f in .tar.gz .zip -vendor.tar.zst -vendor.tar.zst.sha256 -dependencies.tsv; do
-        echo "$f" > "vtium-config-1.0.0$f"
-        sha256sum "vtium-config-1.0.0$f" >> SHA256SUMS
-    done
-}
-files() { "$work/check" files v1.0.0 "$good"; }
-release
-passes "a release with its files" files
-export UNATTESTED=vtium-config-1.0.0.zip
-refuses "a file with no attestation" "vtium-config-1.0.0.zip of the release v1.0.0 has no attestation" files
-unset UNATTESTED
-echo changed >> vtium-config-1.0.0.zip
-refuses "a changed file" "does not match SHA256SUMS" files
-release && rm vtium-config-1.0.0.zip
-refuses "a missing file" "lacks a file" files
-release && touch extra
-refuses "a file too many" "lacks a file, or carries one too many" files
-release && sed -i 1d SHA256SUMS
-refuses "a file that SHA256SUMS does not list" "does not list the files of a release" files

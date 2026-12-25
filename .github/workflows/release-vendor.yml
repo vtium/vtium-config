@@ -127,6 +127,17 @@ jobs:
         with:
           sparse-checkout: tools/release
           persist-credentials: false
+      - id: vtium
+        run: |
+          revision=$(tools/release/check revision)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vtium/vtium
+          ref: ${{ steps.vtium.outputs.revision }}
+          sparse-checkout: tools/release
+          path: vtium
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: vtium-config-release
@@ -139,7 +150,7 @@ jobs:
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] ||
             { echo "::error::$TAG is no longer a draft."; exit 1; }
           gh release upload "$TAG" --clobber release/*
-          tools/release/check files "$TAG" "$GITHUB_SHA"
+          vtium/tools/release/check files draft "$TAG" "$GITHUB_SHA"
 
   published:
     name: check the published release
@@ -153,8 +164,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - id: vtium
+        run: |
+          revision=$(tools/release/check revision)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vtium/vtium
+          ref: ${{ steps.vtium.outputs.revision }}
+          sparse-checkout: tools/release
+          path: vtium
+          persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tools/release/check tag "$TAG" "$GITHUB_SHA"
-          tools/release/check files "$TAG" "$GITHUB_SHA"
+          vtium/tools/release/check files published "$TAG" "$GITHUB_SHA"

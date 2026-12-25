@@ -1,14 +1,13 @@
 #!/bin/sh
-# What has to hold before vtium-config is released, and after.
+# What has to hold before vtium-config is released.
 #
 #   check pin                Cargo.toml pins the commit of a released vtium
 #   check tag TAG COMMIT     the maintainer signed TAG, and it releases COMMIT
-#   check files TAG COMMIT   the GitHub release of TAG carries its files, each
-#                            attested by release-vendor.yml at COMMIT
+#   check revision           print the commit of vtium that Cargo.toml pins
 #
-# files needs gh and GITHUB_REPOSITORY. allowed_signers, beside this script,
-# holds the maintainer's public key, the one that the package repositories
-# check vtium's tags against.
+# vtium's own tools/release/check, from that commit, checks the files of a
+# release. allowed_signers, beside this script, holds the maintainer's public
+# key, the one that the package repositories check vtium's tags against.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -23,12 +22,18 @@ die() {
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+# The commit of vtium that the Cargo.toml at $1 pins.
+revision() {
+    sed -n 's|.*"https://github.com/vtium/vtium", rev = "\([0-9a-f]*\)".*|\1|p' "$1" | sort -u > "$work/pins"
+    [ "$(wc -l < "$work/pins")" -eq 1 ] || die "Cargo.toml does not pin one commit of vtium"
+    cat "$work/pins"
+}
+
 # The Cargo.toml at $1 pins a commit that a vtium release tag names, and that
 # release is published. Only a published release serves its files.
 pin() {
-    sed -n 's|.*"https://github.com/vtium/vtium", rev = "\([0-9a-f]*\)".*|\1|p' "$1" | sort -u > "$work/pins"
-    [ "$(wc -l < "$work/pins")" -eq 1 ] || die "Cargo.toml does not pin one commit of vtium"
-    revision=$(cat "$work/pins")
+    revision "$1" > "$work/revision"
+    revision=$(cat "$work/revision")
     git ls-remote --tags "$vtium" 'refs/tags/v[0-9]*^{}' > "$work/tags" || die "cannot read vtium's tags"
     vtium_tag=$(sed -n "s|^$revision	refs/tags/\(.*\)^{}\$|\1|p" "$work/tags" | head -n 1)
     [ -n "$vtium_tag" ] || die "Cargo.toml pins vtium's commit $revision, which no release tag of vtium names. Pin a release with make pin REVISION=<its commit>."
@@ -56,28 +61,9 @@ tag() {
     pin "$work/Cargo.toml"
 }
 
-files() {
-    name=vtium-config-${1#v}
-    gh release download "$1" --repo "$GITHUB_REPOSITORY" --dir "$work/files" || die "The release $1 has no files to download"
-    cd "$work/files"
-    printf '%s\n' "$name.tar.gz" "$name.zip" "$name-vendor.tar.zst" "$name-vendor.tar.zst.sha256" "$name-dependencies.tsv" > "$work/names"
-    cut -c67- SHA256SUMS | cmp -s - "$work/names" || die "SHA256SUMS of the release $1 does not list the files of a release"
-    echo SHA256SUMS >> "$work/names"
-    LC_ALL=C sort "$work/names" > "$work/expected"
-    find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort | diff "$work/expected" - || die "The release $1 lacks a file, or carries one too many"
-    sha256sum --check --strict --quiet SHA256SUMS || die "A file of the release $1 does not match SHA256SUMS"
-    while read -r file; do
-        gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-vendor.yml" \
-            --source-ref "refs/tags/$1" --source-digest "$2" --deny-self-hosted-runners ||
-            die "$file of the release $1 has no attestation from release-vendor.yml at the tag's commit"
-    done < "$work/names"
-    echo "The release $1 carries its files, and each matches SHA256SUMS and its attestation."
-}
-
 case $*,$# in
     pin,1) pin "$here/../../Cargo.toml" ;;
     tag\ *,3) tag "$2" "$3" ;;
-    files\ *,3) files "$2" "$3" ;;
-    *) die "usage: check pin | tag TAG COMMIT | files TAG COMMIT" ;;
+    revision,1) revision "$here/../../Cargo.toml" ;;
+    *) die "usage: check pin | tag TAG COMMIT | revision" ;;
 esac
