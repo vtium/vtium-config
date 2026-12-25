@@ -19,8 +19,7 @@ publish = false
 workspace = true
 
 [dependencies]
-# The roff writer, the date and version each page carries, and the program's
-# write and check commands.
+# The roff writer, and the program's write and check commands.
 vtium-man = { path = "../../tools/man" }
 # vtium-config's commands, options and exit statuses.
 vtium-config-core.workspace = true

@@ -8,12 +8,19 @@ use std::process::ExitCode;
 
 use vtium_man::Page;
 
+/// The version the page names in its footer: vtium-config's own.
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// The day of that version's release, which the page carries as its date.
+/// Whoever changes the version changes this too.
+const DATE: &str = "2026-12-21";
+
 fn main() -> ExitCode {
     vtium_man::run(
         "vtium-config-man",
         &[Page {
             file: "vtium-config.1",
-            text: page::page(&vtium_man::stamp()),
+            text: page::page(&vtium_man::stamp(VERSION, DATE)),
         }],
     )
 }
