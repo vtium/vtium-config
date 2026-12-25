@@ -1,0 +1,116 @@
+#!/bin/sh
+# The files of a release, for a package manager that builds with no network.
+#
+#   archive pack OUT    write them into OUT, for the commit HEAD names
+#   archive check OUT   check them, then build vtium-config from them alone
+#
+# The files have the names and the layout of vtium's own (vtium's
+# tools/vendor/archive), with vtium-config- in front. vtium is a git
+# dependency here, so vendor/ holds its crates too, from the pinned commit.
+#
+# make release-files and make release-files-check run this script. They set
+# VERSION and VTIUM_SOURCE, a checkout of the pinned vtium, whose tools write
+# the list of crates and compare the source archives with the commit.
+set -eu
+
+die() { echo "archive: $*" >&2; exit 1; }
+
+[ $# -eq 2 ] || die "usage: archive pack|check OUT"
+case ${VERSION:-} in '' | *[!0-9A-Za-z.+-]*) die "VERSION is not usable: '${VERSION:-}'" ;; esac
+[ -x "${VTIUM_SOURCE:-}/tools/vendor/manifest" ] || die "VTIUM_SOURCE names no checkout of vtium"
+mkdir -p "$2"
+out=$(cd "$2" && pwd)
+cd "$(git rev-parse --show-toplevel)"
+commit=$(git rev-parse HEAD)
+name=vtium-config-$VERSION
+vendor=$name-vendor.tar.zst
+work=$(mktemp -d "$out/work.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' INT TERM
+
+pack() {
+    src=$work/$name
+    stage=$work/stage
+    mkdir -p "$stage/.cargo"
+    # Git's own gzip, whatever the caller's configuration says.
+    git -c tar.tar.gz.command='git archive gzip' archive --format=tar.gz --prefix="$name/" -o "$work/$name.tar.gz" "$commit"
+    git archive --format=zip --prefix="$name/" -o "$work/$name.zip" "$commit"
+    tar -xf "$work/$name.tar.gz" -C "$work"
+    (cd "$src" && cargo vendor --locked "$stage/vendor" 2>"$work/log") > "$work/config.toml" ||
+        { cat "$work/log" >&2; die "cargo vendor failed"; }
+    sed 's|^directory = ".*"$|directory = "vendor"|' "$work/config.toml" > "$stage/.cargo/config.toml"
+    # No crate of vtium carries these two, and a binary ships with both.
+    for f in LICENSE COPYING; do
+        cp "$VTIUM_SOURCE/$f" "$stage/vendor/vtium-$f"
+    done
+    cat > "$stage/vendor/README.md" <<README
+# The crates vtium-config $VERSION builds with
+
+This archive holds the source of every outside crate that vtium-config's \`Cargo.lock\` names at commit $commit, vtium's own crates among them, and the \`.cargo/config.toml\` that tells Cargo to read them from \`vendor/\`. Unpack it at the top of vtium-config's source tree of the same version:
+
+    tar -xf $vendor -C $name
+
+\`make build\` and \`make install\` then need no network. The tests do: some read files of vtium's repository that belong to no crate.
+
+\`vtium-LICENSE\` and \`vtium-COPYING\` come from the same commit of vtium. Ship both with the program, beside vtium-config's own \`LICENSE\` and \`NOTICES\`.
+
+\`$name-dependencies.tsv\`, beside this archive, lists each crate with its version, its source, its license and its checksum.
+README
+    python3 -I -B "$VTIUM_SOURCE/tools/vendor/manifest" write "$src" "$work/$name-dependencies.tsv"
+    # The same commit gives the same bytes, with the same cargo, tar and zstd.
+    # vtium's archive takes the same options.
+    tar --create --file="$work/vendor.tar" --directory="$stage" --sort=name --format=pax \
+        --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
+        --mtime="@$(git log -1 --format=%ct "$commit")" --owner=0 --group=0 --numeric-owner \
+        --mode=u=rwX,go=rX --no-xattrs --no-acls --no-selinux .cargo vendor
+    zstd -q -19 -T0 "$work/vendor.tar" -o "$work/$vendor"
+    cd "$work"
+    sha256sum "$vendor" > "$vendor.sha256"
+    sha256sum "$name.tar.gz" "$name.zip" "$vendor" "$vendor.sha256" "$name-dependencies.tsv" > SHA256SUMS
+    for f in $(cut -c67- SHA256SUMS) SHA256SUMS; do
+        mv "$f" "$out/$f"
+    done
+    cat "$out/SHA256SUMS"
+}
+
+check() {
+    # vtium names its files vtium-VERSION, so the version config-VERSION
+    # names these.
+    VTIUM_VENDOR_VERSION=config-$VERSION "$VTIUM_SOURCE/tools/vendor/archive" verify "$out"
+    (cd "$out" && sha256sum --check --strict --quiet "$vendor.sha256")
+    tar -xf "$out/$name.tar.gz" -C "$work"
+    # The archive may add files to the source and replace none.
+    tar --keep-old-files -xf "$out/$vendor" -C "$work/$name"
+    cd "$work/$name"
+    if unshare -rn true 2>/dev/null; then
+        set -- unshare -rn
+        echo "archive: building in a network namespace that reaches no network"
+    else
+        set --
+        echo "archive: this machine allows no network namespace, so only cargo is kept off the network"
+    fi
+    mkdir "$work/cargo-home" "$work/home"
+    set -- "$@" env -u RUSTC_WRAPPER -u MAKEFLAGS -u MFLAGS -u MAKELEVEL \
+        CARGO_HOME="$work/cargo-home" CARGO_NET_OFFLINE=true \
+        CARGO_TARGET_DIR="$work/target" CARGO_BUILD_BUILD_DIR="$work/target" GIT_CEILING_DIRECTORIES="$work"
+    "$@" python3 -I -B "$VTIUM_SOURCE/tools/vendor/manifest" check . "$out/$name-dependencies.tsv"
+    for target in aarch64-unknown-linux-gnu armv7-unknown-linux-gnueabihf; do
+        "$@" cargo fetch --offline --locked --target "$target"
+    done
+    "$@" make build
+    "$@" make install DESTDIR="$work/staged" PREFIX=/usr
+    # vtcfg is the link that make install makes. vtium-config refuses to run
+    # as root, so it runs outside the namespace, in an empty home.
+    built=$(env -i HOME="$work/home" "$work/staged/usr/bin/vtcfg" --version)
+    [ "$built" = "vtium-config $(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)" ] ||
+        die "the built program says '$built'"
+    env -i HOME="$work/home" "$work/staged/usr/bin/vtium-config" active > "$work/active"
+    grep -q '^font' "$work/active" || die "vtium-config active lists no font"
+    echo "archive: $built builds and runs from $out with no network"
+}
+
+case $1 in
+    pack) pack ;;
+    check) check ;;
+    *) die "usage: archive pack|check OUT" ;;
+esac
