@@ -34,6 +34,10 @@ impl App {
     /// do next.
     pub(super) fn helped(&mut self, answer: Helped) -> Vec<Effect> {
         match answer {
+            Helped::Unavailable(why) => {
+                self.shared.pictures.unavailable(why);
+                Vec::new()
+            }
             Helped::Celled { font, height, cell } => {
                 self.answered(|p, preview, place| p.celled(preview, place, &font, height, cell))
             }

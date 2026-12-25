@@ -1,9 +1,8 @@
-//! The font helper as the specimen starts it, the program
-//! `vtium-font-helper` under its own sandbox: its frames read, its requests written, the account it
-//! runs as checked, the wait it is given, and the asks for a frit's cell
-//! and glyphs.
+//! Start the font helper for a preview. Sources, pointers and file
+//! descriptions still use the pipes below.
 //!
 //! References:
+//! - ADR-1210 D2 to D4: agree on the protocol before asking for a preview.
 //! - ADR-1201 D4: the glyph engine runs in the helper the console starts.
 //! - ADR-1200 D15: the helper runs as `nobody` when its caller runs as root.
 //! - ADR-1202 D14: the ask for superscripts and subscripts, and how each was made.
@@ -12,18 +11,12 @@ use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::Arc;
 use std::sync::mpsc;
 
-use vtium_font::set::Set;
-use vtium_font::{Cell, Script};
-
-use crate::made::Made;
-use crate::serve::{
-    ASK, ASK_MADE, FRAME_BYTES_MAX, FRAME_DONE, FRAME_FAILED, FRAME_GLYPHS, FRAME_MADE,
-    FRAME_NO_OWN_CELL, FRAME_NO_TEXT_FONT, FRAME_OUTLINE_CELL, FRAME_OWN_CELL, FritText, OWN_CELL,
-    ServeRequest,
-};
+use crate::serve::{FRAME_BYTES_MAX, FRAME_FAILED, ServeRequest};
+use crate::words;
+use vtium_font::Cell;
+use vtium_font_helper::client::{self, CellAnswer, Client, Failure, Start};
 
 use super::HELPER_WAIT;
 
@@ -67,37 +60,8 @@ pub(crate) fn frame(from: &mut dyn Read) -> Result<Frame, String> {
     Ok((kind, payload))
 }
 
-fn pair(payload: &[u8]) -> Option<(u32, u32)> {
-    let a = u32::from_le_bytes(payload.get(..4)?.try_into().ok()?);
-    let b = u32::from_le_bytes(payload.get(4..8)?.try_into().ok()?);
-    Some((a, b))
-}
-
 pub(super) fn text(payload: &[u8]) -> String {
     String::from_utf8_lossy(payload).into_owned()
-}
-
-/// A request about `frit`, its glyphs, if it asks for any, normal ones.
-pub(super) fn request(
-    kind: u32,
-    frit: &FritText,
-    cell: Cell,
-    codepoints: Vec<u32>,
-) -> ServeRequest {
-    ServeRequest {
-        cluster_width: Default::default(),
-        kind,
-        frit: frit.clone(),
-        cell,
-        band: vtium_font::spacing::Band::NONE,
-        style: vtium_font::Style::default(),
-        script: vtium_font::Script::Baseline,
-        doubled: None,
-        codepoints,
-        clusters: Vec::new(),
-        held: Vec::new(),
-        console: None,
-    }
 }
 
 pub(super) fn send(stdin: &mut dyn Write, r: &ServeRequest) -> Result<(), String> {
@@ -238,143 +202,83 @@ pub(super) fn with_helper<T: Send + 'static>(
     result
 }
 
-/// Asks the helper on `stdin` and `stdout` for `frit`'s cell at `height`
-/// pixels: the cell, and the height its faces are drawn at, which is the
-/// cell's height for an outline frit, and whether to keep a bitmap strike.
+/// A failed start rules out the whole preview session. A bad font
+/// or a refused question affects only the current preview.
+#[derive(Debug)]
+pub enum PreviewError {
+    Unavailable(String),
+    Other(String),
+}
+
+impl From<String> for PreviewError {
+    fn from(why: String) -> Self {
+        Self::Other(why)
+    }
+}
+
+fn failure(why: Failure) -> String {
+    match why {
+        Failure::Deadline => words::HELPER_TOO_SLOW.to_owned(),
+        Failure::Ended | Failure::Finished => words::HELPER_STOPPED.to_owned(),
+        Failure::Malformed => words::HELPER_UNEXPECTED.to_owned(),
+        Failure::Limit => words::HELPER_SENT_TOO_MUCH.to_owned(),
+        Failure::Helper(reason) => words::helper_failed(reason),
+        Failure::NotSent(_) => words::INVALID_PREVIEW.to_owned(),
+        Failure::Account | Failure::Io(_) | Failure::InvalidTimeout => {
+            words::HELPER_UNREACHABLE.to_owned()
+        }
+    }
+}
+
+impl From<Failure> for PreviewError {
+    fn from(why: Failure) -> Self {
+        Self::Other(failure(why))
+    }
+}
+
+impl Helper {
+    /// One child and one time budget for the cell and all its glyphs.
+    pub(super) fn client(&self) -> Result<Client, PreviewError> {
+        let program = crate::host::program(self.program.as_os_str()).map_err(|e| {
+            PreviewError::Unavailable(words::cannot_start_helper(self.program.display(), e))
+        })?;
+        let mut helper = client::Helper::at(program);
+        helper.options.clone_from(&self.options);
+        helper.limits.total = Some(HELPER_WAIT);
+        let why = match helper.start(None) {
+            Start::Ready(client) => return Ok(client),
+            Start::AnotherProtocol { .. } => words::HELPER_PROTOCOL.to_owned(),
+            Start::OlderOrFailed { reason } => words::older_helper(&reason),
+            Start::Unavailable(Failure::Io(kind)) => {
+                words::cannot_start_helper(self.program.display(), kind)
+            }
+            Start::Unavailable(why) => failure(why),
+            // A preview asks for no particular description revision.
+            Start::Changed { .. } => words::HELPER_UNEXPECTED.to_owned(),
+        };
+        Err(PreviewError::Unavailable(why))
+    }
+}
+
+/// The preview uses a half-width cell when the helper finds no text
+/// font or no fixed strike. Only those two answers allow the fallback.
 pub(super) fn ask_cell(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    frit: &FritText,
+    client: &mut Client,
+    frit: &client::FritText,
     height: u32,
-) -> Result<(Cell, u32, bool), String> {
-    send_or_failure(
-        stdin,
-        stdout,
-        &request(OWN_CELL, frit, Cell { width: 0, height }, Vec::new()),
-    )?;
-    loop {
-        let (kind, payload) = frame(stdout)?;
-        let pair = || pair(&payload).ok_or(crate::words::HELPER_CUT_SHORT);
-        match kind {
-            FRAME_OWN_CELL => {
-                let (w, h) = pair()?;
-                return Ok((
-                    Cell {
-                        width: w,
-                        height: h,
-                    },
-                    height,
-                    true,
-                ));
-            }
-            FRAME_OUTLINE_CELL => {
-                let (w, h) = pair()?;
-                return Ok((
-                    Cell {
-                        width: w,
-                        height: h,
-                    },
-                    h,
-                    false,
-                ));
-            }
-            FRAME_NO_OWN_CELL | FRAME_NO_TEXT_FONT => {
-                let cell = Cell {
-                    width: (height / 2).max(1),
-                    height,
-                };
-                return Ok((cell, height, false));
-            }
-            FRAME_FAILED => return Err(text(&payload)),
-            _ => {}
-        }
-    }
-}
-
-/// What the helper answers an ask with: each set it sends, and the
-/// codepoints and ways its made frame names.
-type Answer = (Vec<Arc<Set>>, Vec<(u32, Made)>);
-
-/// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
-/// in `frit` at `cell`: each set it sends.
-pub(super) fn ask_glyphs(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    frit: &FritText,
-    cell: Cell,
-    style: vtium_font::Style,
-    codepoints: Vec<u32>,
-) -> Result<Vec<Arc<Set>>, String> {
-    let mut ask = request(ASK, frit, cell, codepoints);
-    ask.style = style;
-    ask_sets(stdin, stdout, &ask).map(|(sets, _)| sets)
-}
-
-/// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
-/// and of `clusters` in `frit` at `cell`, each cluster shaped once and
-/// drawn across the cells the console gives it under its `cluster-width`
-/// rule `cluster_width`: each set it sends.
-pub(super) fn ask_card_glyphs(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    frit: &FritText,
-    cell: Cell,
-    ((codepoints, clusters), cluster_width): ((Vec<u32>, Vec<Vec<u32>>), vtium_term::ClusterWidth),
-) -> Result<Vec<Arc<Set>>, String> {
-    let ask = ServeRequest {
-        clusters,
-        cluster_width,
-        ..request(ASK, frit, cell, codepoints)
-    };
-    ask_sets(stdin, stdout, &ask).map(|(sets, _)| sets)
-}
-
-/// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
-/// in `frit` at `cell` in `script`, a superscript or subscript, and how it
-/// made each (ADR-1202 D14): each set it sends, and the codepoints and ways
-/// its made frame names.
-pub(super) fn ask_made(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    frit: &FritText,
-    (cell, script): (Cell, Script),
-    codepoints: Vec<u32>,
-) -> Result<Answer, String> {
-    let ask = ServeRequest {
-        cluster_width: Default::default(),
-        script,
-        ..request(ASK_MADE, frit, cell, codepoints)
-    };
-    ask_sets(stdin, stdout, &ask)
-}
-
-/// Sends the ask `ask` on `stdin` and reads its answer from `stdout` to its
-/// done frame: each set it sends, and the codepoints and ways its made
-/// frame names, none for an ask that is no [`ASK_MADE`].
-fn ask_sets(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    ask: &ServeRequest,
-) -> Result<Answer, String> {
-    send_or_failure(stdin, stdout, ask)?;
-    let (mut sets, mut made) = (Vec::new(), Vec::new());
-    loop {
-        let (kind, payload) = frame(stdout)?;
-        match kind {
-            FRAME_GLYPHS => {
-                // the rows line spacing adds, none here, then the set
-                let set = payload.get(8..).ok_or(crate::words::GLYPHS_WITHOUT_BAND)?;
-                let set = Set::from_bytes(set.to_vec()).map_err(|e| format!("{e:?}"))?;
-                sets.push(Arc::new(set));
-            }
-            FRAME_MADE => {
-                made = Made::decode_all(&payload).ok_or(crate::words::HELPER_MADE_UNREADABLE)?;
-            }
-            FRAME_DONE => return Ok((sets, made)),
-            FRAME_FAILED => return Err(text(&payload)),
-            _ => {}
-        }
-    }
+) -> Result<(Cell, u32, bool), Failure> {
+    Ok(match client.cell(frit, height)? {
+        CellAnswer::Bitmap(cell) => (cell, height, true),
+        CellAnswer::Outline(cell) => (cell, cell.height, false),
+        CellAnswer::NoOwnCell(_) | CellAnswer::NoTextFont(_) => (
+            Cell {
+                width: (height / 2).max(1),
+                height,
+            },
+            height,
+            false,
+        ),
+    })
 }
 
 #[cfg(test)]
@@ -385,7 +289,11 @@ mod tests {
     /// the test build refuses it before it starts.
     #[test]
     fn a_test_build_starts_no_host_helper() {
-        let started = start(&Helper::at("/usr/bin/vtium-config"));
+        let helper = Helper::at("/usr/bin/vtium-config");
+        assert!(
+            matches!(helper.client(), Err(PreviewError::Unavailable(why)) if why.contains("never runs the host's"))
+        );
+        let started = start(&helper);
         let why = started.err().unwrap_or_default();
         assert!(why.contains("never runs the host's"), "{why}");
     }

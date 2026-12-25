@@ -33,6 +33,8 @@ use vtium_config_core::specimen::{Outcome, Picture, Sources, Summary};
 /// What the font helper answered to one step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Helped {
+    /// No preview can start with this helper.
+    Unavailable(String),
     /// The character cell of `font` at `height` pixels, with the height
     /// its faces draw at, or why it has none.
     Celled {
