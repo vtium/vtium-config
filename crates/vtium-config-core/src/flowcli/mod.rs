@@ -1451,7 +1451,11 @@ impl Command<'_, '_> {
             return Err(Fail::Usage(crate::fontset::words::NEEDS_TEXT.to_owned()));
         }
         let document = crate::document::OnDisk::open(self.session)?;
-        let fonts = self.described_fonts(&document, name)?;
+        let fonts = self.described_fonts(
+            &document,
+            name,
+            named.iter().flat_map(|(_, values)| values.iter().copied()),
+        )?;
         let active = crate::fontset::active_fonts(&fonts, &document.content().active);
         let mut role_fonts = RoleFonts {
             roles: Vec::new(),
@@ -1479,10 +1483,11 @@ impl Command<'_, '_> {
     /// described for the files that `document`'s draft makes active and
     /// for those the font set `set` names by their paths. The edit needs
     /// an answer for each file to choose the faces for its roles.
-    fn described_fonts(
+    fn described_fonts<'a>(
         &self,
         document: &crate::document::Document,
         set: &str,
+        given: impl Iterator<Item = &'a str>,
     ) -> Result<crate::found::Fonts, Fail> {
         let paths = self.session.paths;
         let targets = paths.targets();
@@ -1492,7 +1497,7 @@ impl Command<'_, '_> {
             &targets,
         );
         let mut fonts = crate::found::font_files(&places);
-        let named: Vec<PathBuf> =
+        let mut named: Vec<String> =
             crate::fontset::change::Sets::new(document, paths.frits.as_deref().ok())
                 .text(set)
                 .and_then(|b| std::str::from_utf8(b).ok())
@@ -1501,11 +1506,7 @@ impl Command<'_, '_> {
                         .blocks
                         .into_iter()
                         .filter_map(|b| match b {
-                            crate::fontset::Block::Source { spelling, .. } => {
-                                let (kind, path) = spelling.split_once(':')?;
-                                matches!(kind, "file" | "bdf" | "hex" | "outline")
-                                    .then(|| PathBuf::from(path))
-                            }
+                            crate::fontset::Block::Source { spelling, .. } => Some(spelling),
                             crate::fontset::Block::Layer(_) => None,
                         })
                         .collect()
@@ -1518,14 +1519,44 @@ impl Command<'_, '_> {
                     crate::fontset::original(&document.content().active, p).to_path_buf()
                 })
                 .collect();
-        for path in named {
-            if !ask.contains(&path) && fonts.file(&path).is_some() {
-                ask.push(path);
+        let mut families = Vec::new();
+        let mut explicit = Vec::new();
+        named.extend(given.map(str::to_owned));
+        for value in named.iter().map(String::as_str) {
+            if value.starts_with('/') {
+                explicit.push(Path::new(value));
+                continue;
+            }
+            match value.split_once(':') {
+                Some(("file" | "bdf" | "hex" | "outline", path)) => explicit.push(Path::new(path)),
+                Some(("font", family)) => families.push(family),
+                Some(_) => {}
+                None if !fonts.built_in.contains(&value) => families.push(value),
+                None => {}
+            }
+        }
+        for path in &explicit {
+            if fonts.file(path).is_some() && !ask.iter().any(|p| p == path) {
+                ask.push(path.to_path_buf());
             }
         }
         let answers =
-            crate::discover::required_descriptions(&paths.helper, &ask).map_err(Fail::Check)?;
+            crate::discover::walk_descriptions(&paths.helper, &ask).map_err(Fail::Check)?;
         fonts.describe(ask.into_iter().zip(answers).collect());
+        let missing = crate::fontpick::names::Unanswered::of(&fonts);
+        for path in explicit {
+            missing.file(path).map_err(Fail::Check)?;
+        }
+        let active = crate::fontset::active_fonts(&fonts, &document.content().active);
+        for family in families {
+            let key = crate::fontset::squashed(family);
+            let found = active.iter().any(|(_, faces, _)| {
+                faces
+                    .iter()
+                    .any(|face| crate::fontset::squashed(&face.family) == key)
+            });
+            missing.family(family, found, &[]).map_err(Fail::Check)?;
+        }
         Ok(fonts)
     }
 

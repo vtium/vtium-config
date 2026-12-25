@@ -1362,3 +1362,125 @@ fn an_unknown_description_stops_each_change_before_it_reaches_the_draft() {
         assert!(!f.changes("desk").exists());
     }
 }
+
+#[path = "common/font_helper.rs"]
+mod font_helper;
+
+/// The first file's name looks like the family. Its helper starts and
+/// then stalls. Only the next child describes a file.
+fn stalled(first: &str, second: &str, case: &str, command: &[&str]) -> Ran {
+    let f = fixture(case);
+    let fonts = f.arg("etc/fonts");
+    let files = f.arg("res");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!("font-frits = {fonts}\nfont-paths = {files}\nfont-name = monoid\n{INSTALLED}"),
+    )
+    .unwrap();
+    std::fs::write(f.path("etc/fonts/monoid.vtfrit"), "source=font:Mine\n").unwrap();
+    std::fs::write(f.path("etc/batch.conf"), "").unwrap();
+    for (file, family) in [("mine", first), ("other", second)] {
+        let mut font = vtium_testfont::ttf::test_mono();
+        font.family = family.into();
+        std::fs::write(f.path(&format!("res/{file}.ttf")), font.build()).unwrap();
+    }
+    f.desk();
+    let helper = f.arg("stall");
+    std::os::unix::fs::symlink(font_helper::program(), f.path("stall.real")).unwrap();
+    script::executable(
+        &f.path("stall"),
+        r#"#!/bin/sh
+if [ -f "$0.once" ]; then exec "$0.real" "$@"; fi
+: > "$0.once"
+printf '\027\000\000\000\011\000\000\000\001\000\000\000\001\000\000\000v'
+exec sleep 30
+"#,
+    );
+    let mut args = vec!["--helper", helper.as_str()];
+    args.extend_from_slice(command);
+    let ran = f.run(&args);
+    assert!(!f.changes("desk").exists());
+    ran
+}
+
+#[test]
+fn an_unanswered_file_of_another_family_allows_activation() {
+    let ran = stalled(
+        "Elsewhere",
+        "Mine",
+        "unrelated",
+        &["activate", "--needed", "--dry-run"],
+    );
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out.contains("ROOT/res/other.ttf") && !ran.out.contains("ROOT/res/mine.ttf"),
+        "{}",
+        ran.out
+    );
+}
+
+#[test]
+fn an_unanswered_file_of_another_family_allows_a_pick() {
+    let ran = stalled(
+        "Elsewhere",
+        "Mine",
+        "unrelated-pick",
+        &["look", "add", "my-look", "--font", "Mine", "--dry-run"],
+    );
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+}
+
+#[test]
+fn an_unanswered_file_can_hide_the_family_or_another_face() {
+    for (second, case) in [("Elsewhere", "only"), ("Mine", "possible-style")] {
+        let ran = stalled("Mine", second, case, &["activate", "--needed", "--dry-run"]);
+        assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+        assert!(
+            ran.err.contains("Mine")
+                && ran.err.contains("ROOT/res/mine.ttf")
+                && ran.err.contains('1'),
+            "{}",
+            ran.err
+        );
+    }
+}
+
+/// A long list of unanswered files names only the first three.
+#[test]
+fn an_unanswered_family_names_the_first_files_and_counts_them_all() {
+    let f = fixture("unanswered-list");
+    let fonts = f.arg("etc/fonts");
+    let files = f.arg("res");
+    let helper = f.arg("ended");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!("font-frits = {fonts}\nfont-paths = {files}\nfont-name = monoid\n{INSTALLED}"),
+    )
+    .unwrap();
+    std::fs::write(f.path("etc/fonts/monoid.vtfrit"), "source=font:Absent\n").unwrap();
+    for name in ["a.ttf", "b.ttf", "z.ttf"] {
+        std::fs::write(f.path(&format!("res/{name}")), "font").unwrap();
+    }
+    script::executable(
+        &f.path("ended"),
+        "#!/bin/sh\nprintf '\\027\\000\\000\\000\\011\\000\\000\\000\\001\\000\\000\\000\\001\\000\\000\\000v'\ndd bs=1 count=1 >/dev/null 2>&1\n",
+    );
+    f.desk();
+    let ran = f.run(&["--helper", &helper, "activate", "--needed"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    for text in [
+        "vtium-config: cannot choose Absent.",
+        "5 files",
+        "a.ttf",
+        "b.ttf",
+        "mine.ttf",
+    ] {
+        assert!(ran.err.contains(text), "{text}: {}", ran.err);
+    }
+    assert!(
+        !ran.err.contains("z.ttf") && !ran.err.contains("other.ttf"),
+        "{}",
+        ran.err
+    );
+    assert!(!f.changes("desk").exists());
+}

@@ -154,7 +154,17 @@ impl Used {
     /// draw, each with its state against `machine` and the document's own
     /// changes to the active resources.
     pub fn of(document: &Document, machine: &Machine<'_>) -> Used {
+        Self::with_sources(document, machine, &mut |_, _| {})
+    }
+
+    /// Report each source before files shared by two sources become one row.
+    pub(crate) fn with_sources(
+        document: &Document,
+        machine: &Machine<'_>,
+        visit: &mut dyn FnMut(&str, &[PathBuf]),
+    ) -> Used {
         let mut walk = Walk {
+            visit,
             document,
             machine,
             at: BTreeMap::new(),
@@ -278,6 +288,7 @@ enum Named<'a> {
 /// The walk's state: the fonts so far, and where each file or missing
 /// name sits among them.
 struct Walk<'a> {
+    visit: &'a mut dyn FnMut(&str, &[PathBuf]),
     document: &'a Document,
     machine: &'a Machine<'a>,
     at: BTreeMap<(Option<PathBuf>, String), usize>,
@@ -389,6 +400,7 @@ impl Walk<'_> {
             Named::Kbd(name) => self.kbd(name).into_iter().collect(),
             Named::Family(family) => self.family(family, user.layer.is_some()),
         };
+        (self.visit)(spelling, &files);
         if files.is_empty() {
             self.put(None, spelling, user);
             return;

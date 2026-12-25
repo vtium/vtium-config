@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::describe::Face;
-use crate::discover::Place;
+use crate::discover::{Described, Place};
 use crate::found::Fonts;
 use crate::found::fonts::{FontFile, holds_text};
 use crate::outline::family_key;
@@ -99,6 +99,7 @@ pub fn named_files(fonts: &Fonts, more: &dyn Fn(&Path) -> Vec<String>) -> Vec<Na
     fonts
         .files()
         .iter()
+        .filter(|f| !matches!(f.described, Some(Described::Unknown(_))))
         .map(|f| {
             let face = f.faces().first();
             let mut families: Vec<String> = Vec::new();
@@ -136,6 +137,10 @@ fn stem_family(path: &Path) -> Option<String> {
 /// each with a bound. A file of another kind, or one that does not read,
 /// gives none.
 pub fn name_table_families(path: &Path) -> Vec<String> {
+    table_families(path, false)
+}
+
+fn table_families(path: &Path, require_single: bool) -> Vec<String> {
     let outline = path
         .extension()
         .and_then(|e| e.to_str())
@@ -146,11 +151,87 @@ pub fn name_table_families(path: &Path) -> Vec<String> {
     let Ok(file) = std::fs::File::open(path) else {
         return Vec::new();
     };
+    if require_single {
+        // The reader can skip a face of a collection. Its other names
+        // cannot rule the whole file out of a choice.
+        use std::os::unix::fs::FileExt;
+        let mut tag = [0; 4];
+        if file.read_exact_at(&mut tag, 0).is_err() || &tag == b"ttcf" {
+            return Vec::new();
+        }
+    }
     vtium_font_helper::names::faces(&file)
         .unwrap_or_default()
         .into_iter()
         .flat_map(|f| f.families)
         .collect()
+}
+
+/// Files a live helper failed to describe. A name table can rule out
+/// a competing face. It cannot supply a face or justify a pick.
+pub(crate) struct Unanswered<'a> {
+    files: Vec<(&'a Path, Vec<String>)>,
+}
+
+impl<'a> Unanswered<'a> {
+    pub(crate) fn of(fonts: &'a Fonts) -> Self {
+        let files = fonts
+            .files()
+            .iter()
+            .filter(|f| matches!(f.described, Some(Described::Unknown(_))))
+            .map(|f| (f.path(), table_families(f.path(), true)))
+            .collect();
+        Self { files }
+    }
+
+    fn reason(&self, wanted: &str) -> String {
+        let paths = self
+            .files
+            .iter()
+            .take(3)
+            .map(|(path, _)| crate::onscreen::text(&path.to_string_lossy()))
+            .collect::<Vec<_>>()
+            .join(", ");
+        crate::words::unanswered_fonts(&crate::onscreen::text(wanted), self.files.len(), &paths)
+    }
+
+    pub(crate) fn file(&self, path: &Path) -> Result<(), String> {
+        if self.files.iter().any(|(file, _)| *file == path) {
+            return Err(self.reason(&path.to_string_lossy()));
+        }
+        Ok(())
+    }
+
+    /// Require a described match and rule out every unanswered file,
+    /// including aliases and variants the picker groups together.
+    pub(crate) fn family(
+        &self,
+        wanted: &str,
+        found: bool,
+        aliases: &[String],
+    ) -> Result<(), String> {
+        if self.files.is_empty() {
+            return Ok(());
+        }
+        let key = family_key(wanted);
+        let overlaps = |name: &str| {
+            let other = family_key(name);
+            other == key
+                || aliases.contains(&other)
+                || crate::fontset::squashed(name) == crate::fontset::squashed(wanted)
+        };
+        if !found
+            || self.files.iter().any(|(_, names)| {
+                names.is_empty()
+                    || names.iter().any(|name| {
+                        overlaps(name) || nerd_base(name).is_some_and(|base| overlaps(&base))
+                    })
+            })
+        {
+            return Err(self.reason(wanted));
+        }
+        Ok(())
+    }
 }
 
 /// The name a Nerd Fonts variant's family belongs under: the family less

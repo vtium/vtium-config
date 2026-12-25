@@ -129,6 +129,15 @@ pub const HELPER_SENT_TOO_MUCH: &str = "the font helper sent too much";
 pub const HELPER_CHANGED: &str =
     "The font helper changed while vtium-config was reading the fonts.";
 
+/// The choice the unanswered files could change, with up to three paths.
+pub fn unanswered_fonts(wanted: &str, count: usize, paths: &str) -> String {
+    if count == 1 {
+        format!("cannot choose {wanted}. The font helper gave no answer for 1 file: {paths}")
+    } else {
+        format!("cannot choose {wanted}. The font helper gave no answer for {count} files: {paths}")
+    }
+}
+
 /// A question outside the font helper's limits.
 pub const INVALID_REQUEST: &str = "The font helper cannot take this request.";
 

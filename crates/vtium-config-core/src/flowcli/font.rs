@@ -43,7 +43,9 @@ impl Command<'_, '_> {
     ) -> Result<(), Fail> {
         let document = OnDisk::open(self.session)?;
         let made = self.with_picker(&document, |picker| {
-            let family = one(&picker.resolve(typed), typed, &words::more_than_one(typed))?;
+            let resolved = picker.resolve(typed);
+            check_pick(picker, typed, &resolved)?;
+            let family = one(&resolved, typed, &words::more_than_one(typed))?;
             whose
                 .pick(picker, &family, args.value("--size"))
                 .map_err(Fail::Check)
@@ -71,7 +73,15 @@ impl Command<'_, '_> {
         let document = OnDisk::open(self.session)?;
         let made = self.with_picker(&document, |picker| {
             let size = args.value("--size");
-            match picker.named(value) {
+            let resolved = picker.named(value);
+            if let Some(choice) = &resolved {
+                check_pick(picker, value, choice)?;
+            } else if value.starts_with('/') {
+                names::Unanswered::of(picker.machine.fonts)
+                    .file(std::path::Path::new(value))
+                    .map_err(Fail::Check)?;
+            }
+            match resolved {
                 Some(Resolved::One(family)) => whose
                     .pick(picker, &family, size)
                     .map(Some)
@@ -121,6 +131,28 @@ impl Command<'_, '_> {
                 console: console.as_deref(),
             })
         })
+    }
+}
+
+/// An exact name still needs a face. A filename alone cannot settle it.
+fn check_pick(picker: &Picker<'_>, typed: &str, resolved: &Resolved) -> Result<(), Fail> {
+    let fonts = picker.machine.fonts;
+    let missing = names::Unanswered::of(fonts);
+    missing
+        .file(std::path::Path::new(typed))
+        .map_err(Fail::Check)?;
+    match resolved {
+        Resolved::One(family) if family.kbd => Ok(()),
+        Resolved::One(family) => {
+            let described = family
+                .files
+                .iter()
+                .any(|p| fonts.file(p).is_some_and(|f| !f.faces().is_empty()));
+            missing
+                .family(typed, described, &family.keys)
+                .map_err(Fail::Check)
+        }
+        _ => missing.family(typed, false, &[]).map_err(Fail::Check),
     }
 }
 
@@ -239,7 +271,7 @@ fn describe(fonts: &mut Fonts, helper: &crate::specimen::Helper) -> Result<(), S
     let mut answers = sorted.known;
     let ask: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
     if !ask.is_empty() {
-        let said = crate::discover::required_descriptions(helper, &ask)?;
+        let said = crate::discover::walk_descriptions(helper, &ask)?;
         for ((path, stamp), described) in sorted.unknown.into_iter().zip(said) {
             if let Some(cache) = cache.as_mut() {
                 cache.put(&path, stamp, &described);

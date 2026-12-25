@@ -497,7 +497,7 @@ pub fn describe(helper: &Helper, paths: &[PathBuf]) -> Vec<Described> {
 /// helper describes the files after it, so one bad file costs only its
 /// own description. When the helper cannot start, every file is unknown.
 pub fn describe_each(helper: &Helper, paths: &[PathBuf], each: &mut dyn FnMut(Described)) {
-    describe_each_as(helper, None, paths, each);
+    let _ = describe_each_as(helper, None, paths, each);
 }
 
 /// [`describe`], with each helper run as `account`, a uid and a gid, when
@@ -509,7 +509,7 @@ pub fn describe_as(
     paths: &[PathBuf],
 ) -> Vec<Described> {
     let mut out = Vec::with_capacity(paths.len());
-    describe_each_as(helper, account, paths, &mut |d| out.push(d));
+    let _ = describe_each_as(helper, account, paths, &mut |d| out.push(d));
     out
 }
 
@@ -519,7 +519,7 @@ fn describe_each_as(
     account: Option<(u32, u32)>,
     paths: &[PathBuf],
     each: &mut dyn FnMut(Described),
-) {
+) -> Result<(), String> {
     let mut rest = paths.iter();
     let mut required = None;
     while !rest.as_slice().is_empty() {
@@ -530,7 +530,7 @@ fn describe_each_as(
                 for _ in rest {
                     each(Described::Unknown(why.clone()));
                 }
-                return;
+                return Err(why);
             }
         };
         required = Some(client.pair());
@@ -548,23 +548,17 @@ fn describe_each_as(
             }
         }
     }
+    Ok(())
 }
 
-/// Commands that choose files by family need a definite answer about
-/// each candidate before they can change a draft.
-pub(crate) fn required_descriptions(
+/// A failed start or changed pair stops the whole command. A failed
+/// file is still an answer the caller must weigh against its choice.
+pub(crate) fn walk_descriptions(
     helper: &Helper,
     paths: &[PathBuf],
 ) -> Result<Vec<Described>, String> {
-    let answers = describe(helper, paths);
-    for (path, answer) in paths.iter().zip(&answers) {
-        if let Described::Unknown(why) = answer {
-            return Err(format!(
-                "{}: {why}",
-                crate::onscreen::text(&path.to_string_lossy())
-            ));
-        }
-    }
+    let mut answers = Vec::with_capacity(paths.len());
+    describe_each_as(helper, None, paths, &mut |answer| answers.push(answer))?;
     Ok(answers)
 }
 
