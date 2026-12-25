@@ -28,5 +28,5 @@ unknown-registry = "deny"
 unknown-git = "deny"
 required-git-spec = "rev"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# vtium itself, and its fork of unicode-bidi, which vtium's own crates use.
-allow-git = ["https://github.com/vtium/vtium", "https://github.com/vtium/unicode-bidi"]
+# vtium itself, vtium-tools, whose crate vtium-art reads the ANSI pictures that a test checks, and vtium's fork of unicode-bidi, which vtium's own crates use.
+allow-git = ["https://github.com/vtium/vtium", "https://github.com/vtium/vtium-tools", "https://github.com/vtium/unicode-bidi"]

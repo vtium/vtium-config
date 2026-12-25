@@ -18,7 +18,7 @@ rustix = { version = "=1.1.6", default-features = false, features = ["std", "ter
 
 [dev-dependencies]
 vtium-term = { workspace = true, features = ["bidi"] }
-vtium-ansi.workspace = true
+vtium-art.workspace = true
 # examples/spectrum.rs draws the card's pages through vtium's renderer in the
 # font chain of a default install, as vtium's specimens are drawn.
 vtium = { workspace = true, features = ["bidi"] }

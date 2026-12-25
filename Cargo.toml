@@ -15,7 +15,6 @@ authors = ["Aaron Bockelie"]
 # two unrelated copies of each type, such as Palette, and a value of one does
 # not fit the other. `make pin REVISION=<commit>` writes a new revision into
 # every line. No other manifest names vtium's repository.
-vtium-ansi = { git = "https://github.com/vtium/vtium", rev = "5f91c3e47b77d6228cd83e8321b182d47768d140" }
 vtium-config-terminal = { git = "https://github.com/vtium/vtium", rev = "5f91c3e47b77d6228cd83e8321b182d47768d140" }
 vtium-devices = { git = "https://github.com/vtium/vtium", rev = "5f91c3e47b77d6228cd83e8321b182d47768d140" }
 vtium-font = { git = "https://github.com/vtium/vtium", rev = "5f91c3e47b77d6228cd83e8321b182d47768d140" }
@@ -51,6 +50,8 @@ vtium-config-tui = { path = "crates/vtium-config-tui" }
 vtium-config-widgets = { path = "crates/vtium-config-widgets" }
 vtium-spectrum = { path = "crates/vtium-spectrum" }
 vtium-use-cases = { path = "tools/use-cases" }
+# Reads ANSI art into a grid. vtium-spectrum's test checks its postcards with it.
+vtium-art = { git = "https://github.com/vtium/vtium-tools", rev = "c548fd82b140e513b560e55642999593f46669cd" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

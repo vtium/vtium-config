@@ -1650,14 +1650,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "vtium-ansi"
-version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=5f91c3e47b77d6228cd83e8321b182d47768d140#5f91c3e47b77d6228cd83e8321b182d47768d140"
-dependencies = [
- "nix",
- "rustix",
- "vtium-config-terminal",
-]
+name = "vtium-art"
+version = "0.1.0"
+source = "git+https://github.com/vtium/vtium-tools?rev=c548fd82b140e513b560e55642999593f46669cd#c548fd82b140e513b560e55642999593f46669cd"
 
 [[package]]
 name = "vtium-clipboard"
@@ -2023,7 +2018,7 @@ version = "0.1.0-alpha.18"
 dependencies = [
  "rustix",
  "vtium",
- "vtium-ansi",
+ "vtium-art",
  "vtium-font",
  "vtium-render",
  "vtium-specimens",

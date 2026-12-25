@@ -145,7 +145,7 @@ fn classic_round_trips_through_the_viewer() {
         let n = data.len() - 129;
         assert_eq!(data[n], 26);
         check_record(grid, &data[n + 1..], n, 0);
-        let pic = vtium_ansi::Picture::parse(&data, 37, false).unwrap();
+        let pic = vtium_art::Picture::parse(&data, 37, false).unwrap();
         assert_eq!((pic.width(), pic.height()), grid.size());
         assert!(!pic.truncated() && pic.malformed.is_none());
         assert_eq!(pic.dropped(), 0);
