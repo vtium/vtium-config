@@ -39,7 +39,7 @@ pub struct Tools {
     pub euid: u32,
     /// The file that keeps the fonts' descriptions between runs, or `None`
     /// where vtium-config keeps none.
-    pub fonts_cache: Option<PathBuf>,
+    pub fonts_cache: Option<vtium_config_core::found::cache::CacheFile>,
     pub kept: Arc<Mutex<Kept>>,
 }
 
@@ -203,7 +203,7 @@ impl Tools {
     /// every answer came finds them all kept.
     pub fn describe(&self, scan: crate::discover::Scan, back: &Back) {
         let helper = self.helper.clone();
-        let file = self.fonts_cache.clone();
+        let file = self.fonts_cache.as_ref().map(|cache| cache.writer());
         let back = back.clone();
         std::thread::spawn(move || {
             scan.show(&helper, file, |update| back.send(Helped::Described(update)));

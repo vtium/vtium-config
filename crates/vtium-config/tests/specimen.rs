@@ -13,6 +13,7 @@ use std::time::Duration;
 use vtium_config::helper::steps::Tools;
 use vtium_config::serve::FritText;
 use vtium_config::specimen::{Helper, LINES, PICTURE_MAX, Picture, pixel_height};
+use vtium_config_core::found::cache::CacheFile;
 use vtium_config_tui::live::helper::{Back, Helped};
 
 fn frit(text: &str) -> FritText {
@@ -850,7 +851,8 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
     let font = dir.join("ter-u16n.bdf");
     std::fs::copy(vtium_settings::tree::TERMINUS, &font).expect("the font is copied");
     let mut first = tools(dir.clone(), dir.clone(), 0);
-    first.fonts_cache = Some(dir.join("cache/vtium-config/fonts"));
+    let file = dir.join("cache/vtium-config/fonts");
+    first.fonts_cache = Some(CacheFile::new(file.clone()));
     let fresh = described(&first, vec![font.clone()]);
     let family = |d: &[(PathBuf, Described)]| match d {
         [(path, Described::Font(d))] if *path == font => d.faces.first().map(|f| f.family.clone()),
@@ -861,15 +863,12 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
         helper: Helper::at("/nonexistent/vtium-config"),
         ..first.clone()
     };
-    let saved = std::fs::read(first.fonts_cache.as_ref().unwrap()).unwrap();
+    let saved = std::fs::read(&file).unwrap();
     assert!(matches!(
         described(&no_helper, vec![font.clone()])[0].1,
         Described::Unknown(_)
     ));
-    assert_eq!(
-        std::fs::read(first.fonts_cache.as_ref().unwrap()).unwrap(),
-        saved
-    );
+    assert_eq!(std::fs::read(&file).unwrap(), saved);
     let mut greeting = first.clone();
     greeting.helper = Helper::at(dir.join("greeting"));
     scan::helper(&greeting.helper.program, &[1, 1]);
@@ -1073,7 +1072,7 @@ fn scanning(name: &str, revisions: &[u8]) -> (Tools, PathBuf) {
     std::fs::create_dir_all(&dir).unwrap();
     let mut t = tools(dir.clone(), dir.clone(), 0);
     t.helper = Helper::at(dir.join("helper"));
-    t.fonts_cache = Some(dir.join("fonts"));
+    t.fonts_cache = Some(CacheFile::new(dir.join("fonts")));
     scan::helper(&t.helper.program, revisions);
     (t, dir)
 }
@@ -1186,4 +1185,55 @@ fn scan_never_merges_unasked_files_from_another_pair() {
         std::fs::read_to_string(dir.join("helper.count")).unwrap(),
         "3\n"
     );
+}
+
+#[test]
+fn a_superseded_scan_cannot_overwrite_a_newer_save() {
+    use vtium_config_core::discover::{Described, Scan, Update};
+    let (old, dir) = scanning("scan-writers", &[1, 1, 1]);
+    let paths: Vec<_> = (0..513)
+        .map(|i| {
+            let path = dir.join(format!("{i}.ttf"));
+            std::fs::write(&path, []).unwrap();
+            path
+        })
+        .collect();
+    let mut new = old.clone();
+    new.helper = Helper::at(dir.join("new"));
+    scan::helper(&new.helper.program, &[2]);
+    // Hold the old worker in the wake callback after each batch.
+    // Let the new scan finish before the old worker can save.
+    let (sent, came) = mpsc::channel();
+    let (resume, held) = mpsc::channel();
+    let held = std::sync::Mutex::new(held);
+    let back = Back::new(Some(Arc::new(move || {
+        let _ = sent.send(());
+        let _ = held.lock().unwrap().recv_timeout(Duration::from_secs(60));
+    })));
+    old.describe(Scan::new(paths.clone()), &back);
+    let mut seen = 0;
+    let mut saved = None;
+    while seen < paths.len() {
+        came.recv_timeout(Duration::from_secs(60))
+            .expect("the old worker answers");
+        for update in back.take() {
+            if let Helped::Described(Update::Rows(_, rows)) = update {
+                seen += rows.len();
+                let file = dir.join("fonts");
+                if let Some(bytes) = &saved {
+                    assert!(
+                        std::fs::read(&file).unwrap() == *bytes,
+                        "old worker saved after {seen} answers"
+                    );
+                } else {
+                    assert!(seen < 512);
+                    let answers = described(&new, vec![paths[0].clone()]);
+                    assert_eq!(answers[0].1, Described::NotAFont("NEW".into()));
+                    saved = Some(std::fs::read(&file).unwrap());
+                }
+            }
+        }
+        resume.send(()).unwrap();
+    }
+    assert_eq!(seen, 513);
 }

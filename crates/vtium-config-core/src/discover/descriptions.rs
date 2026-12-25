@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use vtium_font_helper::client::{self, Failure, Start};
 
 use super::{DESCRIBED_PER_HELPER, Described, Helper};
-use crate::found::cache::Cache;
+use crate::found::cache::{Cache, CacheFile, Writer};
 use crate::specimen::PreviewError;
 use crate::stamp::{self, Stamp};
 use crate::words;
@@ -92,7 +92,7 @@ impl Scan {
     }
 
     /// Show rows as they arrive, with one reset if the helper changes.
-    pub fn show(self, helper: &Helper, file: Option<PathBuf>, mut send: impl FnMut(Update)) {
+    pub fn show(self, helper: &Helper, file: Option<Writer>, mut send: impl FnMut(Update)) {
         let _ = self.run(helper, None, file, true, &mut send);
     }
 
@@ -102,14 +102,14 @@ impl Scan {
         self,
         helper: &Helper,
         account: Option<(u32, u32)>,
-        file: Option<PathBuf>,
+        file: Option<CacheFile>,
         listing: bool,
     ) -> (Vec<Described>, Result<(), String>) {
         let mut rows = Vec::with_capacity(self.paths.len());
         let status = self.run(
             helper,
             account,
-            file.clone(),
+            file.as_ref().map(CacheFile::writer),
             listing,
             &mut |update| match update {
                 Update::Reset(_) => rows.clear(),
@@ -133,7 +133,7 @@ impl Scan {
         &self,
         helper: &Helper,
         account: Option<(u32, u32)>,
-        file: Option<PathBuf>,
+        file: Option<Writer>,
         listing: bool,
         send: &mut dyn FnMut(Update),
     ) -> Result<(), String> {
@@ -162,7 +162,7 @@ impl Scan {
     fn pass(
         &self,
         children: &mut Children<'_>,
-        file: Option<PathBuf>,
+        file: Option<Writer>,
         attempt: Attempt,
         send: &mut dyn FnMut(Update),
     ) -> Result<(), Stop> {

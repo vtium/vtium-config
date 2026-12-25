@@ -35,6 +35,9 @@ use std::io::Write;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use crate::stamp;
 
 use crate::describe::Description;
 use crate::discover::{Described, FILES_MAX};
@@ -129,13 +132,75 @@ fn answer(tag: u8, bytes: &[u8]) -> Option<Described> {
     }
 }
 
+/// One session's cache file. F5 can start a new worker before the
+/// previous worker has finished writing its temporary file.
+#[derive(Clone, Debug)]
+pub struct CacheFile {
+    path: PathBuf,
+    latest: Arc<Mutex<stamp::Stamp>>,
+}
+
+impl CacheFile {
+    pub fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            latest: Arc::default(),
+        }
+    }
+
+    /// Claim the file before spawning the worker. Scheduling the older
+    /// worker last must not give it the newer worker's turn to save.
+    pub fn writer(&self) -> Writer {
+        let id = stamp::next();
+        *self.latest.lock().unwrap_or_else(PoisonError::into_inner) = id;
+        Writer {
+            file: self.clone(),
+            id,
+        }
+    }
+}
+
+/// One scan keeps its turn across all its saves and its one restart.
+#[derive(Clone, Debug)]
+pub struct Writer {
+    file: CacheFile,
+    id: stamp::Stamp,
+}
+
+impl Writer {
+    fn current(&self) -> bool {
+        *self
+            .file
+            .latest
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            == self.id
+    }
+
+    /// Check again after the write and sync. Only the rename needs to
+    /// exclude a new claim.
+    fn publish(&self, draft: &Path) -> std::io::Result<()> {
+        let latest = self
+            .file
+            .latest
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if *latest == self.id {
+            std::fs::rename(draft, &self.file.path)
+        } else {
+            drop(latest);
+            std::fs::remove_file(draft)
+        }
+    }
+}
+
 /// The descriptions kept between runs, as read from the cache file, with
 /// the answers this run adds.
 #[derive(Debug)]
 pub struct Cache {
     pair: Pair,
     /// The cache file, or `None` where there is no cache.
-    file: Option<PathBuf>,
+    file: Option<Writer>,
     /// The cache file's bytes, as read, which the entries read from it
     /// point into.
     bytes: Vec<u8>,
@@ -162,11 +227,11 @@ impl Cache {
     /// too large, of another layout or pair, or owned by another user
     /// gives an empty cache, which the next save writes again.
     /// A restarted scan skips the file and asks about every path again.
-    pub(crate) fn open(file: Option<PathBuf>, pair: Pair, use_saved: bool) -> Cache {
+    pub(crate) fn open(file: Option<Writer>, pair: Pair, use_saved: bool) -> Cache {
         let bytes = file
-            .as_deref()
+            .as_ref()
             .filter(|_| use_saved)
-            .and_then(read_file)
+            .and_then(|writer| read_file(&writer.file.path))
             .unwrap_or_default();
         let read = entries(&bytes, pair);
         let changed = read.is_none();
@@ -266,9 +331,10 @@ impl Cache {
     /// renamed over it, so a cache that another run of vtium-config reads
     /// is always whole.
     pub fn save(&mut self) -> std::io::Result<()> {
-        let Some(file) = self.file.clone() else {
+        let Some(writer) = self.file.as_ref().filter(|w| w.current()) else {
             return Ok(());
         };
+        let file = &writer.file.path;
         let before = self.entries.len();
         self.entries
             .retain(|path, _| std::fs::metadata(path).is_ok());
@@ -293,7 +359,7 @@ impl Cache {
             self.write_to(&mut out)?;
             out.into_inner().map_err(|e| e.into_error())?.sync_all()
         })()
-        .and_then(|()| std::fs::rename(&draft, &file));
+        .and_then(|()| writer.publish(&draft));
         if written.is_err() {
             let _ = std::fs::remove_file(&draft);
         }
@@ -307,7 +373,7 @@ impl Cache {
 /// under `XDG_CACHE_HOME` where it names an absolute folder, else under
 /// `~/.cache`. Root's is under the home the password database gives root.
 /// A debug build run under cargo keeps none in the real user's home.
-pub fn system_file() -> Option<PathBuf> {
+pub fn system_file() -> Option<CacheFile> {
     let euid = rustix::process::geteuid().as_raw();
     let home = crate::store::home_of(euid);
     let file = file_for(euid, home.as_deref(), &|name| std::env::var_os(name))?;
@@ -317,7 +383,7 @@ pub fn system_file() -> Option<PathBuf> {
     if under_cargo && real.as_ref() == Some(&file) {
         return None;
     }
-    Some(file)
+    Some(CacheFile::new(file))
 }
 
 /// The cache file of the user `euid`, whose home the password database
@@ -480,13 +546,35 @@ mod tests {
     /// Describes each file `sort` leaves unknown as `answer` does, keeps
     /// the answers and saves, as the describing step does.
     fn run(file: &Path, paths: &[PathBuf], answer: &dyn Fn(&Path) -> Described) -> Sorted {
-        let mut cache = Cache::open(Some(file.to_path_buf()), PAIR, true);
+        let mut cache = Cache::open(
+            Some(CacheFile::new(file.to_path_buf()).writer()),
+            PAIR,
+            true,
+        );
         let sorted = cache.sort(paths);
         for (path, stamp) in &sorted.unknown {
             cache.put(path, *stamp, &answer(path));
         }
         cache.save().expect("the cache is saved");
         sorted
+    }
+
+    /// An older worker can already have written its draft when the new
+    /// scan takes over. Its earlier check no longer suffices.
+    #[test]
+    fn an_old_draft_cannot_replace_a_newer_cache() {
+        let dir = Scratch::new("cache-overlap");
+        let path = dir.join("fonts");
+        let file = CacheFile::new(path.clone());
+        let old = file.writer();
+        assert!(old.current());
+        let draft = font(&dir, "old", b"old");
+        let new = file.writer();
+        new.publish(&font(&dir, "new", b"new"))
+            .expect("the new cache");
+        old.publish(&draft).expect("discard the old draft");
+        assert_eq!(std::fs::read(path).expect("the cache"), b"new");
+        assert!(!draft.exists());
     }
 
     /// The second run finds every description the first run kept, with
@@ -540,7 +628,8 @@ mod tests {
             .expect("the time is set");
         let d = font(&s, "d.ttf", b"new");
         let paths = [a.clone(), b.clone(), c.clone(), d.clone()];
-        let sorted = Cache::open(Some(file.clone()), PAIR, true).sort(&paths);
+        let sorted =
+            Cache::open(Some(CacheFile::new(file.clone()).writer()), PAIR, true).sort(&paths);
         let asked: Vec<&PathBuf> = sorted.unknown.iter().map(|(p, _)| p).collect();
         assert_eq!(asked, [&a, &b, &d]);
         assert_eq!(sorted.known, [(c, description("Old"))]);
