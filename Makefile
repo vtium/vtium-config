@@ -16,14 +16,21 @@ help: ## List the targets
 # takes it from another checkout of vtium.
 vtium-tool = cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p $(1) --
 
-.PHONY: check fmt clippy test test-default tui-review strings-check layout-check man man-check test-build-settings
-check: fmt clippy test strings-check layout-check man-check ## Run every check a pull request needs
+.PHONY: check fmt clippy deny test test-default tui-review strings-check layout-check man man-check test-build-settings
+check: fmt clippy deny test strings-check layout-check man-check ## Run every check a pull request needs
 
 fmt: ## Check the format
 	cargo fmt --all --check
 
 clippy: ## Check the lints
 	cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+
+# cargo-deny at one version, so that the check judges the same way on every
+# machine.
+DENY_VERSION = 0.20.2
+deny: ## Check the license and the source of every crate in Cargo.lock against deny.toml (needs cargo-deny)
+	@v=$$(cargo deny --version 2>/dev/null) || v=; [ "$$v" = "cargo-deny $(DENY_VERSION)" ] || { echo "make deny needs cargo-deny $(DENY_VERSION), and this machine has $${v:-no cargo-deny}. Install it with: cargo install --locked cargo-deny@$(DENY_VERSION)" >&2; exit 1; }
+	cargo deny --locked --workspace check bans licenses sources
 
 # The console and the font helper that the tests run, built from the pinned
 # vtium. The font helper has to stand beside vtium-config's own binary. Name

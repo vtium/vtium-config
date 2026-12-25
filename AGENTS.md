@@ -7,6 +7,7 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 `make check` runs every check a pull request needs, and `make help` lists the others. While you work, run the tests of the crates you touch, as in `cargo nextest run -p vtium-config-tab-looks`.
 
 - Some tests run vtium's console and font helper. `make programs` builds both from the pinned vtium, and `make test` runs that first. Name others by their absolute paths in `VTIUM_TEST_CONSOLE` and `VTIUM_TEST_FONT_HELPER`.
+- `make deny` fails on a crate whose license or source `deny.toml` does not allow. Read a new license before you add it there.
 - A full test build fills about 45 GB. `CARGO_PROFILE_DEV_DEBUG=0` leaves out the debugging information, as the check on GitHub does.
 
 ## vtium's crates
