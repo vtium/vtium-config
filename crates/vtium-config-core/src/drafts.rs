@@ -14,12 +14,6 @@ use crate::outcome::Fail;
 use crate::places::Paths;
 use crate::store::{Store, hash};
 
-/// The shipped example vtium.conf: the key table's commented lines and the
-/// compiled-in flow's sections. vtium installs it as
-/// `/etc/vtium/vtium.conf.example`, and vtium-config copies none of it into
-/// a draft.
-pub const EXAMPLE: &str = include_str!("../../vtium/install/vtium.conf.example");
-
 /// The comment that opens a vtium.conf vtium-config writes from nothing:
 /// what the file is, and where every setting is described. A draft made
 /// when no vtium.conf is installed is this comment alone, and every change

@@ -267,9 +267,6 @@ impl Machine {
             .join("use-cases")
             .join(name.replace('/', "--"));
         let _ = std::fs::remove_dir_all(&dir);
-        // vtium-config describes the case's fonts through the font helper
-        // beside it, which fails here when the run did not build it
-        font_helper::program();
         let m = Machine {
             etc: dir.join("machine/etc/vtium"),
             system: dir.join("machine"),
@@ -305,8 +302,7 @@ impl Machine {
         // tier 3's guest has them, so the Looks tab lists the theme
         let svg = m.system.join("usr/share/vtium/pointers.svg");
         std::fs::create_dir_all(svg.parent().expect("a folder")).expect("the package's folder");
-        std::fs::copy(repo().join("crates/vtium/install/pointers.svg"), &svg)
-            .expect("vtium's own pointer pictures");
+        std::fs::copy(vtium_settings::tree::POINTERS, &svg).expect("vtium's own pointer pictures");
         m
     }
 
@@ -324,7 +320,8 @@ impl Machine {
 
     /// The variables every program on this machine runs with: the
     /// person's home and its folders, the folders a test build reads in
-    /// place of the system's, and the console's terminal. No VT is named,
+    /// place of the system's, the font helper that vtium-config describes
+    /// the case's fonts through, and the console's terminal. No VT is named,
     /// so nothing reaches a real console. Away from the console, as over
     /// ssh, vtium gave the session neither its head nor its console.
     fn vars(&self) -> Vec<(&'static str, OsString)> {
@@ -341,6 +338,10 @@ impl Machine {
             (
                 vtium_config_core::places::SYSTEM_ROOT,
                 self.system.clone().into(),
+            ),
+            (
+                vtium_config_core::places::TEST_FONT_HELPER,
+                font_helper::program().into(),
             ),
             ("TMPDIR", self.dir.join("tmp").into()),
             ("XDG_RUNTIME_DIR", self.dir.join("xdg-run").into()),

@@ -150,7 +150,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
         eprintln!("skipped: {why}");
         return;
     }
-    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
+    let frits = PathBuf::from(vtium_settings::tree::FONT_SETS);
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
     for font in ["vtium-builtin", "unifont-icons"] {
         let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), None, 16, back)) {
@@ -541,7 +541,7 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
         shaders: Vec::new(),
     };
     let euid = rustix::process::geteuid().as_raw();
-    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/font-sets");
+    let frits = PathBuf::from(vtium_settings::tree::FONT_SETS);
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
     let (cell, face_height) =
@@ -642,7 +642,7 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
         }
     };
     let paper = [0x10u8, 0x10, 0x10];
-    let svg = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/pointers.svg");
+    let svg = PathBuf::from(vtium_settings::tree::POINTERS);
     let own = card(svg, 16);
     assert!(
         own.shapes.iter().all(|(_, g)| *g == Got::Drawn),
@@ -759,11 +759,7 @@ fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the folder");
     let font = dir.join("ter-u16n.bdf");
-    std::fs::copy(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium-font/data/ter-u16n.bdf"),
-        &font,
-    )
-    .expect("the font is copied");
+    std::fs::copy(vtium_settings::tree::TERMINUS, &font).expect("the font is copied");
     let mut first = tools(dir.clone(), dir.clone(), 0);
     first.fonts_cache = Some(dir.join("cache/vtium-config/fonts"));
     let fresh = described(&first, vec![font.clone()]);

@@ -47,9 +47,6 @@ pub fn advice(font: &str) -> String {
 mod tests {
     use super::*;
 
-    /// The tool's table, relative to this crate.
-    const TSV: &str = "../../tools/fonts/packages.tsv";
-
     /// The generated copy, relative to this crate.
     const TABLE: &str = "src/packages/table.rs";
 
@@ -86,8 +83,7 @@ mod tests {
     #[expect(clippy::expect_used, reason = "a test fails by panicking")]
     fn the_table_matches_packages_tsv() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let tsv = std::fs::read_to_string(root.join(TSV)).expect("the tool's table");
-        let want = generate(&tsv);
+        let want = generate(vtium_settings::tree::FONT_PACKAGES);
         if std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
             std::fs::write(root.join(TABLE), &want).expect("the copy");
             return;
@@ -95,7 +91,7 @@ mod tests {
         let have = std::fs::read_to_string(root.join(TABLE)).expect("the copy");
         assert!(
             have == want,
-            "{TABLE} differs from {TSV}; rerun with VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-core packages to write it again"
+            "{TABLE} differs from vtium's tools/fonts/packages.tsv; rerun with VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-core packages to write it again"
         );
     }
 

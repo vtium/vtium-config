@@ -1347,10 +1347,7 @@ fn a_letter_composed_with_its_mark_and_not_joined_is_left_out() {
 /// The font is one of HarfBuzz's shaping cases, which vtium-font-helper
 /// keeps in its `tests/harfbuzz/` for both crates.
 fn kannada(asks: Vec<Ask>) -> OutlineRequest {
-    let font = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join(
-        "../vtium-font-helper/tests/harfbuzz/fonts/3c96e7a303c58475a8c750bf4289bbe73784f37d.ttf",
-    ))
-    .expect("the font");
+    let font = std::fs::read(vtium_settings::tree::KANNADA).expect("the font");
     OutlineRequest {
         cluster_width: Default::default(),
         font: font.into(),

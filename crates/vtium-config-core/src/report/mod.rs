@@ -25,8 +25,6 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub use binary::{FEATURES, MARKERS, marker};
-
 /// The log lines of each console the document holds when `--lines` does
 /// not say.
 pub const LINES: u32 = 300;
