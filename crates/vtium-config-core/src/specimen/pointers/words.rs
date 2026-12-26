@@ -1,6 +1,4 @@
-//! The words of a pointer theme's card: why it has no picture, which the
-//! line beside the theme's box shows, and why the font helper's answer
-//! could not be read.
+//! Why a pointer file could not be read, shown beside the theme's box.
 //!
 //! References:
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
@@ -16,15 +14,3 @@ pub fn too_large(path: &dyn std::fmt::Display, limit: usize) -> String {
 pub fn no_pointer_file(path: &dyn std::fmt::Display) -> String {
     format!("there is no pointer file {path}")
 }
-
-/// A picture frame of the font helper that does not read.
-pub const BAD_PICTURE: &str =
-    "the font helper sent a pointer picture that vtium-config cannot read";
-
-/// The font helper could not be sent a request.
-pub fn helper_failed(e: &dyn std::fmt::Display) -> String {
-    format!("the font helper: {e}")
-}
-
-/// A frame of the font helper that no pointer request expects.
-pub const UNEXPECTED: &str = "unexpected response from the font helper";

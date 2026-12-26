@@ -472,7 +472,9 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
         .iter()
         .map(|(style, name)| (dirs.system(name), described(style)))
         .collect();
-    bench.event(Event::Helped(Helped::Described(answers)));
+    bench.event(Event::Helped(Helped::Described(
+        vtium_config_core::discover::Update::Rows(bench.app.description_attempt(), answers),
+    )));
     let (row, fonts) = look_rows(&mut bench);
     // the look's name, and its state in a column of its own
     let state = vtium_config_tab_looks::words::fonts_not_active(2);
@@ -617,4 +619,103 @@ fn the_install_question_shows_each_copy_or_counts_the_rest() {
         );
     }
     assert!(words.contains("Nothing is copied yet."), "{screen}");
+}
+
+#[path = "common/scan.rs"]
+mod scan;
+
+#[test]
+fn a_withdrawn_batch_cannot_replace_a_new_answer_or_change_the_draft() {
+    use vtium_config_core::discover::Update;
+    use vtium_config_core::specimen::Helper;
+    use vtium_config_core::ui::Effect;
+
+    for last in [2, 3] {
+        let dirs = Disk::new("withdraw");
+        let mut shared = machine(&dirs, Family::System, false);
+        shared.found.fonts = Fonts::new(
+            (0..257)
+                .map(|i| file(&dirs.system(&format!("TestCove-{i:03}.ttf")), false))
+                .collect(),
+        );
+        let draft = shared.document().clone();
+        let mut bench = Bench::new(shared, (110, 32));
+        let scan = bench
+            .app
+            .event(Event::Timeout)
+            .into_iter()
+            .chain(bench.app.event(Event::FirstShown(None)))
+            .find_map(|e| {
+                if let Effect::Describe(s) = e {
+                    Some(s)
+                } else {
+                    None
+                }
+            })
+            .expect("the tab asks");
+        let first = scan.attempt;
+        let program = dirs.root.join("helper");
+        scan::helper(&program, &[1, 2, 2, last]);
+        let selected = |bench: &Bench| {
+            let tab = bench.app.tabs()[0].searchable().unwrap();
+            let at = tab.highlighted().expect("a highlighted file");
+            let file = tab.text(at, 1).expect("the file");
+            assert!(file.contains("TestCove-011"), "{file}");
+        };
+        let mut reset = false;
+        let mut late = None;
+        scan.show(&Helper::at(program), None, |update| {
+            if matches!(update, Update::Reset(_)) {
+                assert!(!reset);
+                reset = true;
+                bench.keys("1 End Enter ?");
+                bench.typing("TestCove-011");
+                bench.keys("Enter");
+                let shown = bench.screen();
+                selected(&bench);
+                assert!(
+                    shown.contains("TestCove-011") && shown.contains("OLD"),
+                    "{shown}"
+                );
+                bench.event(Event::Helped(Helped::Described(update)));
+                assert_eq!(bench.app.shared().found.fonts.waiting().count(), 257);
+                assert!(!bench.screen().contains("OLD"), "{}", bench.screen());
+                assert!(side(&bench.screen()).contains(vtium_config_tab_fonts::words::DESCRIBING));
+                selected(&bench);
+                bench.event(Event::Helped(Helped::Described(late.clone().unwrap())));
+                assert_eq!(
+                    bench.app.shared().found.fonts.waiting().count(),
+                    257,
+                    "late first batch"
+                );
+            } else {
+                if matches!(&update,Update::Rows(a,_) if *a == first) && late.is_none() {
+                    late = Some(update.clone());
+                }
+                bench.event(Event::Helped(Helped::Described(update)));
+            }
+            assert_eq!(bench.app.shared().document(), &draft);
+        });
+        assert!(reset);
+        selected(&bench);
+        bench.event(Event::Helped(Helped::Described(late.unwrap())));
+        let files = bench.app.shared().found.fonts.files();
+        assert!(
+            files[..256]
+                .iter()
+                .all(|f| matches!(&f.described,Some(Described::NotAFont(s)) if s=="NEW"))
+        );
+        let expected = if last == 2 {
+            Described::NotAFont("NEW".into())
+        } else {
+            Described::Unknown(vtium_config_core::words::HELPER_CHANGED.into())
+        };
+        assert_eq!(files[256].described.as_ref(), Some(&expected));
+        let shown = bench.screen();
+        assert!(
+            shown.contains("TestCove-011") && shown.contains("NEW"),
+            "{shown}"
+        );
+        assert_eq!(bench.app.shared().document(), &draft);
+    }
 }

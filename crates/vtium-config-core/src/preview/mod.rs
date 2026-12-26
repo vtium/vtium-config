@@ -790,6 +790,14 @@ impl<'a> Preview<'a> {
         text_preview(&self.shared.console) && !self.pictured_in_console() && !self.line_only
     }
 
+    /// A pointer card in words needs no picture from the font helper.
+    fn needs_helper(&self) -> bool {
+        match self.source {
+            Source::Pointers { .. } => self.shared.console.graphics && !self.too_small(),
+            _ => !self.in_console() && self.wanted().is_some(),
+        }
+    }
+
     /// Whether the picture shows the sample screen, which the Looks and
     /// Effects tabs draw, in place of vtium-config's own screen.
     pub fn sample(&self) -> bool {
@@ -867,8 +875,7 @@ impl<'a> Preview<'a> {
     /// `pictures` holds what was asked and what came.
     pub fn line(&self, pictures: &Pictures) -> Option<Message> {
         if let Some(why) = &pictures.unavailable
-            && !self.in_console()
-            && self.wanted().is_some()
+            && self.needs_helper()
         {
             return Some(words::unavailable(why));
         }

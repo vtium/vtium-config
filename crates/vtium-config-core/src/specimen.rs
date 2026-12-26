@@ -32,7 +32,6 @@ use std::time::Duration;
 pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card};
 pub use gpu::GlAt;
 pub use helper::{Helper, PreviewError};
-pub(crate) use helper::{frame, start_as};
 pub(crate) use lines::sample_text;
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
 pub use sample::{
@@ -42,7 +41,6 @@ pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, th
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
 use draw::{MARK, PAPER, outline};
-use helper::{failure_sent, text, with_helper};
 
 /// Where a character of a specimen is drawn from (ADR-1201 D4).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -178,7 +176,6 @@ pub fn pixel_height(points: u32, dpi: u32) -> u32 {
 #[expect(
     clippy::indexing_slicing,
     clippy::expect_used,
-    clippy::unwrap_used,
     reason = "a test fails by panicking"
 )]
 mod tests;

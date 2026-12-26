@@ -9,20 +9,18 @@
 //! system holds, the font sets' layers and kbd's folders. A font that a
 //! font set names by its family is any file with a face of that family,
 //! as the font helper describes the file, so the command asks the font
-//! helper to describe the files that are not active once the walk meets
-//! a family. A file the font helper gives no answer for stands for a
-//! family by its name, as in the TUI before the font helper answers.
+//! helper to describe the files once the walk meets a family. A file
+//! without an answer cannot stand for a family by its name.
 //!
 //! References:
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts as one change through the normal activation path, and fonts turned off on purpose staying off.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the fonts turned off on purpose and those that cannot be activated, each listed apart.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use crate::discover::Described;
 use crate::document::{Document, OnDisk};
 use crate::drafts::Session;
-use crate::fontuse::{Activated, Off, State, Used};
+use crate::fontuse::{Activated, Copies, Off, State, Used, table::with_machine};
 use crate::found::{Fonts, Places};
 use crate::outcome::Fail;
 use crate::ui::shared::FontReads;
@@ -59,44 +57,54 @@ impl Needed {
             used: Used::default(),
             done: Activated::default(),
         };
-        needed.used = needed.walk(&document);
-        if needed
-            .used
-            .fonts
-            .iter()
-            .any(|f| f.named.starts_with("font:"))
-        {
-            needed.describe(&paths.helper);
-            needed.used = needed.walk(&document);
+        let mut family = false;
+        needed.used = with_machine(
+            &needed.reads,
+            &needed.fonts,
+            &Copies::default(),
+            |machine| {
+                Used::with_sources(&document, machine, &mut |name, _| {
+                    family |= name.starts_with("font:")
+                })
+            },
+        );
+        if family {
+            needed.describe(&paths.helper)?;
+            let missing = crate::fontpick::names::Unanswered::of(&needed.fonts);
+            let mut settled = Ok(());
+            needed.used = with_machine(
+                &needed.reads,
+                &needed.fonts,
+                &Copies::default(),
+                |machine| {
+                    Used::with_sources(&document, machine, &mut |name, files| {
+                        if settled.is_ok() {
+                            settled = match name.strip_prefix("font:") {
+                                Some(family) => missing.family(family, !files.is_empty(), &[]),
+                                None => files.iter().try_for_each(|p| missing.file(p)),
+                            };
+                        }
+                    })
+                },
+            );
+            settled.map_err(Fail::Check)?;
         }
         needed.done = Activated::of(&needed.used);
         Ok(needed)
     }
 
-    /// Asks the font helper `helper` what each font file is that the batch
-    /// does not hold, so a family a font set names finds its files as the
-    /// TUI finds them. An answer that did not come is left out, so the
-    /// file stands for a family by its name.
-    fn describe(&mut self, helper: &crate::specimen::Helper) {
-        let batch = self.reads.view.batch();
+    /// An active file can also supply the family. Ask about it before
+    /// accepting a match so that no file stands in by its name.
+    fn describe(&mut self, helper: &crate::specimen::Helper) -> Result<(), Fail> {
         let ask: Vec<PathBuf> = self
             .fonts
             .files()
             .iter()
-            .map(|f| f.path())
-            .filter(|p| !batch.holds(p))
-            .map(Path::to_path_buf)
+            .map(|f| f.path().to_path_buf())
             .collect();
-        if ask.is_empty() {
-            return;
-        }
-        let answers = crate::discover::describe(helper, &ask);
-        self.fonts.describe(
-            ask.into_iter()
-                .zip(answers)
-                .filter(|(_, d)| !matches!(d, Described::Unknown(_)))
-                .collect(),
-        );
+        let answers = crate::discover::walk_descriptions(helper, &ask).map_err(Fail::Check)?;
+        self.fonts.describe(ask.into_iter().zip(answers).collect());
+        Ok(())
     }
 
     /// The fonts `document` uses, each with its state, against what this

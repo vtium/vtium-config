@@ -91,7 +91,7 @@ pub enum Effect {
     /// Asks the font helper which sources each of these font sets lacks.
     Sources(Vec<String>),
     /// Asks the font helper what each of these font files is.
-    Describe(Vec<PathBuf>),
+    Describe(crate::discover::Scan),
     /// Hands the op to the desk.
     Desk(Op),
     /// Edit as text: runs the person's editor on a copy of `text`, the

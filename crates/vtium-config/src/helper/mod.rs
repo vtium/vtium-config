@@ -223,7 +223,7 @@ impl Machine for Helper {
         self.tools.sources(fonts, back);
     }
 
-    fn describe(&mut self, paths: Vec<PathBuf>, back: &Back) {
+    fn describe(&mut self, paths: crate::discover::Scan, back: &Back) {
         self.tools.describe(paths, back);
     }
 }

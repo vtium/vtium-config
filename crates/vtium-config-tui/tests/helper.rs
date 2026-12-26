@@ -18,9 +18,9 @@ mod common;
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
+use vtium_config_core::discover::Update;
 
 use ratatui_core::backend::TestBackend;
 use ratatui_core::buffer::CellDiffOption;
@@ -378,19 +378,23 @@ fn the_descriptions_of_the_fonts_found_reach_the_fonts_tab() {
         // once the terminal is known, the font helper is asked about every
         // font found
         let effects = app.event(Event::Timeout);
-        let asked: Vec<PathBuf> = effects
+        let asked = effects
             .iter()
             .find_map(|e| match e {
                 Effect::Describe(paths) => Some(paths.clone()),
                 _ => None,
             })
             .expect("the fonts found are described");
-        assert_eq!(asked.len(), app.shared().found.fonts.files().len());
+        assert_eq!(asked.paths.len(), app.shared().found.fonts.files().len());
         let answers = asked
+            .paths
             .iter()
             .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
             .collect();
-        app.event(Event::Helped(Helped::Described(answers)));
+        app.event(Event::Helped(Helped::Described(Update::Rows(
+            asked.attempt,
+            answers,
+        ))));
         let family = described.files()[0].family().expect("a family");
         let screen = text(&app);
         assert!(
@@ -415,29 +419,52 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
     let (mut app, _, _) = app_on(shared, (100, 30));
     app.event(Event::Resize(app.size()));
     let effects = app.event(Event::Timeout);
-    let asked: Vec<PathBuf> = effects
+    let asked = effects
         .iter()
         .find_map(|e| match e {
             Effect::Describe(paths) => Some(paths.clone()),
             _ => None,
         })
         .expect("the fonts found are described");
+    let greeting = |attempt, revision| {
+        Event::Helped(Helped::Described(Update::Greeting(
+            attempt,
+            Ok(vtium_config_core::discover::Pair {
+                protocol: 1,
+                revision,
+            }),
+        )))
+    };
+    app.event(greeting(asked.attempt, 1));
     let answers = asked
+        .paths
         .iter()
         .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
         .collect();
-    app.event(Event::Helped(Helped::Described(answers)));
+    app.event(Event::Helped(Helped::Described(Update::Rows(
+        asked.attempt,
+        answers,
+    ))));
     press(&mut app, plain(Code::Char('1')));
     assert_eq!(app.node(), "fonts");
     let shown = text(&app);
     let effects = press(&mut app, plain(Code::F(5)));
-    assert_eq!(
-        effects,
-        [
-            Effect::Desk(vtium_config_core::ui::Op::Fonts),
-            Effect::Describe(asked)
-        ]
-    );
+    let [
+        Effect::Desk(vtium_config_core::ui::Op::Fonts),
+        Effect::Describe(next),
+    ] = effects.as_slice()
+    else {
+        panic!("{effects:?}")
+    };
+    assert_eq!(next.paths, asked.paths);
+    assert_ne!(next.attempt, asked.attempt);
+    app.event(Event::Helped(Helped::Described(Update::Rows(
+        asked.attempt,
+        vec![(
+            asked.paths[0].clone(),
+            vtium_config_core::discover::Described::Unknown("late".into()),
+        )],
+    ))));
     assert_eq!(app.shared().found.fonts.waiting().count(), 0);
     assert_eq!(
         app.shared().message.as_ref().map(|m| m.line.as_str()),
@@ -452,6 +479,18 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
         text(&app).contains(&format!("first font: {family}")),
         "{shown}"
     );
+    app.event(greeting(asked.attempt, 2));
+    assert_eq!(
+        app.shared().found.fonts.waiting().count(),
+        0,
+        "a late greeting"
+    );
+    app.event(greeting(next.attempt, 2));
+    assert_eq!(
+        app.shared().found.fonts.waiting().count(),
+        asked.paths.len()
+    );
+    assert!(text(&app).contains("first font: not described"));
 }
 
 #[test]
@@ -771,4 +810,31 @@ fn an_answer_of_the_font_helper_wakes_the_terminal_and_is_no_key() {
     pty.type_keys(b"q");
     assert!(tty.pending(Duration::from_millis(500)).expect("a pause"));
     assert_eq!(tty.wait().expect("a wait"), [Wake::Bytes(b"q".to_vec())]);
+}
+
+#[test]
+fn a_scan_and_a_preview_announce_a_mismatch_only_once() {
+    let (mut app, _, _) = app(Machine::Map, (100, 30), true);
+    let why = vtium_config_core::words::NEWER_VTIUM;
+    let fail = |attempt| {
+        Event::Helped(Helped::Described(Update::Greeting(
+            attempt,
+            Err(vtium_config_core::specimen::PreviewError::Unavailable(
+                why.to_owned(),
+            )),
+        )))
+    };
+    app.event(fail(app.description_attempt()));
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(why)
+    );
+    press(&mut app, plain(Code::F(1)));
+    press(&mut app, plain(Code::Escape));
+    app.event(Event::Helped(Helped::Unavailable(why.to_owned())));
+    app.event(fail(app.description_attempt()));
+    assert_ne!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(why)
+    );
 }

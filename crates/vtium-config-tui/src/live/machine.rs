@@ -282,7 +282,7 @@ pub trait Machine {
     /// Asks the font helper what each of the font files `paths` is, which
     /// comes back a few at a time as [`Helped::Described`]. A machine with
     /// no font helper describes none, and the files stay undescribed.
-    fn describe(&mut self, _paths: Vec<PathBuf>, _back: &Back) {}
+    fn describe(&mut self, _paths: vtium_config_core::discover::Scan, _back: &Back) {}
 }
 
 /// A machine with nothing to read or install.

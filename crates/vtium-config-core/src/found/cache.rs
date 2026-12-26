@@ -14,10 +14,10 @@
 //! copy keeps the old file's size and modification time. The file holds
 //! the descriptions as the font helper sends them, and vtium-config reads
 //! them back through the same checks as the font helper's answers. A
-//! cache that is damaged, that another version of vtium-config wrote or
-//! that another user owns is ignored, and written again once the font
-//! helper has answered. An answer that did not come, because the font
-//! helper failed or did not answer in time, is never kept.
+//! cache that is damaged, that another user owns or that names a different
+//! protocol or description revision is ignored. A valid greeting is
+//! required even when every file is unchanged. An answer that did not
+//! come because the helper failed or timed out is never kept.
 //!
 //! The file is `vtium-config/fonts` under `XDG_CACHE_HOME`, else under
 //! `~/.cache`. Root's is under root's own home, whatever `HOME` says, so
@@ -26,6 +26,7 @@
 //! home, so a test never reads or changes it.
 //!
 //! References:
+//! - ADR-1210 D5: one protocol and description revision for the whole file.
 //! - ADR-1205 D3: the font helper as the one reader of a font's family, coverage and sizes, while the TUI goes on reading keys.
 //! - ADR-1206 D10, "Responsive on a small board": vtium-config stays quick on a board with thousands of fonts.
 
@@ -34,20 +35,19 @@ use std::io::Write;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use crate::stamp;
 
 use crate::describe::Description;
 use crate::discover::{Described, FILES_MAX};
+use vtium_font_helper::client::Pair;
 
 /// The first bytes of the cache file.
 const MAGIC: &[u8; 8] = b"vtfonts\n";
 
 /// The layout of the cache file. A file of another layout is ignored.
-const LAYOUT: u32 = 1;
-
-/// The version of vtium-config that writes the cache. A new version may
-/// describe a font differently, so a cache another version wrote is
-/// ignored.
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+const LAYOUT: u32 = 2;
 
 /// The largest cache file read. Every Noto font described takes a few
 /// megabytes.
@@ -132,12 +132,75 @@ fn answer(tag: u8, bytes: &[u8]) -> Option<Described> {
     }
 }
 
+/// One session's cache file. F5 can start a new worker before the
+/// previous worker has finished writing its temporary file.
+#[derive(Clone, Debug)]
+pub struct CacheFile {
+    path: PathBuf,
+    latest: Arc<Mutex<stamp::Stamp>>,
+}
+
+impl CacheFile {
+    pub fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            latest: Arc::default(),
+        }
+    }
+
+    /// Claim the file before spawning the worker. Scheduling the older
+    /// worker last must not give it the newer worker's turn to save.
+    pub fn writer(&self) -> Writer {
+        let id = stamp::next();
+        *self.latest.lock().unwrap_or_else(PoisonError::into_inner) = id;
+        Writer {
+            file: self.clone(),
+            id,
+        }
+    }
+}
+
+/// One scan keeps its turn across all its saves and its one restart.
+#[derive(Clone, Debug)]
+pub struct Writer {
+    file: CacheFile,
+    id: stamp::Stamp,
+}
+
+impl Writer {
+    fn current(&self) -> bool {
+        *self
+            .file
+            .latest
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            == self.id
+    }
+
+    /// Check again after the write and sync. Only the rename needs to
+    /// exclude a new claim.
+    fn publish(&self, draft: &Path) -> std::io::Result<()> {
+        let latest = self
+            .file
+            .latest
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if *latest == self.id {
+            std::fs::rename(draft, &self.file.path)
+        } else {
+            drop(latest);
+            std::fs::remove_file(draft)
+        }
+    }
+}
+
 /// The descriptions kept between runs, as read from the cache file, with
 /// the answers this run adds.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Cache {
+    pair: Pair,
     /// The cache file, or `None` where there is no cache.
-    file: Option<PathBuf>,
+    file: Option<Writer>,
     /// The cache file's bytes, as read, which the entries read from it
     /// point into.
     bytes: Vec<u8>,
@@ -161,17 +224,23 @@ pub struct Sorted {
 
 impl Cache {
     /// The cache in `file`, as read now. A file that is missing, damaged,
-    /// too large, of another layout or version, or owned by another user
+    /// too large, of another layout or pair, or owned by another user
     /// gives an empty cache, which the next save writes again.
-    pub fn open(file: PathBuf) -> Cache {
-        let bytes = read_file(&file).unwrap_or_default();
-        let read = entries(&bytes);
+    /// A restarted scan skips the file and asks about every path again.
+    pub(crate) fn open(file: Option<Writer>, pair: Pair, use_saved: bool) -> Cache {
+        let bytes = file
+            .as_ref()
+            .filter(|_| use_saved)
+            .and_then(|writer| read_file(&writer.file.path))
+            .unwrap_or_default();
+        let read = entries(&bytes, pair);
         let changed = read.is_none();
         Cache {
+            pair,
             entries: read.unwrap_or_default(),
             bytes: if changed { Vec::new() } else { bytes },
             fresh: Vec::new(),
-            file: Some(file),
+            file,
             changed,
         }
     }
@@ -188,7 +257,7 @@ impl Cache {
     pub fn sort(&mut self, paths: &[PathBuf]) -> Sorted {
         let mut out = Sorted::default();
         for path in paths {
-            let stamp = Stamp::of(path);
+            let stamp = self.file.as_ref().and_then(|_| Stamp::of(path));
             let known = self
                 .entries
                 .get(path)
@@ -211,7 +280,10 @@ impl Cache {
     /// for again next time; an entry kept from before for the file has the
     /// old stamp, so it no longer matches.
     pub fn put(&mut self, path: &Path, stamp: Option<Stamp>, described: &Described) {
-        let (Some(stamp), Some((tag, bytes))) = (stamp, said(described)) else {
+        let Some(stamp) = stamp else {
+            return;
+        };
+        let Some((tag, bytes)) = said(described) else {
             return;
         };
         if self.entries.len() >= FILES_MAX && !self.entries.contains_key(path) {
@@ -237,7 +309,8 @@ impl Cache {
     fn write_to(&self, out: &mut impl Write) -> std::io::Result<()> {
         out.write_all(MAGIC)?;
         out.write_all(&LAYOUT.to_le_bytes())?;
-        put_bytes(out, VERSION.as_bytes())?;
+        out.write_all(&self.pair.protocol.to_le_bytes())?;
+        out.write_all(&self.pair.revision.to_le_bytes())?;
         put_u32(out, self.entries.len())?;
         for (path, e) in &self.entries {
             put_bytes(out, path.as_os_str().as_bytes())?;
@@ -258,9 +331,10 @@ impl Cache {
     /// renamed over it, so a cache that another run of vtium-config reads
     /// is always whole.
     pub fn save(&mut self) -> std::io::Result<()> {
-        let Some(file) = self.file.clone() else {
+        let Some(writer) = self.file.as_ref().filter(|w| w.current()) else {
             return Ok(());
         };
+        let file = &writer.file.path;
         let before = self.entries.len();
         self.entries
             .retain(|path, _| std::fs::metadata(path).is_ok());
@@ -274,15 +348,18 @@ impl Cache {
                 .create(folder)?;
         }
         let mut name = file.clone().into_os_string();
-        name.push(format!(".{}", std::process::id()));
+        // Two scans of this process can finish together after F5.
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        name.push(format!(".{}.{id}", std::process::id()));
         let draft = PathBuf::from(name);
-        let written = std::fs::File::create(&draft)
-            .and_then(|f| {
-                let mut out = std::io::BufWriter::new(f);
-                self.write_to(&mut out)?;
-                out.into_inner().map_err(|e| e.into_error())?.sync_all()
-            })
-            .and_then(|()| std::fs::rename(&draft, &file));
+        let f = std::fs::File::create_new(&draft)?;
+        let written = (|| {
+            let mut out = std::io::BufWriter::new(f);
+            self.write_to(&mut out)?;
+            out.into_inner().map_err(|e| e.into_error())?.sync_all()
+        })()
+        .and_then(|()| writer.publish(&draft));
         if written.is_err() {
             let _ = std::fs::remove_file(&draft);
         }
@@ -296,7 +373,7 @@ impl Cache {
 /// under `XDG_CACHE_HOME` where it names an absolute folder, else under
 /// `~/.cache`. Root's is under the home the password database gives root.
 /// A debug build run under cargo keeps none in the real user's home.
-pub fn system_file() -> Option<PathBuf> {
+pub fn system_file() -> Option<CacheFile> {
     let euid = rustix::process::geteuid().as_raw();
     let home = crate::store::home_of(euid);
     let file = file_for(euid, home.as_deref(), &|name| std::env::var_os(name))?;
@@ -306,7 +383,7 @@ pub fn system_file() -> Option<PathBuf> {
     if under_cargo && real.as_ref() == Some(&file) {
         return None;
     }
-    Some(file)
+    Some(CacheFile::new(file))
 }
 
 /// The cache file of the user `euid`, whose home the password database
@@ -341,10 +418,14 @@ fn read_file(file: &Path) -> Option<Vec<u8>> {
 
 /// The entries in the cache file's `bytes`, each pointing into them, or
 /// `None` where the file is damaged, of another layout or another
-/// version. A description is decoded only when its file is asked for.
-fn entries(bytes: &[u8]) -> Option<BTreeMap<PathBuf, Entry>> {
+/// pair. A description is decoded only when its file is asked for.
+fn entries(bytes: &[u8], pair: Pair) -> Option<BTreeMap<PathBuf, Entry>> {
     let mut r = Reader(bytes);
-    if r.take(MAGIC.len())? != MAGIC || r.u32()? != LAYOUT || r.bytes()? != VERSION.as_bytes() {
+    if r.take(MAGIC.len())? != MAGIC
+        || r.u32()? != LAYOUT
+        || r.u32()? != pair.protocol
+        || r.u32()? != pair.revision
+    {
         return None;
     }
     let count = usize::try_from(r.u32()?).ok()?;
@@ -431,6 +512,11 @@ mod tests {
     use crate::describe::{Face, Format, Group};
     use crate::scratch::Scratch;
 
+    const PAIR: Pair = Pair {
+        protocol: 1,
+        revision: 7,
+    };
+
     fn description(family: &str) -> Described {
         Described::Font(Description {
             format: Format::OpenType,
@@ -460,13 +546,35 @@ mod tests {
     /// Describes each file `sort` leaves unknown as `answer` does, keeps
     /// the answers and saves, as the describing step does.
     fn run(file: &Path, paths: &[PathBuf], answer: &dyn Fn(&Path) -> Described) -> Sorted {
-        let mut cache = Cache::open(file.to_path_buf());
+        let mut cache = Cache::open(
+            Some(CacheFile::new(file.to_path_buf()).writer()),
+            PAIR,
+            true,
+        );
         let sorted = cache.sort(paths);
         for (path, stamp) in &sorted.unknown {
             cache.put(path, *stamp, &answer(path));
         }
         cache.save().expect("the cache is saved");
         sorted
+    }
+
+    /// An older worker can already have written its draft when the new
+    /// scan takes over. Its earlier check no longer suffices.
+    #[test]
+    fn an_old_draft_cannot_replace_a_newer_cache() {
+        let dir = Scratch::new("cache-overlap");
+        let path = dir.join("fonts");
+        let file = CacheFile::new(path.clone());
+        let old = file.writer();
+        assert!(old.current());
+        let draft = font(&dir, "old", b"old");
+        let new = file.writer();
+        new.publish(&font(&dir, "new", b"new"))
+            .expect("the new cache");
+        old.publish(&draft).expect("discard the old draft");
+        assert_eq!(std::fs::read(path).expect("the cache"), b"new");
+        assert!(!draft.exists());
     }
 
     /// The second run finds every description the first run kept, with
@@ -520,13 +628,14 @@ mod tests {
             .expect("the time is set");
         let d = font(&s, "d.ttf", b"new");
         let paths = [a.clone(), b.clone(), c.clone(), d.clone()];
-        let sorted = Cache::open(file.clone()).sort(&paths);
+        let sorted =
+            Cache::open(Some(CacheFile::new(file.clone()).writer()), PAIR, true).sort(&paths);
         let asked: Vec<&PathBuf> = sorted.unknown.iter().map(|(p, _)| p).collect();
         assert_eq!(asked, [&a, &b, &d]);
         assert_eq!(sorted.known, [(c, description("Old"))]);
     }
 
-    /// A damaged cache, one another version or layout wrote, and one cut
+    /// A damaged cache, one with another pair or layout, and one cut
     /// short are each ignored, and the next save writes a cache that
     /// reads.
     #[test]
@@ -536,21 +645,21 @@ mod tests {
         let file = s.join("fonts");
         run(&file, std::slice::from_ref(&a), &|_| description("Mono"));
         let good = std::fs::read(&file).expect("the cache is written");
-        let mut other_version = good.clone();
-        let at = MAGIC.len() + 8;
-        if let Some(byte) = other_version.get_mut(at) {
-            *byte ^= 1;
-        }
-        let mut other_layout = good.clone();
-        if let Some(byte) = other_layout.get_mut(MAGIC.len()) {
-            *byte = 9;
-        }
+        let different = |offset, value| {
+            let mut bytes = good.clone();
+            *bytes.get_mut(MAGIC.len() + offset).expect("the header") = value;
+            bytes
+        };
+        let other_layout = different(0, 1);
+        let other_protocol = different(4, 2);
+        let other_revision = different(8, 8);
         let cut = good.get(..good.len() - 3).unwrap_or_default().to_vec();
         let mut longer = good.clone();
         longer.push(0);
         for bad in [
             b"garbage".to_vec(),
-            other_version,
+            other_protocol,
+            other_revision,
             other_layout,
             cut,
             longer,
@@ -625,8 +734,8 @@ mod tests {
         // a run that asks only about a new file still drops b
         let c = font(&s, "c.ttf", b"new");
         run(&file, std::slice::from_ref(&c), &|_| description("New"));
-        let read =
-            entries(&std::fs::read(&file).expect("the cache reads")).expect("the cache reads");
+        let read = entries(&std::fs::read(&file).expect("the cache reads"), PAIR)
+            .expect("the cache reads");
         assert_eq!(read.keys().collect::<Vec<_>>(), [&a, &c]);
     }
 

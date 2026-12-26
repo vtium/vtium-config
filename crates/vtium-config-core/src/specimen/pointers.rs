@@ -14,21 +14,20 @@
 //! shows an empty box, where the console draws its own picture instead.
 //!
 //! References:
+//! - ADR-1210 D3 and D4: ask the client for each shape and keep a failed request apart from a missing shape.
 //! - ADR-1309 D3: which file of a cursor theme serves each shape.
 //! - ADR-1309 D5: the console reads the pointer file, and the font helper draws it in its sandbox.
 //! - ADR-1403 D11, "The tabs' layouts", the Looks bullet: the highlighted pointer theme's preview card.
 
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::Path;
+use std::sync::Arc;
 
+use vtium_font_helper::client::{Client, Pointer, PointerAnswer};
 use vtium_render::{POINTER_SIDE_MAX, POINTER_SVG_BYTES_MAX, XCURSOR_FILE_MAX};
 use vtium_term::PointerShape;
 
-use super::{Helper, MARK, PAPER, Picture, frame, outline, text, with_helper};
-use crate::serve::{
-    FRAME_DONE, FRAME_FAILED, FRAME_NO_POINTER, FRAME_POINTER, FRAME_SANDBOX, NO_POINTER_MISSING,
-    PointerAsk, PointerFile, shape_code,
-};
+use super::{Helper, MARK, PAPER, Picture, PreviewError, outline};
 
 pub mod words;
 
@@ -74,10 +73,16 @@ struct Drawn {
     rgba: Vec<u8>,
 }
 
+/// All five shapes share the same SVG file.
+enum Artwork {
+    Svg(Arc<[u8]>),
+    Xcursor(Vec<u8>),
+}
+
 /// The files one shape may come from, in the order they are tried: for an
 /// SVG file, the file once; for a cursor theme, each of the shape's files
 /// the folder holds. `Err` holds why a file could not be read.
-type Tries = Vec<(PointerAsk, Result<(), String>)>;
+type Tries = Vec<Result<Artwork, String>>;
 
 /// The bytes of the file at `path`, at most `limit` of them; `Ok(None)`
 /// when there is no file there.
@@ -98,23 +103,15 @@ fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
     Ok(Some(bytes))
 }
 
-/// Ask for the most detail the helper can draw for a preview.
-fn asks(theme: &Path) -> Result<Vec<(PointerShape, Tries)>, String> {
+/// Read the artwork before starting the font helper's wait.
+fn artwork(theme: &Path) -> Result<Vec<(PointerShape, Tries)>, String> {
     if !crate::found::pointers::is_folder(theme) {
-        let bytes = read(theme, POINTER_SVG_BYTES_MAX)?
-            .ok_or_else(|| words::no_pointer_file(&theme.display()))?;
+        let bytes: Arc<[u8]> = read(theme, POINTER_SVG_BYTES_MAX)?
+            .ok_or_else(|| words::no_pointer_file(&theme.display()))?
+            .into();
         return Ok(SHAPES
             .iter()
-            .map(|&(shape, _)| {
-                let ask = PointerAsk {
-                    file: PointerFile::Svg,
-                    shape,
-                    size: None,
-                    heights: vec![POINTER_SIDE_MAX],
-                    bytes: bytes.clone(),
-                };
-                (shape, vec![(ask, Ok(()))])
-            })
+            .map(|&(shape, _)| (shape, vec![Ok(Artwork::Svg(bytes.clone()))]))
             .collect());
     }
     let cursors = theme.join("cursors");
@@ -125,18 +122,9 @@ fn asks(theme: &Path) -> Result<Vec<(PointerShape, Tries)>, String> {
                 .theme_names()
                 .iter()
                 .filter_map(|name| {
-                    let ask = |bytes| PointerAsk {
-                        file: PointerFile::Xcursor,
-                        shape,
-                        size: Some(POINTER_SIDE_MAX),
-                        heights: Vec::new(),
-                        bytes,
-                    };
-                    match read(&cursors.join(name), XCURSOR_FILE_MAX) {
-                        Ok(None) => None,
-                        Ok(Some(bytes)) => Some((ask(bytes), Ok(()))),
-                        Err(why) => Some((ask(Vec::new()), Err(why))),
-                    }
+                    read(&cursors.join(name), XCURSOR_FILE_MAX)
+                        .transpose()
+                        .map(|file| file.map(Artwork::Xcursor))
                 })
                 .collect();
             (shape, tries)
@@ -144,96 +132,39 @@ fn asks(theme: &Path) -> Result<Vec<(PointerShape, Tries)>, String> {
         .collect())
 }
 
-/// The 32-bit number at word `i` of `b`.
-fn word(b: &[u8], i: usize) -> Option<u32> {
-    let at = i.checked_mul(4)?;
-    Some(u32::from_le_bytes(
-        b.get(at..at.checked_add(4)?)?.try_into().ok()?,
-    ))
-}
-
-/// A picture frame of the font helper, checked as the console checks it:
-/// the shape asked for, sides from 1 to [`POINTER_SIDE_MAX`], and exactly
-/// that many pixels.
-fn picture_of(payload: &[u8], shape: PointerShape) -> Result<Drawn, String> {
-    let bad = || words::BAD_PICTURE.to_owned();
-    let numbers: Option<Vec<u32>> = (0..6).map(|i| word(payload, i)).collect();
-    let Some([code, _size, width, height, _hx, _hy]) = numbers.as_deref() else {
-        return Err(bad());
-    };
-    let side = 1..=POINTER_SIDE_MAX;
-    if *code != shape_code(shape) || !side.contains(width) || !side.contains(height) {
-        return Err(bad());
-    }
-    let rgba = payload.get(24..).unwrap_or_default();
-    let want = u64::from(*width)
-        .saturating_mul(u64::from(*height))
-        .saturating_mul(4);
-    if u64::try_from(rgba.len()).ok() != Some(want) {
-        return Err(bad());
-    }
-    Ok(Drawn {
-        width: *width,
-        height: *height,
-        rgba: rgba.to_vec(),
-    })
-}
-
-/// Sends `ask` on `stdin` and reads its answer from `stdout` to its done
-/// frame: the picture, or what the font helper said of the shape.
-fn ask_pointer(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
-    ask: &PointerAsk,
-) -> Result<Result<Drawn, Got>, String> {
-    let sent = stdin
-        .write_all(&ask.encode())
-        .and_then(|()| stdin.flush())
-        .map_err(|e| words::helper_failed(&e));
-    if let Err(why) = sent {
-        return Err(super::failure_sent(stdout).unwrap_or(why));
-    }
-    let mut got = Err(Got::Missing);
-    loop {
-        let (kind, payload) = frame(stdout)?;
-        match kind {
-            FRAME_POINTER if got.is_err() => got = Ok(picture_of(&payload, ask.shape)?),
-            FRAME_NO_POINTER => {
-                got = Err(if word(&payload, 1) == Some(NO_POINTER_MISSING) {
-                    Got::Missing
-                } else {
-                    Got::Refused(text(payload.get(8..).unwrap_or_default()))
-                });
-            }
-            FRAME_DONE => return Ok(got),
-            FRAME_FAILED => return Err(text(&payload)),
-            FRAME_POINTER | FRAME_SANDBOX => {}
-            _ => return Err(words::UNEXPECTED.to_owned()),
-        }
-    }
-}
-
 /// Each shape and its picture, or what came of it.
 type Answered = Vec<(PointerShape, Result<Drawn, Got>)>;
 
-/// Each shape's picture, tried file by file in the order of its tries
-/// until one draws, or what came of the last file tried.
+/// Try each name until one draws. An unreadable or refused file leaves
+/// the next name to try. A failed request ends the whole card.
 fn draw_all(
-    stdin: &mut dyn Write,
-    stdout: &mut dyn Read,
+    client: &mut Client,
     shapes: Vec<(PointerShape, Tries)>,
-) -> Result<Answered, String> {
+) -> Result<Answered, PreviewError> {
     let mut out = Vec::new();
     for (shape, tries) in shapes {
         let mut got = Err(Got::Missing);
-        for (ask, readable) in tries {
-            got = match readable {
-                Err(why) => Err(Got::Refused(why)),
-                Ok(()) => ask_pointer(stdin, stdout, &ask)?,
+        for file in &tries {
+            let file = match file {
+                Ok(Artwork::Svg(bytes)) => Pointer::Svg(bytes),
+                Ok(Artwork::Xcursor(bytes)) => Pointer::Xcursor(bytes),
+                Err(why) => {
+                    got = Err(Got::Refused(why.clone()));
+                    continue;
+                }
             };
-            if got.is_ok() {
-                break;
-            }
+            match client.pointer(shape, file, POINTER_SIDE_MAX)? {
+                PointerAnswer::Picture(p) => {
+                    got = Ok(Drawn {
+                        width: p.width,
+                        height: p.height,
+                        rgba: p.rgba,
+                    });
+                    break;
+                }
+                PointerAnswer::Missing => got = Err(Got::Missing),
+                PointerAnswer::Refused(why) => got = Err(Got::Refused(why)),
+            };
         }
         out.push((shape, got));
     }
@@ -316,9 +247,14 @@ fn over(picture: &mut Picture, d: &Drawn, at: (u32, u32)) {
 
 /// Draw the five shapes at preview resolution, using the console's
 /// pointer size for their spacing and line breaks.
-pub fn card(helper: &Helper, theme: &Path, size: u32, max: (u32, u32)) -> Result<Card, String> {
-    let shapes = asks(theme)?;
-    let drawn = with_helper(helper, move |stdin, stdout| draw_all(stdin, stdout, shapes))?;
+pub fn card(
+    helper: &Helper,
+    theme: &Path,
+    size: u32,
+    max: (u32, u32),
+) -> Result<Card, PreviewError> {
+    let shapes = artwork(theme)?;
+    let drawn = draw_all(&mut helper.client()?, shapes)?;
     let picture = lay_out(&drawn, size.clamp(*SIZES.start(), *SIZES.end()), max);
     Ok(Card {
         picture,
@@ -374,24 +310,5 @@ mod tests {
         // corner, with its edge a pixel inside that
         assert_eq!(at(24 + 4, 4), MARK, "the box's edge");
         assert_eq!(at(24 + 12, 12), PAPER, "inside the box");
-    }
-
-    /// A picture frame for another shape, or one whose pixels are not
-    /// its sides' count, is refused.
-    #[test]
-    fn a_picture_frame_that_does_not_match_its_ask_is_refused() {
-        let frame = |code: u32, w: u32, h: u32, pixels: usize| {
-            let mut out = Vec::new();
-            for v in [code, 16, w, h, 0, 0] {
-                out.extend_from_slice(&v.to_le_bytes());
-            }
-            out.extend(std::iter::repeat_n(0u8, pixels * 4));
-            out
-        };
-        let arrow = shape_code(PointerShape::Default);
-        assert!(picture_of(&frame(arrow, 2, 2, 4), PointerShape::Default).is_ok());
-        assert!(picture_of(&frame(arrow, 2, 2, 3), PointerShape::Default).is_err());
-        assert!(picture_of(&frame(arrow, 2, 2, 4), PointerShape::Text).is_err());
-        assert!(picture_of(&frame(arrow, 0, 2, 0), PointerShape::Default).is_err());
     }
 }

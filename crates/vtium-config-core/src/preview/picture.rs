@@ -254,14 +254,27 @@ pub struct Pictures {
 }
 
 impl Pictures {
-    /// No glyph request can be made until the next session.
+    /// No preview can ask the font helper again in this session.
     pub fn unavailable(&mut self, why: String) {
         self.unavailable = Some(why);
+        self.pointers = None;
+        self.pointer_shapes = None;
+        self.unpictured = None;
         self.drawing = false;
         self.asked = None;
         self.caption = None;
         self.specimen = None;
         self.summary = None;
+    }
+
+    /// A scan and a preview can learn of the same mismatch in either order.
+    pub fn announcement(&mut self) -> Option<String> {
+        let why = self.unavailable.as_ref()?;
+        if std::mem::replace(&mut self.announced, true) {
+            None
+        } else {
+            Some(why.clone())
+        }
     }
 
     /// The key for the actual console size while the Fonts tab shows its sample.
@@ -313,6 +326,13 @@ impl Pictures {
         if shared.console.live == crate::ui::Live::Asking || shared.installs.running {
             return Answer::default();
         }
+        if self.unavailable.is_some() && preview.needs_helper() {
+            let say = self.announcement();
+            return Answer {
+                say,
+                ..self.drop_picture()
+            };
+        }
         if let Some(want) = preview.pointers() {
             return self.ask_pointers(preview, place, want);
         }
@@ -323,18 +343,6 @@ impl Pictures {
             self.asked = None;
             self.caption = None;
             return self.drop_picture();
-        }
-        if let Some(why) = &self.unavailable {
-            let say = if !self.announced && preview.wanted().is_some() {
-                self.announced = true;
-                Some(why.clone())
-            } else {
-                None
-            };
-            return Answer {
-                say,
-                ..self.drop_picture()
-            };
         }
         let console = &shared.console;
         let max = place.max(preview.facts.cell_px);
