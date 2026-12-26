@@ -1,9 +1,14 @@
 vtium-config is under the MIT license in LICENSE.
 
-A vtium-config binary also holds vtium's crates. vtium's COPYING, at
-https://github.com/vtium/vtium/blob/main/COPYING, names the third-party data
-that is built into them, such as Unicode's tables and the sentences of the
-script sample cards, with their licenses. Ship it with a binary.
+A vtium-config binary also holds vtium's crates and crates from crates.io.
+make build writes crate-notices.txt, with the copyright and license notices of
+each of them, and make install puts it into share/licenses/vtium-config.
+vtium's COPYING, at https://github.com/vtium/vtium/blob/main/COPYING, names the
+third-party data that is built into vtium's crates, such as Unicode's tables
+and the sentences of the script sample cards, with their licenses. Ship both
+with a binary. Each release has a file vtium-config-VERSION-dependencies.tsv,
+which lists the crates that it builds with, and a vendor archive, which holds
+their source.
 
 Two test fonts here come from others. No binary holds them.
 

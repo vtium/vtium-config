@@ -1635,7 +1635,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vtium"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "libc",
  "log",
@@ -1653,15 +1653,6 @@ dependencies = [
 name = "vtium-art"
 version = "0.1.0"
 source = "git+https://github.com/vtium/vtium-tools?rev=c548fd82b140e513b560e55642999593f46669cd#c548fd82b140e513b560e55642999593f46669cd"
-
-[[package]]
-name = "vtium-clipboard"
-version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
-dependencies = [
- "rustix",
- "vtium-term",
-]
 
 [[package]]
 name = "vtium-config"
@@ -1824,7 +1815,7 @@ dependencies = [
 [[package]]
 name = "vtium-config-terminal"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "nix",
  "rustix",
@@ -1861,7 +1852,7 @@ dependencies = [
 [[package]]
 name = "vtium-devices"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium-platform",
  "vtium-settings",
@@ -1870,7 +1861,7 @@ dependencies = [
 [[package]]
 name = "vtium-font"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "miniz_oxide",
 ]
@@ -1878,7 +1869,7 @@ dependencies = [
 [[package]]
 name = "vtium-font-helper"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "bzip2",
  "harfrust",
@@ -1904,7 +1895,7 @@ dependencies = [
 [[package]]
 name = "vtium-gpu"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium-platform",
  "vtium-render",
@@ -1914,7 +1905,7 @@ dependencies = [
 [[package]]
 name = "vtium-image"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium-parse",
 ]
@@ -1922,10 +1913,9 @@ dependencies = [
 [[package]]
 name = "vtium-man"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium",
- "vtium-clipboard",
  "vtium-settings",
  "vtium-site",
  "vtium-term",
@@ -1934,12 +1924,12 @@ dependencies = [
 [[package]]
 name = "vtium-parse"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 
 [[package]]
 name = "vtium-platform"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "calloop",
  "drm-ffi",
@@ -1956,7 +1946,7 @@ dependencies = [
 [[package]]
 name = "vtium-render"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium-font",
  "vtium-image",
@@ -1966,7 +1956,7 @@ dependencies = [
 [[package]]
 name = "vtium-sandbox"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "landlock",
  "rustix",
@@ -1975,12 +1965,12 @@ dependencies = [
 [[package]]
 name = "vtium-script-samples"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 
 [[package]]
 name = "vtium-settings"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "rustix",
  "vtium-font",
@@ -1991,7 +1981,7 @@ dependencies = [
 [[package]]
 name = "vtium-site"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "toml",
 ]
@@ -1999,7 +1989,7 @@ dependencies = [
 [[package]]
 name = "vtium-specimens"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "miniz_oxide",
  "vtium",
@@ -2028,7 +2018,7 @@ dependencies = [
 [[package]]
 name = "vtium-term"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "unicode-bidi",
  "vtium-image",
@@ -2038,12 +2028,12 @@ dependencies = [
 [[package]]
 name = "vtium-testcases"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 
 [[package]]
 name = "vtium-testfont"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "miniz_oxide",
  "vtium-font",
@@ -2052,7 +2042,7 @@ dependencies = [
 [[package]]
 name = "vtium-testscript"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "seccompiler",
 ]
@@ -2060,7 +2050,7 @@ dependencies = [
 [[package]]
 name = "vtium-tier2"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "vtium",
  "vtium-font",
@@ -2093,7 +2083,7 @@ dependencies = [
 [[package]]
 name = "vtium-unapproved"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 
 [[package]]
 name = "vtium-use-cases"
@@ -2111,7 +2101,7 @@ dependencies = [
 [[package]]
 name = "vtium-widgets"
 version = "0.1.0-alpha.18"
-source = "git+https://github.com/vtium/vtium?rev=4ab5ff08ed35a5bfba9402f93dbcb5d844da927d#4ab5ff08ed35a5bfba9402f93dbcb5d844da927d"
+source = "git+https://github.com/vtium/vtium?rev=79c33898d7dc3e871b91272cd4af0dacc36899e8#79c33898d7dc3e871b91272cd4af0dacc36899e8"
 dependencies = [
  "ratatui-core",
  "vtium-config-terminal",

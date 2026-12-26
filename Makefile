@@ -124,11 +124,24 @@ pin: ## Build with another vtium: REVISION=<the full hash of a commit>
 # and fish look for a file named after the command, so theirs have a second
 # name. vtium-config starts the font helper beside it, which vtium installs.
 PREFIX ?= /usr/local
+# The copyright notices of the crates that the program links, vtium's own
+# among them, whose licenses ask that they go with each copy. vtium's
+# tools/vendor/notices writes them, and its docstring says what the file
+# holds. A package build has no checkout of vtium, so the vendor archive
+# carries the tool. A recipe that unpacks the archive beside this tree names
+# the tool in NOTICES_TOOL. cargo fetch gets the crates that a build alone
+# leaves out, and downloads nothing in a package build, which has them all.
+NOTICES_TOOL = $(or $(wildcard vendor/vtium-notices/notices),$(VTIUM_SOURCE)/tools/vendor/notices)
+CRATE_NOTICES = $(CARGO_DIR)/release/crate-notices.txt
 .PHONY: build install
-build: ## Build vtium-config for release
+build: ## Build vtium-config for release, with the notices of its crates (needs python3)
 	cargo build --locked --release -p vtium-config
+	cargo fetch --quiet --locked --target "$$(rustc --print host-tuple)"
+	$(NOTICES_TOOL) write . $(CRATE_NOTICES) vtium-config
 
 install: ## Install the built vtium-config under PREFIX, within DESTDIR
+	@[ -s '$(CRATE_NOTICES)' ] || { echo "make install: no $(CRATE_NOTICES), the notices of the crates that vtium-config links. make build writes it" >&2; exit 1; }
+	install -Dm644 $(CRATE_NOTICES) $(DESTDIR)$(PREFIX)/share/licenses/vtium-config/crate-notices.txt
 	install -Dm755 $(CARGO_DIR)/release/vtium-config $(DESTDIR)$(PREFIX)/bin/vtium-config
 	ln -sfn vtium-config $(DESTDIR)$(PREFIX)/bin/vtcfg
 	install -Dm644 crates/vtium-config/completions/_vtium-config $(DESTDIR)$(PREFIX)/share/zsh/site-functions/_vtium-config

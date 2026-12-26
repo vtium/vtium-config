@@ -11,6 +11,9 @@ add_files() {
     for f in LICENSE COPYING; do
         cp "$VTIUM_SOURCE/$f" "$1/vtium-$f"
     done
+    # make build writes the crates' notices with this tool of vtium's.
+    mkdir "$1/vtium-notices"
+    cp -r "$VTIUM_SOURCE/tools/vendor/notices" "$VTIUM_SOURCE/tools/vendor/notices-data" "$1/vtium-notices/"
     cat > "$1/README.md" <<README
 # The crates vtium-config $version builds with
 
@@ -37,4 +40,10 @@ try_build() {
         die "the built program says '$built'"
     env -i HOME="$work/home" "$work/staged/usr/bin/vtium-config" active > "$work/active"
     grep -q '^font' "$work/active" || die "vtium-config active lists no font"
+    # A copyright line of a crate from crates.io, and the sentences that a
+    # crate of vtium's holds under CC BY, which asks for their authors' names.
+    for line in 'Copyright.*The Ratatui Developers' 'Sentences from Tatoeba'; do
+        grep -q "$line" "$work/staged/usr/share/licenses/vtium-config/crate-notices.txt" ||
+            die "the installed notices of the crates have no line '$line'"
+    done
 }
