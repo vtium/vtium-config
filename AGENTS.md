@@ -4,6 +4,8 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 
 ## Checks
 
+[The guides for contributors](docs/contributing/index.md) show how to build, run and check a change, step by step.
+
 `make check` runs every check a pull request needs, and `make help` lists the others. While you work, run the tests of the crates you touch, as in `cargo nextest run -p vtium-config-tab-looks`.
 
 - Some tests run vtium's console and font helper. `make programs` builds both from the pinned vtium, and `make test` runs that first. Name others by their absolute paths in `VTIUM_TEST_CONSOLE` and `VTIUM_TEST_FONT_HELPER`.

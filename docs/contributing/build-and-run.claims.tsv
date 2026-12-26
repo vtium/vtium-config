@@ -1,0 +1,14 @@
+# Claims of docs/contributing/build-and-run.md: the programs, options and make targets that it names.
+element	file	symbol
+make programs builds the console and the font helper from the pinned vtium	Makefile	cargo build --locked -p vtium --bin vtium -p vtium-font-helper --bin vtium-font-helper
+vtium-config starts the font helper that stands beside its own binary	crates/vtium-config-core/src/places.rs	FONT_HELPER
+make tui-demo opens the editor in a throwaway home	Makefile	tools/tui-review/demo $(or $(FIXTURE),draft)
+FIXTURE=large opens the large machine	tools/tui-review/src/bin/tui-demo.rs	Fixture::Large
+FIXTURE=book opens the laptop of the design notes	tools/tui-review/src/bin/tui-demo.rs	Fixture::Book
+the option --configdir takes the place of /etc/vtium	crates/vtium-config/man/vtium-config.1	\-\-configdir
+without --vtium, the installed console checks the draft	crates/vtium-config-core/src/apply/mod.rs	VTIUM
+drafts are kept in the person's configuration folder	crates/vtium-config-core/src/store.rs	Store::drafts_dir
+make tui-test plays the acceptance cases with the real binary	crates/vtium-config/tests/scenarios/use_cases.rs	every_use_case_does_what_the_person_asked
+CASE names the cases to play	Makefile	export VTIUM_USE_CASE
+make build collects the notices of the crates	Makefile	$(NOTICES_TOOL) write . $(CRATE_NOTICES) vtium-config
+make install puts the short name vtcfg beside the program	Makefile	ln -sfn vtium-config $(DESTDIR)$(PREFIX)/bin/vtcfg
