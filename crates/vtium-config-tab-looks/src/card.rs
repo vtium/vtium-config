@@ -372,7 +372,7 @@ pub fn typed_cell(typed: &str) -> Result<Option<String>, String> {
 /// The sizes a look can take: vtium.conf's first, automatic, then the
 /// sizes the look's text font supplies. A size whose character cell the
 /// font's file gives, a bitmap font's strike, names that cell beside it,
-/// and the grid the cell gives on the first display where one is
+/// and the grid the cell gives on the displays where one is
 /// connected, so the person compares the sizes before picking one. The
 /// cells stand in a column of their own after the sizes. Where the cell
 /// is smaller than the one the look's font needs ([`font_needs`]), vtium

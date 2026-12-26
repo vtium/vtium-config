@@ -48,7 +48,7 @@ pub struct Shared {
     /// what shows, and the line beside it.
     pub pictures: Pictures,
     /// What the previews read of the machine: the density, the locale, the
-    /// first display's mode and the console's terminal.
+    /// size the displays share and the console's terminal.
     pub machine: crate::preview::Machine,
     /// The installs under way or waiting.
     pub installs: Installs,

@@ -28,7 +28,7 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `src/macros.rs` | `tui --macro FILE`, `--macro -`, `--live` and `--macro-debug DIR`: it reads the macro, refuses a live run that the machine locks out, and hands the macro to vtium-config-tui's player ([Macros](#macros)). |
 | `src/journal.rs` | The line a live macro run writes before each real command: to the system journal through its socket, or to standard error where there is no journal. |
 | `src/words.rs` | What the binary says itself: its usage errors, its refusals as root, the errors of `tui` and `tui --macro FILE`, the lines of `preview`, and a live run's line where there is no journal. The words of the commands it hands on live in vtium-config-core, whose `words` module this crate does not re-export, so each text has one path. `make strings-check` holds the crate to ADR-1514's rules. |
-| `src/helper/` | The machine that the shell's loop reads and acts on, with the font helper's steps added. `steps.rs` runs each step on a thread of its own. `facts.rs` gives the previews' facts: the density, the locale and the first display's mode. `words.rs` holds what a preview says when it cannot be drawn. |
+| `src/helper/` | The machine that the shell's loop reads and acts on, with the font helper's steps added. `steps.rs` runs each step on a thread of its own. `facts.rs` gives the previews' facts: the density, the locale and the size in pixels that the displays share. `words.rs` holds what a preview says when it cannot be drawn. |
 | `vtium-config-tui` | The TUI's shell, in crates/vtium-config-tui: the App, the navigation module, the update loop, the frame around the open tab, the menus, Save and the live console. [Its README](../vtium-config-tui/README.md) lists its files and bounds. |
 | `vtium-config-tab-*` | The six tabs, Fonts, Effects, Looks, Flow, Settings and Help, each in a crate of its own. [The TUI](#the-tui) links each crate's README. |
 | `vtium-config-macro` | The macro format, in crates/vtium-config-macro: a macro's text read into steps and written back. [Its README](../vtium-config-macro/README.md) gives the grammar and its bounds. |
@@ -154,8 +154,10 @@ The TUI is designed for a terminal of 100×30, and every screen still works at 8
 A size in points is drawn at the density that ADR-1200 D17 orders:
 
 1. vtium.conf's `display-dpi`;
-2. else the density down the screen of the first connected display whose EDID states its size, in the order of the connector's name (`src/display.rs`);
-3. else 96 dots per inch.
+2. else the lowest density down the screen among the connected displays, where a display whose EDID states no size counts as 96 (`src/display.rs`);
+3. else, with no display connected, 96 dots per inch.
+
+The console mirrors one grid on the displays of a display group, so it takes the lowest density too. The grid that a preview's line gives, and an automatic size, come from the smallest width and the smallest height among the displays.
 
 `src/display.rs` reads each connector's `status`, its modes, its card's device link and its EDID's base block from sysfs, and opens no card. The density is measured at the mode that vtium.conf sets for the display, else at its preferred mode.
 
@@ -811,7 +813,7 @@ A color glyph always keeps its size, whatever `fit=` says. A stretched glyph's i
 
 ## What this slice leaves for later
 
-- The density is the first measured display's, since the TUI cannot tell which display shows the terminal it runs in. `src/display.rs` reads the EDID in sysfs through vtium-platform's reader, whose size is in whole centimetres, where the console reads the connector's millimetres. So the two can differ by a dot per inch or two.
+- The density is the lowest of all the connected displays', since `preview` and the shell's facts do not read which display group shows the terminal. `src/display.rs` reads the EDID in sysfs through vtium-platform's reader, whose size is in whole centimetres, where the console reads the connector's millimetres. So the two can differ by a dot per inch or two.
 - A session's end returning its console to the configured font (ADR-1201 D11) is the console's work, in crates/vtium.
 - vtium.conf's `font-hinting`, and a look's, over the frit's `hinting=` (ADR-1200 D1). The helper hints as the frit says, since no request carries the console's setting yet.
 - ADR-1300's subpixel strikes, and shaping across cells beyond syllables and programming ligatures. The helper shapes each thing that the console asks for on its own. Those are the clusters that the terminal segments and the syllables that ADR-1203 joins. They are also the runs of ASCII symbols that ADR-1308 D8 joins into ligatures, and the joined forms of right-to-left text (#144). A font may shape or position glyphs across clusters that are not one syllable. For example, one font kerns a Tamil virama against the superscript digit after it. The helper draws such clusters apart (vtium-font-helper's `tests/harfbuzz/differs.tsv`).

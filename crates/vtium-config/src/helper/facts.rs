@@ -25,12 +25,12 @@ pub enum DpiFrom {
 
 /// The density pictures are drawn at, in dots per inch: vtium.conf's
 /// `display-dpi` where `conf` sets it within the bounds the console
-/// believes; else the density of the first of `displays` whose EDID states
-/// its size, at the mode `conf` sets for it; else 96, as the console
-/// assumes.
+/// believes; else the lowest density of `displays`, each one's measured at
+/// the mode `conf` sets for it, or 96 where its EDID states no size; else
+/// 96, as the console assumes.
 ///
 /// References:
-/// - ADR-1200 D17: the density and its order.
+/// - ADR-1200 D17: the density and its order, and the lowest density where several displays share one grid.
 pub fn density(conf: Option<&str>, displays: &[Display]) -> (u32, DpiFrom) {
     use vtium_platform::display::{DPI_ASSUMED, DPI_MAX, DPI_MIN};
     let set = conf
@@ -40,11 +40,29 @@ pub fn density(conf: Option<&str>, displays: &[Display]) -> (u32, DpiFrom) {
     if let Some(dpi) = set {
         return (dpi, DpiFrom::Conf);
     }
-    if let Some(dpi) = displays.iter().find_map(|d| d.dpi_at(d.runs_at(conf))) {
-        return (dpi, DpiFrom::Edid);
-    }
     let assumed = format!("{DPI_ASSUMED}").parse::<u32>().unwrap_or(96);
-    (assumed, DpiFrom::Assumed)
+    displays
+        .iter()
+        .map(|d| match d.dpi_at(d.runs_at(conf)) {
+            Some(dpi) => (dpi, DpiFrom::Edid),
+            None => (assumed, DpiFrom::Assumed),
+        })
+        .min_by_key(|(dpi, _)| *dpi)
+        .unwrap_or((assumed, DpiFrom::Assumed))
+}
+
+/// The size in pixels that holds the grid `displays` mirror under the
+/// vtium.conf `conf`: the smallest width and the smallest height of the
+/// modes they run at. The console takes its grid and its automatic size
+/// from the same two sides. `None` where no display is connected.
+///
+/// References:
+/// - ADR-1401 D1: the displays of one head mirror one grid.
+pub fn mirrored(conf: Option<&str>, displays: &[Display]) -> Option<(u32, u32)> {
+    displays
+        .iter()
+        .map(|d| d.runs_at(conf))
+        .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1)))
 }
 
 /// The locale the specimen's lines and the built-in font follow: `LC_ALL`,
@@ -99,7 +117,7 @@ pub fn frit_text(frits: &Path, font: &str) -> Result<crate::serve::FritText, Str
 
 /// What the previews read of this machine for the vtium.conf `conf`, on
 /// `displays`, in `locale`, for the console's terminal `head`: the density,
-/// and the mode the first display runs at under `conf`'s `mode` lines.
+/// and the size the displays share under `conf`'s `mode` lines.
 pub fn machine(
     conf: &str,
     displays: &[Display],
@@ -117,7 +135,7 @@ pub fn machine(
             .collect(),
         dpi: density(Some(conf), displays).0,
         locale: locale.to_owned(),
-        display: displays.first().map(|d| d.runs_at(Some(conf))),
+        display: mirrored(Some(conf), displays),
         head: head.map(str::to_owned),
     }
 }
@@ -147,16 +165,37 @@ mod tests {
         }
         assert_eq!(density(None, none), (96, DpiFrom::Assumed));
         // a display's EDID comes after display-dpi and before the
-        // assumption: the first display that states its size
-        let displays = [
-            Display::of((1024, 768), None),
-            Display::of((2560, 1440), Some((600, 340))),
-        ];
+        // assumption
+        let displays = [Display::of((2560, 1440), Some((600, 340)))];
         assert_eq!(density(None, &displays), (108, DpiFrom::Edid));
         assert_eq!(
             density(Some("display-dpi=150\n"), &displays),
             (150, DpiFrom::Conf)
         );
+    }
+
+    /// Several displays mirror one grid, so the lowest density converts
+    /// the points and the smallest width and height hold the grid,
+    /// whichever display sysfs names first. A display that states no size
+    /// counts as 96 dots per inch.
+    #[test]
+    fn several_displays_take_the_lowest_density_and_the_smallest_sides() {
+        // a laptop's panel, and a KVM device that states 71 by 40 cm
+        let panel = Display::of((1920, 1080), Some((340, 190)));
+        let kvm = Display::of((1920, 1080), Some((710, 400)));
+        let silent = Display::of((1280, 1200), None);
+        for displays in [
+            [panel.clone(), kvm.clone(), silent.clone()],
+            [silent.clone(), kvm, panel.clone()],
+        ] {
+            assert_eq!(density(None, &displays), (69, DpiFrom::Edid));
+            let facts = machine("", &displays, "C", None);
+            assert_eq!(facts.dpi, 69);
+            assert_eq!(facts.display, Some((1280, 1080)));
+        }
+        for displays in [[panel.clone(), silent.clone()], [silent, panel]] {
+            assert_eq!(density(None, &displays), (96, DpiFrom::Assumed));
+        }
     }
 
     #[test]

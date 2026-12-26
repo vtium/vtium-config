@@ -144,7 +144,7 @@ pub fn command(args: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dy
     let points = size.or(configured).unwrap_or(POINTS);
     let displays = crate::display::displays(&paths.sys);
     let (dpi, _) = crate::helper::density(conf.as_deref(), &displays);
-    let display = displays.first().map(|d| d.runs_at(conf.as_deref()));
+    let display = crate::helper::mirrored(conf.as_deref(), &displays);
     let height = pixel_height(points, dpi);
     let pictures = std::io::stdout().is_terminal() && draws_pictures();
     let locale = crate::helper::locale();
