@@ -4,6 +4,8 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 
 ## Checks
 
+[The guides for contributors](docs/contributing/index.md) show how to build, run and check a change, step by step.
+
 `make check` runs every check a pull request needs, and `make help` lists the others. While you work, run the tests of the crates you touch, as in `cargo nextest run -p vtium-config-tab-looks`.
 
 - Some tests run vtium's console and font helper. `make programs` builds both from the pinned vtium, and `make test` runs that first. Name others by their absolute paths in `VTIUM_TEST_CONSOLE` and `VTIUM_TEST_FONT_HELPER`.
@@ -24,6 +26,7 @@ How to work on vtium-config. [vtium's AGENTS.md](https://github.com/vtium/vtium/
 - Only the maintainer approves a screen baseline. Each folder of baselines has an `unapproved.tsv`. Never take a row off it, and never accept a baseline that moved without a change that explains it.
 - `make bless STORES='tab-looks screens'` writes the baselines of those folders again and lists each one that moved as unapproved. `make picture-sheet BASE=<commit>` makes the page on which the maintainer approves them, from what is committed, and `make picture-sheet APPLY=<file>` takes the rows they approved off the lists. Both run vtium's own programs on this tree, and `crates/vtium-config/baseline-stores.conf` names the folders.
 - `make strings-check` runs vtium's words check on the crates that `tools/strings` lists. The dictionary stays in vtium.
+- `make claims` runs vtium's check of the claim files, such as `docs/releasing.claims.tsv`, which list the code that a page rests on. When it fails, correct the page and the row together.
 
 ## Decisions
 

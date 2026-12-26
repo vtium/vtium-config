@@ -16,8 +16,8 @@ help: ## List the targets
 # takes it from another checkout of vtium.
 vtium-tool = cargo run -q --locked --release --manifest-path $(VTIUM_SOURCE)/Cargo.toml --target-dir $(CARGO_DIR)/vtium-tools -p $(1) --
 
-.PHONY: check fmt clippy deny test test-default tui-review strings-check layout-check man man-check test-build-settings
-check: fmt clippy deny test strings-check layout-check man-check release-test ## Run every check a pull request needs
+.PHONY: check fmt clippy deny test test-default tui-review strings-check claims layout-check man man-check test-build-settings
+check: fmt clippy deny test strings-check claims layout-check man-check release-test ## Run every check a pull request needs
 
 fmt: ## Check the format
 	cargo fmt --all --check
@@ -73,6 +73,12 @@ strings-check: ## Check the words that vtium-config shows, with vtium's own chec
 	ln -s $(CURDIR)/crates $(CURDIR)/docs $(WORDS)/
 	ln -s $(CURDIR)/tools/strings/*.tsv $(VTIUM_SOURCE)/tools/strings/dictionary.tsv $(VTIUM_SOURCE)/tools/strings/forbidden.tsv $(WORDS)/tools/strings/
 	$(call vtium-tool,vtium-strings) check --root $(WORDS)
+
+# vtium's check of the claim files, run from the pinned vtium on this tree. A
+# claim file beside a page, docs/NAME.claims.tsv for docs/NAME.md, lists the
+# code that the page rests on. The script's own header says what a row holds.
+claims: ## Check that the code which the pages under docs/ rest on is still there, with vtium's own check
+	$(VTIUM_SOURCE)/docs/scripts/claims --root $(CURDIR)
 
 # The rules that every screen's layout keeps (docs/design-notes/vtium-config/
 # ui-spec/every-screen.md, rules 15 to 18), checked by vtium's own program.

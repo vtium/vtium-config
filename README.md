@@ -24,6 +24,7 @@ Building needs libudev and libxkbcommon, with their headers, and the checks need
 | [`crates/vtium-spectrum`](crates/vtium-spectrum/README.md) | The animation of the About screen |
 | [`tools/use-cases`](tools/use-cases/README.md) | The reader of the acceptance test cases |
 | [`tools/tui-review`](tools/tui-review/README.md) | Pictures and demonstrations of the editor, for the people who review it |
+| [`docs/contributing`](docs/contributing/index.md) | How to build and run it, find a string, and check a change |
 | [`docs/design-notes/vtium-config`](docs/design-notes/vtium-config/index.md) | How the editor should look and behave, screen by screen |
 
 ## How it depends on vtium

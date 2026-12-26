@@ -1,0 +1,15 @@
+# Claims of docs/design-notes/vtium-config/11-macros.md: what the player does with a macro. The book's test compares the chapter's screens with the editor, so they have no rows here.
+element	file	symbol
+Click acts on a label in quotes	crates/vtium-config-macro/src/lib.rs	Label
+RCtrl and LCtrl name the side of a modifier	crates/vtium-config-macro/src/lib.rs	Side
+a chord holds each modifier once	crates/vtium-config-macro/src/words.rs	modifier_twice
+Set Live is the first step of a live run	crates/vtium-config-macro/src/words.rs	SET_LIVE_FIRST
+a live run needs both Set Live and --live	crates/vtium-config-tui/src/player/words.rs	live_mismatch
+any other macro plays on a scratch copy	crates/vtium-config-tui/src/player/scratch.rs	copy
+the scratch copy goes when the TUI leaves	crates/vtium-config-tui/src/player/scratch.rs	Folder
+the top row says scratch copy	crates/vtium-config-widgets/src/frame/words.rs	SCRATCH_COPY
+the player waits 100 milliseconds between keys	crates/vtium-config-tui/src/player/mod.rs	PACE
+a step that fails stops the macro	crates/vtium-config-tui/src/player/mod.rs	Player::failed
+--macro-debug writes the screen after every step	docs/architecture/platform/ADR-1407-options.tsv	--macro-debug
+with no terminal, the player plays headless	crates/vtium-config-tui/src/player/mod.rs	Player::headless
+the exit status says how the macro ended	crates/vtium-config-tui/src/player/mod.rs	Outcome::status

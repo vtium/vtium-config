@@ -1,0 +1,12 @@
+# Claims of docs/contributing/find-a-string.md: the strings, tables and code that its examples show.
+element	file	symbol
+the example text is ROAMING_ABOUT	crates/vtium-config-tab-flow/src/words.rs	ROAMING_ABOUT
+the layout wraps the example text	crates/vtium-config-tab-flow/src/page/layout.rs	roaming_row
+the Flow tab's editor has a words.rs of its own	crates/vtium-config-tab-flow/src/edit/words.rs	REVISE_WHERE
+the Fonts tab counts files with count	crates/vtium-config-tab-fonts/src/words.rs	count
+the File menu's title is in the code that draws it	crates/vtium-config-widgets/src/frame/top.rs	MenuName
+the key table holds what each key means	docs/architecture/platform/ADR-1403-keys.tsv	Opens the File menu for managing configuration files.
+the command table holds each command's help	docs/architecture/platform/ADR-1407-commands.tsv	show how the draft differs from the installed vtium.conf
+the option table holds each option's help	docs/architecture/platform/ADR-1407-options.tsv	save the screen after each step
+a snapshot shows the example text	crates/vtium-config-tab-flow/tests/snapshots/example-paths-roaming-100x30.txt	These input devices go
+make strings-check runs the words check of the pinned vtium	Makefile	$(call vtium-tool,vtium-strings) check

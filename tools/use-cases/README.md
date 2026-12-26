@@ -4,7 +4,7 @@ vtium-config's use cases are how-tos in the person's words, such as "How do I cr
 
 The scenario tests use the tool as a library. Tier 3 runs it as the program `use-cases`, which writes the plans onto the run's disc and judges the files the guest copies out. The guest runs no Rust of the tests.
 
-## Play one task in both runners
+## Play one task
 
 For example, [hide an active family and keep its font in a look](../../crates/vtium-config/tests/acceptance/looks/keep-a-hidden-font-active.case). Run the case locally while editing its steps.
 
@@ -12,15 +12,9 @@ For example, [hide an active family and keep its font in a look](../../crates/vt
 make tui-test CASE=looks/keep-a-hidden-font-active
 ```
 
-To play the same steps on VT 5 in the [tier 3 guest](https://github.com/vtium/vtium/blob/main/tools/tier3/README.md#use-cases), run
+`CASE` matches a prefix. Use `looks/keep-` to check visibility, drawing choices and display density together, or run `make tui-test` for all cases.
 
-```sh
-make tier3 CASE=looks/keep-a-hidden-font-active FEATURES=images
-```
-
-The guest drives the TUI through its macro player. It can also press a key on the console to keep a trial, save files under `/etc/vtium` in the guest and restart vtium. `FEATURES=images` lets the console draw the previews. To see the guide's example, record the steps of making and using a look with `make demo-video CASE=looks/make-a-look-and-use-it-on-the-console`.
-
-Both runners match a prefix. Use `looks/keep-` to check visibility, drawing choices and display density together. Run `make tui-test` for all cases locally or `make tier3 VARIANTS=use-cases` for all cases the guest supports. The VM report at `target/tier3/report.json` distinguishes cases the prefix left out from cases the guest could not run.
+The other runner, tier 3's, plays the same steps on VT 5 of a virtual machine. It drives the TUI through its macro player, and can also press a key on the console to keep a trial, save files under `/etc/vtium` in the guest and restart vtium. That runner is not in this repository yet, and [issue 11](https://github.com/vtium/vtium-config/issues/11) tracks it. Where this page describes tier 3's runner, it describes what the plans are written for.
 
 ## How a case reads
 

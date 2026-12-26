@@ -1,0 +1,14 @@
+# Claims of docs/contributing/check-a-change.md: the checks, and what writes each pinned file again.
+element	file	symbol
+make check runs every check a pull request needs	Makefile	check: fmt clippy deny test strings-check claims layout-check man-check release-test
+make claims runs the claims check of the pinned vtium	Makefile	$(VTIUM_SOURCE)/docs/scripts/claims --root
+make bless writes the baselines and lists each one that moved	Makefile	$(call vtium-tool,vtium-unapproved --bin bless)
+the folders that make bless writes	crates/vtium-config/baseline-stores.conf	[tab-flow]
+an approved screen baseline is written only once the list names it	crates/vtium-config/tests/screens.rs	baseline
+an approved screen baseline that moved fails the test	crates/vtium-config/tests/screens.rs	each_screen_at_its_sizes
+the tables are compiled into the code	crates/vtium-config-widgets/src/contract/text.rs	COMMANDS
+the page of keys is written from the tables	crates/vtium-config-widgets/tests/keys_page.rs	the_keys_page_matches_the_tables
+the help cards are snapshots	crates/vtium-config-core/tests/cards.rs	the_three_cards_of_d3_match_their_snapshots
+the installed completion scripts are what vtium-config prints	crates/vtium-config/tests/completion.rs	each_committed_script_is_what_completion_prints
+the design notes' screens are tested, and written again	tools/tui-review/tests/book.rs	each_chapter_s_screens_are_the_book_s
+GitHub runs make check, make test-default and make test-build-settings	.github/workflows/check.yml	target: [check, test-default test-build-settings]

@@ -1,0 +1,9 @@
+# Claims of docs/releasing.md: the files, targets and checks of a release.
+element	file	symbol
+the files of a release come from make release-files	Makefile	$(call release-archive,pack)
+make release-files-check builds vtium-config from them	Makefile	$(call release-archive,check)
+the vendor archive holds vtium's license files	tools/vendor/recipe	add_files
+make release-pin checks the pin	Makefile	tools/release/check pin
+the day of the release is the man page's	crates/vtium-config-man/src/main.rs	DATE
+the maintainer's public key	tools/release/allowed_signers	ssh-ed25519
+the workflow that makes and attests the files	.github/workflows/release-vendor.yml	attest

@@ -1,0 +1,5 @@
+# Claims of docs/reference/vtium-config-keys.md. A test compares the whole page with the tables, so only the page's source has rows here.
+element	file	symbol
+the test that writes the page and fails when it is stale	crates/vtium-config-widgets/tests/keys_page.rs	the_keys_page_matches_the_tables
+the key table	docs/architecture/platform/ADR-1403-keys.tsv	alt-f.view
+the interface tree	docs/architecture/platform/ADR-1403-tree.tsv	flow.detail.typing
