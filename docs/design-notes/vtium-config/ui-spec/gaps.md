@@ -154,4 +154,4 @@ None. Every question has an answer: a rule of the maintainer's, or a steering's 
 ## References
 
 - [ADR-1519](https://github.com/vtium/vtium/blob/main/docs/architecture/project/ADR-1519-vtium-config-s-interface-work-is-acceptance-test-driven-a-ui-spec-states-each-task-in-a-person-s-words-an-acceptance-test-case-encodes-it-and-fails-first-and-a-card-makes-it-pass.md) D4: the review and its seven kinds of detour.
-- [The use-case reader](https://github.com/vtium/vtium/blob/main/tools/use-cases/README.md#the-plan): the plan and the records of `plan.tsv`.
+- [The use-case reader](../../../../tools/use-cases/README.md#the-plan): the plan and the records of `plan.tsv`.
