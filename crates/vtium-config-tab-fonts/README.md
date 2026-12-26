@@ -27,7 +27,7 @@ The file tree comes from the font helper's description of each file. The tab kee
 | `src/detail.rs` | A font's full detail, each fact wrapped under its label. |
 | `src/layout.rs` | Where the list, the picture, the rule and the facts go in the viewer. |
 | `src/cards.rs` | The terminal and specialty samples, sentence cards, and count of scripts that do not fit. |
-| `src/words.rs` | What the tab says on screen: every string of more than one word the tab shows, each with a comment that says what it is for and where it shows. `make strings-check` holds the file to the rules of docs/contributing/strings.md. |
+| `src/words.rs` | What the tab says on screen: every string of more than one word the tab shows, each with a comment that says what it is for and where it shows. `make strings-check` holds the file to the rules of [vtium's page on words](https://github.com/vtium/vtium/blob/main/docs/contributing/strings.md). |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
 | `tests/drive.rs` | Navigation, activation, the preview, search, details, clicks, F1 and Find. |
 | `tests/add_to_set.rs` | The choices of set and role. |
