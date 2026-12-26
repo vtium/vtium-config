@@ -214,8 +214,8 @@ pub trait Machine {
     }
 
     /// What the previews read of this machine for `document`: the density
-    /// and the mode the first display runs at under its `mode` lines, the
-    /// locale and the console's terminal. `None` where the machine has
+    /// and the size the displays share under its `mode` lines, the locale
+    /// and the console's terminal. `None` where the machine has
     /// nothing to read, and the shared state keeps what it holds.
     fn facts(&mut self, _document: &Document) -> Option<vtium_config_core::preview::Machine> {
         None

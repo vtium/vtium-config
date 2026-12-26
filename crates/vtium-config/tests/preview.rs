@@ -175,7 +175,14 @@ fn sysfs(root: &Path, pixels: &str, cm: (u8, u8)) -> PathBuf {
     let off = drm.join("card0-DP-1");
     std::fs::create_dir_all(&off).expect("sysfs");
     std::fs::write(off.join("status"), "disconnected\n").expect("status");
-    let on = drm.join("card0-HDMI-A-1");
+    connect(&sys, "card0-HDMI-A-1", pixels, cm);
+    sys
+}
+
+/// Adds the connected display `name` of `pixels` to the sysfs at `sys`,
+/// with an EDID that states `cm`.
+fn connect(sys: &Path, name: &str, pixels: &str, cm: (u8, u8)) {
+    let on = sys.join("class/drm").join(name);
     std::fs::create_dir_all(&on).expect("sysfs");
     std::fs::write(on.join("status"), "connected\n").expect("status");
     std::fs::write(on.join("modes"), format!("{pixels}\n1280x720\n")).expect("modes");
@@ -186,7 +193,6 @@ fn sysfs(root: &Path, pixels: &str, cm: (u8, u8)) -> PathBuf {
     let sum = edid.iter().fold(0u8, |s, &b| s.wrapping_add(b));
     edid[127] = 0u8.wrapping_sub(sum);
     std::fs::write(on.join("edid"), edid).expect("edid");
-    sys
 }
 
 /// A display's EDID sets the density where vtium.conf names none, and its
@@ -216,6 +222,30 @@ fn the_display_s_edid_sets_the_density_and_its_mode_the_grid() {
             scaled()
         )
     );
+}
+
+/// Two displays mirror one grid, so the lowest density converts the points
+/// and the smallest sides give the grid, whichever display comes first.
+#[test]
+fn two_displays_share_the_lowest_density_and_the_smallest_grid() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    // 12 pt is 12 pixels at the 69 dpi of 1080 pixels over 400 mm, which
+    // the built-in font draws in its 8x8 cell; the panel's 144 dpi gives
+    // 24 pixels and the 8x16 cell
+    let (panel, large) = (("1920x1080", (34, 19)), ("1280x1080", (71, 40)));
+    for (case, first, second) in [("panel-first", panel, large), ("large-first", large, panel)] {
+        let root = fixture(case, None);
+        let sys = sysfs(&root, first.0, first.1);
+        connect(&sys, "card1-eDP-1", second.0, second.1);
+        let sys = sys.to_str().expect("a path");
+        let (status, out, err) = preview(&root, &["--sys", sys, "vtium-builtin"]);
+        assert_eq!(status, 0, "{err}");
+        let cell = words::cell_summary_on_console(8, 8, 160, 135, 220, 323);
+        assert!(out.contains(&cell), "{case}: {out}");
+    }
 }
 
 /// The locale adds a line in its script to the specimen, which a font

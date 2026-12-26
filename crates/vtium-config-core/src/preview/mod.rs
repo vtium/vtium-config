@@ -100,10 +100,10 @@ pub struct TextArea {
 
 impl TextArea {
     /// The displays' size in pixels that the console fills: `mode`, the
-    /// size of the mode the first display runs at, where the text area is
-    /// that mode cut down to whole cells (at least the text area and less
+    /// size the displays share, where the text area is that size cut down
+    /// to whole cells (at least the text area and less
     /// than one more cell on each side). Otherwise the displays are not
-    /// that mode, as when the console spans several displays, and the text
+    /// that size, as when the console spans several displays, and the text
     /// area itself is the size.
     pub fn display(&self, mode: Option<(u32, u32)>) -> (u32, u32) {
         let cell = |px: u32, n: usize| u32::try_from(n).ok().and_then(|n| px.checked_div(n));
@@ -137,9 +137,9 @@ pub struct Facts {
     pub locale: String,
     /// Whether vtium-config draws color at all.
     pub color: bool,
-    /// The size in pixels of the mode the first display runs at under the
-    /// open document, else its preferred mode; `None` where no display is
-    /// connected.
+    /// The size in pixels the displays share under the open document: the
+    /// smallest width and the smallest height of the modes they run at.
+    /// `None` where no display is connected.
     pub display: Option<(u32, u32)>,
     /// A vtium console's text area, where it reported one.
     pub text_area: Option<TextArea>,
@@ -181,7 +181,7 @@ pub struct DisplayDpi {
 }
 
 /// The half of [`Facts`] that comes from the machine rather than the
-/// terminal: the density, the locale, the first display's mode and the
+/// terminal: the density, the locale, the size the displays share and the
 /// console's terminal. The binary reads them at start, and the shared
 /// state keeps them, so the shell builds the facts from them and the
 /// terminal's size.
@@ -192,8 +192,8 @@ pub struct Machine {
     pub dpi: u32,
     /// The locale the detailed specimen's lines are chosen for.
     pub locale: String,
-    /// The size in pixels of the mode the first display runs at, `None`
-    /// where no display is connected.
+    /// The size in pixels the displays share, as [`Facts::display`] has
+    /// it, `None` where no display is connected.
     pub display: Option<(u32, u32)>,
     /// The console's terminal, as `VTIUM_HEAD` names it.
     pub head: Option<String>,
@@ -654,7 +654,7 @@ pub fn height_of(facts: &Facts, wanted: &Wanted) -> u32 {
 /// The display a picture's grid is counted on, and whether it is assumed.
 /// In a vtium console that reported its text area, the grid comes from
 /// that text area, so it is the grid that fills the console at the mode it
-/// runs at. Elsewhere it comes from the first display's mode, else the
+/// runs at. Elsewhere it comes from the size the displays share, else the
 /// assumed 640×480.
 pub fn display(facts: &Facts) -> ((u32, u32), bool) {
     if let Some(area) = &facts.text_area {

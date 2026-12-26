@@ -322,7 +322,7 @@ pub fn points(n: u32) -> String {
 
 /// A size in the size list of a look's card, with the character cell a
 /// bitmap font draws at that size beside it, and the grid that cell gives
-/// on the first display, where one is connected. `size` comes padded, so
+/// on the displays, where one is connected. `size` comes padded, so
 /// the cells of every size stand in one column.
 pub fn size_with_cell(size: &str, cell: (u32, u32), grid: Option<(u32, u32)>) -> String {
     let (w, h) = cell;

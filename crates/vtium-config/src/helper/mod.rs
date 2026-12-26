@@ -8,8 +8,8 @@
 //!
 //! The machine reads the connected displays at start and again on Read
 //! devices again, and gives the previews' facts for a document: the
-//! density a size in points is drawn at and the mode the first display
-//! runs at under the document's `mode` lines ([`facts`]).
+//! density a size in points is drawn at and the size in pixels that the
+//! displays share under the document's `mode` lines ([`facts`]).
 //!
 //! References:
 //! - ADR-1206 D2: the loop alone reads the machine and asks the font helper.
@@ -34,7 +34,7 @@ use vtium_config_core::ui::shared::FontReads;
 use vtium_config_tui::live::machine::{Back, Machine, Ready, System};
 use vtium_platform::listing::Roots;
 
-pub use facts::{DpiFrom, density, frit_text, locale};
+pub use facts::{DpiFrom, density, frit_text, locale, mirrored};
 
 use crate::display::Display;
 
