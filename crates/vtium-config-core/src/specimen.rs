@@ -31,7 +31,7 @@ use std::time::Duration;
 
 pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card};
 pub use gpu::GlAt;
-pub use helper::Helper;
+pub use helper::{Helper, PreviewError};
 pub(crate) use helper::{frame, start_as};
 pub(crate) use lines::sample_text;
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};

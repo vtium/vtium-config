@@ -200,13 +200,22 @@ pub fn helper_frame_kind(kind: u32) -> String {
     format!("the font helper sent a frame of an unknown kind, {kind}")
 }
 
-/// Why a preview has no glyphs: the helper's frame of glyphs lacks the
-/// band before them.
-pub const GLYPHS_WITHOUT_BAND: &str = "the font helper sent glyphs without their band";
+/// Why the installed helper cannot draw previews.
+pub const NEWER_VTIUM: &str =
+    "The installed vtium is newer than vtium-config. Upgrade vtium-config.";
 
-/// Why a preview has no account of how its glyphs were made.
-pub const HELPER_MADE_UNREADABLE: &str =
-    "vtium-config cannot read the font helper's description of its glyphs";
+/// A helper with a smaller number belongs to the older package.
+pub const OLDER_VTIUM: &str = "The installed vtium is older than vtium-config. Upgrade vtium.";
+
+/// An older helper can refuse the option before it says its version.
+pub fn older_helper(reason: &str) -> String {
+    format!(
+        "The font helper is too old or could not start. Upgrade vtium. The font helper said: {reason}"
+    )
+}
+
+/// Why the client refused a preview before sending the request.
+pub const INVALID_PREVIEW: &str = "The font helper cannot take this preview request.";
 
 /// Why a preview shows nothing: the helper drew no glyph.
 pub const HELPER_DREW_NOTHING: &str = "the font helper rendered no glyphs";

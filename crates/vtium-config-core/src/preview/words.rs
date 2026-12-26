@@ -15,6 +15,11 @@ use crate::made::Made;
 use crate::specimen::Summary;
 use crate::ui::Message;
 
+/// Keep the reason behind the short line when the message row changes.
+pub fn unavailable(why: &str) -> Message {
+    with_more("No preview.".to_owned(), why.to_owned())
+}
+
 /// A line with nothing behind it.
 fn line(text: String) -> Message {
     Message {

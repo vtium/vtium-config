@@ -866,6 +866,12 @@ impl<'a> Preview<'a> {
     /// pictures, the font helper's description of the font at its size.
     /// `pictures` holds what was asked and what came.
     pub fn line(&self, pictures: &Pictures) -> Option<Message> {
+        if let Some(why) = &pictures.unavailable
+            && !self.in_console()
+            && self.wanted().is_some()
+        {
+            return Some(words::unavailable(why));
+        }
         match self.source {
             Source::Effect { effect, .. } => return self.effect_line(effect, pictures),
             Source::Pointers { .. } => return self.pointers_line(pictures),

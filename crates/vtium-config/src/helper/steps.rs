@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 
 use vtium_config_core::found::cache::Cache;
 use vtium_config_core::preview::Cell;
-use vtium_config_core::specimen::{Helper, Picture, Shot, Sources};
+use vtium_config_core::specimen::{Helper, Picture, PreviewError, Shot, Sources};
 use vtium_config_tui::live::machine::{Back, Helped};
 
 use super::facts::frit_text;
@@ -71,6 +71,19 @@ fn now() -> Instant {
     Instant::now()
 }
 
+/// Only a definite refusal stops previews for the session. Keep failures
+/// of one start or one file with the request that produced them.
+fn preview<T>(
+    result: Result<T, PreviewError>,
+    answer: impl FnOnce(Result<T, String>) -> Helped,
+) -> Helped {
+    match result {
+        Err(PreviewError::Unavailable(why)) => Helped::Unavailable(why),
+        Err(PreviewError::Other(why)) => answer(Err(why)),
+        Ok(value) => answer(Ok(value)),
+    }
+}
+
 impl Tools {
     /// Forgets the kept cell and picture: an install can write font sets,
     /// so a font set of the same name may no longer draw what was kept.
@@ -87,7 +100,7 @@ impl Tools {
         let back = back.clone();
         std::thread::spawn(move || {
             let cell = tools.measured(&font, draft.as_deref(), height);
-            back.send(Helped::Celled { font, height, cell });
+            back.send(preview(cell, |cell| Helped::Celled { font, height, cell }));
         });
     }
 
@@ -114,29 +127,33 @@ impl Tools {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let sample = frit_text(&tools.frits, &font).and_then(|frit| {
-                let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
-                let mut cards = cards;
-                for card in &mut cards {
-                    card.max = limit(card.max);
-                }
-                crate::specimen::font_sample(
-                    &tools.helper,
-                    &frit,
+            let sample = frit_text(&tools.frits, &font)
+                .map_err(PreviewError::Other)
+                .and_then(|frit| {
+                    let limit = |(w, h): (u32, u32)| (w.min(display.0), h.min(display.1));
+                    let mut cards = cards;
+                    for card in &mut cards {
+                        card.max = limit(card.max);
+                    }
+                    crate::specimen::font_sample(
+                        &tools.helper,
+                        &frit,
+                        height,
+                        &tools.locale,
+                        limit(max),
+                        (extra, cards),
+                    )
+                });
+            back.send(preview(sample, |sample| {
+                let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
+                let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
+                Helped::Detailed {
+                    font,
                     height,
-                    &tools.locale,
-                    limit(max),
-                    (extra, cards),
-                )
-            });
-            let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
-            let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
-            back.send(Helped::Detailed {
-                font,
-                height,
-                result,
-                cards,
-            });
+                    result,
+                    cards,
+                }
+            }));
         });
     }
 
@@ -146,15 +163,17 @@ impl Tools {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let summary = frit_text(&tools.frits, &font).and_then(|frit| {
-                crate::specimen::sample(&tools.helper, &frit, height, &tools.locale)
-                    .map(|s| s.summary(Some(display)))
-            });
-            back.send(Helped::Summarized {
+            let summary = frit_text(&tools.frits, &font)
+                .map_err(PreviewError::Other)
+                .and_then(|frit| {
+                    crate::specimen::sample(&tools.helper, &frit, height, &tools.locale)
+                        .map(|s| s.summary(Some(display)))
+                });
+            back.send(preview(summary, |summary| Helped::Summarized {
                 font,
                 height,
                 summary,
-            });
+            }));
         });
     }
 
@@ -272,7 +291,7 @@ impl Tools {
         font: &str,
         draft: Option<&str>,
         height: u32,
-    ) -> Result<(Cell, u32), String> {
+    ) -> Result<(Cell, u32), PreviewError> {
         let frit = self.preview_set(font, draft)?;
         if let Ok(k) = self.kept.lock()
             && let Some((f, h, cell)) = &k.cell
@@ -310,6 +329,7 @@ impl Tools {
             None => {
                 let painted = self
                     .preview_set(&plain.font, plain.draft.as_deref())
+                    .map_err(PreviewError::Other)
                     .and_then(|frit| crate::specimen::screen(&self.helper, &frit, &plain));
                 if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
                     k.picture = Some((plain, picture.clone()));
@@ -328,7 +348,7 @@ impl Tools {
                 );
                 Helped::Filtered { picture, outcome }
             }
-            (painted, _) => Helped::Pictured(painted),
+            (painted, _) => preview(painted, Helped::Pictured),
         }
     }
 }

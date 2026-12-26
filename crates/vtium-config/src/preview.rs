@@ -20,7 +20,7 @@ use std::time::Instant;
 
 use crate::places::Paths;
 use crate::serve::FritText;
-use crate::specimen::{PICTURE_MAX, Sample, Summary, pixel_height};
+use crate::specimen::{PICTURE_MAX, PreviewError, Sample, Summary, pixel_height};
 use crate::words;
 use vtium_config_terminal::reply::Reply;
 
@@ -150,12 +150,18 @@ pub fn command(args: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dy
     let locale = crate::helper::locale();
     let mut status = 0;
     for (n, font) in fonts.iter().enumerate() {
-        let sample = frit_for(paths, font).and_then(|frit| {
-            crate::specimen::detail(&paths.helper, &frit, height, &locale, Vec::new())
-        });
+        let sample = frit_for(paths, font)
+            .map_err(PreviewError::Other)
+            .and_then(|frit| {
+                crate::specimen::detail(&paths.helper, &frit, height, &locale, Vec::new())
+            });
         let sample: Sample = match sample {
             Ok(sample) => sample,
-            Err(why) => {
+            Err(PreviewError::Unavailable(why)) => {
+                let _ = writeln!(out, "failed\t{font}\t{why}");
+                return 1;
+            }
+            Err(PreviewError::Other(why)) => {
                 let _ = writeln!(out, "failed\t{font}\t{why}");
                 status = 1;
                 continue;

@@ -6,7 +6,7 @@ use vtium_font::set::{Set, SetFace};
 use vtium_font::{Cell, Script, Style, Variant};
 
 use crate::made::Made;
-use crate::serve::{ASK, FRAME_FAILED, FritText, ServeRequest};
+use crate::serve::{FRAME_FAILED, FritText, ServeRequest};
 
 use super::draw::*;
 use super::helper::*;
@@ -60,18 +60,10 @@ fn failed_frame(why: &str) -> Vec<u8> {
 }
 
 fn any_request() -> ServeRequest {
-    request(
-        ASK,
-        &FritText {
-            name: "tiny".to_owned(),
-            text: String::new(),
-        },
-        Cell {
-            width: 8,
-            height: 16,
-        },
-        Vec::new(),
-    )
+    super::sources::request(&FritText {
+        name: "tiny".into(),
+        text: String::new(),
+    })
 }
 
 /// A sample of the built-in fonts alone, as a frit that sends no

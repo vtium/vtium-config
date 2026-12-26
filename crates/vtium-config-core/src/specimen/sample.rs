@@ -15,11 +15,11 @@ use vtium_font::sprite::Range;
 use vtium_font::{Cell, Face, Script, Source, Style};
 
 use crate::made::Made;
-use crate::serve::FritText;
+use vtium_font_helper::client::{FritText, Glyphs};
 
 use super::card::{CardAsk, Laid, asks, draw_card, draw_laid, lay_out_card};
 use super::draw::{View, lay_out, over};
-use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
+use super::helper::{PreviewError, ask_cell};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
 use super::shot::{Shot, shown, shown_text};
 #[cfg(doc)]
@@ -81,11 +81,13 @@ pub struct Summary {
 
 /// `frit`'s cell at `height` pixels, as the helper at `helper` gives it,
 /// and the height its faces are drawn at.
-pub fn own_cell(helper: &Helper, frit: &FritText, height: u32) -> Result<(Cell, u32), String> {
-    let frit = frit.clone();
-    with_helper(helper, move |stdin, stdout| {
-        ask_cell(stdin, stdout, &frit, height).map(|(cell, height, _)| (cell, height))
-    })
+pub fn own_cell(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+) -> Result<(Cell, u32), PreviewError> {
+    let (cell, height, _) = ask_cell(&mut helper.client()?, frit, height)?;
+    Ok((cell, height))
 }
 
 /// Asks the helper at `helper` for `frit`'s cell at `height` pixels and
@@ -95,7 +97,7 @@ pub fn sample(
     frit: &FritText,
     height: u32,
     locale: &str,
-) -> Result<Sample, String> {
+) -> Result<Sample, PreviewError> {
     sample_of(
         helper,
         frit,
@@ -121,7 +123,7 @@ pub fn detail(
     height: u32,
     locale: &str,
     cards: Vec<CardAsk>,
-) -> Result<Sample, String> {
+) -> Result<Sample, PreviewError> {
     sample_of(
         helper,
         frit,
@@ -141,7 +143,7 @@ pub fn font_sample(
     locale: &str,
     max: (u32, u32),
     text: (String, Vec<CardAsk>),
-) -> Result<Sample, String> {
+) -> Result<Sample, PreviewError> {
     sample_of(
         helper,
         frit,
@@ -168,7 +170,7 @@ fn sample_of(
     height: u32,
     (lines, view): (Vec<&'static str>, View),
     (extra, cards): (String, Vec<CardAsk>),
-) -> Result<Sample, String> {
+) -> Result<Sample, PreviewError> {
     let mut requested = lines.clone();
     if matches!(view, View::Fonts(_)) {
         requested.extend(vtium_script_samples::terminal());
@@ -179,68 +181,62 @@ fn sample_of(
         .first()
         .and_then(|c| c.braille)
         .or_else(|| vtium_settings::glyph::Drawing::from_frit(&frit.text).source(Range::Braille));
-    let frit = frit.clone();
-    let (sets, scripts, made, cell, face_height, (laid, card_sets)) =
-        with_helper(helper, move |stdin, stdout| {
-            let (cell, face_height, bitmap) = ask_cell(stdin, stdout, &frit, height)?;
-            let actual = drawn_cell(cell, face_height);
-            let (reported, cell, face_height) = if let View::Fonts(max) = view {
-                // An outline gets a fresh raster at the larger size. A bitmap
-                // keeps its strike and SetFace repeats each pixel.
-                let scale = super::sample_scale(actual, max);
-                let target = actual.height.saturating_mul(scale);
-                if bitmap {
-                    (actual, cell, target)
-                } else if scale > 1 {
-                    let (strike, size, _) = ask_cell(stdin, stdout, &frit, target)?;
-                    (actual, strike, size)
-                } else {
-                    (actual, cell, face_height)
-                }
-            } else {
-                (cell, cell, face_height)
-            };
-            let sets = ask_glyphs(stdin, stdout, &frit, cell, Style::default(), codepoints)?;
-            // the console asks for a script glyph at the cell it draws, a
-            // bitmap frit's own cell at the whole multiple the faces draw it
-            // at, where a smaller multiple can give it (ADR-1202 D3)
-            let drawn = drawn_cell(cell, face_height);
-            let (mut scripts, mut made) = (Vec::new(), Vec::new());
-            for script in [Script::Super, Script::Sub] {
-                let want = script_characters(script)
-                    .into_iter()
-                    .map(u32::from)
-                    .collect();
-                let (sets, how) = ask_made(stdin, stdout, &frit, (drawn, script), want)?;
-                scripts.extend(sets.into_iter().map(|set| (script, set)));
-                made.extend(how.into_iter().map(|(c, how)| (script, c, how)));
-            }
-            let laid: Vec<Laid> = cards
-                .iter()
-                .map(|c| lay_out_card(c.sentences, c.after, drawn, c.max, c.cluster_width))
-                .collect();
-            let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
-                // the cards of one ask are laid out under one console's
-                // rule, so the helper places every cluster by it
-                let rule = cards.first().map(|c| c.cluster_width).unwrap_or_default();
-                let wanted = (asks(&laid), rule);
-                ask_card_glyphs(stdin, stdout, &frit, cell, wanted)?
-            } else {
-                Vec::new()
-            };
-            Ok((
-                sets,
-                scripts,
-                made,
-                reported,
-                face_height,
-                (laid, card_sets),
-            ))
-        })?;
+    let mut client = helper.client()?;
+    let (cell, face_height, bitmap) = ask_cell(&mut client, frit, height)?;
+    let actual = drawn_cell(cell, face_height);
+    let (reported, cell, face_height) = if let View::Fonts(max) = view {
+        // An outline gets a fresh raster at the larger size. A bitmap
+        // keeps its strike and SetFace repeats each pixel.
+        let scale = super::sample_scale(actual, max);
+        let target = actual.height.saturating_mul(scale);
+        if bitmap {
+            (actual, cell, target)
+        } else if scale > 1 {
+            let (strike, size, _) = ask_cell(&mut client, frit, target)?;
+            (actual, strike, size)
+        } else {
+            (actual, cell, face_height)
+        }
+    } else {
+        (cell, cell, face_height)
+    };
+    let sets = client.glyphs(frit, Glyphs::new(cell, codepoints))?.sets;
+    // the console asks for a script glyph at the cell it draws, a
+    // bitmap frit's own cell at the whole multiple the faces draw it
+    // at, where a smaller multiple can give it (ADR-1202 D3)
+    let drawn = drawn_cell(cell, face_height);
+    let (mut scripts, mut made) = (Vec::new(), Vec::new());
+    for script in [Script::Super, Script::Sub] {
+        let want = script_characters(script)
+            .into_iter()
+            .map(u32::from)
+            .collect();
+        let mut glyphs = Glyphs::new(drawn, want);
+        glyphs.script = script;
+        let answer = client.glyphs(frit, glyphs)?;
+        scripts.extend(answer.sets.into_iter().map(|set| (script, set)));
+        made.extend(answer.made.into_iter().map(|(c, how)| (script, c, how)));
+    }
+    let laid: Vec<Laid> = cards
+        .iter()
+        .map(|c| lay_out_card(c.sentences, c.after, drawn, c.max, c.cluster_width))
+        .collect();
+    let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
+        // the cards of one ask are laid out under one console's
+        // rule, so the helper places every cluster by it
+        let rule = cards.first().map(|c| c.cluster_width).unwrap_or_default();
+        let (points, clusters) = asks(&laid);
+        let mut glyphs = Glyphs::new(cell, points);
+        glyphs.clusters = clusters;
+        glyphs.cluster_width = rule;
+        client.glyphs(frit, glyphs)?.sets
+    } else {
+        Vec::new()
+    };
     Ok(Sample {
         lines,
         extra,
-        cell,
+        cell: reported,
         face_height,
         sets,
         view,
@@ -274,7 +270,7 @@ pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
 
 /// The picture `shot` asks for, its glyphs drawn by the helper at
 /// `helper`.
-pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, String> {
+pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, PreviewError> {
     use std::collections::{BTreeMap, BTreeSet};
     let mut styles = BTreeMap::new();
     for span in shot.screen.iter().flatten() {
@@ -289,24 +285,16 @@ pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, 
                 .insert(u32::from(c));
         }
     }
-    let set = frit.clone();
+    let mut client = helper.client()?;
     let cell = shot.cell;
-    let sets = with_helper(helper, move |stdin, stdout| {
-        let mut sets = Vec::new();
-        // A regular strike can synthesize another style. Try the helper's
-        // own styled strikes first, then regular, then the built-in face.
-        for ((bold, italic), points) in styles.into_iter().rev() {
-            sets.extend(ask_glyphs(
-                stdin,
-                stdout,
-                &set,
-                cell,
-                Style { bold, italic },
-                points.into_iter().collect(),
-            )?);
-        }
-        Ok(sets)
-    })?;
+    let mut sets = Vec::new();
+    // A regular strike can synthesize another style. Try the helper's
+    // own styled strikes first, then regular, then the built-in face.
+    for ((bold, italic), points) in styles.into_iter().rev() {
+        let mut glyphs = Glyphs::new(cell, points.into_iter().collect());
+        glyphs.style = Style { bold, italic };
+        sets.extend(client.glyphs(frit, glyphs)?.sets);
+    }
     let sample = Sample {
         lines: Vec::new(),
         extra: String::new(),
@@ -320,7 +308,7 @@ pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, 
         card_sets: Vec::new(),
         card_braille: None,
     };
-    sample.screen(&frit.text, shot)
+    sample.screen(&frit.text, shot).map_err(PreviewError::Other)
 }
 
 /// The specimen of `frit` at `height` pixels in `locale`, drawn by the
@@ -337,7 +325,11 @@ pub fn draw(
     if height > max.1 || height == 0 {
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
-    sample(helper, frit, height, locale)?.picture(max)
+    sample(helper, frit, height, locale)
+        .map_err(|e| match e {
+            PreviewError::Unavailable(why) | PreviewError::Other(why) => why,
+        })?
+        .picture(max)
 }
 
 /// The helper returns a strike for each requested style. Present them as

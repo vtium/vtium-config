@@ -14,11 +14,31 @@ use vtium_font::Cell;
 use crate::needs::Differs;
 use crate::serve::{
     DrawsNothing, FRAME_DRAWS_NOTHING, FRAME_FAILED, FRAME_SANDBOX, FRAME_SOURCES, FRAME_WARNING,
-    FritText, LeftOut, SOURCES,
+    FritText, LeftOut, SOURCES, ServeRequest,
 };
 
-use super::helper::{frame, request, send, send_or_failure, start, text, with_helper};
+use super::helper::{frame, send, send_or_failure, start, text, with_helper};
 use super::{HELPER_WAIT, Helper};
+
+pub(super) fn request(frit: &FritText) -> ServeRequest {
+    ServeRequest {
+        cluster_width: Default::default(),
+        kind: SOURCES,
+        frit: frit.clone(),
+        cell: Cell {
+            width: 0,
+            height: 0,
+        },
+        band: vtium_font::spacing::Band::NONE,
+        style: vtium_font::Style::default(),
+        script: vtium_font::Script::Baseline,
+        doubled: None,
+        codepoints: Vec::new(),
+        clusters: Vec::new(),
+        held: Vec::new(),
+        console: None,
+    }
+}
 
 /// What the helper said of one frit's sources.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -129,10 +149,6 @@ fn found_in_one(
     let session = start(helper).map(|(child, mut stdin, mut stdout)| {
         let (arrived, answer) = mpsc::channel();
         std::thread::spawn(move || {
-            let empty = Cell {
-                width: 0,
-                height: 0,
-            };
             // A helper that fails as it starts sends its failed frame and
             // may close its end before every request is written. The
             // answers it sent are still read, and its failed frame is the
@@ -146,7 +162,7 @@ fn found_in_one(
                 unsent = Some(crate::words::helper_failed_to_write(e));
             }
             for frit in frits.iter().filter(|_| unsent.is_none()) {
-                if let Err(why) = send(&mut stdin, &request(SOURCES, frit, empty, Vec::new())) {
+                if let Err(why) = send(&mut stdin, &request(frit)) {
                     unsent = Some(why);
                     break;
                 }
@@ -239,12 +255,9 @@ fn found_in_one(
 /// frit by its name and the line.
 pub fn warnings_of(helper: &Helper, frit: &FritText) -> Result<Vec<String>, String> {
     let frit = frit.clone();
-    let empty = Cell {
-        width: 0,
-        height: 0,
-    };
+
     with_helper(helper, move |stdin, stdout| {
-        send_or_failure(stdin, stdout, &request(SOURCES, &frit, empty, Vec::new()))?;
+        send_or_failure(stdin, stdout, &request(&frit))?;
         let mut warnings = Vec::new();
         loop {
             match frame(stdout)? {

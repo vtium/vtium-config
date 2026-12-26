@@ -217,6 +217,10 @@ impl Answer {
 /// beside the preview.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Pictures {
+    /// Why the greeting failed. Keep it across tabs and Save.
+    pub unavailable: Option<String>,
+    /// The first visible preview gives the full reason on the message row.
+    pub announced: bool,
     /// The picture or line asked for last.
     pub asked: Option<Asked>,
     /// A picture is being drawn, so the next is asked for once it comes.
@@ -250,6 +254,16 @@ pub struct Pictures {
 }
 
 impl Pictures {
+    /// No glyph request can be made until the next session.
+    pub fn unavailable(&mut self, why: String) {
+        self.unavailable = Some(why);
+        self.drawing = false;
+        self.asked = None;
+        self.caption = None;
+        self.specimen = None;
+        self.summary = None;
+    }
+
     /// The key for the actual console size while the Fonts tab shows its sample.
     pub fn marks(&self) -> Option<&'static str> {
         let detailed = self
@@ -309,6 +323,18 @@ impl Pictures {
             self.asked = None;
             self.caption = None;
             return self.drop_picture();
+        }
+        if let Some(why) = &self.unavailable {
+            let say = if !self.announced && preview.wanted().is_some() {
+                self.announced = true;
+                Some(why.clone())
+            } else {
+                None
+            };
+            return Answer {
+                say,
+                ..self.drop_picture()
+            };
         }
         let console = &shared.console;
         let max = place.max(preview.facts.cell_px);
